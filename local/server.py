@@ -3,7 +3,7 @@
 The Sixthsense backend calls this over HTTP instead of the cloud controllers. Each job runs the
 worker script unchanged as a subprocess with LOCAL_STORAGE_ROOT set, so its "GCS" reads and
 writes land in a local directory through localgcs.py. Run: python local/server.py (set AUGUR_API_KEY
-to require "Authorization: Bearer <key>" on everything but /health and the dashboard page).
+to require "Authorization: Bearer <key>" on everything but /health, the dashboard page and its /static/ code).
 """
 from __future__ import annotations
 
@@ -15,6 +15,7 @@ import importlib.util
 import json
 import mimetypes
 import os
+import queue
 import re
 import shutil
 import signal
@@ -43,13 +44,33 @@ from capture_import import ApiError  # noqa: E402
 BUCKET = "local"
 API_KEY = os.environ.get("AUGUR_API_KEY", "").strip()
 MAX_BODY = int(os.environ.get("AUGUR_MAX_BODY_BYTES", 256 * 1024 * 1024))
+MAX_UPLOAD = int(os.environ.get("AUGUR_MAX_UPLOAD_BYTES", 200 * 1024 * 1024))  # per streamed photo
 CANCEL_GRACE = float(os.environ.get("AUGUR_CANCEL_GRACE", 60))
+# ponytail: one capture import at a time by default; a 4K HEVC decode is memory heavy. Raise it
+# only on a box with RAM to spare for several decodes at once.
+IMPORT_WORKERS = max(1, int(os.environ.get("AUGUR_IMPORT_WORKERS", 1)))
 KILL_GRACE = 60  # SIGTERM -> SIGKILL, like `timeout --kill-after=60s` in the startup scripts
 JOB_RE = re.compile(r"[0-9a-f]{32}")
 SAFE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
 TERMINAL = {"complete", "error", "cancelled"}
 mimetypes.add_type("model/gltf-binary", ".glb")
 mimetypes.add_type("text/plain", ".log")
+STATIC = HERE / "static"  # the dashboard's viewer code and vendored libraries (static/vendor/README.md)
+STATIC_TYPES = {".js": "application/javascript", ".wasm": "application/wasm"}  # nothing else is served from it
+# The dashboard page's policy. Each source beyond 'self' is there for one named need.
+PAGE_CSP = "; ".join([
+    "default-src 'none'",
+    # 'unsafe-inline': the page's own inline script, styles and import map. 'wasm-unsafe-eval':
+    # gaussian-splats-3d compiles its WebAssembly splat sorter, in a worker that inherits this policy.
+    "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
+    "worker-src blob:",  # gaussian-splats-3d starts its sort and splat-tree workers from blob: URLs of its own code
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com", "font-src https://fonts.gstatic.com",
+    "img-src 'self' blob:", "media-src 'self' blob:",
+    # blob:: gaussian-splats-3d fetch()es the scene from the blob: URL the page makes of the authenticated
+    # download, and GLTFLoader fetch()es a GLB's embedded textures from blob: URLs.
+    "connect-src 'self' blob:",
+    "frame-ancestors 'none'", "base-uri 'none'", "form-action 'none'",
+])
 
 # How the cloud startup scripts launch each worker (README "Job kinds" has the file:line sources).
 # argv follows the kind's python; status_key is the field the worker writes its state into;
@@ -80,10 +101,14 @@ KINDS = {
 
 # ponytail: one runner thread = one GPU job at a time. Run one server per GPU, pinned with
 # CUDA_VISIBLE_DEVICES; add per-GPU queues only if a box must serve several GPUs from one URL.
-# ponytail: jobs live in memory plus their files; a restart forgets queued/running jobs (files stay).
+# ponytail: jobs live in memory plus their files; a restart forgets preparing/queued/running jobs (files stay).
+# A job's phase goes preparing (capture jobs only: its import is running) -> queued -> running -> finished.
 jobs: dict[str, dict] = {}
 pending: deque[str] = deque()
 cond = threading.Condition()
+# Capture imports waiting for an importer thread: (job, capture_id, options). It is a queue of its
+# own, so importers never wait on `cond` and never take the GPU runner's notify().
+imports: queue.Queue = queue.Queue()
 
 
 def _load_spatial_schema():
@@ -111,14 +136,16 @@ def prefix_of(job: dict) -> str:
 def read_status(job: dict):
     try:
         return json.loads(blob(f"{prefix_of(job)}/status.json").download_as_text())
-    except (localgcs.NotFound, ValueError):
+    # OSError beyond NotFound: Windows refuses to open a file in the instant a worker replaces it;
+    # the next poll reads it. Linux never raises it here.
+    except (OSError, ValueError):
         return None
 
 
-def write_status(job: dict, state: str, message: str) -> None:
+def write_status(job: dict, state: str, message: str, **extra) -> None:
     key = KINDS[job["kind"]]["status_key"]
     blob(f"{prefix_of(job)}/status.json").upload_from_string(
-        json.dumps({"job_id": job["id"], key: state, "progress": 100, "message": message}))
+        json.dumps({"job_id": job["id"], key: state, "progress": 100, "message": message, **extra}))
 
 
 def prepare(kind: str, job_id: str, request: dict, files: dict[str, bytes]):
@@ -131,9 +158,10 @@ def prepare(kind: str, job_id: str, request: dict, files: dict[str, bytes]):
         writes = {f"{prefix}/inputs/{name}": data for name, data in files.items()}
         given = request.get("image_urls", [])
         urls = (given if isinstance(given, list) else [given]) + [f"gs://{BUCKET}/{name}" for name in writes]
-        if not 1 <= len(urls) <= 100 or not all(
+        cap = 1000 if request.get("geometry") == "lidar" else 100  # LiDAR fits skip DA3; schema.py has the same caps
+        if not 1 <= len(urls) <= cap or not all(
                 isinstance(url, str) and urlparse(url).scheme in ("https", "gs") and urlparse(url).netloc for url in urls):
-            raise ApiError(400, "give 1-100 images as files and/or https:// or gs:// image_urls")
+            raise ApiError(400, f"give 1-{cap} images as files and/or https:// or gs:// image_urls")
         upload_fit = {"optimize_gaussians": True, "optimization_steps": 3000, "gaussian_use_original_images": True,
                       "gaussian_render_max_side": 960, "gaussian_max_gaussians": 500_000} if files else {}
         payload = {**upload_fit, "output_format": "splat", "confidence_percentile": 50.0, "max_points": 1_000_000,
@@ -216,11 +244,17 @@ def submit(kind: str, body: dict) -> dict:
     return enqueue(kind, request, decoded)
 
 
-def enqueue(kind: str, request: dict, files: dict[str, bytes]) -> dict:
-    job_id = uuid.uuid4().hex
+def write_inputs(kind: str, job_id: str, request: dict, files: dict[str, bytes]) -> str:
+    """Write the job's request file and inputs to storage. Returns the kind it runs as."""
     kind, writes = prepare(kind, job_id, request, files)
     for name, value in writes.items():
         blob(name).upload_from_string(json.dumps(value) if isinstance(value, dict) else value)
+    return kind
+
+
+def enqueue(kind: str, request: dict, files: dict[str, bytes]) -> dict:
+    job_id = uuid.uuid4().hex
+    kind = write_inputs(kind, job_id, request, files)
     with cond:
         jobs[job_id] = {"id": job_id, "kind": kind, "phase": "queued", "proc": None, "cancel_at": None,
                         "submitted_at": time.time()}
@@ -246,7 +280,10 @@ def job_view(job_id: str, with_artifacts: bool = True) -> dict:
             raise ApiError(404, "unknown job id (jobs are kept in memory until the server restarts)")
         phase = job["phase"]
         position = pending.index(job_id) if phase == "queued" else None
-    status = None if phase == "queued" else read_status(job)
+        # A preparing job has no status.json yet; the importer's note stands in for one.
+        status = {"state": "preparing", "message": job["message"]} if phase == "preparing" else None
+    if phase not in ("queued", "preparing"):
+        status = read_status(job)
     state = (status or {}).get(KINDS[job["kind"]]["status_key"])
     view = {"job_id": job_id, "kind": job["kind"],
             "state": phase if phase != "finished" else state if state in TERMINAL else "error",
@@ -271,8 +308,10 @@ def cancel(job_id: str) -> dict:
         job = jobs.get(job_id)
         if job is None:
             raise ApiError(404, "unknown job id")
-        if job["phase"] == "queued":
-            pending.remove(job_id)
+        if job["phase"] in ("queued", "preparing"):
+            # A preparing job's import runs on to its end in the background; importer() then drops it.
+            if job["phase"] == "queued":
+                pending.remove(job_id)
             job["phase"] = "finished"
             write_status(job, "cancelled", "cancelled before it started")
             return {"job_id": job_id, "state": "cancelled"}
@@ -376,7 +415,9 @@ def health() -> dict:
         gpus = []
     with cond:
         running = [{"job_id": job["id"], "kind": job["kind"]} for job in jobs.values() if job["phase"] == "running"]
-        return {"status": "ok", "auth": bool(API_KEY), "gpus": gpus, "queue_length": len(pending), "running": running[0] if running else None}
+        return {"status": "ok", "auth": bool(API_KEY), "gpus": gpus, "queue_length": len(pending), "running": running[0] if running else None,
+                # Imports in progress are work too: anything about to restart the server must wait for them.
+                "preparing": sum(job["phase"] == "preparing" for job in jobs.values())}
 
 
 WORLDMODEL_FILES = (  # read by PhysicalWorldModel.__init__ and FrozenRound676EnsembleAdapter; not in the repo
@@ -390,11 +431,53 @@ _world_model_lock = threading.Lock()
 
 
 def capture_spatial_job(capture_id: str, options: dict) -> dict:
-    """Sample photos (and ARKit poses) from an uploaded capture and queue an ordinary spatial job."""
-    request, files, report = capture_import.spatial_inputs(BUCKET, capture_id, options)
-    job = enqueue("spatial", request, files)
-    capture_import.add_job(BUCKET, capture_id, job["job_id"])
-    return {**job, "capture_id": capture_id, **report}
+    """Create a spatial job from an uploaded capture and return at once. An importer thread samples
+    its photos (and ARKit poses), then queues it for the GPU like any other spatial job."""
+    job_id = uuid.uuid4().hex
+    capture_import.add_job(BUCKET, capture_id, job_id)  # 404 for an unknown capture, before any job exists
+    job = {"id": job_id, "kind": "spatial", "phase": "preparing", "proc": None, "cancel_at": None,
+           "submitted_at": time.time(), "message": "Waiting for another capture import to finish"}
+    with cond:
+        jobs[job_id] = job
+    imports.put((job, capture_id, options))
+    return {"job_id": job_id, "kind": "spatial", "status_url": f"/jobs/{job_id}", "capture_id": capture_id,
+            "state": "preparing"}
+
+
+def importer() -> None:
+    """Capture-import thread. The import (minutes of ffmpeg for a long 4K run) runs here, on the CPU,
+    while the GPU runner works through other jobs; then the job joins the GPU queue."""
+    while True:
+        job, capture_id, options = imports.get()
+        with cond:
+            if job["phase"] != "preparing":
+                continue  # cancelled while it waited for this thread
+            job["message"] = "Importing the capture: choosing and decoding frames from its video"
+        try:
+            request, files, _ = capture_import.spatial_inputs(BUCKET, capture_id, options)
+            with cond:
+                if job["phase"] != "preparing":
+                    continue  # cancelled during the import: its frames are dropped, it never queues
+            write_inputs("spatial", job["id"], request, files)
+            code = None
+        except ApiError as error:  # the import's own code and message, as the HTTP reply had them
+            code, message = error.code, str(error)
+        except ValueError as error:  # mapped the way Handler.dispatch maps it
+            code, message = 400, str(error)
+        except Exception as error:
+            traceback.print_exc()
+            code, message = 500, f"capture import failed: {type(error).__name__}: {error}; see the server log"
+        with cond:
+            if job["phase"] != "preparing":
+                continue  # cancelled while its inputs were being written
+            if code is None:
+                job["phase"] = "queued"
+                pending.append(job["id"])
+                cond.notify()
+            else:
+                job["phase"] = "finished"  # first: a finished job without a final status still reads as error
+                with contextlib.suppress(OSError):  # keep this thread alive if storage itself fails
+                    write_status(job, "error", message, code=code)
 
 
 def decide(body: dict) -> dict:
@@ -443,6 +526,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(200, health())
             if method == "GET" and path == "/":  # the dashboard page; it sends the key itself on every call
                 return self.send_page()
+            if method == "GET" and path.startswith("/static/"):  # public page code: module imports carry no key
+                return self.send_static(unquote(path[len("/static/"):]))
             if API_KEY and not hmac.compare_digest(self.headers.get("Authorization", "").encode(), f"Bearer {API_KEY}".encode()):
                 raise ApiError(401, "missing or wrong Authorization: Bearer <AUGUR_API_KEY>")
             if method == "GET" and path.startswith("/files/"):
@@ -455,6 +540,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(200, cancel(match[1]))
             if method == "POST" and (match := re.fullmatch(r"/jobs/([a-z]+)", path)):
                 return self.send_json(202, submit(match[1], self.read_json()))
+            if method == "PUT" and (match := re.fullmatch(r"/uploads/([0-9a-f]{32})/([^/]+)", path)):
+                return self.send_json(201, self.receive_upload(match[1], unquote(match[2])))
             if method == "PUT" and (match := re.fullmatch(r"/captures/([^/]+)", path)):
                 return self.send_json(201, self.receive_capture(unquote(match[1])))
             if method == "GET" and path == "/captures":
@@ -483,6 +570,33 @@ class Handler(BaseHTTPRequestHandler):
         if self.headers.get("Transfer-Encoding") or not (self.headers.get("Content-Length") or "").isdigit():
             raise ApiError(411, "send the zip with a Content-Length (chunked uploads are not supported)")
         return capture_import.receive(BUCKET, name, self.rfile, int(self.headers["Content-Length"]))
+
+    def receive_upload(self, batch: str, name: str) -> dict:
+        """PUT /uploads/<batch>/<name>: one photo streamed to disk, so a 100-photo job never has to fit in
+        one JSON body. Returns the gs:// URL to list in a spatial request's image_urls."""
+        if not SAFE_NAME.fullmatch(name):
+            raise ApiError(400, "file name must be a plain name [A-Za-z0-9._-]")
+        if self.headers.get("Transfer-Encoding") or not (self.headers.get("Content-Length") or "").isdigit():
+            raise ApiError(411, "send the file with a Content-Length (chunked uploads are not supported)")
+        length = int(self.headers["Content-Length"])
+        if length > MAX_UPLOAD:
+            raise ApiError(413, f"file is over AUGUR_MAX_UPLOAD_BYTES ({MAX_UPLOAD})")
+        target = blob(f"uploads/{batch}/{name}")
+        target.path.parent.mkdir(parents=True, exist_ok=True)
+        part = target.path.with_name(f".tmp-{uuid.uuid4().hex}")
+        try:
+            with open(part, "wb") as out:
+                left = length
+                while left:
+                    chunk = self.rfile.read(min(1 << 20, left))
+                    if not chunk:
+                        raise ApiError(400, f"upload ended after {length - left} of {length} bytes")
+                    out.write(chunk)
+                    left -= len(chunk)
+            os.replace(part, target.path)
+        finally:
+            part.unlink(missing_ok=True)
+        return {"url": f"gs://{BUCKET}/uploads/{batch}/{name}", "bytes": length}
 
     def read_json(self) -> dict:
         length = int(self.headers.get("Content-Length") or 0)
@@ -521,14 +635,22 @@ class Handler(BaseHTTPRequestHandler):
 
 
     def send_page(self) -> None:
-        data = (HERE / "dashboard.html").read_bytes()
+        self.send_bytes((HERE / "dashboard.html").read_bytes(), "text/html; charset=utf-8", PAGE_CSP)
+
+    def send_static(self, name: str) -> None:
+        """GET /static/<name>: a .js or .wasm file under local/static, nothing outside it."""
+        root = STATIC.resolve()
+        path = (root / name).resolve()  # resolves "..", symlinks and absolute names before the check
+        if not path.is_relative_to(root) or path.suffix not in STATIC_TYPES or not path.is_file():
+            raise ApiError(404, "no such file")
+        self.send_bytes(path.read_bytes(), STATIC_TYPES[path.suffix])
+
+    def send_bytes(self, data: bytes, kind: str, csp: str | None = None) -> None:
         self.send_response(200)
-        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Type", kind)
         self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("Content-Security-Policy", "default-src 'none'; script-src 'self' 'unsafe-inline'; "
-                         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; "
-                         "img-src 'self' blob:; media-src 'self' blob:; "
-                         "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+        if csp:
+            self.send_header("Content-Security-Policy", csp)
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         self.wfile.write(data)
@@ -538,6 +660,10 @@ def make_server(host: str, port: int) -> ThreadingHTTPServer:
     if not API_KEY:
         print("no AUGUR_API_KEY: every endpoint is open; keep the port bound to 127.0.0.1", flush=True)
     threading.Thread(target=runner, name="gpu-runner", daemon=True).start()
+    # ponytail: daemon threads; a server stop abandons an import mid-decode (its ffmpeg child runs
+    # to its end on its own) and forgets preparing jobs, like queued ones.
+    for n in range(IMPORT_WORKERS):
+        threading.Thread(target=importer, name=f"capture-import-{n}", daemon=True).start()
     return ThreadingHTTPServer((host, port), Handler)
 
 

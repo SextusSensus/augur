@@ -11,6 +11,24 @@ from scipy.spatial import cKDTree
 
 
 SH_C0 = 0.28209479177387814
+SEED_FIELDS = ("x", "y", "z", "f_dc_0", "f_dc_1", "f_dc_2", "opacity",
+               "scale_0", "scale_1", "scale_2", "rot_0", "rot_1", "rot_2", "rot_3")
+
+
+def seed_rows(points: np.ndarray, colors: np.ndarray, dtype=None, log_scale: float = float("nan")) -> np.ndarray:
+    """Gaussian PLY rows for coloured points (world metres, 0-255 RGB): round, unrotated, opacity
+    0.5. A NaN log_scale lets refine_gaussians size each from its neighbours."""
+    rows = np.zeros(len(points), dtype=dtype or [(name, "<f4") for name in SEED_FIELDS])
+    rows["x"], rows["y"], rows["z"] = np.asarray(points, dtype=np.float32).T
+    rows["f_dc_0"], rows["f_dc_1"], rows["f_dc_2"] = ((np.asarray(colors, dtype=np.float32) / 255.0 - 0.5) / SH_C0).T
+    rows["scale_0"] = rows["scale_1"] = rows["scale_2"] = log_scale
+    rows["rot_0"] = 1.0
+    return rows
+
+
+def _fit_size(height: int, width: int, max_side: int) -> tuple[int, int, float]:
+    scale = min(1.0, max_side / max(height, width))
+    return max(32, round(height * scale)), max(32, round(width * scale)), scale
 
 
 def _logit(value: torch.Tensor, epsilon: float = 1e-4) -> torch.Tensor:
@@ -32,6 +50,37 @@ def _edge_loss(render: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
     return F.l1_loss(render_dx, target_dx) + F.l1_loss(render_dy, target_dy)
 
 
+def se3_exp(xi: torch.Tensor) -> torch.Tensor:
+    """[..., 6] (rotation vector in radians, translation in metres) -> [..., 4, 4] rigid transform,
+    the exact exponential of the twist. Zero is the identity; left-multiplying an OpenCV
+    world-to-camera matrix by it nudges that camera in its own frame."""
+    w, zero = xi[..., :3], torch.zeros_like(xi[..., 0])
+    skew = torch.stack([zero, -w[..., 2], w[..., 1], w[..., 2], zero, -w[..., 0], -w[..., 1], w[..., 0], zero],
+                       dim=-1).reshape(*xi.shape[:-1], 3, 3)
+    twist = torch.cat([torch.cat([skew, xi[..., 3:, None]], dim=-1), torch.zeros_like(xi[..., None, :4])], dim=-2)
+    return torch.linalg.matrix_exp(twist)
+
+
+def apply_affine(rgb: torch.Tensor, affine: torch.Tensor) -> torch.Tensor:
+    """rgb [..., 3] through a per-view colour transform stored as its offset from identity:
+    affine [3, 4] = (3x3 gain - I | bias), so zeros leave the colours untouched."""
+    return rgb @ (torch.eye(3, dtype=rgb.dtype, device=rgb.device) + affine[:, :3]).T + affine[:, 3]
+
+
+def fit_affine(render: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
+    """Least-squares colour transform (as apply_affine takes it) from render [..., 3] to target:
+    how evaluation removes exposure / white balance before scoring, with the scene untouched."""
+    x = torch.cat([render.reshape(-1, 3), torch.ones_like(render.reshape(-1, 3)[:, :1])], dim=1).double()
+    gram = x.T @ x + 1e-6 * len(x) * torch.eye(4, dtype=x.dtype, device=x.device)  # ridge: flat images stay solvable
+    solution = torch.linalg.solve(gram, x.T @ target.reshape(-1, 3).double()).T  # [3, 4]
+    solution[:, :3] -= torch.eye(3, dtype=x.dtype, device=x.device)
+    return solution.to(render.dtype)
+
+
+def _psnr(render: torch.Tensor, target: torch.Tensor) -> float:
+    return round(-10.0 * math.log10(max(float(F.mse_loss(render, target)), 1e-10)), 3)
+
+
 def _ssim_loss(render: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
     kernel = 11
     padding = kernel // 2
@@ -50,7 +99,7 @@ def _ssim_loss(render: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
 def refine_gaussians(
     source: Path,
     destination: Path,
-    images: np.ndarray,
+    images: np.ndarray | list,
     extrinsics: np.ndarray,
     intrinsics: np.ndarray,
     *,
@@ -58,14 +107,36 @@ def refine_gaussians(
     max_side: int = 384,
     max_gaussians: int = 500_000,
     max_total_gaussians: int | None = None,
+    depths: list | None = None,
+    depth_weight: float = 0.0,
+    extra_points: np.ndarray | None = None,
+    extra_colors: np.ndarray | None = None,
+    depth_weight_end: float | None = None,
+    densify: str = "default",
+    antialiased: bool = False,
+    sh_degree: int = 0,
+    appearance: bool = False,
+    pose_refine: bool = False,
 ) -> dict:
-    """Photometrically refine one DA3 Gaussian scene against its recovered cameras.
+    """Photometrically refine one Gaussian scene (DA3's, or LiDAR seeds) against its cameras.
 
-    max_gaussians caps the DA3 seed population; max_total_gaussians (None = unlimited) stops
-    densification once the population reaches it, which bounds VRAM on small cards.
+    images: equal-size HWC RGB, an array or a list. max_gaussians caps the seed population;
+    max_total_gaussians (None = unlimited) stops densification once the population reaches it,
+    which bounds VRAM on small cards. depths (optional, one per image, None where absent): LiDAR
+    z-depth in metres, 0 where not measured, covering each image's whole field of view at any
+    resolution; it adds depth_weight * L1(1 / rendered depth, 1 / LiDAR depth) where the render is
+    opaque. extra_points / extra_colors (world metres, 0-255 RGB) join the seed after the cap.
+
+    The defaults reproduce the original fit. Options (local/CAPTURE_DEPTH.md): depth_weight_end
+    cosine-decays the depth weight to that value; densify "mcmc" uses gsplat's MCMCStrategy with
+    max_total_gaussians as its fixed budget; antialiased rasterizes in gsplat's "antialiased" mode
+    (render the result the same way); sh_degree 1 adds view-dependent colour; appearance learns a
+    per-view colour transform (apply_affine) used only in training; pose_refine learns a per-view
+    se3_exp nudge of each camera. The refined world-to-camera matrices come back under
+    "refined_extrinsics" (the caller pops them before writing the dict anywhere).
     """
     from gsplat.rendering import rasterization
-    from gsplat.strategy import DefaultStrategy
+    from gsplat.strategy import DefaultStrategy, MCMCStrategy
 
     if not torch.cuda.is_available():
         raise RuntimeError("Gaussian refinement requires CUDA")
@@ -87,6 +158,8 @@ def refine_gaussians(
         vertices = vertices[np.sort(selected)].copy()
     else:
         vertices = vertices.copy()
+    if extra_points is not None and len(extra_points):
+        vertices = np.concatenate([vertices, seed_rows(extra_points, extra_colors, vertices.dtype)])
 
     means = torch.nn.Parameter(torch.as_tensor(
         np.column_stack((vertices["x"], vertices["y"], vertices["z"])),
@@ -133,24 +206,25 @@ def refine_gaussians(
     initial_rgb = 0.5 + SH_C0 * np.column_stack((vertices["f_dc_0"], vertices["f_dc_1"], vertices["f_dc_2"]))
     color_logits = torch.nn.Parameter(_logit(torch.as_tensor(initial_rgb, dtype=torch.float32, device=device)))
 
-    images = np.asarray(images)
-    if images.ndim != 4 or images.shape[-1] != 3:
-        raise ValueError(f"expected NHWC RGB images, got {tuple(images.shape)}")
-    image_height, image_width = images.shape[1:3]
-    render_scale = min(1.0, max_side / max(image_height, image_width))
-    width = max(32, round(image_width * render_scale))
-    height = max(32, round(image_height * render_scale))
-    # Convert and downscale one view at a time. The whole native-resolution stack as fp32
-    # (146 MB per 12 MP photo, on the host and again on the GPU) was the refiner's largest
-    # allocation; the per-image area filter produces the same targets.
-    divisor = 255.0 if images.max() > 1.5 else 1.0
-    ground_truth = torch.cat([
-        F.interpolate(
-            torch.as_tensor(image[None], dtype=torch.float32, device=device).permute(0, 3, 1, 2) / divisor,
-            size=(height, width), mode="area",
-        )
-        for image in images
-    ]).permute(0, 2, 3, 1).contiguous()
+    first = np.asarray(images[0])
+    if first.ndim != 3 or first.shape[-1] != 3 or any(np.asarray(image).shape != first.shape for image in images):
+        raise ValueError(f"expected equal-size HWC RGB images, got {tuple(first.shape)} first")
+    image_height, image_width = first.shape[:2]
+    height, width, render_scale = _fit_size(image_height, image_width, max_side)
+    # Convert and downscale one view at a time on the GPU, then keep each target on the host as
+    # 8-bit RGB (the photos' own precision) and move one per step: the view count no longer
+    # costs VRAM (6 MB per 960 px view as fp32 before), so captures can fit hundreds of frames.
+    divisor = 255.0 if any(np.asarray(image).max() > 1.5 for image in images) else 1.0
+    ground_truth = []
+    for image in images:
+        image = torch.as_tensor(np.asarray(image))
+        if image.dtype == torch.uint8 and divisor == 255.0 and tuple(image.shape[:2]) == (height, width):
+            ground_truth.append(image)  # already the fit size: no copy
+            continue
+        resized = F.interpolate(image.to(device)[None].permute(0, 3, 1, 2).float() / divisor,
+                                size=(height, width), mode="area")[0].permute(1, 2, 0)
+        ground_truth.append((resized * 255.0).round().clamp(0, 255).to(torch.uint8).cpu())
+    use_depth = depth_weight > 0 and depths is not None and any(depth is not None for depth in depths)
     viewmats, Ks = _camera_matrices(extrinsics, intrinsics, render_scale, device)
 
     params = torch.nn.ParameterDict({
@@ -167,68 +241,128 @@ def refine_gaussians(
         "opacities": 8e-3,
         "colors": 4e-3,
     }
+    if sh_degree:  # degree-1 coefficients on top of the DC colour, zero (view-independent) at first
+        params["shN"] = torch.nn.Parameter(torch.zeros(len(means), (sh_degree + 1) ** 2 - 1, 3, device=device))
+        learning_rates["shN"] = 2e-4  # gsplat's simple_trainer: sh0 lr / 20
     optimizers = {
         name: torch.optim.Adam([{"params": [params[name]], "lr": rate}], betas=(0.9, 0.99))
         for name, rate in learning_rates.items()
     }
+
+    def cosine(step: int) -> float:
+        return 0.1 + 0.9 * 0.5 * (1.0 + math.cos(math.pi * step / max(iterations, 1)))
+
     schedulers = {
-        name: torch.optim.lr_scheduler.LambdaLR(
-            optimizer,
-            lr_lambda=lambda step: 0.1 + 0.9 * 0.5 * (1.0 + math.cos(math.pi * step / max(iterations, 1))),
-        )
+        name: torch.optim.lr_scheduler.LambdaLR(optimizer, lr_lambda=cosine)
         for name, optimizer in optimizers.items()
     }
-    strategy = DefaultStrategy(
-        prune_opa=0.01,
-        grow_grad2d=0.00035,
-        grow_scale3d=0.012,
-        prune_scale3d=0.08,
-        refine_start_iter=max(100, iterations // 8),
-        refine_stop_iter=max(200, int(iterations * 0.82)),
-        refine_every=max(50, iterations // 24),
-        reset_every=max(iterations + 1, 3000),
-        absgrad=True,
-        revised_opacity=True,
-        verbose=False,
-    )
+    use_mcmc = densify == "mcmc"
+    if use_mcmc:
+        # A fixed budget (sized to VRAM by the caller): dead Gaussians are moved onto live ones and
+        # the population grows 5% per refine step until it reaches the cap, never past it.
+        strategy = MCMCStrategy(
+            cap_max=max(int(max_total_gaussians or 2 * len(means)), len(means)),
+            refine_start_iter=max(100, iterations // 12),
+            refine_stop_iter=max(200, int(iterations * 0.8)),
+            refine_every=100,
+            min_opacity=0.005,
+            verbose=False,
+        )
+        strategy_state = strategy.initialize_state()
+    else:
+        strategy = DefaultStrategy(
+            prune_opa=0.01,
+            grow_grad2d=0.00035,
+            grow_scale3d=0.012,
+            prune_scale3d=0.08,
+            refine_start_iter=max(100, iterations // 8),
+            refine_stop_iter=max(200, int(iterations * 0.82)),
+            refine_every=max(50, iterations // 24),
+            reset_every=max(iterations + 1, 3000),
+            absgrad=True,
+            revised_opacity=True,
+            verbose=False,
+        )
+        strategy_state = strategy.initialize_state(scene_scale=scene_extent)
     strategy.check_sanity(params, optimizers)
-    strategy_state = strategy.initialize_state(scene_scale=scene_extent)
+    # Per-view extras, one tensor per view so Adam only steps the view that was rendered (a view
+    # comes round once per len(views) steps; one shared tensor would coast on stale momentum).
+    view_count = len(ground_truth)
+    affines = [torch.nn.Parameter(torch.zeros(3, 4, device=device)) for _ in range(view_count)] if appearance else []
+    deltas = [torch.nn.Parameter(torch.zeros(6, device=device)) for _ in range(view_count)] if pose_refine else []
+    # ponytail: rates and pulls are set so ~20 visits per view can move a camera ~1 cm / 0.5 deg and
+    # a colour gain ~10%; untuned beyond the ablation in CAPTURE_DEPTH.md.
+    extra_optimizers = [torch.optim.Adam(group, lr=rate) for group, rate in ((affines, 5e-3), (deltas, 5e-4)) if group]
+    extra_schedulers = [torch.optim.lr_scheduler.LambdaLR(optimizer, lr_lambda=cosine) for optimizer in extra_optimizers]
+    pose_start = iterations // 10  # let the geometry settle on the ARKit poses first
+    sh_start = max(100, iterations // 8)
 
     losses: list[float] = []
+    depth_losses: list[float] = []
     for step in range(iterations):
         camera_index = step % len(ground_truth)
-        for optimizer in optimizers.values():
+        for optimizer in [*optimizers.values(), *extra_optimizers]:
             optimizer.zero_grad(set_to_none=True)
+        viewmat = viewmats[camera_index:camera_index + 1]
+        if deltas and step >= pose_start:
+            viewmat = se3_exp(deltas[camera_index])[None] @ viewmat
+        colors = torch.sigmoid(params["colors"])
+        if sh_degree:
+            colors = torch.cat([((colors - 0.5) / SH_C0)[:, None], params["shN"]], dim=1)
         render, alpha, info = rasterization(
             means=params["means"],
             quats=F.normalize(params["quats"], dim=-1),
             scales=torch.exp(params["scales"]),
             opacities=torch.sigmoid(params["opacities"]),
-            colors=torch.sigmoid(params["colors"]),
-            viewmats=viewmats[camera_index:camera_index + 1],
+            colors=colors,
+            viewmats=viewmat,
             Ks=Ks[camera_index:camera_index + 1],
             width=width,
             height=height,
             packed=True,
-            absgrad=True,
+            absgrad=not use_mcmc,
             near_plane=max(scene_extent * 1e-4, 1e-4),
             far_plane=max(scene_extent * 50.0, 100.0),
-            render_mode="RGB",
+            render_mode="RGB+ED" if use_depth else "RGB",  # ED: expected z-depth, sum(w z) / sum(w)
+            rasterize_mode="antialiased" if antialiased else "classic",
+            sh_degree=(1 if step >= sh_start else 0) if sh_degree else None,
         )
         strategy.step_pre_backward(
             params=params, optimizers=optimizers, state=strategy_state, step=step, info=info,
         )
         predicted = render[0, ..., :3]
-        target = ground_truth[camera_index]
+        if affines:
+            predicted = apply_affine(predicted, affines[camera_index])
+        target = ground_truth[camera_index].to(device, non_blocking=True).float() / 255.0
         photometric = 0.82 * F.l1_loss(predicted, target) + 0.18 * _edge_loss(predicted, target)
         opacity = torch.sigmoid(params["opacities"])
         sparsity = opacity.mean() * 5e-4
         binary_opacity = (opacity * (1.0 - opacity)).mean() * 2e-4
         oversized = F.relu(torch.exp(params["scales"]) - max(scene_extent * 0.012, 1e-4)).mean() * 2e-3
         loss = photometric + sparsity + binary_opacity + oversized
+        if use_mcmc:  # the MCMC paper's regularisers: relocation needs Gaussians that can fade away
+            loss = loss + 0.01 * opacity.mean() + 0.01 * torch.exp(params["scales"]).mean()
+        if affines:  # pulled toward identity, so it explains exposure drift, not scene colour
+            loss = loss + 0.1 * affines[camera_index].square().sum()
+        if deltas and step >= pose_start:
+            loss = loss + 0.1 * deltas[camera_index].square().sum()
+        lidar = depths[camera_index] if use_depth else None
+        if lidar is not None:
+            # Nearest keeps every target pixel a real measurement (0 = none). Inverse depth weighs
+            # near surfaces most, where LiDAR is most accurate; pixels the render leaves mostly
+            # transparent are skipped, as their expected depth means little.
+            lidar = F.interpolate(torch.as_tensor(lidar, dtype=torch.float32, device=device)[None, None],
+                                  size=(height, width), mode="nearest")[0, 0]
+            usable = (lidar > 0) & (alpha[0, ..., 0].detach() > 0.5)
+            if usable.any():
+                depth_loss = F.l1_loss(1.0 / render[0, ..., 3][usable].clamp_min(1e-3), 1.0 / lidar[usable])
+                weight = depth_weight if depth_weight_end is None else (
+                    depth_weight_end + (depth_weight - depth_weight_end) * 0.5 * (1 + math.cos(math.pi * step / iterations)))
+                loss = loss + weight * depth_loss
+                depth_losses.append(float(depth_loss.detach()))
         loss.backward()
         torch.nn.utils.clip_grad_norm_(params.values(), 1.0)
-        for optimizer in optimizers.values():
+        for optimizer in [*optimizers.values(), *extra_optimizers]:
             optimizer.step()
         with torch.no_grad():
             # Bounds apply to the original population. Once the strategy has
@@ -237,13 +371,17 @@ def refine_gaussians(
             lower = math.log(max(scene_extent * 1e-6, 1e-8))
             upper = math.log(max(scene_extent * 0.025, 1e-6))
             params["scales"].clamp_(lower, upper)
-        for scheduler in schedulers.values():
+        for scheduler in [*schedulers.values(), *extra_schedulers]:
             scheduler.step()
-        strategy.step_post_backward(
-            params=params, optimizers=optimizers, state=strategy_state, step=step,
-            info=info, packed=True,
-        )
-        if max_total_gaussians and len(params["means"]) >= max_total_gaussians:
+        if use_mcmc:  # its position noise scales with the current means learning rate
+            strategy.step_post_backward(params=params, optimizers=optimizers, state=strategy_state, step=step,
+                                        info=info, lr=optimizers["means"].param_groups[0]["lr"])
+        else:
+            strategy.step_post_backward(
+                params=params, optimizers=optimizers, state=strategy_state, step=step,
+                info=info, packed=True,
+            )
+        if not use_mcmc and max_total_gaussians and len(params["means"]) >= max_total_gaussians:
             # ponytail: ends densification (and its opacity pruning) at the budget; the refine step
             # that crossed it can overshoot, at most 2x. Trim lowest-opacity rows with
             # gsplat.strategy.ops.remove if that overshoot ever matters.
@@ -259,8 +397,21 @@ def refine_gaussians(
             keep = finite & (alpha >= 0.01)
         indices = torch.where(keep)[0].cpu().numpy()
         # Densification creates new rows, so use a schema-compatible template
-        # rather than indexing the original PLY population.
-        refined = np.zeros(len(indices), dtype=vertices.dtype)
+        # rather than indexing the original PLY population. SH rests follow the Inria layout:
+        # f_rest_<channel * (K - 1) + k>.
+        rest = params["shN"][keep].transpose(1, 2).reshape(len(indices), -1).cpu().numpy() if sh_degree else None
+        fields = [field for field in vertices.dtype.descr if not field[0].startswith("f_rest_")]
+        refined = np.zeros(len(indices), dtype=fields + [(f"f_rest_{i}", "<f4") for i in range(rest.shape[1] if sh_degree else 0)])
+        for i in range(rest.shape[1] if sh_degree else 0):
+            refined[f"f_rest_{i}"] = rest[:, i]
+        refined_extrinsics = np.asarray(extrinsics, dtype=np.float32)[:, :3, :4].copy()
+        pose_rows = []
+        for index, delta in enumerate(deltas):
+            nudge = se3_exp(delta.detach())
+            refined_extrinsics[index] = (nudge @ viewmats[index])[:3, :4].cpu().numpy()
+            pose_rows.append((float(torch.linalg.norm(nudge[:3, 3])) * 100,
+                              math.degrees(float(torch.linalg.norm(delta.detach()[:3])))))
+        gains = [float(torch.linalg.norm(affine.detach()[:, :3])) for affine in affines]
         refined_means = params["means"][keep].detach().cpu().numpy()
         refined_scales = params["scales"][keep].detach().cpu().numpy()
         refined_quats = F.normalize(params["quats"][keep], dim=-1).detach().cpu().numpy()
@@ -280,10 +431,209 @@ def refine_gaussians(
         "render_size": [width, height],
         "source_gaussians": source_count,
         "optimized_gaussians": len(refined),
-        "densification": "gsplat.DefaultStrategy",
+        "densification": "gsplat.MCMCStrategy" if use_mcmc else "gsplat.DefaultStrategy",
+        "gaussian_budget": strategy.cap_max if use_mcmc else max_total_gaussians,
+        "rasterize_mode": "antialiased" if antialiased else "classic",
+        "sh_degree": sh_degree,
+        "depth_loss_weight_end": depth_weight_end if use_depth else None,
+        "appearance": {"views": len(gains), "median_gain_offset": round(float(np.median(gains)), 4),
+                       "max_gain_offset": round(max(gains), 4)} if gains else None,
+        "pose_refinement": {"views": len(pose_rows), "start_step": pose_start,
+                            "median_cm": round(float(np.median([r[0] for r in pose_rows])), 3),
+                            "max_cm": round(max(r[0] for r in pose_rows), 3),
+                            "median_deg": round(float(np.median([r[1] for r in pose_rows])), 4),
+                            "max_deg": round(max(r[1] for r in pose_rows), 4)} if pose_rows else None,
+        "refined_extrinsics": refined_extrinsics,
         "scene_extent": scene_extent,
         "initial_scale_percentiles": np.percentile(local_scale, [0, 25, 50, 75, 100]).tolist(),
         "per_gaussian_scale_multiplier_bounds": [0.12, 2.25],
         "initial_loss": losses[0] if losses else None,
         "final_loss": losses[-1] if losses else None,
+        "fit_views": len(ground_truth),
+        "extra_seed_gaussians": 0 if extra_points is None else int(len(extra_points)),
+        "depth_loss_weight": depth_weight if use_depth else 0.0,
+        "depth_views": sum(depth is not None for depth in depths) if use_depth else 0,
+        "initial_depth_loss": float(np.mean(depth_losses[:50])) if depth_losses else None,
+        "final_depth_loss": float(np.mean(depth_losses[-50:])) if depth_losses else None,
     }
+
+
+def _load_splat(path: Path, device: torch.device, antialiased: bool = False) -> tuple[dict, float, float]:
+    """A Gaussian PLY as activated gsplat rasterization() arguments (SH when it has f_rest_*, in
+    the raster mode it was fitted with), plus near and far planes."""
+    vertices = PlyData.read(path)["vertex"]
+    rest_names = sorted((name for name in vertices.data.dtype.names if name.startswith("f_rest_")),
+                        key=lambda name: int(name[7:]))
+
+    def column(*names):
+        return torch.as_tensor(np.column_stack([np.asarray(vertices[name], dtype=np.float32) for name in names]),
+                               device=device)
+
+    means = column("x", "y", "z")
+    extent = torch.quantile(torch.linalg.norm(means - means.median(dim=0).values, dim=1), 0.9).item()
+    splat = {
+        "means": means,
+        "quats": F.normalize(column("rot_0", "rot_1", "rot_2", "rot_3"), dim=-1),
+        "scales": torch.exp(column("scale_0", "scale_1", "scale_2")),
+        "opacities": torch.sigmoid(column("opacity")[:, 0]),
+        "colors": (0.5 + SH_C0 * column("f_dc_0", "f_dc_1", "f_dc_2")).clamp(0.0, 1.0),
+        "rasterize_mode": "antialiased" if antialiased else "classic",
+    }
+    if rest_names:  # Inria layout: f_rest_<channel * (K - 1) + k>
+        rest = column(*rest_names).reshape(len(means), 3, -1).transpose(1, 2)
+        splat["colors"] = torch.cat([column("f_dc_0", "f_dc_1", "f_dc_2")[:, None], rest], dim=1)
+        splat["sh_degree"] = int(round(math.sqrt(rest.shape[1] + 1))) - 1
+    return splat, max(extent * 1e-4, 1e-4), max(extent * 50.0, 100.0)  # the fit's planes
+
+
+def _align_pose(splat: dict, viewmat: torch.Tensor, K: torch.Tensor, target: torch.Tensor, near: float, far: float,
+                steps: int) -> torch.Tensor:
+    """Test-time camera alignment, the scene frozen: `steps` Adam steps on an se3_exp nudge (and a
+    colour transform, so exposure does not pull the pose) at half resolution. Returns the viewmat."""
+    from gsplat.rendering import rasterization
+
+    height, width = target.shape[0] // 2, target.shape[1] // 2
+    small = F.interpolate(target.permute(2, 0, 1)[None], size=(height, width), mode="area")[0].permute(1, 2, 0)
+    half = K.clone()
+    half[:, :2, :2] *= 0.5
+    half[:, :2, 2] = (half[:, :2, 2] + 0.5) * 0.5 - 0.5
+    delta = torch.zeros(6, device=viewmat.device, requires_grad=True)
+    affine = torch.zeros(3, 4, device=viewmat.device, requires_grad=True)
+    optimizer = torch.optim.Adam([{"params": [delta], "lr": 5e-4}, {"params": [affine], "lr": 1e-2}])
+    for _ in range(steps):
+        render, _, _ = rasterization(**splat, viewmats=se3_exp(delta)[None] @ viewmat, Ks=half, width=width,
+                                     height=height, packed=True, near_plane=near, far_plane=far)
+        loss = F.l1_loss(apply_affine(render[0], affine), small)
+        optimizer.zero_grad(set_to_none=True)
+        loss.backward()
+        optimizer.step()
+    return se3_exp(delta.detach())[None] @ viewmat
+
+
+def _video_writer(path: Path, width: int, height: int, fps: int, crf: int):
+    import imageio_ffmpeg
+
+    writer = imageio_ffmpeg.write_frames(str(path), (width, height), fps=fps, codec="libx264", quality=None,
+                                         macro_block_size=1, output_params=["-crf", str(crf), "-movflags", "+faststart"])
+    writer.send(None)  # start ffmpeg
+    return writer
+
+
+def _heat(error: torch.Tensor) -> torch.Tensor:
+    """|error| (H, W, 1, 0-1) as a black-red-yellow-white map; 0.25 mean abs error is white."""
+    level = (error * 4.0).clamp(0.0, 1.0) * 3.0
+    return torch.cat([level.clamp(0, 1), (level - 1).clamp(0, 1), (level - 2).clamp(0, 1)], dim=-1)
+
+
+def evaluate_views(
+    splat_path: Path,
+    images: list,
+    extrinsics: np.ndarray,
+    intrinsics: np.ndarray,
+    depths: list | None,
+    *,
+    max_side: int,
+    compare_path: Path | None = None,
+    antialiased: bool = False,
+    align_steps: int = 0,
+) -> list[dict]:
+    """Render the splat from each camera (one view at a time) and score it against its photo
+    (image paths, area-resized to the fit size): PSNR, SSIM (11x11 box window) and the median
+    |rendered - LiDAR| depth in metres where both exist. With compare_path, also writes
+    photo | render | error-heat frames, 960 px wide at 2 fps.
+
+    "psnr"/"ssim" are raw: the given camera, no colour fit. "psnr_color" fits a colour transform
+    (fit_affine) to the photo first, with the scene frozen. "psnr_aligned"/"ssim_aligned" also
+    align the camera (_align_pose, align_steps > 0) before that fit; without alignment they equal
+    the colour-only scores. Depth residuals use the given camera."""
+    from gsplat.rendering import rasterization
+    from PIL import Image
+
+    if not torch.cuda.is_available():
+        raise RuntimeError("rendering the splat requires CUDA")
+    device = torch.device("cuda")
+    splat, near, far = _load_splat(splat_path, device, antialiased)
+
+    def ssim(render, target):
+        return round(1.0 - float(_ssim_loss(render.permute(2, 0, 1)[None], target.permute(2, 0, 1)[None])), 4)
+
+    rows, writer = [], None
+    try:
+        for index, source in enumerate(images):
+            with Image.open(source) as opened:
+                image = torch.as_tensor(np.array(opened.convert("RGB")), device=device)
+            height, width, scale = _fit_size(image.shape[0], image.shape[1], max_side)
+            target = F.interpolate(image.permute(2, 0, 1)[None].float() / 255.0, size=(height, width),
+                                   mode="area")[0].permute(1, 2, 0)
+            viewmats, Ks = _camera_matrices(extrinsics[index:index + 1], intrinsics[index:index + 1], scale, device)
+            with torch.no_grad():
+                render, alpha, _ = rasterization(**splat, viewmats=viewmats, Ks=Ks, width=width, height=height,
+                                                 packed=True, near_plane=near, far_plane=far, render_mode="RGB+ED")
+            rendered = render[0, ..., :3].clamp(0.0, 1.0)
+            colored = apply_affine(rendered, fit_affine(rendered, target)).clamp(0.0, 1.0)
+            row = {"psnr": _psnr(rendered, target), "ssim": ssim(rendered, target), "psnr_color": _psnr(colored, target),
+                   "psnr_aligned": None, "ssim_aligned": None, "depth_residual_m": None}
+            if align_steps > 0:
+                aligned_view = _align_pose(splat, viewmats, Ks, target, near, far, align_steps)
+                with torch.no_grad():
+                    aligned, _, _ = rasterization(**splat, viewmats=aligned_view, Ks=Ks, width=width, height=height,
+                                                  packed=True, near_plane=near, far_plane=far)
+                aligned = aligned[0].clamp(0.0, 1.0)
+                colored = apply_affine(aligned, fit_affine(aligned, target)).clamp(0.0, 1.0)
+            row["psnr_aligned"], row["ssim_aligned"] = _psnr(colored, target), ssim(colored, target)
+            lidar = depths[index] if depths is not None else None
+            if lidar is not None:
+                lidar = F.interpolate(torch.as_tensor(lidar, dtype=torch.float32, device=device)[None, None],
+                                      size=(height, width), mode="nearest")[0, 0]
+                usable = (lidar > 0) & (alpha[0, ..., 0] > 0.5)
+                if usable.any():
+                    row["depth_residual_m"] = round(float((render[0, ..., 3][usable] - lidar[usable]).abs().median()), 4)
+            rows.append(row)
+            if compare_path is not None:
+                panel = torch.cat([target, rendered, _heat((rendered - target).abs().mean(dim=-1, keepdim=True))], dim=1)
+                out_width = 960
+                out_height = max(2, round(panel.shape[0] * out_width / panel.shape[1] / 2) * 2)
+                panel = F.interpolate(panel.permute(2, 0, 1)[None], size=(out_height, out_width),
+                                      mode="area")[0].permute(1, 2, 0)
+                writer = writer or _video_writer(compare_path, out_width, out_height, fps=2, crf=20)
+                writer.send((panel * 255.0).round().to(torch.uint8).cpu().numpy().tobytes())
+    finally:
+        if writer is not None:
+            writer.close()
+    return rows
+
+
+def render_video(splat_path: Path, destination: Path, viewmats: np.ndarray, intrinsic, width: int, height: int,
+                 fps: int = 30, antialiased: bool = False, min_coverage: float = 0.0, near_m: float = 0.0) -> dict:
+    """Render the splat along OpenCV world-to-camera matrices (N, 4, 4) with one 3x3 K into an mp4.
+    A frame is left out when under `min_coverage` of it is opaque (mostly unfitted space) or over a
+    fifth of it is nearer than `near_m` (the camera is in or against a surface). Returns the counts."""
+    from gsplat.rendering import rasterization
+
+    if not torch.cuda.is_available():
+        raise RuntimeError("rendering the splat requires CUDA")
+    device = torch.device("cuda")
+    splat, near, far = _load_splat(splat_path, device, antialiased)
+    Ks = torch.as_tensor(intrinsic, dtype=torch.float32, device=device)[None]
+    writer = _video_writer(destination, width, height, fps=fps, crf=18)
+    counts = {"frames": 0, "skipped_empty": 0, "skipped_inside": 0}
+    try:
+        for viewmat in viewmats:
+            with torch.no_grad():
+                render, alpha, _ = rasterization(**splat, viewmats=torch.as_tensor(viewmat, dtype=torch.float32, device=device)[None],
+                                                 Ks=Ks, width=width, height=height, packed=True, near_plane=near,
+                                                 far_plane=far, render_mode="RGB+ED")
+            opaque = alpha[0, ..., 0] > 0.5
+            if float(alpha.mean()) < min_coverage:
+                counts["skipped_empty"] += 1
+                continue
+            if float((opaque & (render[0, ..., 3] < near_m)).float().mean()) > 0.2:
+                counts["skipped_inside"] += 1
+                continue
+            writer.send((render[0, ..., :3].clamp(0.0, 1.0) * 255.0).round().to(torch.uint8).cpu().numpy().tobytes())
+            counts["frames"] += 1
+    finally:
+        writer.close()
+    if not counts["frames"]:
+        raise RuntimeError(f"every fly-through frame was empty or inside a surface: {counts}")
+    return counts

@@ -95,13 +95,14 @@ On WSL2 / Docker Desktop, raise the VM memory in `%UserProfile%\.wslconfig` (def
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `AUGUR_API_KEY` | empty (no auth) | Optional bearer token for every endpoint except `/health` and the dashboard page `/`. Empty: every endpoint is open and the server prints a warning at start; keep the port bound to 127.0.0.1. Never passed to workers. |
+| `AUGUR_API_KEY` | empty (no auth) | Optional bearer token for every endpoint except `/health`, the dashboard page `/` and its code under `/static/`. Empty: every endpoint is open and the server prints a warning at start; keep the port bound to 127.0.0.1. Never passed to workers. |
 | `AUGUR_HOST`, `AUGUR_PORT` | `127.0.0.1`, `8787` | Bind address. |
 | `LOCAL_STORAGE_ROOT` | `~/xl-local-storage` | Storage root. The bucket is the subfolder `local/`, so `gs://local/<name>` is `$LOCAL_STORAGE_ROOT/local/<name>`. |
 | `AUGUR_MAX_BODY_BYTES` | `268435456` (256 MB) | Request body cap. Base64 adds about 33% to file sizes. |
 | `AUGUR_MAX_CAPTURE_BYTES` | `68719476736` (64 GiB) | Cap on a capture zip upload, and separately on what it unpacks to. |
 | `AUGUR_MAX_CAPTURE_ENTRIES` | `200000` | Cap on files in a capture zip (a run has one depth PNG per two camera frames). |
 | `AUGUR_FFMPEG`, `AUGUR_FFPROBE` | `ffmpeg`, `ffprobe` on PATH | Used for capture summaries and frame sampling (the Docker image has them). |
+| `AUGUR_IMPORT_WORKERS` | `1` | Capture imports (`POST /captures/<id>/jobs/spatial`) that run at once, on the CPU beside the GPU job. Each 4K decode is memory heavy. |
 | `AUGUR_CANCEL_GRACE` | `60` | Seconds a worker that polls its cancel marker gets before the server kills it. |
 | `AUGUR_PYTHON_<KIND>` | the server's Python | Interpreter (venv) for that kind. |
 | `AUGUR_PYTHONPATH_<KIND>` | empty | Extra import paths, placed after `local/`. |
@@ -118,9 +119,42 @@ On WSL2 / Docker Desktop, raise the VM memory in `%UserProfile%\.wslconfig` (def
   `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` (panorama),
   `DIFFSYNTH_DOWNLOAD_SOURCE=huggingface` (framecrafter), `ATTN_BACKEND=xformers` (object).
 
+## Dashboard
+
+Open `http://127.0.0.1:8787/` in a browser. The tab and the open job live in the URL hash (`#tab=objects`,
+`#tab=jobs&job=<id>`), and the tabs take arrow keys.
+
+- **Worlds**: Captures (see below) and the spatial, cinematic and worldgen jobs, with **View in 3D**
+  and **Play cinematic**.
+- **Objects**: make a model from a text prompt or one reference image at preview, high or ultra
+  quality (`POST /jobs/object`), and browse the object jobs.
+- **Panoramas**: render a 360° image from a prompt; **Make 3D world** turns a finished one into a
+  worldgen job.
+- **Jobs**: every job, the raw New job form, and job detail (artifacts, worker log, View in 3D).
+
+**View in 3D** opens a full-window viewer (Esc closes it). It downloads the file with the API key,
+then draws it in the browser:
+
+- **Splat**: `scene-splat.ply` (else `scene.splat`, or a worldgen `worlds/<id>-world.ply`) with
+  `@mkkellogg/gaussian-splats-3d`, starting at the job's `viewer_camera` (worldgen: its manifest's
+  `start`), the way `spatial/frontend` does.
+- **Points** (`scene.ply`), **GLB** (`scene.glb`) and **Cinematic** (`cinematic.mp4`) are one click
+  away; use them if a splat fails to load.
+- **Objects**: the delivered `.glb` with three.js under neutral studio lighting (RoomEnvironment).
+  Textures are WebP (`EXT_texture_webp`), which the browser decodes. No Draco, meshopt or KTX2
+  decoders are bundled, because the object worker doesn't produce them.
+
+Closing the viewer or switching views frees its WebGL context, workers and blob URLs at once. The
+same GPU runs the jobs.
+
+The libraries are vendored under `static/vendor/` (versions, sources and hashes are in its
+README), so the dashboard works offline. Only the Geist fonts come from Google Fonts, with a system
+font fallback. `GET /static/<path>` serves `.js` and `.wasm` files from `local/static/` and nothing
+else. It needs no key, like `/`, because module imports can't send one.
+
 ## API
 
-When `AUGUR_API_KEY` is set, every endpoint except `/health` and `/` needs
+When `AUGUR_API_KEY` is set, every endpoint except `/health`, `/` and `/static/` needs
 `Authorization: Bearer $AUGUR_API_KEY`; when it is empty, drop the header. All bodies and
 responses are JSON. Errors come back as `{"error": "..."}` with one of these codes:
 
@@ -183,8 +217,9 @@ The response looks like this:
  "artifacts": [{"name": "jobs/<id>/worker.log", "url": "/files/jobs/<id>/worker.log", "bytes": 1234}]}
 ```
 
-- **`state`** is set by the server: `queued`, `running`, `complete`, `error` or `cancelled`.
-  `queue_position` appears only while the job is queued.
+- **`state`** is set by the server: `preparing` (capture jobs only, see Captures), `queued`,
+  `running`, `complete`, `error` or `cancelled`. `queue_position` appears only while the job is queued;
+  while it is preparing, `status` is the server's `{"state": "preparing", "message"}`.
 - **`status`** is the worker's own `status.json`, unchanged:
   - spatial, framecrafter and viewcrafter use `state`/`progress`/`message`;
   - panorama, worldgen and object use `type`/`progress`/`message`.
@@ -242,7 +277,9 @@ wants a bearer token; the dashboard hides its key box when it is false.
 
 ### Captures: iOS capture runs to spatial jobs
 
-The dashboard's **Captures** panel does all of this with a progress bar. By hand:
+The dashboard's **Captures** panel (Worlds tab) does all of this with a progress bar. A capture with
+ARKit poses and LiDAR depth becomes a `"geometry": "lidar"` job (up to 1000 frames, no DA3); see
+[CAPTURE_DEPTH.md](CAPTURE_DEPTH.md). By hand:
 
 ```bash
 # 1. Upload a zipped run folder. The body is the raw zip, streamed to disk (not base64, not JSON).
@@ -250,7 +287,7 @@ curl -s -H "$AUTH" -T 6F1A...zip $AUGUR/captures/6F1A...zip      # 201 {"capture
 # 2. List, or read one.
 curl -s -H "$AUTH" $AUGUR/captures
 curl -s -H "$AUTH" $AUGUR/captures/$CAPTURE
-# 3. Sample photos (and poses) from it and queue an ordinary spatial job.
+# 3. Make a spatial job from it: 202 at once, then the server samples photos (and poses) and queues it.
 curl -s -H "$AUTH" -d '{"frames": 24}' $AUGUR/captures/$CAPTURE/jobs/spatial
 ```
 
@@ -269,8 +306,19 @@ curl -s -H "$AUTH" -d '{"frames": 24}' $AUGUR/captures/$CAPTURE/jobs/spatial
   `has_mesh`, `has_audio`, `problems` (plain-English findings), and `jobs` made from it.
 - **`POST /captures/<id>/jobs/spatial`.** Body, all optional: `frames` (3-100, default 24),
   `use_poses` (default true), plus any spatial request field (`max_points`, ...). Needs
-  `ffmpeg` (503 without it). The response is the job (`job_id`, `status_url`) plus `frames`
-  (segment, index, frame id, timestamp, sharpness of each photo), `poses` and `poses_note`.
+  `ffmpeg`. The response is `202 {"job_id", "kind", "status_url", "capture_id", "state": "preparing"}`,
+  sent before any frame is decoded (an unknown capture is still a 404).
+  - **Preparing.** The import (minutes of ffmpeg decoding for a long 4K HEVC run) runs on its own
+    CPU thread pool, `AUGUR_IMPORT_WORKERS` (default 1) imports at a time, so it overlaps whatever
+    job is on the GPU; the GPU runner takes the next queued job as soon as one finishes. Meanwhile
+    the job reads as `preparing`, with a message (waiting for a free import slot, or importing).
+    capture_import reports no finer progress. When the import ends, the job joins the GPU queue.
+    If it fails, the job ends in `error` and its `status` keeps the import's `message` and HTTP
+    `code` (400 bad options, 409 too few usable frames, 503 no `ffmpeg`, ...). Cancelling a
+    preparing job ends it at once; an import already running finishes in the background and is
+    thrown away. The import's report (`frames`: segment, index, frame id, timestamp, sharpness of
+    each photo; `poses`, `poses_note`, `geometry`, `vetting`) is `capture_report` in the job's
+    `request.json`.
   - **Which frames.** With poses: farthest-point sampling over camera position plus view
     direction (1 m per unit of direction), among frames whose tracking was `normal`. Without:
     even spacing in time. Each pick then competes with the frames 2 and 4 either side of it,
@@ -411,7 +459,7 @@ non-stdlib packages.
 
 - **One GPU per server.** One job runs at a time. For more GPUs, start one server per GPU with
   its own `CUDA_VISIBLE_DEVICES` and `AUGUR_PORT`.
-- **Jobs live in memory.** A restart forgets queued and running jobs, and stopping the server
+- **Jobs live in memory.** A restart forgets preparing, queued and running jobs, and stopping the server
   kills its running worker.
 - **Files are never deleted.** Everything stays under `$LOCAL_STORAGE_ROOT/local/` and is still
   served by `/files/`. The cloud's one-time object delivery cleanup is not replicated, so prune

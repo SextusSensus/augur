@@ -3,6 +3,7 @@
 import gc
 import json
 import os
+import shutil
 if os.environ.get("LOCAL_STORAGE_ROOT"):
     import localgcs as storage  # local GPU box: same Blob API over a directory
 else:
@@ -130,12 +131,10 @@ def load_components(texts):
             MODEL_ROOT, subfolder="text_encoder", torch_dtype=torch.bfloat16,
             low_cpu_mem_usage=True, device_map={"": "cpu"}
         )
-        # Qwen's SigLIP visual tower includes a MultiheadAttention output
-        # projection that receives BF16 activations. Quanto's generic recursive
-        # conversion turns that projection into raw Char weights and PyTorch does
-        # not insert a dequantization kernel for this path. Keep the relatively
-        # small vision tower in BF16 and quantize the language/conditioning stack.
-        quantize(text_encoder, weights=qint8, exclude="vision_model.*")
+        # Keep the small vision tower (transformers names it model.visual.*) in
+        # BF16 so any image-conditioned use of this encoder runs it unquantized;
+        # prompt encoding here is text-only and never calls it.
+        quantize(text_encoder, weights=qint8, exclude="model.visual*")
         freeze(text_encoder)
         return text_encoder
 
@@ -267,6 +266,11 @@ def main():
             final_name = f"{JOB_ID}-panorama-8k.png"
             final_url = upload(refined, final_name)
             final_width, final_height = refined.size
+        except InterruptedError:
+            # upscale.py raises this when the cancel marker appears; it is an
+            # OSError, so it must be caught before the generic fallback below.
+            emit("cancelled", 100, "Generation cancelled during 8K enhancement")
+            return
         except Exception as enhancement_error:
             # A network failure fetching the optional restoration model must
             # never discard an already approved native panorama.
@@ -293,3 +297,6 @@ if __name__ == "__main__":
     except Exception as exc:
         emit("error", 100, f"{type(exc).__name__}: {exc}", trace=traceback.format_exc()[-8000:])
         raise
+    finally:
+        # Every PNG here is already copied to storage; /mnt/work is a persistent volume locally.
+        shutil.rmtree(WORK_ROOT, ignore_errors=True)

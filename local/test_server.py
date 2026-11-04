@@ -15,10 +15,11 @@ import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
 
 TMP = Path(tempfile.mkdtemp(prefix="xl-local-test-"))
-os.environ.update(LOCAL_STORAGE_ROOT=str(TMP / "storage"), AUGUR_API_KEY="test-key", AUGUR_CANCEL_GRACE="1")
+os.environ.update(LOCAL_STORAGE_ROOT=str(TMP / "storage"), AUGUR_API_KEY="test-key", AUGUR_CANCEL_GRACE="1",
+                  AUGUR_IMPORT_WORKERS="1")  # the capture-import ordering checks below rely on one import thread
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import capture_import  # noqa: E402
 import localgcs  # noqa: E402
@@ -95,13 +96,58 @@ try:
 finally:
     server.API_KEY = saved_key
 
+# The dashboard page and its static files are open without the key; /static serves only .js/.wasm under local/static.
+with urllib.request.urlopen(BASE + "/", timeout=30) as response:
+    page, csp = response.read(), response.headers["Content-Security-Policy"]
+assert b'role="tablist"' in page and b'type="importmap"' in page, page[:200]
+assert "'wasm-unsafe-eval'" in csp and "worker-src blob:" in csp and "connect-src 'self' blob:" in csp, csp
+three = "vendor/three/build/three.module.min.js"
+assert call("GET", "/static/" + three, key=None) == (200, (server.STATIC / three).read_bytes(), "application/javascript")
+assert call("GET", "/static/viewer.js", key=None)[2] == "application/javascript"
+server.STATIC, saved_static = TMP / "static", server.STATIC
+(TMP / "static").mkdir()
+(TMP / "static" / "sorter.wasm").write_bytes(b"\0asm")
+(TMP / "static" / "notes.txt").write_text("not served")
+(TMP / "secret.js").write_text("secret")
+assert call("GET", "/static/sorter.wasm", key=None) == (200, b"\0asm", "application/wasm")
+for bad in ("../secret.js", "..%2Fsecret.js", "%2E%2E/secret.js", "..%5Csecret.js", "./../secret.js",
+            quote((TMP / "secret.js").as_posix()), "notes.txt", "missing.js", "", "%00.js"):
+    code, data, _ = call("GET", "/static/" + bad, key=None)
+    assert code in (400, 404) and b"secret" not in data and b"not served" not in data, (bad, code, data)
+server.STATIC = saved_static
+
 # Boundary validation.
 assert call("POST", "/jobs/nope", {})[0] == 404
 assert call("POST", "/jobs/object", {"request": {"mode": "image"}, "files": {"../x.png": "AAAA"}})[0] == 400
 assert call("POST", "/jobs/spatial", {"request": {"image_urls": ["file:///etc/passwd"]}})[0] == 400
+# Image caps: 100 for DA3 geometry, 1000 for LiDAR (it skips DA3). 150 is between them.
+many = {"image_urls": [f"gs://local/x/{i}.jpg" for i in range(150)],
+        "extrinsics": [[[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]] * 150,
+        "intrinsics": [[[500, 0, 320], [0, 500, 240], [0, 0, 1]]] * 150}
+assert call("POST", "/jobs/spatial", {"request": many})[0] == 400
+assert call("POST", "/jobs/spatial", {"request": {**many, "geometry": "lidar",
+                                                      "image_urls": [f"gs://local/x/{i}.jpg" for i in range(1001)]}})[0] == 400
+code, lidar = json_call("POST", "/jobs/spatial", {"request": {**many, "geometry": "lidar"}})
+assert code == 202, lidar
+wait_for(lidar["job_id"], FINISHED)  # the stub spatial worker exits at once; keep the queue clear for the tests below
 server.MAX_BODY, saved_limit = 64, server.MAX_BODY
 assert call("POST", "/jobs/panorama", {"request": {"prompt": "y" * 200}})[0] == 413
 server.MAX_BODY = saved_limit
+
+# Streamed photo uploads: one file per PUT, referenced by gs:// URL, so big photo sets skip the JSON body cap.
+batch = "ab" * 16
+code, up = json_call("PUT", f"/uploads/{batch}/0000-a.jpg", b"\xff\xd8jpeg-bytes")
+assert code == 201 and up == {"url": f"gs://local/uploads/{batch}/0000-a.jpg", "bytes": 12}, up
+assert localgcs.Client().bucket("local").blob(f"uploads/{batch}/0000-a.jpg").download_as_bytes() == b"\xff\xd8jpeg-bytes"
+assert call("PUT", f"/uploads/{batch}/..%2Fx.jpg", b"x")[0] == 400
+assert call("PUT", "/uploads/not-a-batch/a.jpg", b"x")[0] == 404
+assert call("PUT", f"/uploads/{batch}/a.jpg", b"x", key="wrong")[0] == 401
+server.MAX_UPLOAD, saved_upload = 4, server.MAX_UPLOAD
+assert call("PUT", f"/uploads/{batch}/big.jpg", b"x" * 10)[0] == 413
+server.MAX_UPLOAD = saved_upload
+code, photos = json_call("POST", "/jobs/spatial", {"request": {"image_urls": [up["url"]]}})
+assert code == 202, photos
+wait_for(photos["job_id"], FINISHED)
 
 # Submit -> poll -> complete -> artifact download, with a second job cancelled while queued.
 code, a = json_call("POST", "/jobs/panorama", {"request": {"prompt": "a quiet library", "sleep": 1.5}})
@@ -242,28 +288,121 @@ if has_ffmpeg:
     assert summary["video"] == {"segments": 1, "frames": FRAMES, "width": 640, "height": 480, "rotation": 0}, summary
     assert summary["posed_frames"] == FRAMES and not summary["problems"], summary
     code, job = json_call("POST", f"/captures/{cid}/jobs/spatial", {"frames": 6, "max_points": 20000})
-    assert code == 202 and job["kind"] == "spatial" and job["poses"] is True, job
+    assert code == 202 and job["kind"] == "spatial" and job["state"] == "preparing", job
+    assert json_call("GET", f"/captures/{cid}")[1]["jobs"] == [job["job_id"]]
+    view = wait_for(job["job_id"], FINISHED, seconds=120)  # imported, queued, then the stub worker writes no status
+    assert "without a final status" in view["status"]["message"], view
     stored = json.loads(localgcs.Client().bucket("local").blob(f"spatial-jobs/{job['job_id']}/request.json").download_as_text())
+    report = stored["capture_report"]  # the import's report is in request.json now that the POST returns at once
+    assert report["poses"] is True, report
     assert len(stored["image_urls"]) == 6 and stored["max_points"] == 20000 and stored["optimize_gaussians"], stored
     for url in stored["image_urls"]:
         source = urlparse(url)
         assert localgcs.Client().bucket(source.netloc).blob(source.path.lstrip("/")).download_as_bytes()[:2] == b"\xff\xd8"
-    ids = [frame["frame_id"] for frame in job["frames"]]
+    ids = [frame["frame_id"] for frame in report["frames"]]
     assert ids == sorted(set(ids)) and ids[0] <= 8 and ids[-1] >= 2 * (FRAMES - 5), ids  # spread end to end
     for frame_id, w2c, k in zip(ids, stored["extrinsics"], stored["intrinsics"]):
         # Identity ARKit rotation -> OpenCV w2c rotation diag(1,-1,-1), translation -R^T t = (-tx, 0, 0).
         assert close(w2c, [[1, 0, 0, -0.1 * frame_id / 2], [0, -1, 0, 0], [0, 0, -1, 0], [0, 0, 0, 1]]), (frame_id, w2c)
         assert k == [[500, 0, 320], [0, 500, 240], [0, 0, 1]], k
-    assert json_call("GET", f"/captures/{cid}")[1]["jobs"] == [job["job_id"]]
     plain = json_call("POST", f"/captures/{cid}/jobs/spatial", {"frames": 6, "use_poses": False})[1]
-    assert plain["poses"] is False and "extrinsics" not in json.loads(localgcs.Client().bucket("local").blob(
-        f"spatial-jobs/{plain['job_id']}/request.json").download_as_text())
-    assert call("POST", f"/captures/{cid}/jobs/spatial", {"frames": 1})[0] == 400
-else:
+    wait_for(plain["job_id"], FINISHED, seconds=120)
+    stored = json.loads(localgcs.Client().bucket("local").blob(f"spatial-jobs/{plain['job_id']}/request.json").download_as_text())
+    assert stored["capture_report"]["poses"] is False and "extrinsics" not in stored, stored
+else:  # the real import fails on the import thread; the job keeps its code and message
     code, body = json_call("POST", f"/captures/{cid}/jobs/spatial", {})
-    assert code == 503 and "ffmpeg" in body["error"], body
+    view = wait_for(body["job_id"], FINISHED)
+    assert code == 202 and view["state"] == "error" and view["status"]["code"] == 503, view
+    assert "ffmpeg" in view["status"]["message"], view
+code, body = json_call("POST", f"/captures/{cid}/jobs/spatial", {"frames": 1})
+view = wait_for(body["job_id"], FINISHED)
+assert code == 202 and view["state"] == "error" and view["status"]["code"] == 400 and "frames" in view["status"]["message"], view
 assert call("POST", "/captures/" + "0" * 32 + "/jobs/spatial", {})[0] == 404
 assert call("GET", "/captures/" + "0" * 32)[0] == 404
+
+# Capture jobs answer 202 "preparing" at once. Imports run on their own thread, one at a time here,
+# and overlap the GPU job. The fake import blocks until the test releases it; the fake spatial
+# worker stays "on the GPU" until GPU_GATE exists.
+started, release = {}, {}
+
+
+def fake_inputs(bucket_name, capture_id, options):
+    tag = options["tag"]
+    started[tag].set()
+    if not release[tag].wait(30):
+        raise AssertionError(f"import {tag} was never released")
+    if options.get("fail") == "api":
+        raise capture_import.ApiError(409, "the capture has fewer than 3 video frames")
+    if options.get("fail") == "bug":
+        raise KeyError("frameID")
+    return {"max_points": 20000}, {f"capture-{tag}.jpg": b"JPEG"}, {"frames": []}
+
+
+def capture_job(tag, **options):
+    started[tag], release[tag] = threading.Event(), threading.Event()
+    code, job = json_call("POST", f"/captures/{cid}/jobs/spatial", {"tag": tag, **options})
+    assert code == 202 and job == {"job_id": job["job_id"], "kind": "spatial", "status_url": f"/jobs/{job['job_id']}",
+                                   "capture_id": cid, "state": "preparing"}, job
+    return job["job_id"]
+
+
+GPU_GATE, FAKE_GPU = TMP / "gpu-gate", TMP / "fake_gpu_worker.py"
+FAKE_GPU.write_text('''
+import json, os, sys, time
+import localgcs
+while not os.path.exists(sys.argv[1]):  # "on the GPU" until the test creates the gate file
+    time.sleep(0.05)
+job = os.environ["JOB_ID"]
+localgcs.Client().bucket(os.environ["GCS_BUCKET"]).blob(f"spatial-jobs/{job}/status.json").upload_from_string(
+    json.dumps({"job_id": job, "state": "complete", "progress": 100, "message": "done"}))
+''')
+real_inputs, capture_import.spatial_inputs = capture_import.spatial_inputs, fake_inputs
+saved_argv = server.KINDS["spatial"]["argv"]
+server.KINDS["spatial"]["argv"] = [str(FAKE_GPU), str(GPU_GATE)]
+try:
+    a = capture_job("a")  # answered while its import is still blocked
+    assert started["a"].wait(10)
+    listed = {job["job_id"]: job for job in json_call("GET", "/jobs")[1]["jobs"]}
+    assert listed[a]["state"] == "preparing" and listed[a]["status"]["message"].startswith("Importing"), listed[a]
+    b = capture_job("b")  # waits: the one import thread is busy with a
+    view = json_call("GET", f"/jobs/{b}")[1]
+    assert view["state"] == "preparing" and view["status"]["message"].startswith("Waiting"), view
+    assert not started["b"].is_set()
+    # a's import ends -> queued -> on the GPU; b's import then runs while a is on the GPU.
+    release["a"].set()
+    wait_for(a, {"running"})
+    assert started["b"].wait(10)
+    assert json_call("GET", f"/jobs/{a}")[1]["state"] == "running" and json_call("GET", f"/jobs/{b}")[1]["state"] == "preparing"
+    release["b"].set()
+    assert wait_for(b, {"queued"})["queue_position"] == 0 and json_call("GET", f"/jobs/{a}")[1]["state"] == "running"
+    GPU_GATE.touch()  # a leaves the GPU and the runner takes b at once
+    assert wait_for(a, FINISHED)["state"] == "complete"
+    view = wait_for(b, FINISHED)
+    assert view["state"] == "complete" and f"spatial-jobs/{b}/inputs/capture-b.jpg" in {i["name"] for i in view["artifacts"]}, view
+    assert {a, b} <= set(json_call("GET", f"/captures/{cid}")[1]["jobs"])
+    # Cancel while importing (c) and while waiting for the import thread (d): neither ever queues.
+    c, d = capture_job("c"), capture_job("d")
+    assert started["c"].wait(10)
+    for job_id in (c, d):
+        assert json_call("POST", f"/jobs/{job_id}/cancel")[1] == {"job_id": job_id, "state": "cancelled"}
+        assert json_call("GET", f"/jobs/{job_id}")[1]["state"] == "cancelled"
+    # A failed import ends its job in error with the import's code and message. e and f run after c
+    # on the same thread, so once they have failed c's import has finished and been dropped.
+    # f's KeyError stands in for a bug: the server prints its traceback, which is expected here.
+    e, f = capture_job("e", fail="api"), capture_job("f", fail="bug")
+    for tag in "cef":
+        release[tag].set()
+    view = wait_for(e, FINISHED)
+    assert view["state"] == "error" and view["status"]["code"] == 409 and "fewer than 3" in view["status"]["message"], view
+    view = wait_for(f, FINISHED)
+    assert view["state"] == "error" and view["status"]["code"] == 500 and "KeyError" in view["status"]["message"], view
+    for job_id in (c, d):
+        view = json_call("GET", f"/jobs/{job_id}")[1]
+        assert view["state"] == "cancelled" and [i["name"] for i in view["artifacts"]] == [f"spatial-jobs/{job_id}/status.json"], view
+    assert not started["d"].is_set()
+finally:
+    capture_import.spatial_inputs = real_inputs
+    server.KINDS["spatial"]["argv"] = saved_argv
 
 # ARKit -> OpenCV with a real rotation: a camera at (1,2,3) turned 90 deg about +y looks down
 # world -x, so the world point 2 m ahead of it must land at OpenCV camera coordinates (0, 0, 2).
