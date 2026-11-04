@@ -9,6 +9,12 @@ services:
       context: ..
       dockerfile: local/Dockerfile
     image: augur-gpu:local
+    # Pass every line of local/.env into the container, so worker knobs (PANO_VRAM_GB,
+    # FRAMECRAFTER_PROFILE, AUGUR_TIMEOUT_<KIND>, ...) reach the server and its workers.
+    # Leave a knob out rather than empty: some workers float() it. Needs Compose 2.24+.
+    env_file:
+      - path: .env
+        required: false
     environment:
       AUGUR_API_KEY: ${AUGUR_API_KEY:-}   # empty = no auth; the port below stays host-only
       AUGUR_MAX_CAPTURE_BYTES: ${AUGUR_MAX_CAPTURE_BYTES:-68719476736}   # capture zip cap (64 GiB)

@@ -1,5 +1,5 @@
 """One-shot isolated Aetheria object worker: concept/image to PBR GLB, or scan to mesh."""
-import gc, json, os, subprocess, traceback
+import gc, json, os, subprocess, sys, time, traceback
 from pathlib import Path
 if os.environ.get("LOCAL_STORAGE_ROOT"):
     import localgcs as storage  # local GPU box: same Blob API over a directory
@@ -12,10 +12,40 @@ BUCKET=storage.Client().bucket(GCS_BUCKET)
 # Cards with less total VRAM than this (GiB) use the low-VRAM profile: 8-16 GB consumer cards.
 # 24 GB+ cards keep today's path. Cards report slightly less than their label, so tune it here.
 LOW_VRAM_GIB=float(os.environ.get("OBJECT_LOW_VRAM_GIB","20"))
+# VRAM (GiB) the low-VRAM FLUX path keeps free for activations, the CUDA context and whatever else
+# shares the card: a Windows desktop holds ~1.5-2.5 GB of an 8 GB laptop GPU. Raise it if the card
+# still fills up; lower it to keep more NF4 blocks resident (faster).
+VRAM_HEADROOM_GIB=float(os.environ.get("OBJECT_VRAM_HEADROOM_GIB","4.5"))
 
 def low_vram():
     import torch
     return torch.cuda.get_device_properties(0).total_memory < LOW_VRAM_GIB*1024**3
+
+def _to_gpu(module,args): module.to("cuda")
+def _to_cpu(module,args,output): module.to("cpu")
+
+def nf4_flux_transformer(repo):
+    """FLUX transformer with NF4 block weights, quantized on the GPU one block at a time.
+    Blocks stay on the GPU until total VRAM minus VRAM_HEADROOM_GIB is allocated; the rest live in
+    system RAM and visit the GPU for their own forward pass. diffusers' bitsandbytes loader would
+    instead quantize the whole 5.8 GiB model onto the GPU at once."""
+    import bitsandbytes as bnb, torch
+    from diffusers import FluxTransformer2DModel
+    model=FluxTransformer2DModel.from_pretrained(repo,subfolder="transformer",torch_dtype=torch.bfloat16)  # memory-mapped bf16
+    for child in model.children():
+        if not isinstance(child,torch.nn.ModuleList): child.to("cuda")  # embedders and output head, ~0.1 GiB
+    budget=torch.cuda.get_device_properties(0).total_memory-VRAM_HEADROOM_GIB*2**30
+    for block in [*model.transformer_blocks,*model.single_transformer_blocks]:
+        for parent in list(block.modules()):
+            for name,linear in list(parent.named_children()):
+                if type(linear) is torch.nn.Linear:
+                    layer=bnb.nn.Linear4bit(linear.in_features,linear.out_features,linear.bias is not None,compute_dtype=torch.bfloat16,quant_type="nf4",device="meta")
+                    layer.weight=bnb.nn.Params4bit(linear.weight.data,requires_grad=False,quant_type="nf4",module=layer)
+                    layer.bias=linear.bias; setattr(parent,name,layer)
+        block.to("cuda")  # Params4bit quantizes (double-quant NF4, block 64) on its way to the GPU
+        if torch.cuda.memory_allocated()>budget:
+            block.to("cpu"); block.register_forward_pre_hook(_to_gpu); block.register_forward_hook(_to_cpu)
+    return model
 
 def release_cuda():
     """Release one pipeline before the next full-quality pipeline is loaded."""
@@ -29,6 +59,10 @@ def release_cuda():
 
 def emit(progress,message,kind="progress",**extra):
     BUCKET.blob(f"model-jobs/{JOB_ID}/status.json").upload_from_string(json.dumps({"type":kind,"progress":progress,"message":message,**extra}),content_type="application/json")
+    # One timeline line per stage in worker.log. The CUDA peak matters on Windows/WSL2 hosts, where
+    # an over-budget allocation silently spills into shared system RAM instead of failing.
+    torch=sys.modules.get("torch"); peak=torch.cuda.max_memory_reserved()/2**30 if torch and torch.cuda.is_initialized() else 0
+    print(f"[object {time.strftime('%H:%M:%S')}] {progress}% {message} (cuda peak {peak:.2f} GiB)",flush=True)
 def cancelled(): return BUCKET.blob(f"model-jobs/{JOB_ID}/cancel").exists()
 def download_inputs(names):
     folder=WORK/"inputs"; folder.mkdir(exist_ok=True)
@@ -46,21 +80,22 @@ def concept_from_text(prompt):
     # offload path; it is explicitly released before TRELLIS is constructed.
     repo="frankjoshua/FLUX.1-schnell"
     model_args={"torch_dtype":torch.bfloat16}
+    low=low_vram()
     if torch.cuda.get_device_properties(0).total_memory >= 32 * 1024**3:
         model_args["device_map"]="cuda"
-    elif low_vram():
-        # ponytail: 4-bit NF4 transformer (~6.1 GB instead of 24 GB) and T5 (~6.2 GB instead of
-        # 9.5 GB; transformers keeps T5's "wo" layers in fp32) under the same model offload:
-        # ~7 GiB VRAM peak at 1024px/4 steps, ~13 GB of weights in system RAM. Fine detail is
-        # slightly softer than bf16. Upgrade: fp8 layerwise casting + group offload on 32 GB+ RAM boxes.
-        from diffusers import BitsAndBytesConfig, FluxTransformer2DModel, PipelineQuantizationConfig
-        nf4={"load_in_4bit":True,"bnb_4bit_quant_type":"nf4","bnb_4bit_use_double_quant":True,"bnb_4bit_compute_dtype":torch.bfloat16}
-        # bitsandbytes quantizes straight onto the GPU, so park the transformer in system RAM
-        # before T5 loads; both on the GPU at once would not fit an 8 GB card.
-        model_args["transformer"]=FluxTransformer2DModel.from_pretrained(repo,subfolder="transformer",quantization_config=BitsAndBytesConfig(**nf4),torch_dtype=torch.bfloat16).to("cpu")
-        model_args["quantization_config"]=PipelineQuantizationConfig(quant_backend="bitsandbytes_4bit",quant_kwargs=nf4,components_to_quantize=["text_encoder_2"])
+    elif low:
+        # ponytail: NF4 transformer blocks (5.8 GiB instead of 24 GB) streamed past a VRAM budget, and
+        # bf16 T5 streamed layer by layer from the memory-mapped checkpoint (one forward pass), so
+        # neither is ever whole on the GPU. Fine detail is slightly softer than bf16, and every job
+        # still reads the 33 GB bf16 checkpoint to quantize it. Upgrade: cache the NF4 state dict
+        # on disk, and pinned prefetch on a side stream instead of synchronous block copies.
+        model_args["transformer"]=nf4_flux_transformer(repo)
     pipe=FluxPipeline.from_pretrained(repo, **model_args)
-    if "device_map" not in model_args:
+    if low:
+        from accelerate import cpu_offload
+        cpu_offload(pipe.text_encoder_2,execution_device="cuda")
+        pipe.text_encoder.to("cuda"); pipe.vae.to("cuda"); pipe.vae.enable_tiling()
+    elif "device_map" not in model_args:
         # One-model-at-a-time CPU offload makes the same unquantized FLUX
         # weights fit a 24 GB L4. This changes placement, not image quality.
         pipe.enable_model_cpu_offload()

@@ -3,7 +3,9 @@ from __future__ import annotations
 import json
 import multiprocessing
 import os
+import signal
 import subprocess
+import sys
 import tempfile
 import urllib.request
 from concurrent.futures import ProcessPoolExecutor
@@ -207,7 +209,16 @@ def main() -> None:
     source_job = request["source_job_id"]
     source_metadata = json.loads(bucket.blob(f"spatial-jobs/{source_job}/reconstruction.json").download_as_text())
     camera = request["camera_path"]
-    urls = request["image_urls"][:9]
+    # The source DA3 job may drop views (capture holdouts, low-VRAM subsampling), so its pose
+    # rows map to image_urls through view_indices. Without that map, only an unchanged view
+    # count proves row i is image_urls[i].
+    views = source_metadata.get("view_indices", range(len(request["image_urls"])))
+    if len(source_metadata["extrinsic"]) != len(views) or len(source_metadata["intrinsic"]) != len(views):
+        raise ValueError(
+            f"source job {source_job} has {len(source_metadata['extrinsic'])} camera poses for {len(views)} views; "
+            "it dropped views without recording view_indices, so poses cannot be paired with images"
+        )
+    urls = [request["image_urls"][i] for i in views][:9]
     if len(urls) < 3:
         raise ValueError("FrameCrafter requires at least three captured views")
     status("running", 5, "downloading multi-reference scene views")
@@ -251,10 +262,10 @@ def main() -> None:
 
         cinematic = root / "cinematic.mp4"
         run([
-            imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-framerate", "1", "-i", str(root / "generated-%03d.png"),
+            imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error", "-framerate", "1", "-i", str(root / "generated-%03d.png"),
             "-vf", "minterpolate=fps=24:mi_mode=mci:mc_mode=aobmc:me_mode=bidir,scale=1512:840:flags=lanczos",
             "-t", str(camera["duration"]), "-c:v", "libx264", "-crf", "17", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(cinematic),
-        ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        ], stdout=subprocess.DEVNULL)  # ffmpeg's error text goes to worker.log via stderr
         # FrameCrafter is excellent for the directed cinematic, but its far
         # novel views can legitimately invent fine architectural detail. Do
         # not average that appearance drift into the explicit 3D asset: fit
@@ -290,7 +301,14 @@ def main() -> None:
         status("running", 62, "reconstructing from pose-exact captured and generated views")
         environment = os.environ.copy()
         environment.update({"PROGRESS_BASE": "60", "PROGRESS_SPAN": "38"})
-        run([DA3_PYTHON, RECONSTRUCTION_WORKER], env=environment)
+        try:
+            run([DA3_PYTHON, RECONSTRUCTION_WORKER], env=environment)
+        except subprocess.CalledProcessError as error:
+            # The nested worker already wrote its own error to status.json; keep that cause
+            # instead of the generic exit status (it is gone if the worker was killed outright).
+            nested = json.loads(bucket.blob(f"{PREFIX}/status.json").download_as_text())
+            cause = nested.get("message") if nested.get("state") == "error" else None
+            raise RuntimeError(f"reconstruction failed: {cause or error}") from None
         metadata = json.loads(bucket.blob(f"{PREFIX}/reconstruction.json").download_as_text())
         metadata.update({
             "schema": "spatial-atlas.multi-reference-world.v1",
@@ -322,6 +340,10 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    # The server SIGTERMs this process group on cancel/timeout. Exit through SystemExit so the
+    # temporary directory is removed; it bypasses `except Exception`, so the server's
+    # "cancelled" state is not overwritten.
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     try:
         main()
     except Exception as error:

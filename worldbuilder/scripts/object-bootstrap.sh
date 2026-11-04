@@ -18,8 +18,13 @@ python3 -m venv "$VENV"
 # cu128 is the first PyTorch CUDA build that runs on Blackwell (sm_120); it still covers sm_80-sm_90.
 "$VENV/bin/pip" install -q torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cu128
 cd "$ROOT"
-if ! "$VENV/bin/pip" show cumesh o-voxel flex-gemm nvdiffrast nvdiffrec-render >/dev/null 2>&1; then
+# Import check, not `pip show a b ...`: pip show succeeds when any one of several packages exists.
+EXTS='import cumesh, flex_gemm, o_voxel, nvdiffrast.torch, nvdiffrec_render, utils3d'
+if ! "$VENV/bin/python" -c "$EXTS" >/dev/null 2>&1; then
+  # setup.sh clones into /tmp/extensions and skips (or nests) existing copies; start clean on a re-run.
+  rm -rf /tmp/extensions
   PATH="$VENV/bin:$PATH" bash -lc '. ./setup.sh --basic --nvdiffrast --nvdiffrec --cumesh --o-voxel --flexgemm'
+  "$VENV/bin/python" -c "$EXTS"  # setup.sh ignores its own failures; stop here if an extension did not build
 fi
 # xformers 0.0.32.post2 is the release built for torch 2.8.0. bitsandbytes 0.48.2 ships
 # sm_86/sm_120 kernels for cu128 and backs the low-VRAM FLUX path; diffusers/accelerate are
@@ -36,7 +41,8 @@ fi
 PYTHONPATH="$ROOT" HF_HOME="$HF_HOME" "$VENV/bin/python" - <<'PY'
 from huggingface_hub import snapshot_download
 snapshot_download('microsoft/TRELLIS.2-4B')
-snapshot_download('frankjoshua/FLUX.1-schnell')
+# FluxPipeline reads only the diffusers subfolders; skip the 24 GB single-file checkpoint and ae.
+snapshot_download('frankjoshua/FLUX.1-schnell', ignore_patterns=['flux1-schnell.safetensors','ae.safetensors','*.jpeg'])
 snapshot_download('camenduru/dinov3-vitl16-pretrain-lvd1689m')
 snapshot_download('camenduru/RMBG-2.0')
 print('AETHERIA-OBJECT-MODELS-READY')
