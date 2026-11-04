@@ -11,7 +11,9 @@ python3 -m venv /mnt/models/venv
 /mnt/models/venv/bin/pip install \
   google-cloud-storage==3.3.0 pillow==11.3.0 numpy==2.2.6 \
   huggingface-hub==0.34.4 safetensors==0.6.2 einops==0.8.1 \
-  "imageio[ffmpeg]" plyfile gsplat==1.5.3 ninja
+  "imageio[ffmpeg]" plyfile gsplat==1.5.3 ninja \
+  addict==2.4.0 scikit-learn==1.7.2
+# addict and scikit-learn: DA3 imports both but does not declare them (older open3d pulled them in).
 
 if [[ ! -d /mnt/models/depth-anything-3/.git ]]; then
   git clone --depth 1 https://github.com/ByteDance-Seed/Depth-Anything-3.git /mnt/models/depth-anything-3

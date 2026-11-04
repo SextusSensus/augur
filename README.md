@@ -20,6 +20,10 @@ docker compose -f local/docker-compose.yml exec -e HF_HOME=/mnt/models/huggingfa
   bash spatial/scripts/worker-bootstrap.sh
 ```
 
+In Git Bash on Windows, prefix that command with `MSYS_NO_PATHCONV=1`. Without it, Git Bash rewrites `/mnt/...` into a Windows path, and the weights land outside the volume.
+
+Verified on an RTX 5060 Laptop (8 GB): a 2-view spatial job peaks at 6.8 GiB of GPU memory, including the Windows desktop's share, and produces the PLY, splat, GLB and cinematic.
+
 `local/README.md` covers:
 - the hardware table (VRAM and RAM per job kind);
 - every engine's bootstrap;
