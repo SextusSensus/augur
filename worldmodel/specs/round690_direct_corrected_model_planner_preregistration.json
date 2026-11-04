@@ -1,0 +1,34 @@
+{
+  "schema": "worldmodel.round690.direct-corrected-model-planner-preregistration.v1",
+  "round": 690,
+  "status": "frozen_before_new_development_seed_access",
+  "hypothesis": "the verified residual physical model contains useful causal ranking information that is degraded by a separately learned value ranker",
+  "planner": {
+    "shared_physical_model": "three-member Round 688 residual successor ensemble",
+    "candidate_count": 8,
+    "horizon_control_ticks": 8,
+    "candidate_score": "ensemble mean of prospective mathematical goal utility on corrected successor states",
+    "selected_action": "unique maximum candidate score",
+    "uncertainty_output": "ensemble standard deviation of prospective utility",
+    "learned_policy_or_value_head": false,
+    "task_specific_policy_parameters": false,
+    "visual_input": false
+  },
+  "development": {
+    "seed_base": 690000,
+    "episodes_per_task": 12,
+    "tasks": ["PickCube-v1", "PushCube-v1", "PegInsertionSide-v1"],
+    "epsilon_optimal_rate_minimum": 0.95,
+    "each_task_mean_regret_maximum": 0.005,
+    "pooled_advantage_positive": true,
+    "each_task_advantage_nonnegative": true,
+    "all_episodes_nonconstant": true,
+    "finite_preoutcome_permutation_consistent_causal_replay_required": true
+  },
+  "comparison_boundary": "this ablation changes only the decision rule; corrected dynamics, candidate generator, simulator horizon, goals, and acceptance gates remain fixed",
+  "firewall": {
+    "all_prior_rejected_development_states_forbidden_from_acceptance": true,
+    "round684_acceptance_seeds_unopened": true,
+    "hardware_dispatch_count": 0
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "schema_version": "worldmodel-round147/1.0",
+  "round146_checkpoint": "../checkpoints/round-146-regime-aware-equivariant-transition-v0_1.json",
+  "round146_evidence": "../data/round-146-regime-aware-equivariant-transition.json",
+  "expected_round146_checkpoint_sha256": "7e1224df0b5a96a6c0410c11a79afe50c7397d805b6c39f150da1d069d1c753f",
+  "expected_round146_evidence_sha256": "21c9e835337ccd0f6e95fe05ee82a4121b10a508cf439950704ea18127e68a64",
+  "transition_model_source": "../src/regime_aware_equivariant_transition.py",
+  "expected_transition_model_source_sha256": "647aedad10092e421eeb830bb11ef94ee40cba573b2d0e0c80b28aa54e84e52e",
+  "round135_config": "round135_solver_robust_uncertainty.json",
+  "round130_checkpoint": "../checkpoints/round-130-reflection-closed-programs-v0_1.json",
+  "expected_round135_config_sha256": "c5148e8643a09462de1babc2d348624b7fc8db0ee644b5010c6f33618723197a",
+  "expected_round130_checkpoint_sha256": "aabd482889088f299260198bda7fe957dcac42f5959f0014608a2b66bd443915",
+  "expected_generator_sha256": "fb902e9d690589418ea613afe65a5063edfa0bd7f37c0e63b6bd1f58fb1916a1",
+  "reserved_frictions": [0.1775, 0.2075, 0.2275],
+  "solver_iterations": [50, 150, 300],
+  "cone_friction": [0, 1],
+  "lateral_velocities_m_s": [[0.0, 0.06], [0.0, -0.06]],
+  "fit_contact_prevalence": 0.24601851851851853,
+  "target_coverage": 0.90,
+  "minimum_group_coverage": 0.85,
+  "expected_programs": 6480,
+  "expected_transitions": 64800,
+  "outputs": {
+    "population": "../data/round-147-reserved-off-grid-population-v0_1.json",
+    "reproduction": "../data/round-147-reserved-off-grid-reproduction.json",
+    "evidence": "../data/round-147-reserved-off-grid-transition-validation.json"
+  }
+}

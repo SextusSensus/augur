@@ -1,0 +1,13 @@
+{
+  "schema_version": "worldmodel-streaming-coverage-project/1.0",
+  "round144_population": {"path": "../data/round-144-probe-space-anchor-source-population-v0_1.json", "sha256": "39d54f9190c06cefa5ad2b22dcdd53b47c4d1d83f143603a7116e710ed611ce7"},
+  "round145_manifest": {"path": "../data/round-145-anchor-role-manifest-v0_1.json", "sha256": "cdb14ab9865ce9aa879c59b1e83a40348045179b2b76f719f94b24ec1e450dd7"},
+  "round149_population": {"path": "../data/round-149-source-on-policy-interventions-v0_1.json", "sha256": "3da7b6400e2e34fd27337cc6b80e0abad1ca15c618966b3df11ab744d593b2f6"},
+  "dataset_identity": {"id": "round152-record-derived-structured-physical", "version": "1.0.0", "producer": "worldmodel research project", "license": "research-fixture", "source_kind": "simulator"},
+  "maximum_parser_buffer_bytes": 1048576,
+  "action": "derive-only",
+  "outputs": {
+    "manifest": "../data/round-152-record-derived-dataset-manifest.json",
+    "evidence": "../data/round-152-streaming-coverage-manifest.json"
+  }
+}

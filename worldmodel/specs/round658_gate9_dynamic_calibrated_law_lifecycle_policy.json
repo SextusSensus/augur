@@ -1,0 +1,12 @@
+{
+  "schema":"worldmodel.round658.dynamic-calibrated-law-lifecycle-policy.v1",
+  "status":"frozen-before-execution",
+  "round":658,
+  "gate":9,
+  "round_658_gate8_evidence_identity":"76366b031dbf5e7e41f9a69beee0806f6b6c07736ce01aaae70873820860a0fe",
+  "round_658_gate8_receipt_id":"3935e4d89ef59bf0243c5a99c5ab778d7c86e2a3866466b2569bfbe35a85f78f",
+  "resource_bounds":{"maximum_events":8,"maximum_active_revisions":4,"maximum_revision":1000,"maximum_request_bytes":65536},
+  "lifecycle_semantics":{"operations":["upsert","delete"],"strictly_consecutive_sequence":true,"strictly_increasing_per_key_revision":true,"fresh_recompile_on_every_upsert":true,"delete_removes_active_revision":true,"deleted_revision_cannot_be_reused":true},
+  "freshness_semantics":{"content_hash_required":true,"path_confined_to_sequence_directory":true,"stale_sequence_refused":true,"stale_revision_refused":true,"predecessor_evidence_self_verified":true},
+  "claim_policy":{"proposal_only":true,"external_calibration_claimed":false,"training_executed":false,"hardware_dispatch_performed":false,"physical_execution_authorized":false}
+}

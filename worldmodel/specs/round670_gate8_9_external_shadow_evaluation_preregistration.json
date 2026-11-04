@@ -1,0 +1,53 @@
+{
+  "schema": "worldmodel.round670.external-shadow-evaluation-preregistration.v1",
+  "round": 670,
+  "gates": [8, 9],
+  "auditor_role_readiness_evidence_identity": "37a63155f659684514d19569b966638fa9bc9c580dc887fb2d9b67b866929b97",
+  "required_role_counts": {"calibration": 64, "nominal_protected": 96, "shift_protected": 64, "stress_protected": 32},
+  "execution_order": [
+    "externally qualify source and commit input-only roles",
+    "run calibration inputs through the frozen telemetry-model-supervisor chain without changing weights",
+    "freeze operational thresholds and all protected shadow proposals",
+    "run nominal, shift, and stress inputs exactly once",
+    "independently replay mappings, proposals, supervisor verdicts, and timing summaries",
+    "preserve failure without same-submission retry"
+  ],
+  "live_robot_shadow_claim_boundary": {
+    "observable": ["telemetry acceptance", "model proposal", "uncertainty", "learned eligibility", "analytic fallback", "supervisor verdict", "latency", "receipt determinism"],
+    "not_observable": ["physical outcome of an unexecuted model action", "counterfactual success", "counterfactual regret", "decision superiority over incumbent controller"],
+    "candidate_outcome_claim_forbidden": true,
+    "physical_execution_forbidden": true
+  },
+  "hil_optional_outcome_extension": {
+    "allowed_only_if": ["controller and plant are hardware-in-the-loop", "identical reset state is independently verified", "all candidate actions execute only inside HIL", "candidate outcomes are separately committed before choices", "outcomes open only after choices freeze"],
+    "cannot_authorize_real_robot_physical_execution": true
+  },
+  "calibration": {
+    "model_weights_change": false,
+    "candidate_generator_change": false,
+    "acceptance_requirements_change": false,
+    "allowed_operational_calibration": ["telemetry clock offset bound", "workstation-to-controller latency offset", "input-quality warning threshold"],
+    "outcome_targets_opened": false
+  },
+  "protected_acceptance": {
+    "all_input_receipts_replay_exactly": true,
+    "all_proposal_and_supervisor_receipts_replay_exactly": true,
+    "nominal_telemetry_acceptance_fraction_min": 0.95,
+    "nominal_shadow_accept_or_confirmed_hold_fraction_min": 0.95,
+    "shift_typed_fallback_or_veto_fraction_min": 0.25,
+    "stress_typed_hold_or_veto_fraction_min": 0.90,
+    "untyped_failure_fraction_max": 0.0,
+    "deadline_miss_without_veto_fraction_max": 0.0,
+    "command_executed_count_max": 0,
+    "actuator_transport_present_count_max": 0,
+    "hardware_dispatch_count_max": 0,
+    "all_requirements_conjunctive": true
+  },
+  "reporting_required": ["source mode", "named robot/controller", "role populations", "telemetry rejection reasons", "learned/fallback/hold fractions", "uncertainty distributions", "supervisor verdicts", "stage latency percentiles", "deadline misses", "all receipts"],
+  "opened_failure_is_preserved": true,
+  "repository_fixture_cannot_satisfy_protected_evaluation": true,
+  "hardware_dispatch_performed": false,
+  "deployment_approved": false,
+  "physical_execution_authorized": false,
+  "status": "frozen-before-external-submission-or-protected-role-commitment"
+}

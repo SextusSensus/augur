@@ -1,0 +1,16 @@
+{
+  "schema":"worldmodel.round658.identifiability-analysis-policy.v1",
+  "status":"frozen-before-execution",
+  "round":658,
+  "gate":4,
+  "parameter_order":["mass","damping","stiffness"],
+  "coefficient_order":["acceleration","velocity","position"],
+  "normalization":"midpoint_column_l2",
+  "uncertainty_rank_certificate":"weyl_smallest_singular_value_minus_frobenius_radius",
+  "minimum_certified_singular_value":0.1,
+  "maximum_certified_condition_number":10.0,
+  "strong_correlation_threshold":0.8,
+  "jacobi_eigensolver":{"maximum_sweeps":100,"off_diagonal_tolerance":1e-14,"negative_eigenvalue_tolerance":1e-12},
+  "identifiability_invariants":{"all_columns_nonzero":true,"rank_uses_calibration_constraints_only":true,"coefficient_intervals_not_collapsed_silently":true,"uncertainty_can_only_reduce_rank_certificate":true,"full_rank_requires_all_singular_lower_bounds_above_threshold":true,"ill_conditioning_prevents_full_identifiability":true,"strong_correlations_are_reported":true,"unresolved_parameters_are_not_point_estimated":true},
+  "mandatory_abstention":["stale_residual_evidence","residual_receipt_mismatch","parameter_order_mismatch","coefficient_order_mismatch","zero_excitation_column","nonfinite_regressor","invalid_interval","uncertainty_dominates_singular_value","rank_deficient","condition_number_exceeded","eigensolver_nonconvergence","resource_budget_exhausted"]
+}

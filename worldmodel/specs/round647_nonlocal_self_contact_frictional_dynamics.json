@@ -1,0 +1,42 @@
+{
+  "schema": "worldmodel.round647.nonlocal-self-contact-frictional-dynamics-plan.v1",
+  "status": "frozen-before-gate-1",
+  "frozen_before_execution": true,
+  "date": "2026-08-19",
+  "round": 647,
+  "entry_overall_completion_percent": 94.40,
+  "actual_training_percent": 2,
+  "predecessor": {
+    "file": "round-646-packaging-regression-seal-evidence.json",
+    "evidence_identity": "424fdb3b35ce1dcdce54c65d3af3f9db9e4e91a42d1b3a67f9b8372749189cd2"
+  },
+  "purpose": "Construct genuine topology-admissible nonlocal self-contact and couple swept normal/friction impulses into one implicit deformable transition.",
+  "gates": [
+    "dimensioned_connected_tetrahedral_chain_nonlocal_pair_contract",
+    "robust_vertex_triangle_closest_point_nonlocal_candidates",
+    "swept_vertex_face_continuous_collision_detection",
+    "contact_frames_relative_velocity_jacobians_covariance",
+    "monolithic_equality_unilateral_coulomb_impulse_solve",
+    "coupled_implicit_deformable_contact_transition",
+    "complementarity_dissipation_conservation_solver_convergence",
+    "geometry_friction_timestep_uncertainty_refinement",
+    "unified_zero_code_nonvisual_self_contact_provider",
+    "packaging_complete_regression_predecessor_seal"
+  ],
+  "required_invariants": [
+    "explicit_si_geometry_topology_time",
+    "positive_tetrahedral_orientation",
+    "connected_manifold_coherently_oriented_face_complex",
+    "incident_and_topological_radius_exclusion",
+    "deterministic_reconstructing_barycentric_witnesses",
+    "earliest_conservative_contact_time",
+    "two_sided_relative_velocity_jacobian",
+    "simultaneous_equality_normal_friction_impulses",
+    "coulomb_maximum_dissipation_nonpositive_work",
+    "momentum_energy_complementarity_convergence_certificates",
+    "fail_closed_nonconvergence_inversion_topology_event_authority"
+  ],
+  "modalities": {"structured_state":true,"image":false,"video":false},
+  "authority": {"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false},
+  "claim_boundary": "analytical repository fixture only; no learned, calibrated, real-time, simulator, hardware, safety, deployment, or physical-execution claim"
+}

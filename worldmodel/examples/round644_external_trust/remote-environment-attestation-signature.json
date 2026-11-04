@@ -1,0 +1,1 @@
+{"schema":"worldmodel.remote-environment-attestation-signature.v1","algorithm":"Ed25519","key_id":"","key_owner":"","signed_attestation_sha256":"","signature_base64":"","hardware_rooted":false,"production_trusted":false}

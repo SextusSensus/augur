@@ -1,0 +1,31 @@
+#ifndef WORLDMODEL_ELECTROTHERMAL_H
+#define WORLDMODEL_ELECTROTHERMAL_H
+#include "worldmodel_actuator_feasibility.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_ELECTROTHERMAL_ABI_VERSION UINT32_C(11)
+typedef enum wm_electrothermal_constraint {WM_ET_LIMIT_NONE=0,WM_ET_LIMIT_CURRENT=1,WM_ET_LIMIT_VOLTAGE=2,WM_ET_LIMIT_WINDING_TEMPERATURE=3,WM_ET_LIMIT_CASE_TEMPERATURE=4} wm_electrothermal_constraint;
+typedef struct wm_electrothermal_model {
+ uint32_t struct_size,abi_version;uint64_t actuator_id,bus_id;
+ uint32_t effort_unit,speed_unit,temperature_unit,thermal_model;
+ double electromechanical_constant,resistance_reference_ohm,reference_temperature_c,resistance_temperature_coefficient_per_c;
+ double winding_capacitance_j_per_c,case_capacitance_j_per_c,winding_case_resistance_c_per_w,case_ambient_resistance_c_per_w;
+ double current_limit_a,voltage_limit_v,maximum_winding_temperature_c,maximum_case_temperature_c,max_step_s;
+} wm_electrothermal_model;
+typedef struct wm_electrical_bus_bound {uint32_t struct_size,abi_version;uint64_t bus_id;double available_voltage_v;uint32_t voltage_unit,reserved0;} wm_electrical_bus_bound;
+typedef struct wm_electrothermal_request {uint32_t struct_size,abi_version,time_unit,proposal_only;uint64_t candidate_id,model_identity,trajectory_identity;double timestamp_s;} wm_electrothermal_request;
+typedef struct wm_electrothermal_input {uint32_t struct_size,abi_version;uint64_t actuator_id;double motor_speed,motor_effort,ambient_temperature_c;uint32_t effort_unit,speed_unit,temperature_unit,reserved0;} wm_electrothermal_input;
+typedef struct wm_electrothermal_state {uint32_t struct_size,abi_version,initialized,reserved0;uint64_t actuator_id;double timestamp_s,winding_temperature_c,case_temperature_c;} wm_electrothermal_state;
+typedef struct wm_electrothermal_result {
+ uint32_t struct_size,abi_version;uint64_t actuator_id,bus_id;
+ uint32_t feasible,current_feasible,voltage_feasible,winding_temperature_feasible,case_temperature_feasible,limiting_constraint,reserved0,reserved1;
+ double current_a,resistance_ohm,back_emf_v,required_voltage_v,electrical_power_w,mechanical_power_w,copper_loss_w,power_balance_residual_w;
+ double current_ratio,voltage_ratio,winding_temperature_ratio,case_temperature_ratio,stored_energy_change_j,generated_heat_j,ambient_heat_j,thermal_balance_residual_j;
+} wm_electrothermal_result;
+typedef struct wm_electrothermal_summary {uint32_t struct_size,abi_version,status,actuator_count,feasible,proposal_only,runtime_active,hardware_approved,execution_authorized,limiting_constraint;uint64_t candidate_id,model_identity,trajectory_identity,limiting_actuator_id,bus_id;double maximum_constraint_ratio;} wm_electrothermal_summary;
+WM_KIN_API uint32_t wm_evaluate_electrothermal_state(const wm_electrothermal_request*request,const wm_electrothermal_model*models,uint32_t model_count,const wm_electrical_bus_bound*buses,uint32_t bus_count,const wm_electrothermal_input*inputs,uint32_t input_count,const wm_electrothermal_state*prior_states,uint32_t prior_count,wm_electrothermal_result*results,uint32_t result_capacity,wm_electrothermal_state*next_states,uint32_t state_capacity,wm_electrothermal_summary*summary);
+#ifdef __cplusplus
+}
+#endif
+#endif

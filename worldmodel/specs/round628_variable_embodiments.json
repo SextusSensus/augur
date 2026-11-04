@@ -1,0 +1,71 @@
+{
+  "schema": "worldmodel.variable-embodiment-source.v1",
+  "protocol_identity": "round628-preregistered-2026-08-17",
+  "deployment_target": "virtual_only",
+  "embodiments": {
+    "arm6_gripper": {
+      "root_frame": "arm_base",
+      "frames": [
+        {"name": "arm_base", "parent": null},
+        {"name": "shoulder_frame", "parent": "arm_base"},
+        {"name": "upper_arm_frame", "parent": "shoulder_frame"},
+        {"name": "forearm_frame", "parent": "upper_arm_frame"},
+        {"name": "wrist1_frame", "parent": "forearm_frame"},
+        {"name": "wrist2_frame", "parent": "wrist1_frame"},
+        {"name": "tool_frame", "parent": "wrist2_frame"},
+        {"name": "gripper_frame", "parent": "tool_frame"}
+      ],
+      "channels": [
+        {"name": "shoulder_pan", "kind": "revolute", "frame": "shoulder_frame", "position_unit": "rad", "position_abs_max": 3.14, "velocity_unit": "rad/s", "velocity_abs_max": 2.0, "effort_unit": "N*m", "effort_abs_max": 80.0},
+        {"name": "shoulder_lift", "kind": "revolute", "frame": "upper_arm_frame", "position_unit": "rad", "position_abs_max": 2.8, "velocity_unit": "rad/s", "velocity_abs_max": 2.0, "effort_unit": "N*m", "effort_abs_max": 80.0},
+        {"name": "elbow", "kind": "revolute", "frame": "forearm_frame", "position_unit": "rad", "position_abs_max": 2.8, "velocity_unit": "rad/s", "velocity_abs_max": 2.5, "effort_unit": "N*m", "effort_abs_max": 60.0},
+        {"name": "wrist_1", "kind": "revolute", "frame": "wrist1_frame", "position_unit": "rad", "position_abs_max": 3.14, "velocity_unit": "rad/s", "velocity_abs_max": 3.0, "effort_unit": "N*m", "effort_abs_max": 20.0},
+        {"name": "wrist_2", "kind": "revolute", "frame": "wrist2_frame", "position_unit": "rad", "position_abs_max": 3.14, "velocity_unit": "rad/s", "velocity_abs_max": 3.0, "effort_unit": "N*m", "effort_abs_max": 20.0},
+        {"name": "wrist_3", "kind": "revolute", "frame": "tool_frame", "position_unit": "rad", "position_abs_max": 3.14, "velocity_unit": "rad/s", "velocity_abs_max": 3.0, "effort_unit": "N*m", "effort_abs_max": 20.0},
+        {"name": "gripper_width", "kind": "prismatic", "frame": "gripper_frame", "position_unit": "m", "position_abs_max": 0.085, "velocity_unit": "m/s", "velocity_abs_max": 0.2, "effort_unit": "N", "effort_abs_max": 100.0}
+      ],
+      "action_capabilities": [
+        {"family": "joint_position", "channels": ["shoulder_pan", "shoulder_lift", "elbow", "wrist_1", "wrist_2", "wrist_3"], "unit": "rad"},
+        {"family": "joint_velocity", "channels": ["shoulder_pan", "shoulder_lift", "elbow", "wrist_1", "wrist_2", "wrist_3"], "unit": "rad/s"},
+        {"family": "joint_effort", "channels": ["shoulder_pan", "shoulder_lift", "elbow", "wrist_1", "wrist_2", "wrist_3"], "unit": "N*m"},
+        {"family": "gripper_position", "channels": ["gripper_width"], "unit": "m"}
+      ],
+      "vendors": {
+        "arm_metric": {"vendor_id": "arm-metric-v1", "frame_id": "arm-base-metric", "channel_order": ["shoulder_pan", "shoulder_lift", "elbow", "wrist_1", "wrist_2", "wrist_3", "gripper_width"], "position_scale_to_si": [1, 1, 1, 1, 1, 1, 1], "velocity_scale_to_si": [1, 1, 1, 1, 1, 1, 1], "effort_scale_to_si": [1, 1, 1, 1, 1, 1, 1], "axis_sign": [1, 1, 1, 1, 1, 1, 1], "position_zero_raw": [0, 0, 0, 0, 0, 0, 0], "timestamp_scale_to_s": 1, "timestamp_zero_raw": 0},
+        "arm_legacy": {"vendor_id": "arm-legacy-v1", "frame_id": "legacy-pedestal", "channel_order": ["gripper_width", "wrist_3", "wrist_2", "wrist_1", "elbow", "shoulder_lift", "shoulder_pan"], "position_scale_to_si": [0.001, 0.017453292519943295, 0.017453292519943295, 0.017453292519943295, 0.017453292519943295, 0.017453292519943295, 0.017453292519943295], "velocity_scale_to_si": [0.001, 0.017453292519943295, 0.017453292519943295, 0.017453292519943295, 0.017453292519943295, 0.017453292519943295, 0.017453292519943295], "effort_scale_to_si": [1, 1, 1, 1, 1, 1, 1], "axis_sign": [1, -1, 1, -1, 1, -1, 1], "position_zero_raw": [10, 5, -8, 12, 0, -15, 20], "timestamp_scale_to_s": 0.001, "timestamp_zero_raw": 5000}
+      }
+    },
+    "mobile_manipulator": {
+      "root_frame": "mobile_base",
+      "frames": [
+        {"name": "mobile_base", "parent": null},
+        {"name": "left_wheel_frame", "parent": "mobile_base"},
+        {"name": "right_wheel_frame", "parent": "mobile_base"},
+        {"name": "arm1_frame", "parent": "mobile_base"},
+        {"name": "arm2_frame", "parent": "arm1_frame"},
+        {"name": "arm3_frame", "parent": "arm2_frame"},
+        {"name": "mobile_gripper_frame", "parent": "arm3_frame"}
+      ],
+      "channels": [
+        {"name": "left_wheel", "kind": "continuous", "frame": "left_wheel_frame", "position_unit": "rad", "position_abs_max": 1000000, "velocity_unit": "rad/s", "velocity_abs_max": 12, "effort_unit": "N*m", "effort_abs_max": 15},
+        {"name": "right_wheel", "kind": "continuous", "frame": "right_wheel_frame", "position_unit": "rad", "position_abs_max": 1000000, "velocity_unit": "rad/s", "velocity_abs_max": 12, "effort_unit": "N*m", "effort_abs_max": 15},
+        {"name": "arm_joint_1", "kind": "revolute", "frame": "arm1_frame", "position_unit": "rad", "position_abs_max": 2.8, "velocity_unit": "rad/s", "velocity_abs_max": 2, "effort_unit": "N*m", "effort_abs_max": 35},
+        {"name": "arm_joint_2", "kind": "revolute", "frame": "arm2_frame", "position_unit": "rad", "position_abs_max": 2.5, "velocity_unit": "rad/s", "velocity_abs_max": 2, "effort_unit": "N*m", "effort_abs_max": 30},
+        {"name": "arm_joint_3", "kind": "revolute", "frame": "arm3_frame", "position_unit": "rad", "position_abs_max": 2.8, "velocity_unit": "rad/s", "velocity_abs_max": 2.5, "effort_unit": "N*m", "effort_abs_max": 20},
+        {"name": "gripper_width", "kind": "prismatic", "frame": "mobile_gripper_frame", "position_unit": "m", "position_abs_max": 0.07, "velocity_unit": "m/s", "velocity_abs_max": 0.15, "effort_unit": "N", "effort_abs_max": 60}
+      ],
+      "action_capabilities": [
+        {"family": "wheel_velocity", "channels": ["left_wheel", "right_wheel"], "unit": "rad/s"},
+        {"family": "joint_position", "channels": ["arm_joint_1", "arm_joint_2", "arm_joint_3"], "unit": "rad"},
+        {"family": "joint_effort", "channels": ["arm_joint_1", "arm_joint_2", "arm_joint_3"], "unit": "N*m"},
+        {"family": "gripper_position", "channels": ["gripper_width"], "unit": "m"}
+      ],
+      "vendors": {
+        "mobile_metric": {"vendor_id": "mobile-metric-v1", "frame_id": "mobile-base-metric", "channel_order": ["left_wheel", "right_wheel", "arm_joint_1", "arm_joint_2", "arm_joint_3", "gripper_width"], "position_scale_to_si": [1, 1, 1, 1, 1, 1], "velocity_scale_to_si": [1, 1, 1, 1, 1, 1], "effort_scale_to_si": [1, 1, 1, 1, 1, 1], "axis_sign": [1, 1, 1, 1, 1, 1], "position_zero_raw": [0, 0, 0, 0, 0, 0], "timestamp_scale_to_s": 1, "timestamp_zero_raw": 0},
+        "mobile_ticks": {"vendor_id": "mobile-ticks-v1", "frame_id": "mobile-chassis", "channel_order": ["right_wheel", "left_wheel", "gripper_width", "arm_joint_3", "arm_joint_2", "arm_joint_1"], "position_scale_to_si": [0.0001, 0.0001, 0.001, 0.0001, 0.0001, 0.0001], "velocity_scale_to_si": [0.001, 0.001, 0.001, 0.001, 0.001, 0.001], "effort_scale_to_si": [0.01, 0.01, 1, 0.01, 0.01, 0.01], "axis_sign": [-1, 1, 1, -1, 1, -1], "position_zero_raw": [1200, -800, 5, 30, -20, 10], "timestamp_scale_to_s": 0.000001, "timestamp_zero_raw": 1000000}
+      }
+    }
+  },
+  "timing": {"maximum_age_s": 0.03, "maximum_future_lead_s": 0.002, "negotiation_ttl_s": 60, "process_timeout_s": 0.05, "maximum_output_bytes": 65536},
+  "authority": {"virtual_dispatch_requires_gateway": true, "physical_execution_authorized": false}
+}

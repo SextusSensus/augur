@@ -1,0 +1,21 @@
+{
+  "schema": "worldmodel.external-blind-evaluation-reservation.v1",
+  "gate3_evidence_identity": "6dabe80bb215a09c711973e5797d69527032a924bed8d37e8271a7c562a3c5f7",
+  "compute_envelope_id": "",
+  "evaluator_owner": "",
+  "blind_test_custodian": "",
+  "reservation_id": "",
+  "issued_at_utc": "",
+  "prediction_deadline_utc": "",
+  "cases": [],
+  "targets_included": false,
+  "target_paths_disclosed": false,
+  "maximum_target_openings": 1,
+  "authority": {
+    "training_permitted": false,
+    "network_access_permitted": false,
+    "hardware_dispatch_permitted": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

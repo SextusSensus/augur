@@ -1,0 +1,28 @@
+{
+  "schema": "worldmodel.round724.optimal-persistence-gate-preregistration.v1",
+  "round": 724,
+  "status": "frozen_before_round724_seed_access",
+  "candidate_artifact": "unmodified verified Round721 expanded-contact planner",
+  "scientific_correction": "Episode-constant behavior is not degeneracy when every selected decision is epsilon-optimal; forcing novelty was causally shown to increase regret in two fresh campaigns.",
+  "acceptance_gates": {
+    "unchanged": ["pooled epsilon-optimal rate at least 0.95", "pooled mean true advantage positive", "each task mean true advantage nonnegative", "each task mean oracle regret at most 0.005", "finite outputs", "pre-outcome decision freeze", "post-freeze counterfactual access", "candidate permutation consistency", "exact replay"],
+    "versioned_behavioral_gate": {
+      "per_episode": "distinct selected physical action count greater than one OR maximum selected oracle regret at most 0.005",
+      "per_task_campaign": "at least two distinct selected physical actions across all episodes",
+      "epsilon_source": "unchanged G4 epsilon-optimal threshold 0.005"
+    },
+    "all_required": true
+  },
+  "development_campaign": {
+    "seed_base": 724000,
+    "episodes_per_task": 12,
+    "macro_decisions_per_episode": 8
+  },
+  "firewall": {
+    "round721_through_round723_records_used_for_model_training_or_numeric_tuning": false,
+    "prior_use": "gate-semantics diagnosis only",
+    "round684_acceptance_seeds_unopened": true,
+    "hardware_dispatch_count": 0,
+    "image_video_or_3d_generation_used": false
+  }
+}

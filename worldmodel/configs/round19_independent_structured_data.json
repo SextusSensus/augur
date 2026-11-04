@@ -1,0 +1,22 @@
+{
+  "schema_version": "worldmodel-round19/1.0",
+  "source": {
+    "dataset_id": "lerobot/pusht_keypoints",
+    "revision": "ace8c161a68bc025c21a5f29f85b86a9a2c5e64b",
+    "relative_path": "data/chunk-000/file-000.parquet",
+    "url": "https://huggingface.co/datasets/lerobot/pusht_keypoints/resolve/ace8c161a68bc025c21a5f29f85b86a9a2c5e64b/data/chunk-000/file-000.parquet",
+    "sha256": "8b4d978eeeb99254ddead01e79ee70d95a0416e27438ca9438c89a1682598ae0",
+    "license": "Apache-2.0",
+    "expected_bytes": 1979773,
+    "expected_episodes": 206,
+    "expected_frames": 25650,
+    "fps": 10.0
+  },
+  "cache_path": "../data/external-cache/lerobot-pusht-keypoints.parquet",
+  "ridge_candidates": [0.000001, 0.0001, 0.01, 1.0, 100.0],
+  "dynamic_threshold_native": 0.000001,
+  "outputs": {
+    "evidence": "../data/round-19-independent-structured-data.json",
+    "checkpoint": "../checkpoints/round-19-vector-dynamics-v0_1.json"
+  }
+}

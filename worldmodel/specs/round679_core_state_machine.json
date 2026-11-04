@@ -1,0 +1,28 @@
+{
+  "schema": "worldmodel.round679.core-state-machine.v1",
+  "round": 679,
+  "controlling_milestone": "simulation_decision_core",
+  "ordered_gates": [
+    "freeze_core_scope",
+    "bind_existing_decision_evidence",
+    "preflight_closed_loop_runner",
+    "repair_goal_conditioned_decision_objective",
+    "g4_fresh_closed_loop_acceptance",
+    "g5_four_way_decision_comparison",
+    "g6_reproducible_decision_demo"
+  ],
+  "terminal_requirements": {
+    "fresh_closed_loop_episode_count": 90,
+    "g4_acceptance_verified": true,
+    "four_way_comparison_verified": true,
+    "reproducible_demo_verified": true
+  },
+  "nonterminal_optional_extensions": [
+    "hardware_in_the_loop",
+    "real_robot_trials",
+    "raw_sensor_perception",
+    "physical_safety_certification",
+    "deployment_approval"
+  ],
+  "hardware_required_for_core_completion": false
+}

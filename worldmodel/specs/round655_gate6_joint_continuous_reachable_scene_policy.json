@@ -1,0 +1,30 @@
+{
+  "schema": "worldmodel.joint-continuous-reachable-scene-policy.v1",
+  "policy_id": "round655-three-six-entity-hybrid-reachable-scenes",
+  "round_655_gate5_evidence_identity": "c8d6621f914059309c04f550988fdcb7351823b9d71e7c752553038c257b99a1",
+  "round_655_gate5_intervention_receipt_id": "0d7c95b15efd5fc3bc9d8b6e12ff32d9032768c05fad3dfd504c2637879401c9",
+  "time_grid_s": [0.0,0.05,0.10,0.15,0.20],
+  "active_families": ["push","grasp","place"],
+  "excluded_invalid_families": ["traverse","open"],
+  "hybrid_events": {
+    "grasp": {"event_time_s":0.10,"reset":"attach_cube_to_robot","post_mode":"attached"},
+    "place": {"event_time_s":0.10,"reset":"release_cube_onto_table","post_mode":"supported_contact"}
+  },
+  "continuous_models": {
+    "unactuated_entities": "constant_velocity_with_occluded_agent_bounded_acceleration",
+    "push": "shared_constant_displacement_parameter_with_linear_time_ramp",
+    "grasp_post_event": "robot_marginal_plus_event_relative_pose_interval",
+    "place": "conditional_zero_velocity_placement_pose"
+  },
+  "soundness": {
+    "closed_interval_arithmetic": true,
+    "shared_action_latent_across_time": true,
+    "all_six_entities_at_every_slice": true,
+    "tube_hull_covers_adjacent_slices": true,
+    "hybrid_event_pre_and_post_modes_explicit": true,
+    "invalid_affordances_have_no_reachable_scene": true
+  },
+  "resource_limits": {"maximum_scene_count":3,"maximum_time_slice_count":15,"maximum_entity_state_count":90,"maximum_tube_segment_count":12},
+  "failure_policy": {"missing_matched_effect":"refuse","incomplete_entity_slice":"refuse","nonmonotone_time":"refuse","invalid_affordance_rollout":"refuse","nonfinite_interval":"refuse","resource_limit_exceeded":"refuse"},
+  "claim_policy": {"bounded_reachable_scene_is_not_arbitrary_world_prediction":true,"reachable_scene_is_not_constraint_approval":true,"reachable_scene_is_not_action_selection":true,"proposal_is_not_dispatch":true,"bounded_fixture_only":true}
+}

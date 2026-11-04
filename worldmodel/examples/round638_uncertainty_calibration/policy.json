@@ -1,0 +1,14 @@
+{
+  "schema":"worldmodel.horizon-regime-uncertainty-calibration-policy.v1",
+  "evaluator_id":"round638-development-independent-evaluator",
+  "benchmark_manifest_identity":"167e6900f9b2db535d4ea2aa1935132fc8ee03f6297493ce9f813b82ce40f5ed",
+  "trajectory_commitment_id":"cf6d93b5770aef83c9bbb879c11cb7158c196ee38593fa1b5e995683f7aafa3a",
+  "trajectory_opening_receipt":"45c5779a9ce05de991c36d6254295eb69efcd6c6dcedb2280effe78c5d52a0f4",
+  "state_weights":[1.0,1.0,0.5,0.5],
+  "uncertainty_radius_rule":"epistemic_radius_plus_aleatoric_scale",
+  "nominal_coverage":0.90,
+  "horizons":[1,4,8],
+  "regimes":["contact","free_motion","obstacle"],
+  "thresholds":{"minimum_empirical_coverage":0.80,"maximum_absolute_coverage_gap":0.20,"maximum_mean_radius":0.20,"maximum_selective_risk_ratio":1.0},
+  "authority":{"evaluation_only":true,"calibration_updates_permitted":false,"threshold_updates_permitted":false,"prediction_replacement_permitted":false,"training_permitted":false,"external_evaluation_claimed":false,"hardware_dispatch_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

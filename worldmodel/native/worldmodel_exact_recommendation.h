@@ -1,0 +1,18 @@
+#ifndef WORLDMODEL_EXACT_RECOMMENDATION_H
+#define WORLDMODEL_EXACT_RECOMMENDATION_H
+#include "worldmodel_admissible_ranking.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_EXACT_RECOMMENDATION_ABI_VERSION UINT32_C(52)
+#define WM_RECOMMENDATION_RECOMMENDED UINT32_C(1)
+#define WM_RECOMMENDATION_ABSTAINED UINT32_C(2)
+typedef struct wm_exact_recommendation_request {uint32_t struct_size,abi_version,proposal_only,reserved0;uint64_t recommendation_evidence_hash;const wm_admissible_ranking_request*ranking_request;} wm_exact_recommendation_request;
+typedef struct wm_exact_recommendation_inputs {uint32_t struct_size,abi_version;const wm_admissible_ranking_inputs*ranking_inputs;const wm_admissible_ranking_certificate*ranking_certificate;} wm_exact_recommendation_inputs;
+typedef struct wm_exact_recommendation_certificate {uint32_t struct_size,abi_version,accepted,status;uint32_t recommended,abstained,cost_unit,reserved0;uint64_t recommendation_evidence_hash,candidate_id,objective_id,action_space_id,provenance_hash;double cost;wm_admissible_ranking_certificate ranking;} wm_exact_recommendation_certificate;
+typedef struct wm_exact_recommendation_summary {uint32_t struct_size,abi_version,status,accepted,recommended,abstained,proposal_only,runtime_active,hardware_approved,execution_authorized;uint64_t recommendation_evidence_hash,candidate_id,objective_id,action_space_id;} wm_exact_recommendation_summary;
+WM_KIN_API uint32_t wm_recommend_exact_candidate(const wm_exact_recommendation_request*,const wm_exact_recommendation_inputs*,wm_exact_recommendation_certificate*,wm_exact_recommendation_summary*);
+#ifdef __cplusplus
+}
+#endif
+#endif

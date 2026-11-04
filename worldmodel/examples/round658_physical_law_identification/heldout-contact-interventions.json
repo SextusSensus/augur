@@ -1,0 +1,11 @@
+{
+  "schema":"worldmodel.round658.heldout-contact-interventions.v1",
+  "dataset_id":"round658-heldout-contact-interventions-v1",
+  "revision":1,
+  "provenance":{"source_id":"round658-heldout-generator-v1","source_kind":"repository_fixture","revision":"1","license":"CC0-1.0"},
+  "cases":[
+    {"case_id":"heldout-impact-medium","case_type":"normal_impact","pre_normal_velocity":[-1.51,-1.49],"observed_post_normal_velocity":[0.59,0.61],"normal_impulse":[2.99,3.01],"pre_tangent_slip":[0.0,0.0],"observed_tangent_impulse":[0.0,0.0],"dimensions":{"velocity":[1,0,-1,0,0,0,0],"impulse":[1,1,-1,0,0,0,0]},"frames":{"normal_velocity":"contact_normal","tangent_velocity":"contact_tangent","normal_impulse":"contact_normal","tangent_impulse":"contact_tangent"}},
+    {"case_id":"heldout-slide-new-load","case_type":"tangential_slide","pre_normal_velocity":[0.0,0.0],"observed_post_normal_velocity":[0.0,0.0],"normal_impulse":[2.49,2.51],"pre_tangent_slip":[0.69,0.71],"observed_tangent_impulse":[-1.26,-1.24],"dimensions":{"velocity":[1,0,-1,0,0,0,0],"impulse":[1,1,-1,0,0,0,0]},"frames":{"normal_velocity":"contact_normal","tangent_velocity":"contact_tangent","normal_impulse":"contact_normal","tangent_impulse":"contact_tangent"}},
+    {"case_id":"heldout-stick-new-load","case_type":"tangential_stick","pre_normal_velocity":[0.0,0.0],"observed_post_normal_velocity":[0.0,0.0],"normal_impulse":[1.0,1.02],"pre_tangent_slip":[0.19,0.21],"observed_tangent_impulse":[-0.4,-0.38],"dimensions":{"velocity":[1,0,-1,0,0,0,0],"impulse":[1,1,-1,0,0,0,0]},"frames":{"normal_velocity":"contact_normal","tangent_velocity":"contact_tangent","normal_impulse":"contact_normal","tangent_impulse":"contact_tangent"}}
+  ]
+}

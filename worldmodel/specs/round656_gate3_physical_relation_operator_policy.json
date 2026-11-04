@@ -1,0 +1,28 @@
+{
+  "schema": "worldmodel.round656.physical-relation-operator-policy.v1",
+  "status": "frozen-before-execution",
+  "frozen_before_execution": true,
+  "round_656_gate2_receipt_id": "1f61e7cdfa992a9364ef2d88e59463e221aca49156da352ae286c31729198e8f",
+  "operator_descriptors": [
+    {"operator_id":"surface_gap","domain_types":["aabb","plane"],"geometry_prerequisites":["position","half_extent_m","normal"],"uncertainty_rule":"directed_axis_interval_subtraction","tolerance":{"value":0.015,"dimension":"m"},"truth_semantics":"true_if_gap_interval_intersects_tolerance_band"},
+    {"operator_id":"projected_overlap","domain_types":["aabb","plane"],"geometry_prerequisites":["position","half_extent_m"],"uncertainty_rule":"axis_projection_interval_intersection","tolerance":{"value":0.0,"dimension":"m"},"truth_semantics":"true_if_every_projected_overlap_lower_bound_is_nonnegative"},
+    {"operator_id":"swept_clearance","domain_types":["capsule","capsule"],"geometry_prerequisites":["position","velocity","radius_m"],"uncertainty_rule":"relative_linear_interval_hull_over_closed_horizon","tolerance":{"value":0.05,"dimension":"m"},"truth_semantics":"true_if_horizontal_clearance_lower_bound_exceeds_tolerance"},
+    {"operator_id":"metric_reach","domain_types":["articulated_chain","aabb"],"geometry_prerequisites":["position","capability_bound"],"uncertainty_rule":"interval_euclidean_distance_bounds","tolerance":{"value":0.0,"dimension":"m"},"truth_semantics":"true_if_distance_upper_bound_does_not_exceed_capability"},
+    {"operator_id":"ray_occlusion","domain_types":["capsule","aabb","sphere"],"geometry_prerequisites":["position","radius_m"],"uncertainty_rule":"uncertainty_inflated_point_to_segment_distance","tolerance":{"value":0.01,"dimension":"m"},"truth_semantics":"false_if_distance_lower_bound_exceeds_inflated_radius"},
+    {"operator_id":"attachment_state","domain_types":["articulated_chain","aabb"],"geometry_prerequisites":["explicit_attachment_receipt"],"uncertainty_rule":"no_inference_from_proximity","tolerance":{"value":0.0,"dimension":"dimensionless"},"truth_semantics":"unresolved_if_explicit_attachment_receipt_is_absent"},
+    {"operator_id":"counterfactual_dependency","domain_types":["aabb","plane"],"geometry_prerequisites":["certified_contact","certified_overlap","gravity_interval"],"uncertainty_rule":"matched_support_removal_acceleration_interval","tolerance":{"value":0.001,"dimension":"m/s^2"},"truth_semantics":"true_if_removal_changes_vertical_acceleration_away_from_zero"}
+  ],
+  "queries": [
+    {"query_id":"gap-parcel-a-bench-a","operator_id":"surface_gap","scene_id":"compact-workcell-301","subject_id":"parcel-a","object_id":"bench-a","axis":2},
+    {"query_id":"overlap-parcel-a-bench-a","operator_id":"projected_overlap","scene_id":"compact-workcell-301","subject_id":"parcel-a","object_id":"bench-a","axes":[0,1]},
+    {"query_id":"reach-arm-a-parcel-a","operator_id":"metric_reach","scene_id":"compact-workcell-301","subject_id":"arm-a","object_id":"parcel-a","capability_bound_m":0.8},
+    {"query_id":"attachment-arm-a-parcel-a","operator_id":"attachment_state","scene_id":"compact-workcell-301","subject_id":"arm-a","object_id":"parcel-a"},
+    {"query_id":"dependency-parcel-a-bench-a","operator_id":"counterfactual_dependency","scene_id":"compact-workcell-301","subject_id":"parcel-a","object_id":"bench-a","gravity_interval_m_s2":[9.80,9.82],"contact_query_id":"gap-parcel-a-bench-a","overlap_query_id":"overlap-parcel-a-bench-a"},
+    {"query_id":"clearance-base-a-person-a","operator_id":"swept_clearance","scene_id":"shared-aisle-302","subject_id":"base-a","object_id":"person-a","horizon_s":0.5},
+    {"query_id":"occlusion-base-a-door-b-bollard-a","operator_id":"ray_occlusion","scene_id":"shared-aisle-302","subject_id":"base-a","object_id":"door-b","occluder_id":"bollard-a"}
+  ],
+  "expected_truth_counts": {"true":5,"false":1,"unresolved":1},
+  "resource_bounds": {"maximum_operators":64,"maximum_queries":4096,"maximum_oracle_corners_per_query":256},
+  "mandatory_refusals": ["unknown_operator","domain_mismatch","missing_geometry","dimension_mismatch","frame_mismatch","invalid_tolerance","invalid_interval","unknown_entity","cross_scene_entity","resource_budget_exhausted","predecessor_receipt_mismatch"],
+  "claim_policy": {"operator_certificate_is_not_affordance":true,"finite_fixture_queries_are_not_arbitrary_relation_generalization":true,"relation_truth_is_not_action_authority":true}
+}

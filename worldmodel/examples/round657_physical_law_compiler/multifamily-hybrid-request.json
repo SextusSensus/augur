@@ -1,0 +1,10 @@
+{
+  "schema":"worldmodel.round657.multifamily-hybrid-request.v1",
+  "request_id":"damping-contact-bounded-actuation-impact-reset",
+  "constitutive":{"law_id":"linear-damping-force","output_symbol":"damping_force","velocity_symbol":"velocity","coefficient_symbol":"damping"},
+  "contact":{"law_id":"active-contact-gap","output_symbol":"contact_gap","guard_relation":"less_equal_zero"},
+  "actuation":{"law_id":"bounded-force-command","output_symbol":"bounded_force","command_symbol":"desired_force","limit_symbol":"force_limit"},
+  "hybrid_reset":{"reset_id":"normal-newton-restitution","pre_state_symbol":"normal_velocity_pre","post_state_symbol":"normal_velocity_post","state_dimension_vector":[1,0,-1,0,0,0,0],"frame":"contact_normal","pre_state_interval":[-1.2,-0.8],"restitution_interval":[0.2,0.3],"formula":"post=-restitution*pre","expected_post_state_interval":[0.16,0.36]},
+  "expected_guard_disposition":"unresolved",
+  "expected_retained_branches":["impact_reset","no_event"]
+}

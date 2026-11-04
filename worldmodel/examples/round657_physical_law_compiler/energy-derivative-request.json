@@ -1,0 +1,12 @@
+{
+  "schema":"worldmodel.round657.energy-derivative-request.v1",
+  "request_id":"elastic-potential-position-gradient-hessian",
+  "law_id":"elastic-potential-energy",
+  "energy_output_symbol":"elastic_potential_energy_twice",
+  "differentiate_with_respect_to":"position",
+  "force_output_symbol":"elastic_restoring_force",
+  "gradient_dimension_vector":[1,1,-2,0,0,0,0],
+  "hessian_dimension_vector":[0,1,-2,0,0,0,0],
+  "frame":"world",
+  "component_order":["x","y","z"]
+}

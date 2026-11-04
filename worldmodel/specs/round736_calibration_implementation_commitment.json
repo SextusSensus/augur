@@ -1,0 +1,21 @@
+{
+  "schema": "worldmodel.round736.calibration-implementation-commitment.v1",
+  "round": 736,
+  "status": "frozen_after_selection_verification_before_calibration_materialization",
+  "selection_verification_evidence_id": "cd71755cdc455c0fdf2473a04511d66648fbef30cd3d39c0090703e36051d30e",
+  "action_score": "mean member expected utility minus one population standard deviation",
+  "transition_posterior_error_ratio": "masked coordinate-normalized RMSE of ensemble-mean posterior expected successor divided by the same RMSE of the frozen analytic base successor",
+  "normalization": "each member fit-only residual scale; errors pooled across active coordinates",
+  "success_probability": "sigmoid success logit averaged across three members for the selected action",
+  "expected_calibration_error": "ten equal-width probability bins, sample-count weighted absolute difference between mean confidence and empirical success; empty bins contribute zero",
+  "gates": {
+    "epsilon_optimal_rate_minimum": 0.97,
+    "mean_selected_oracle_regret_maximum": 0.01,
+    "transition_posterior_error_ratio_maximum": 0.9,
+    "expected_calibration_error_maximum": 0.1,
+    "all_required": true
+  },
+  "outer_collected": false,
+  "round684_seeds_opened": false,
+  "hardware_dispatch_count": 0
+}

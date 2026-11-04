@@ -1,0 +1,27 @@
+from __future__ import annotations
+import json,random
+from pathlib import Path
+from time import perf_counter
+import numpy as np
+import torch
+import torch.nn.functional as F
+from src.round680_decision_head import canonical_id,sha256,tensor_tree_hash
+from src.round688_residual_dynamics import normalize_actor_quaternions,task_utility
+from src.round693_graph_dynamics import quaternion_geodesic
+from src.round705_selective_shrinkage import FieldwiseShrinkageGate,apply_fieldwise_shrinkage
+def seed_all(seed):
+ random.seed(seed);np.random.seed(seed);torch.manual_seed(seed);torch.cuda.manual_seed_all(seed) if torch.cuda.is_available() else None
+def main()->None:
+ root=Path(__file__).resolve().parent;source_dir=root/"build-round705-selective-multistep-training";source_result=json.loads((source_dir/"training-result.json").read_text());source_verification=json.loads((source_dir/"training-verification.json").read_text());target_dir=root/"data/round702-aggregated-multistep-targets";target_manifest=json.loads((target_dir/"manifest.json").read_text())
+ if source_verification.get("status")!="passed" or source_result.get("result_id")!="254e37abb9d9f0a7680855df084760613f9f3f01f7595cbf3596182e11b09d66":raise SystemExit("Round707 source differs")
+ with np.load(source_dir/"out-of-fold-predictions.npz",allow_pickle=False) as s:o={k:s[k].copy() for k in s.files}
+ with np.load(target_dir/"targets.npz",allow_pickle=False) as s:a={k:s[k].copy() for k in s.files}
+ X=torch.from_numpy(o["normalized_features"].astype(np.float32));recursive=torch.from_numpy(a["recursive_terminal"].astype(np.float32));corrected=torch.from_numpy(o["oof_corrected"].astype(np.float32));truth=torch.from_numpy(a["true_terminal"].astype(np.float32));mask=torch.from_numpy(a["node_feature_mask"]).bool();state=torch.from_numpy(a["state"].astype(np.float32));goal=torch.from_numpy(a["task_geometry"].astype(np.float32));tasks=torch.from_numpy(a["task_index"].astype(np.int64));utility=torch.from_numpy(a["true_utility"].astype(np.float32));um=torch.asarray([utility[tasks==i].mean() for i in range(3)]);us=torch.asarray([max(float(utility[tasks==i].std()),1e-6) for i in range(3)]);device=torch.device("cuda" if torch.cuda.is_available() else "cpu");X,recursive,corrected,truth,mask,state,goal,tasks,utility,um,us=[value.to(device) for value in (X,recursive,corrected,truth,mask,state,goal,tasks,utility,um,us)];out=root/"build-round707-fieldwise-shrinkage-training";out.mkdir(parents=True,exist_ok=True);runs=[]
+ for seed in (70701,70702,70703):
+  seed_all(seed);model=FieldwiseShrinkageGate().to(device);optimizer=torch.optim.AdamW(model.parameters(),lr=3e-4,weight_decay=1e-4);generator=torch.Generator(device="cpu").manual_seed(seed);trace=[];started=perf_counter()
+  for step in range(1,4001):
+   idx=torch.randint(0,len(X),(256,),generator=generator).to(device);strength=model(X[idx]);fused=normalize_actor_quaternions(apply_fieldwise_shrinkage(recursive[idx],corrected[idx],strength));sl=F.huber_loss(fused[mask[idx]],truth[idx][mask[idx]],reduction="mean",delta=.01);ql=quaternion_geodesic(fused,truth[idx]).mean();pu=task_utility(fused,state[idx],goal[idx],tasks[idx]);ul=F.huber_loss((pu-um[tasks[idx]])/us[tasks[idx]],(utility[idx]-um[tasks[idx]])/us[tasks[idx]],reduction="mean",delta=1);loss=sl+ql+ul;optimizer.zero_grad(set_to_none=True);loss.backward();gradient=float(torch.nn.utils.clip_grad_norm_(model.parameters(),1).item());optimizer.step()
+   if step==1 or step%100==0 or step==4000:trace.append({"step":step,"loss":float(loss.detach().cpu()),"state_huber":float(sl.detach().cpu()),"quaternion_geodesic":float(ql.detach().cpu()),"utility_huber":float(ul.detach().cpu()),"gradient_norm_before_clip":gradient})
+  cp=out/f"gate-{seed}-terminal.pt";source_checkpoint=torch.load(root/source_result["gate_runs"][0]["checkpoint_path"],map_location="cpu",weights_only=False);checkpoint={"schema":"worldmodel.round707.fieldwise-shrinkage-gate.v1","round":707,"seed":seed,"optimizer_steps":4000,"target_manifest_id":target_manifest["manifest_id"],"source_oof_sha256":source_result["oof_prediction_sha256"],"feature_mean":source_checkpoint["feature_mean"],"feature_scale":source_checkpoint["feature_scale"],"model_state_dict":model.state_dict(),"evaluation_access_count":0,"round684_access_count":0};torch.save(checkpoint,cp);tp=out/f"gate-{seed}-trace.json";tp.write_text(json.dumps(trace,indent=2)+"\n");runs.append({"seed":seed,"optimizer_steps":4000,"checkpoint_path":str(cp.relative_to(root)).replace("\\","/"),"checkpoint_sha256":sha256(cp),"parameter_hash":tensor_tree_hash(model.state_dict()),"trace_path":str(tp.relative_to(root)).replace("\\","/"),"trace_sha256":sha256(tp),"wall_time_seconds":perf_counter()-started,"terminal_metrics":trace[-1]})
+ result={"schema":"worldmodel.round707.fieldwise-shrinkage-training-result.v1","round":707,"status":"terminal_training_complete_evaluation_unopened","target_manifest_id":target_manifest["manifest_id"],"source_training_result_id":source_result["result_id"],"source_training_verification_id":source_verification["evidence_id"],"source_oof_sha256":source_result["oof_prediction_sha256"],"preregistration_sha256":sha256(root/"specs/round707_fieldwise_shrinkage_preregistration.json"),"runs":runs,"evaluation_access_count":0,"round684_access_count":0,"hardware_dispatch_count":0};result["result_id"]=canonical_id(result);(out/"training-result.json").write_text(json.dumps(result,indent=2)+"\n");print(json.dumps(result,indent=2))
+if __name__=="__main__":main()

@@ -1,0 +1,20 @@
+{
+  "schema":"worldmodel.round663.xarm-typed-transition-tensorization-policy.v1",
+  "status":"frozen-before-tensorization-target-opening-inference-or-training",
+  "round":663,
+  "gate":4,
+  "gate3_evidence_identity":"3ed80c44752f8d011887862a66d01276b7ac2451c432663f78f4f7c21b6d2ae8",
+  "gate3_receipt":"3cac90e61e39c55cbef2d739a2b3dbe2d42b735a814b9f28abc3b585c891a867",
+  "round661_seal_identity":"2e7397211c6cc9defdd625379f48bb2bf31ce7d01fc1a13299095471dcd7886e",
+  "source_content_sha256":"ed10e1502943630fe05da0732c0d8e11f356af746222ca1a8bb047281a0e2a23",
+  "shared_layout":{"input_values":{"dtype":"little-endian float32","shape":[null,28],"slots":["state[0:14]","action[0:14]"]},"target_residual":{"dtype":"little-endian float32","shape":[null,14]},"metadata":{"dtype":"little-endian int32","shape":[null,3],"fields":["embodiment_id","episode_index","source_frame_index"]},"descriptor":{"dtype":"little-endian int16","input_shape":[28,8],"target_shape":[14,8]},"padding_value":0.0},
+  "vocabularies":{"embodiment":{"padding":0,"aloha_sim_joint":1,"droid_real_franka_cartesian":2,"xarm_real_absolute_pose":3},"channel":{"padding":0,"state":1,"action":2},"semantic":{"padding":0,"eef_position":5,"eef_euler_orientation":6,"absolute_eef_position_target":11,"absolute_eef_euler_target":12,"gripper_open_close_position_command":13},"unit":{"padding":0,"publisher_native_unresolved":1,"radian":3,"normalized_controller_command":5},"frame":{"padding":0,"publisher_frame_unresolved":4,"gripper_internal":3},"topology":{"padding":0,"linear_or_unresolved":1,"wrapped_angle":2}},
+  "descriptor_fields":["valid","channel_id","semantic_id","unit_id","frame_id","topology_id","component_id","body_id"],
+  "role_outputs":{"target_train":["input-values","metadata","target-residual"],"calibration":["input-values","metadata"],"heldout_episode_test":["input-values","metadata"],"stress":["input-values","metadata"]},
+  "expected_rows":{"target_train":4215,"calibration":958,"heldout_episode_test":1276,"stress":735},
+  "target_transform":{"linear":"state_tp3_minus_state_t","euler":"atan2(sin(state_tp3-state_t),cos(state_tp3-state_t))","padding":"zero_and_invalid"},
+  "forbidden_outputs":["xarm-calibration-target-residual.npy","xarm-heldout-episode-test-target-residual.npy","xarm-stress-target-residual.npy","test-metrics.json"],
+  "invariants":{"round661_layout_shape_compatible":true,"xarm_coordinates_have_distinct_semantic_and_embodiment_ids":true,"units_frames_topologies_explicit":true,"padding_masked":true,"same_episode_three_step_target":true,"terminal_crossing_excluded":true,"all_role_input_commitments_reverified":true,"training_target_commitment_reverified":true,"no_normalization_or_fitting":true,"no_visual_features":true},
+  "resource_bounds":{"maximum_rows":8000,"maximum_input_dimension":28,"maximum_target_dimension":14,"maximum_bundle_bytes":1500000},
+  "claim_boundary":{"representation_is_shared_but_coordinates_are_not_equated":true,"tensorization_is_not_training":true,"calibration_test_stress_targets_materialized":false,"test_targets_opened":false,"inference_executed":false,"training_executed":false,"physical_execution_authorized":false}
+}

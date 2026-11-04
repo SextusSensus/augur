@@ -1,0 +1,32 @@
+{
+  "schema_version": "worldmodel-training-project/1.0",
+  "project": {
+    "name": "round-12-transfer-training",
+    "purpose": "Train and evaluate a compact structured cross-embodiment dynamics model",
+    "owner": "worldmodel research project"
+  },
+  "dataset": {
+    "directory": "../data/round-11-cross-embodiment-v0_2",
+    "source_embodiments": ["source-light", "source-medium"],
+    "target_embodiment": "target-heavy"
+  },
+  "recipe": {
+    "id": "structured-transfer-residual-ridge",
+    "version": "1.0.0",
+    "mode": "from-scratch-compact"
+  },
+  "training": {
+    "ridge_candidates": [0.0, 0.000001, 0.0001, 0.01, 0.1, 1.0]
+  },
+  "evaluation": {
+    "maximum_target_rmse_m": 0.006,
+    "maximum_conditioned_ratio": 0.5,
+    "minimum_interval_coverage": 0.45,
+    "maximum_action_speed_m_s": 1.2,
+    "workspace_bounds_m": [[-1.0, -1.0], [1.0, 1.0]]
+  },
+  "export": {
+    "directory": "../packages/round-12-transfer-v0_2",
+    "overwrite": false
+  }
+}

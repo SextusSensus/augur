@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+"""Gate-6 samplewise selective-risk ordering audit."""
+from __future__ import annotations
+import argparse,hashlib,json,math,shutil,sys,tempfile
+from pathlib import Path
+from typing import Any,Callable
+ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
+from src.body_conditioned_revision_selective_risk_audit import build_selective_risk_audit,inspect_selective_risk_audit
+from src.contracts import ContractValidationError
+PRED=ROOT/"examples/round639_revision_loss/predictions.json";LOSS=ROOT/"packages/round-639-revision-reference-loss";BATCH=ROOT/"packages/round-639-revision-trajectory-batch";BATCH_SOURCE=ROOT/"examples/round639_revision_batch/batch.json";OBJECTIVE=ROOT/"packages/round-639-failure-directed-revision-objective";OBJECTIVE_SOURCE=ROOT/"examples/round639_revision_objective/objective.json";PACKAGE=ROOT/"packages/round-639-revision-selective-risk-audit";EVIDENCE={"seal":ROOT/"data/round-638-packaging-regression-seal-evidence.json","verdict":ROOT/"data/round-638-lifecycle-subgroup-verdict-evidence.json","long_horizon":ROOT/"data/round-638-long-horizon-metrics-evidence.json","uncertainty":ROOT/"data/round-638-uncertainty-calibration-evidence.json","counterfactual":ROOT/"data/round-638-counterfactual-effect-metrics-evidence.json"}
+def refused(fn:Callable[[],Any])->bool:
+    try:fn()
+    except (ContractValidationError,ValueError,KeyError,TypeError,RuntimeError):return True
+    return False
+def inspect(package:Path,loss:Path=LOSS)->dict[str,Any]:return inspect_selective_risk_audit(package,PRED,loss,BATCH,BATCH_SOURCE,OBJECTIVE,OBJECTIVE_SOURCE,EVIDENCE)
+def main()->int:
+    p=argparse.ArgumentParser();p.add_argument("--output",type=Path);a=p.parse_args();report=inspect(PACKAGE)["report"];controls={}
+    with tempfile.TemporaryDirectory(dir=ROOT,prefix="round639-selective-risk-") as directory:
+        temp=Path(directory);first=temp/"first";second=temp/"second";build_selective_risk_audit(PRED,LOSS,BATCH,BATCH_SOURCE,OBJECTIVE,OBJECTIVE_SOURCE,EVIDENCE,first);build_selective_risk_audit(PRED,LOSS,BATCH,BATCH_SOURCE,OBJECTIVE,OBJECTIVE_SOURCE,EVIDENCE,second);names=sorted(x.relative_to(first) for x in first.rglob("*") if x.is_file());deterministic=all((first/n).read_bytes()==(second/n).read_bytes()==(PACKAGE/n).read_bytes() for n in names)
+        damaged_loss=temp/"loss";shutil.copytree(LOSS,damaged_loss);(damaged_loss/"reference_loss_report.json").write_bytes(b"bad");controls["upstream_loss_tamper_refused"]=refused(lambda:inspect(PACKAGE,damaged_loss))
+        for key,file in (("report_tamper_refused","selective_risk_audit.json"),("manifest_tamper_refused","artifact_manifest.json")):
+            damaged=temp/key;shutil.copytree(PACKAGE,damaged);(damaged/file).write_bytes(b"bad");controls[key]=refused(lambda damaged=damaged:inspect(damaged))
+        relocated=temp/"deep/relocated";relocated.parent.mkdir(parents=True);shutil.copytree(PACKAGE,relocated);controls["relocation_verified"]=inspect(relocated)["report"]==report
+    inverted=report["inverted_probe"];corrected=report["rank_gradient_probe"];widened=report["uniform_widening_probe"];checks={"exact_gate3_objective_and_batch_lineage":all(len(report[k])==64 for k in ("reference_loss_report_id","revision_objective_id","revision_batch_id")),"ranking_definition_is_samplewise":report["ranking_definition"]=="higher_realized_error_requires_higher_total_uncertainty","minimum_error_separation_frozen":report["minimum_error_separation"]==1e-6,"inverted_probe_has_all_discordant_pairs":inverted["pair_stats"]["comparable_pairs"]==12 and inverted["pair_stats"]["discordant_pairs"]==12,"error_ties_excluded_explicitly":inverted["pair_stats"]["excluded_error_ties"]==6,"inverted_probe_has_positive_hinge_loss":inverted["ranking_loss"]>0,"ranking_gradient_is_nonzero":corrected["gradient_l2_norm"]>0,"frozen_gradient_step":math.isclose(report["gradient_probe_step_size"],0.2),"ranking_gradient_eliminates_discordance":corrected["pair_stats"]["discordant_pairs"]==0 and report["rank_gradient_reduces_discordance"],"ranking_gradient_eliminates_hinge_loss":corrected["ranking_loss"]==0 and report["rank_gradient_reduces_loss"],"uniform_widening_changes_mean_radius":widened["mean_total_radius"]>inverted["mean_total_radius"],"uniform_widening_cannot_fix_ranking":math.isclose(widened["ranking_loss"],inverted["ranking_loss"],rel_tol=1e-12,abs_tol=1e-12) and report["uniform_widening_does_not_change_ranking_loss"],"upstream_and_package_tampering_refused":controls["upstream_loss_tamper_refused"] and controls["report_tamper_refused"] and controls["manifest_tamper_refused"],"byte_deterministic_and_relocatable":deterministic and controls["relocation_verified"],"prediction_states_unchanged_and_zero_updates":report["prediction_states_unchanged"] and report["audit_only"] and report["optimizer_steps"]==0 and not report["checkpoint_updated"] and not report["actual_training_executed"],"no_hardware_deployment_or_actuation_authority":not any(report[k] for k in ("hardware_dispatch_performed","deployment_approved","physical_execution_authorized"))};checks={k:bool(v) for k,v in checks.items()}
+    if not all(checks.values()):raise AssertionError({k:v for k,v in checks.items() if not v})
+    result={"schema":"worldmodel.round639.revision-selective-risk-audit-evidence.v1","status":"pass","seal_gate":6,"seal_gate_closed":True,"selective_risk_audit_id":report["selective_risk_audit_id"],"inverted_probe":inverted,"rank_gradient_probe":corrected,"uniform_widening_probe":widened,"controls":controls,"checks":checks,"checks_passed":sum(checks.values()),"checks_total":len(checks),"actual_training_executed":False,"optimizer_steps":0,"hardware_dispatch_performed":False,"deployment_approved":False,"physical_execution_authorized":False};result["evidence_identity"]=hashlib.sha256(json.dumps(result,sort_keys=True,separators=(",",":"),allow_nan=False).encode()).hexdigest();text=json.dumps(result,indent=2,sort_keys=True)+"\n"
+    if a.output:a.output.parent.mkdir(parents=True,exist_ok=True);a.output.write_text(text)
+    else:print(text,end="")
+    return 0
+if __name__=="__main__":raise SystemExit(main())

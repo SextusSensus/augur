@@ -1,0 +1,56 @@
+{
+  "schema": "worldmodel.round654.packaging-regression-contract.v1",
+  "status": "frozen-before-execution",
+  "frozen_before_execution": true,
+  "focused_checks": 144,
+  "preseal_registered_tests": 559,
+  "sealed_registered_tests": 560,
+  "required_gate_evidence_identities": {
+    "round-654-continuous-set-embodied-decision-contract-evidence.json": "eb2843c793a80a8e841f62a3840adb9414fbf9a26f138daa950a56a6073e9904",
+    "round-654-candidate-action-intervention-set-evidence.json": "d2d716aecb4e046554c5859a582e965c9723df507c1f2eff0b41060a8611b2a6",
+    "round-654-per-action-continuous-reachable-sets-evidence.json": "f23f079c2aed103568aece93922878b11bdd3f3d410066b3376e1329d8e69b73",
+    "round-654-matched-causal-consequence-attribution-evidence.json": "57ccf74bb3f7ff95c74123b3593e8b338c12f561476b01dec5ac01560dbaa5da",
+    "round-654-terminal-reachable-cell-constraint-evidence.json": "66eb26079b0060ac0e15fc1ac33f97d635d4836af4d41c9ab02b4ac90b0fd107",
+    "round-654-interval-physical-action-objective-evidence.json": "a93889ddaae0c0c339369ac7101e45d9075241c1fd787c9696da5d9584cdfa78",
+    "round-654-robust-interval-minimax-selection-evidence.json": "9052228342464c2c064025e436a4711a4c9601977cefc4c59613b10ab77330d6",
+    "round-654-observation-receding-horizon-revalidation-evidence.json": "8daba684c19c1a716ad9755c3f6c3582b3e791a6ce588a76bd4093d1b29e40cc",
+    "round-654-dynamic-embodied-decision-provider-evidence.json": "fb008ed442ee76a2828b25762813801ae4ad3349c431d8dae17d56a824479400"
+  },
+  "required_source_installed_files": [
+    "src/continuous_set_embodied_decision_contract.py",
+    "src/candidate_action_intervention_set.py",
+    "src/per_action_continuous_reachable_sets.py",
+    "src/matched_causal_consequence_attribution.py",
+    "src/terminal_reachable_cell_constraint_verdicts.py",
+    "src/interval_physical_action_objectives.py",
+    "src/robust_interval_minimax_selection.py",
+    "src/observation_receding_horizon_revalidation.py",
+    "src/dynamic_embodied_decision_provider.py"
+  ],
+  "required_installed_clis": [
+    "build_continuous_set_embodied_decision_contract.py",
+    "build_candidate_action_intervention_set.py",
+    "build_per_action_continuous_reachable_sets.py",
+    "build_matched_causal_consequence_attribution.py",
+    "build_terminal_reachable_cell_constraint_verdicts.py",
+    "build_interval_physical_action_objectives.py",
+    "build_robust_interval_minimax_selection.py",
+    "build_observation_receding_horizon_revalidation.py",
+    "run_dynamic_embodied_decision_provider.py"
+  ],
+  "required_installed_templates": [
+    "round654_gate1_continuous_set_embodied_decision_contract.json",
+    "round654_gate2_candidate_action_intervention_policy.json",
+    "round654_gate3_per_action_continuous_reachable_set_policy.json",
+    "round654_gate4_matched_causal_consequence_policy.json",
+    "round654_gate5_terminal_reachable_cell_constraint_policy.json",
+    "round654_gate6_interval_physical_objective_policy.json",
+    "round654_gate7_robust_interval_minimax_selection_policy.json",
+    "round654_gate8_observation_receding_horizon_revalidation.json",
+    "round654_gate9_dynamic_embodied_decision_request.json"
+  ],
+  "required_predecessor": {
+    "file": "round-653-packaging-regression-seal-evidence.json",
+    "evidence_identity": "92f00ff100af24c955e1749689efa594d041dc6f1347279a522be693867deb67"
+  }
+}

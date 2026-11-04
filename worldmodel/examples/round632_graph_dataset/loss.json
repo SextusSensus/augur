@@ -1,0 +1,18 @@
+{
+  "schema": "worldmodel.body-conditioned-supervised-loss.v1",
+  "terms": {
+    "position_mse": 1.0,
+    "orientation_sign_invariant": 1.0,
+    "linear_velocity_mse": 0.5,
+    "angular_velocity_mse": 0.5,
+    "heteroscedastic_residual_nll": 0.25,
+    "body_contact_cross_entropy": 0.25,
+    "contact_mode_cross_entropy": 0.25,
+    "constraint_binary_cross_entropy": 0.25,
+    "feasibility_binary_cross_entropy": 0.25
+  },
+  "categorical_ignore_index": -1,
+  "quaternion_sign_invariant": true,
+  "mask_reduction": "mean_over_valid_elements",
+  "authority": {"training_executed":false,"evaluated":false,"simulation_eligible":false,"hardware_approved":false,"execution_authorized":false}
+}

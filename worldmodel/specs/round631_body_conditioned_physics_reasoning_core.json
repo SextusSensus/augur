@@ -1,0 +1,78 @@
+{
+  "authority": {
+    "hardware_approved": false,
+    "physical_execution_authorized": false,
+    "safety_certified": false,
+    "training_executed_in_round": false
+  },
+  "counterfactual_minimums": {
+    "actions": 8,
+    "recurrent_steps": 8
+  },
+  "frozen_before_implementation": true,
+  "inputs": {
+    "action": ["typed_channels", "channel_mask", "duration_s"],
+    "body": ["type", "pose", "twist", "mass", "inertia", "geometry_summary", "valid_mask"],
+    "contact": ["body_pair", "point", "normal", "gap", "relative_velocity", "impulse", "friction", "valid_mask"],
+    "goal": ["typed_target", "tolerance", "priority", "valid_mask"],
+    "joint": ["parent_child", "type", "axis", "position", "velocity", "effort", "limits", "valid_mask"],
+    "relation": ["source_target", "type", "relative_pose", "relative_twist", "valid_mask"]
+  },
+  "minimum_capacity": {
+    "action_channels": 32,
+    "bodies": 16,
+    "contacts": 32,
+    "joints": 32,
+    "relations": 64
+  },
+  "tensor_dimensions": {
+    "action_features": 32,
+    "body_features": 24,
+    "contact_features": 14,
+    "goal_features": 16,
+    "joint_features": 10,
+    "relation_features": 13
+  },
+  "units": {
+    "angle": "rad",
+    "angular_velocity": "rad/s",
+    "effort": "N*m",
+    "force": "N",
+    "impulse": "N*s",
+    "length": "m",
+    "mass": "kg",
+    "time": "s",
+    "velocity": "m/s"
+  },
+  "model": {
+    "analytic_proposal_required": true,
+    "bounded_residual": true,
+    "deterministic_initialization": true,
+    "family": "body-conditioned-physics-graph-core",
+    "framework": "pytorch",
+    "non_visual": true,
+    "serialization": "safetensors"
+  },
+  "outputs": [
+    "next_state_distribution",
+    "contact_mode_logits",
+    "constraint_violation_logits",
+    "aleatoric_scale",
+    "epistemic_member_identity",
+    "goal_conditioned_action_value",
+    "feasibility_logit",
+    "abstention"
+  ],
+  "protocol_identity": "round631-preregistered-2026-08-18",
+  "required_invariances": [
+    "padding_mask_inertness",
+    "body_permutation_equivariance",
+    "relation_permutation_invariance",
+    "joint_permutation_equivariance",
+    "contact_permutation_invariance",
+    "proper_frame_transform_equivariance"
+  ],
+  "schema": "worldmodel.round631.body-conditioned-physics-reasoning-core.v1",
+  "seal_gates": 10,
+  "status": "frozen-before-implementation"
+}

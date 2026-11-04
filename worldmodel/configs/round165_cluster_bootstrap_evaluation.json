@@ -1,0 +1,1 @@
+{"bootstrap_replicates":512,"candidate_blind":true,"cluster_field":"causal_group_id","confidence_level":0.9,"dimensions":["mechanism","contact_regime","rollout_depth"],"minimum_clusters":8,"minimum_rows":15,"schema_version":"worldmodel-cluster-bootstrap-protocol/1.0","seed":"round165-cluster-bootstrap-v1"}

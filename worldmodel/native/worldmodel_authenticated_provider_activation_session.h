@@ -1,0 +1,124 @@
+#ifndef WORLDMODEL_AUTHENTICATED_PROVIDER_ACTIVATION_SESSION_H
+#define WORLDMODEL_AUTHENTICATED_PROVIDER_ACTIVATION_SESSION_H
+#include "worldmodel_signed_provider_catalog_trust.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_AUTHENTICATED_ACTIVATION_ABI_VERSION UINT32_C(195)
+#define WM_AUTHENTICATED_ACTIVATION_PATH_BYTES UINT32_C(512)
+#define WM_AUTHENTICATED_ACTIVATION_SHA256_BYTES UINT32_C(32)
+#define WM_AUTHENTICATED_ACTIVATION_COMPLETE UINT32_C(1)
+#define WM_AUTHENTICATED_ACTIVATION_ABSTAINED UINT32_C(2)
+#define WM_AUTHENTICATED_ACTIVATION_ABSTAIN_TRUST UINT32_C(1)
+#define WM_AUTHENTICATED_ACTIVATION_ABSTAIN_UNAVAILABLE UINT32_C(2)
+#define WM_AUTHENTICATED_ACTIVATION_ABSTAIN_CAPACITY UINT32_C(3)
+#define WM_AUTHENTICATED_ACTIVATION_ABSTAIN_CONTAINMENT UINT32_C(4)
+#define WM_AUTHENTICATED_ACTIVATION_ABSTAIN_PROTOCOL UINT32_C(5)
+#define WM_AUTHENTICATED_ACTIVATION_ABSTAIN_RECOVERY UINT32_C(6)
+#define WM_AUTHENTICATED_ACTIVATION_ABSTAIN_DEADLINE UINT32_C(7)
+#define WM_AUTHENTICATED_ACTIVATION_ABSTAIN_PROVIDER_RESULT UINT32_C(8)
+
+typedef struct wm_authenticated_provider_activation_manifest {
+ uint32_t struct_size,abi_version,proposal_only,revision;
+ uint32_t available,target_class,canonical_absolute_path;
+ uint32_t deny_write_share,deny_delete_share,hold_lock_until_finalize;
+ uint32_t require_process_containment,require_recovery_epoch;
+ uint32_t network_access,device_access,actuator_access,controller_access;
+ uint32_t hardware_access,execution_access,reserved0,reserved1;
+ uint64_t manifest_id,session_identity,task_identity,transcript_identity;
+ uint64_t catalog_sequence,minimum_catalog_sequence;
+ uint64_t provider_identity,bundle_identity,descriptor_identity,adapter_identity;
+ uint64_t recovery_identity,catalog_identity,trust_certificate_identity;
+ uint64_t process_request_identity,recovery_epoch_identity;
+ uint64_t loader_identity,containment_identity,toolchain_identity;
+ uint64_t clock_identity,platform_identity,deadline_ns,sealing_identity;
+ uint64_t expected_file_length;
+ unsigned char expected_sha256[WM_AUTHENTICATED_ACTIVATION_SHA256_BYTES];
+ char canonical_worker_path[WM_AUTHENTICATED_ACTIVATION_PATH_BYTES];
+} wm_authenticated_provider_activation_manifest;
+
+typedef struct wm_authenticated_provider_activation_begin_request {
+ uint32_t struct_size,abi_version,proposal_only,revision;
+ uint32_t reserved0,reserved1,reserved2,reserved3;
+ uint64_t evidence_hash,evaluation_id,provenance_hash;
+ uint64_t expected_trust_certificate_identity,expected_manifest_identity;
+ const wm_signed_provider_catalog_certificate* trust_certificate;
+ const wm_authenticated_provider_activation_manifest* manifest;
+ const wm_provider_process_request* process_request;
+} wm_authenticated_provider_activation_begin_request;
+
+typedef struct wm_authenticated_provider_bundle_binding {
+ uint32_t struct_size,abi_version,accepted,status,complete,abstained;
+ uint32_t revision,abstention_reason,handle_open,handle_noninheritable;
+ uint32_t deny_write_share,deny_delete_share,canonical_path_valid;
+ uint32_t length_valid,sha256_valid,content_identity_valid,reserved0,reserved1;
+ uint64_t evaluation_id,activation_token,manifest_identity,session_identity;
+ uint64_t provider_identity,bundle_identity,task_identity,catalog_identity;
+ uint64_t volume_serial,file_index,file_length,sealing_identity;
+ unsigned char observed_sha256[WM_AUTHENTICATED_ACTIVATION_SHA256_BYTES];
+ char canonical_worker_path[WM_AUTHENTICATED_ACTIVATION_PATH_BYTES];
+} wm_authenticated_provider_bundle_binding;
+
+typedef struct wm_authenticated_provider_activation_finish_request {
+ uint32_t struct_size,abi_version,proposal_only,revision;
+ uint32_t reserved0,reserved1,reserved2,reserved3;
+ uint64_t evidence_hash,evaluation_id,provenance_hash,activation_token;
+ uint64_t expected_binding_identity,expected_manifest_identity;
+ uint64_t expected_process_certificate_identity,expected_process_summary_identity;
+ uint64_t expected_process_request_identity,expected_recovery_epoch_identity;
+ const wm_authenticated_provider_bundle_binding* binding;
+ const wm_authenticated_provider_activation_manifest* manifest;
+ const wm_provider_process_certificate* process_certificate;
+ const wm_provider_process_summary* process_summary;
+ const wm_provider_process_request* process_request;
+ const wm_recovery_epoch_certificate* recovery_epoch_certificate;
+} wm_authenticated_provider_activation_finish_request;
+
+typedef struct wm_authenticated_provider_activation_certificate {
+ uint32_t struct_size,abi_version,accepted,status,complete,abstained;
+ uint32_t revision,abstention_reason,target_class,trust_valid;
+ uint32_t binding_valid,file_lock_held,file_identity_unchanged;
+ uint32_t file_digest_unchanged,selected_tuple_bound,task_bound;
+ uint32_t process_containment_valid,protocol_valid,provider_result_valid;
+ uint32_t checkpoint_commit_valid,replay_boundary_valid,recovery_epoch_valid;
+ uint32_t publication_after_commit,no_duplicate_publication;
+ uint32_t worker_exited,worker_reaped,lock_closed_exactly_once;
+ uint32_t host_survived,network_accessed,device_accessed,actuator_accessed;
+ uint32_t controller_authorized,hardware_approved,execution_authorized;
+ uint32_t provider_quality_proven,semantic_physical_correctness_proven;
+ uint32_t realtime_guarantee_proven,safety_proven,deployment_authorized;
+ uint32_t reserved0,reserved1;
+ uint64_t evidence_hash,evaluation_id,provenance_hash,activation_token;
+ uint64_t binding_identity,manifest_identity,trust_certificate_identity;
+ uint64_t process_certificate_identity,process_request_identity;
+ uint64_t recovery_epoch_identity,session_identity,task_identity;
+ uint64_t transcript_identity,provider_identity,bundle_identity;
+ uint64_t descriptor_identity,adapter_identity,recovery_identity;
+ uint64_t catalog_identity,process_identity,terminal_checkpoint_identity;
+ uint64_t toolchain_identity,clock_identity,platform_identity,sealing_identity;
+ unsigned char locked_sha256[WM_AUTHENTICATED_ACTIVATION_SHA256_BYTES];
+ unsigned char finalized_sha256[WM_AUTHENTICATED_ACTIVATION_SHA256_BYTES];
+} wm_authenticated_provider_activation_certificate;
+
+typedef struct wm_authenticated_provider_activation_summary {
+ uint32_t struct_size,abi_version,status,accepted,complete,abstained;
+ uint32_t proposal_only,abstention_reason,target_class,trust_valid;
+ uint32_t binding_valid,file_lock_held,process_containment_valid;
+ uint32_t protocol_valid,recovery_epoch_valid,worker_reaped;
+ uint32_t execution_authorized,safety_proven,deployment_authorized,reserved0;
+ uint64_t evaluation_id,session_identity,provider_identity,bundle_identity;
+ uint64_t process_identity,activation_token;
+} wm_authenticated_provider_activation_summary;
+
+WM_KIN_API uint32_t wm_begin_authenticated_provider_activation(
+ const wm_authenticated_provider_activation_begin_request*,
+ wm_authenticated_provider_bundle_binding*);
+WM_KIN_API uint32_t wm_finish_authenticated_provider_activation(
+ const wm_authenticated_provider_activation_finish_request*,
+ wm_authenticated_provider_activation_certificate*,
+ wm_authenticated_provider_activation_summary*);
+WM_KIN_API uint32_t wm_abort_authenticated_provider_activation(uint64_t activation_token);
+#ifdef __cplusplus
+}
+#endif
+#endif

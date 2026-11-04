@@ -1,0 +1,12 @@
+{
+  "schema_version": "worldmodel-round48/1.0",
+  "round40_evidence": "../data/round-40-contact-substrate.json",
+  "round46_evidence": "../data/round-46-joint-physical-forecast.json",
+  "round47_evidence": "../data/round-47-receding-horizon-rollout.json",
+  "range_expansion_fraction": 0.05,
+  "invariant_tolerance": 1e-12,
+  "minimum_step0_coverage": 0.95,
+  "maximum_later_coverage": 0.05,
+  "maximum_supported_contact_brier": 0.05,
+  "outputs": {"evidence": "../data/round-48-temporal-support-dispatch.json"}
+}

@@ -1,0 +1,9 @@
+{
+  "schema_version": "worldmodel-safety-io-config/1.0",
+  "protocol_version": "worldmodel-safety-io/1.0",
+  "controller_id": "round22-emulated-controller",
+  "maximum_input_age_s": 0.05,
+  "maximum_ack_latency_s": 0.03,
+  "stuck_frame_count": 3,
+  "braking_velocity_tolerance_rad_s": [0.02, 0.02, 0.02]
+}

@@ -1,0 +1,12 @@
+{
+  "schema_version": "worldmodel-round27/1.0",
+  "simulator": "../simulators/pybullet_mechanism_bridge.py",
+  "seeds": 30,
+  "seed_base": 270027,
+  "paired_effect_threshold_m": 0.0001,
+  "minimum_effect_fraction": 0.80,
+  "maximum_energy_j": 20.0,
+  "outputs": {
+    "evidence": "../data/round-27-mechanism-substrate.json"
+  }
+}

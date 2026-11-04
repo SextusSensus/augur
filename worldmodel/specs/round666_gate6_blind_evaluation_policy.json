@@ -1,0 +1,21 @@
+{
+  "schema":"worldmodel.round666.blind-evaluation-policy.v1",
+  "status":"frozen-before-heldout-or-stress-target-access",
+  "round":666,
+  "gate":6,
+  "gate5_evidence_identity":"b555ba2496321e2f4d10bed98220d33bff88cf9ab563b21a5fba80e45372e0bd",
+  "gate5_evidence_sha256":"641d8d6c1bff74e3c580bbbb58e330ac2b94a82330d9c0f9415985bf4c469da7",
+  "training_calibration_receipt_id":"daee8ab3dcdea7c8f887e91b759d31f4455ee470085cf1cf13f09f92b04d680f",
+  "evaluation_source_sha256":"19f5e84e79d5515189bd188a3225db227f77501cd5acb39128b464df53ac7c86",
+  "roles":["heldout","stress"],
+  "horizons":[1,5,10],
+  "models":["hybrid_residual","analytic_prior","persistence","train_only_linear_residual","learned_only","state_only","action_permutation"],
+  "metrics":["coordinate_normalized_rmse","contact_accuracy","contact_balanced_accuracy","episode_uncertainty_coverage"],
+  "action_permutation":"fixed circular episode shift by one within each role",
+  "acceptance_source":"retained Round 665 frozen hybrid experiment preregistration",
+  "all_acceptance_criteria_required":true,
+  "open_once":true,
+  "retry_count":0,
+  "negative_results_preserved":true,
+  "claim_boundary":{"heldout_targets_opened":false,"stress_targets_opened":false,"hardware_dispatch_performed":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

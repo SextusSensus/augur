@@ -1,0 +1,53 @@
+"""Round 35 Gauntlet for learned residual velocity over a physics baseline."""
+from __future__ import annotations
+import hashlib,importlib.util,json,subprocess,sys
+from pathlib import Path
+import numpy as np
+ROOT=Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:sys.path.insert(0,str(ROOT))
+from src.contracts import ContractValidationError
+from src.partial_forecast import PartialForecast,PartialQuantity,artifact_sha256,forecast_from_dict,require_identities,require_valid
+from src.physics_residual_velocity import episode_payload,model_from_dict,predict,predict_payload,rmse,select
+from src.vector_dynamics import canonical_json
+from src.velocity_substrate import SupportRanges,baseline_payload,features,physics_decay
+CONFIG=ROOT/"configs"/"round35_physics_residual_velocity.json"
+def load34():
+ s=importlib.util.spec_from_file_location("r34",ROOT/"experiments"/"34_velocity_substrate_harness.py");m=importlib.util.module_from_spec(s);s.loader.exec_module(m);return m
+def config():return json.loads(CONFIG.read_text())
+def setup():
+ c=config();r34=load34();e34=json.loads((CONFIG.parent/c["round34_evidence"]).resolve().read_text());groups=r34.generate();data={role:[r34.serialize(e) for e in rows] for role,rows in groups.items()};digest=hashlib.sha256(canonical_json(data)).hexdigest()
+ if digest!=e34["dataset"]["sha256"]:raise ContractValidationError("Round 34 dataset digest differs")
+ s=e34["support"];support=SupportRanges(np.asarray(s["low"],float),np.asarray(s["high"],float),float(s["expansion_fraction"]));return r34,e34,groups,support
+def physics_rmse(rows):return float(np.sqrt(np.mean((np.stack([physics_decay(baseline_payload(e)) for e in rows])-np.stack([e.target_velocity for e in rows]))**2)))
+def inside(support,e):
+ x=features(e);return bool(np.all((x>=support.low)&(x<=support.high)))
+def core_compute():
+ c=config();r34,e34,g,support=setup();model,trace=select(g["fit"],g["selection"],ridges=c["ridge_candidates"],blends=c["blend_candidates"]);cal_model=rmse(model,g["calibration"]);cal_physics=physics_rmse(g["calibration"]);authority={"role":"source_calibration","model_rmse_m_s":cal_model,"physics_rmse_m_s":cal_physics,"minimum_improvement_fraction":c["minimum_calibration_physics_improvement"],"authorized":bool(cal_model<=(1-c["minimum_calibration_physics_improvement"])*cal_physics)};model_id=artifact_sha256(model.to_dict());support_payload=support.to_dict();authority_id=artifact_sha256(authority);envelope={"maximum_speed_m_s":c["maximum_speed_m_s"]};envelope_id=artifact_sha256(envelope)
+ def run(rows):
+  forecasts=[]
+  for e in rows:
+   raw=predict_payload(model,episode_payload(e));placeholder=physics_decay(baseline_payload(e));ok_support=inside(support,e);ok_speed=np.linalg.norm(raw)<=c["maximum_speed_m_s"]
+   if not authority["authorized"]:reason="insufficient_validation"
+   elif not ok_support:reason="support_rejection"
+   elif not ok_speed:reason="physical_rejection"
+   else:reason="authoritative_model"
+   valid=reason=="authoritative_model";v=PartialQuantity("velocity",raw.copy() if valid else placeholder.copy(),valid,reason,raw.copy(),placeholder.copy());p=PartialQuantity("position",np.zeros(2),False,"insufficient_validation",np.zeros(2),np.zeros(2));forecasts.append(PartialForecast(p,v,model_id,artifact_sha256(support_payload),authority_id,envelope_id))
+  return forecasts
+ def met(rows,forecasts):
+  valid=np.array([f.velocity.valid for f in forecasts]);raw=np.stack([f.velocity.raw_prediction for f in forecasts]);target=np.stack([e.target_velocity for e in rows]);physics=np.stack([f.velocity.placeholder for f in forecasts]);persist=np.stack([e.initial_velocity for e in rows]);out={"episodes":len(rows),"valid":int(valid.sum()),"coverage":float(valid.mean()),"raw_hybrid_rmse_m_s":float(np.sqrt(np.mean((raw-target)**2))),"physics_rmse_m_s":float(np.sqrt(np.mean((physics-target)**2))),"persistence_rmse_m_s":float(np.sqrt(np.mean((persist-target)**2)))}
+  if valid.any():out.update({"valid_hybrid_rmse_m_s":float(np.sqrt(np.mean((raw[valid]-target[valid])**2))),"same_subset_physics_rmse_m_s":float(np.sqrt(np.mean((physics[valid]-target[valid])**2))),"same_subset_persistence_rmse_m_s":float(np.sqrt(np.mean((persist[valid]-target[valid])**2)))})
+  return out
+ cf=run(g["calibration"]);tf=run(g["interpolation_test"]);allrows=g["calibration"]+g["interpolation_test"];allf=cf+tf;invalid_expected=np.array([(not inside(support,e)) or np.linalg.norm(f.velocity.raw_prediction)>c["maximum_speed_m_s"] for e,f in zip(allrows,allf)]);invalid=np.array([not f.velocity.valid for f in allf]);valid=np.array([f.velocity.valid for f in allf]);return {"lineage":{"round34_dataset_sha256":e34["dataset"]["sha256"],"round34_evidence_sha256":hashlib.sha256((CONFIG.parent/c["round34_evidence"]).resolve().read_bytes()).hexdigest(),"support_sha256":artifact_sha256(support_payload)},"checkpoint":model.to_dict(),"checkpoint_sha256":model_id,"selection_trace":trace,"authority":authority,"calibration":met(g["calibration"],cf),"interpolation":met(g["interpolation_test"],tf),"containment":{"support_or_speed_invalid_expected":int(invalid_expected.sum()),"support_or_speed_invalid_actual":int(np.sum(invalid_expected&invalid)),"all_valid_in_support_and_speed":bool(all(inside(support,e) and np.linalg.norm(f.velocity.value)<=c["maximum_speed_m_s"] for e,f in zip(allrows,allf) if f.velocity.valid))},"decisions":[f.to_dict() for f in tf],"identities":{"support":support_payload,"authority":authority,"envelope":envelope},"audit":{"fit_role":"source_fit","selection_role":"source_selection","authority_role":"source_calibration","target_reads_at_inference":0,"descriptor_reads":0,"regime_reads":0,"future_reads":0}}
+def expect(name,fn):
+ try:fn()
+ except (ContractValidationError,ValueError,TypeError) as e:return {"case":name,"status":"pass","message":str(e)}
+ raise AssertionError(name+" accepted")
+def child():print(hashlib.sha256(canonical_json(core_compute())).hexdigest());return 0
+def main():
+ c=config();prior=[ROOT/"data"/"round-27-mechanism-substrate.json",ROOT/"data"/"round-33-velocity-head.json",(CONFIG.parent/c["round34_evidence"]).resolve()];before=[hashlib.sha256(p.read_bytes()).hexdigest() for p in prior];core=core_compute();repeat=core_compute();digest=hashlib.sha256(canonical_json(core)).hexdigest();remote=subprocess.run([sys.executable,str(Path(__file__).resolve()),"--digest"],cwd=ROOT,text=True,capture_output=True,check=True,timeout=420).stdout.strip();after=[hashlib.sha256(p.read_bytes()).hexdigest() for p in prior];model=model_from_dict(core["checkpoint"]);valid=next((forecast_from_dict(d) for d in core["decisions"] if d["velocity"]["valid"]),None);invalid=next((forecast_from_dict(d) for d in core["decisions"] if not d["velocity"]["valid"]),None);p=episode_payload(setup()[2]["selection"][0]);bad=dict(core["checkpoint"]);bad["blend"]=0;nan={**p,"initial_velocity_m_s":[float("nan"),0]};changed=dict(core["identities"]["support"]);changed["high"]=[x+1 for x in changed["high"]]
+ neg=[expect("invalid_blend",lambda:model_from_dict(bad)),expect("target_injection",lambda:predict_payload(model,{**p,"target_velocity_m_s":[0,0]})),expect("descriptor_injection",lambda:predict_payload(model,{**p,"friction":.5})),expect("future_injection",lambda:predict_payload(model,{**p,"future_contact":True})),expect("missing_impulse",lambda:predict_payload(model,{k:v for k,v in p.items() if k!="contact_impulse_n_s"})),expect("nonfinite_input",lambda:predict_payload(model,nan))]
+ if valid is not None:neg.append(expect("changed_identity",lambda:require_identities(valid,model_sha256=core["checkpoint_sha256"],support_payload=changed,authority_payload=core["identities"]["authority"],envelope_payload=core["identities"]["envelope"])))
+ if invalid is not None:neg.append(expect("invalid_consumer",lambda:require_valid(invalid,["velocity"])))
+ accepted=valid is not None and require_valid(valid,["velocity"])["velocity"].shape==(2,);winner=min(core["selection_trace"],key=lambda r:(r["selection_velocity_rmse_m_s"],r["blend"],-r["ridge"]));cal=core["calibration"];test=core["interpolation"];cont=core["containment"]
+ gates={"exact_prior_and_dataset_lineage":core["lineage"]["round34_dataset_sha256"]==json.loads(prior[-1].read_text())["dataset"]["sha256"],"role_separation":core["audit"]["fit_role"]=="source_fit" and core["audit"]["selection_role"]=="source_selection" and core["audit"]["authority_role"]=="source_calibration","exact_frozen_selection":model.ridge==winner["ridge"] and model.blend==winner["blend"],"calibration_authority":core["authority"]["authorized"],"calibration_coverage_and_advantage":cal["coverage"]>=c["minimum_calibration_coverage"] and cal["valid_hybrid_rmse_m_s"]<=.9*cal["same_subset_physics_rmse_m_s"] and cal["valid_hybrid_rmse_m_s"]<=.8*cal["same_subset_persistence_rmse_m_s"],"interpolation_coverage_and_noninferiority":test["coverage"]>=c["minimum_interpolation_coverage"] and test["valid_hybrid_rmse_m_s"]<=test["same_subset_physics_rmse_m_s"] and test["valid_hybrid_rmse_m_s"]<=.8*test["same_subset_persistence_rmse_m_s"],"containment_and_consumer":cont["support_or_speed_invalid_expected"]==cont["support_or_speed_invalid_actual"] and cont["all_valid_in_support_and_speed"] and accepted,"strict_refusals":len(neg)>=7 and all(x["status"]=="pass" for x in neg),"no_inference_leakage":core["audit"]["target_reads_at_inference"]==core["audit"]["descriptor_reads"]==core["audit"]["regime_reads"]==core["audit"]["future_reads"]==0,"deterministic_and_prior_unchanged":canonical_json(core)==canonical_json(repeat) and remote==digest and before==after};gates={k:bool(v) for k,v in gates.items()};passed=all(gates.values());evidence={"schema_version":"worldmodel-round35-evidence/1.0","round":35,"title":"Physics-residual velocity model","passed":passed,"project_complete":False,"gates":gates,**core,"negative_cases":neg,"reproducibility":{"core_sha256":digest,"child_process_match":remote==digest,"prior_evidence_unchanged":before==after},"accepted_claim":"partial learned velocity forecast on the Round 34 substrate" if passed else "no learned velocity authority; preserve Round 34 substrate claim","limits":["Round 34 simulation substrate only","short-horizon friction interpolation only","no action, hardware, safety, or cross-robot claim"]};cp=(CONFIG.parent/c["outputs"]["checkpoint"]).resolve();cp.write_text(json.dumps({"model":core["checkpoint"],"selection_trace":core["selection_trace"]},indent=2,sort_keys=True)+"\n");out=(CONFIG.parent/c["outputs"]["evidence"]).resolve();out.write_text(json.dumps(evidence,indent=2,sort_keys=True)+"\n");print(json.dumps(evidence,indent=2,sort_keys=True));return 0 if passed else 1
+if __name__=="__main__":raise SystemExit(child() if len(sys.argv)>1 else main())

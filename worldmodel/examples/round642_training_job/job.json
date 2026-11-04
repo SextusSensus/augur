@@ -1,0 +1,30 @@
+{
+  "schema": "worldmodel.platform-owned-training-job.v2",
+  "job_id": "external-physical-recurrent-training-v2",
+  "runner_id": "platform-owned-physical-recurrent-runner-v1",
+  "round641_seal_identity": "a32c3010ede3c46d08778b0178e5cda59bed6c29cfe4e9126d33da2b1dd85396",
+  "authorization_request": "authorization-request.json",
+  "output_directory": "training-output",
+  "evidence_classification": "contract_probe",
+  "stages": [
+    "authorize",
+    "intake",
+    "sample_and_train",
+    "validate_and_select",
+    "calibrate",
+    "blind_test",
+    "export",
+    "finalize"
+  ],
+  "resume": {
+    "policy": "exact-or-start",
+    "checkpoint_interval_steps": 1,
+    "validation_interval_steps": 1
+  },
+  "authority": {
+    "network_access_permitted": false,
+    "hardware_dispatch_permitted": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

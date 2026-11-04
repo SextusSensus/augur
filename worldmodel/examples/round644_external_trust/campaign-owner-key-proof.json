@@ -1,0 +1,9 @@
+{
+  "schema": "worldmodel.campaign-owner-key-proof.v1",
+  "algorithm": "Ed25519",
+  "key_id": "",
+  "key_owner": "",
+  "signed_request_sha256": "",
+  "signature_base64": "",
+  "production_trusted": false
+}

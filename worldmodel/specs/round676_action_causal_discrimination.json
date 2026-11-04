@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "round": 676,
+  "status": "frozen_before_new_episode_role_assignment_hdf5_access_tensorization_or_training",
+  "predecessor": {
+    "round": 675,
+    "protected_result_id": "a0624924aa26b1f239ec9f04384fa4666a35e3ab57c4069b397b883df47321da",
+    "protected_verification_evidence_id": "e895a33f93cd1503d3f72b8128ae65fa3ab2c74213374aeb0c4e2ef6365ec958",
+    "verdict": "rejected",
+    "gates_passed": 11,
+    "gates_total": 12,
+    "sole_failed_gate": "action_identification_mean_true_advantage",
+    "failed_value": -0.004464025577134328
+  },
+  "hypothesis": "The Round 675 model learns useful dynamics but lacks consistently ordered action-causal scores because its objective never directly contrasts the true action with plausible alternative actions at the same state. Adding a train-only matched-action ranking loss with hard same-task negatives will make the true action's predicted transition score lower than alternatives without degrading dynamics, rollout, physics, uncertainty, stress, or shared-model performance.",
+  "falsification": "Reject if any retained Round 675-equivalent protected gate fails, including strictly positive matched-action mean advantage and a Wilson 95 percent lower bound strictly above 1/8 chance, on wholly fresh protected episodes.",
+  "source": {
+    "simulator": "ManiSkill v3.0.1",
+    "simulator_git_commit": "a4a4f9272ad64b1564035874b605ceb687b63ed8",
+    "dataset_git_commit": "d674485bbffdd533914e52d272fdda34c0515608",
+    "tasks": ["PickCube-v1", "PushCube-v1", "PegInsertionSide-v1"],
+    "source_family": "motionplanning / obs_mode=none / pd_joint_pos",
+    "hdf5_files_reused_by_identity_only": true,
+    "new_episode_values_opened": false
+  },
+  "fresh_role_assignment": {
+    "salt": "round676-action-causal-discrimination-v1",
+    "input_fields": ["env_id", "episode_id"],
+    "ranking": "ascending SHA256(salt NUL env_id NUL episode_id)",
+    "exclude_all_round675_assigned_episode_ids": true,
+    "exclude_episode_zero_each_task": true,
+    "per_task_counts": {
+      "development_train": 40,
+      "development_calibration": 10,
+      "within_domain_test": 10,
+      "stress_test": 10,
+      "decision_test": 10
+    },
+    "total_per_task": 80,
+    "total_all_tasks": 240,
+    "outcome_reward_success_terminal_and_hdf5_fields_forbidden": true
+  },
+  "representation": {
+    "retain_round675_four_node_graph": true,
+    "node_order": ["robot", "manipulated_object", "target_or_fixture", "workspace"],
+    "native_action_width": 8,
+    "visual_features_forbidden": true,
+    "new_normalization_fit": "new Round 676 development_train role only"
+  },
+  "training_objective": {
+    "base_objective": "unchanged Round 675 probabilistic plus quaternion, kinematic, static-anchor, continuation, and weak-interaction objective",
+    "ranking_candidate_count": 8,
+    "candidate_set": "one true action plus seven development-train actions from the same task and a different episode",
+    "hard_negative_filter": "action L2 distance at least the train-only within-task median non-identical action distance",
+    "hard_negative_order": "ascending normalized current-state distance to the true transition, ties by SHA256(task, true transition id, candidate transition id)",
+    "candidate_order": "deterministically permuted per optimizer step while preserving the true label",
+    "candidate_score": "mean valid-component squared normalized residual between predicted one-step delta under the candidate action and the true observed next-state delta",
+    "ranking_loss": "cross entropy over logits equal to negative candidate_score divided by temperature",
+    "temperature": 0.1,
+    "ranking_weight": 0.1,
+    "ranking_target_or_candidate_outcomes_from_protected_roles_forbidden": true,
+    "negative_transition_targets_used": false,
+    "architecture_change": "none; ranking gradients train the existing action-conditioned relational dynamics model"
+  },
+  "required_ablations": [
+    "base Round 675 objective without ranking loss",
+    "state-only zero-normalized-action",
+    "deterministic within-task permuted-action training",
+    "one-step-only",
+    "no-physics",
+    "PickCube-v1 specialist",
+    "PushCube-v1 specialist",
+    "PegInsertionSide-v1 specialist"
+  ],
+  "retained_acceptance": {
+    "all_round675_twelve_gates_retained": true,
+    "threshold_values_refit_on_new_calibration_only": true,
+    "threshold_rules_unchanged": true,
+    "matched_action_candidate_count": 8,
+    "matched_action_chance": 0.125,
+    "matched_action_wilson_lower_strictly_above_chance": true,
+    "matched_action_mean_true_advantage_strictly_positive": true,
+    "primary_vs_base_no_ranking_mean_advantage_strictly_greater": true,
+    "conjunctive": true
+  },
+  "governance": {
+    "round675_protected_roles_may_not_be_reopened": true,
+    "round675_protected_values_may_not_be_used_for_thresholds_selection_or_training": true,
+    "new_calibration_single_use": true,
+    "new_protected_evaluation_zero_retry": true,
+    "terminal_checkpoints_fixed_before_training": true,
+    "best_checkpoint_selection_forbidden": true,
+    "training_authorized": false,
+    "calibration_authorized": false,
+    "protected_evaluation_authorized": false,
+    "progress_increase_authorized": false
+  },
+  "maximum_positive_claim": "On fresh episodes from the same pinned simulator, Panda embodiment, controller, and three tasks, explicit train-only action-causal discrimination improves matched-action reasoning while retaining structured dynamics, horizon-8 rollout, physics, uncertainty, stress, and shared-model performance.",
+  "claims_forbidden": [
+    "unseen task generalization",
+    "unseen embodiment generalization",
+    "real hardware competence",
+    "raw perception competence",
+    "ground-truth contact understanding",
+    "online goal-directed decision competence",
+    "independent safety validation",
+    "deployment approval",
+    "physical execution authority"
+  ]
+}

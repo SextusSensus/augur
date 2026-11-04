@@ -1,0 +1,8 @@
+{
+  "schema_version":"worldmodel-training-backend-manifest/1.0",
+  "backend":{"id":"reference-local-structured","version":"1.0.0","provider":"worldmodel reference fixture","transport":"local-python-process","protocol":"stdio-json-lines/1.0"},
+  "executable":{"path":"reference_backend.py","sha256":"acdca465abbf4975f6abb8102cb96b15098ab11e6322deb1f0f0dc2f31394df5"},
+  "capabilities":{"recipes":[{"id":"hybrid-analytic-residual","version":"1.0.0"},{"id":"learned-physical-transition","version":"1.0.0"}],"compute_profiles":["cpu","single-gpu"],"phases":["fit","selection","calibration"],"checkpoint_format":"safe-json-state/1.0","resume_supported":true,"finite_metrics_required":true,"execution_available":false},
+  "limits":{"describe_timeout_seconds":5,"maximum_memory_gb":64,"maximum_wall_hours":168},
+  "authority":{"trained":false,"evaluated":false,"simulation_eligible":false,"hardware_approved":false,"execution_authorized":false}
+}

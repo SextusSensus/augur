@@ -1,0 +1,7 @@
+{
+  "schema":"worldmodel.external-paired-simulator-hardware-source.v1",
+  "alignment":{"clock":"common-monotonic-ns","frame":"canonical-world","matching_keys":["episode_id","action_receipt","sample_index"],"units":{"position":"m","linear_velocity":"m/s","time":"ns"},"maximum_time_skew_ns":20000000,"minimum_samples_per_pair":10},
+  "thresholds":{"position_rmse_m_max":0.02,"position_max_m_max":0.05,"linear_velocity_rmse_m_per_s_max":0.05,"linear_velocity_max_m_per_s_max":0.1,"contact_mismatch_fraction_max":0.05},
+  "pairs":[],
+  "policy":{"simulator_success_is_hardware_evidence":false,"distinct_source_receipts_required":true,"hardware_measurement_required":true,"dispatch_performed":false,"physical_execution_authorized":false}
+}

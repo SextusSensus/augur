@@ -1,0 +1,17 @@
+{
+  "schema":"worldmodel.fresh-multibody-contact-jacobian-query.v1",
+  "query_id":"round651-sequence-41-fresh-contact-jacobian",
+  "gate_2_evidence_identity":"2c1d1af2fe2daa8c290fbd2c413619453038e030efa3507c565d72f19f06631a",
+  "frame_policy":"normal_then_rotating_geometry_anchor_right_handed",
+  "generalized_velocity_order":["deformable_node_velocity_lexicographic_21","rigid_linear_velocity_3","rigid_angular_velocity_3"],
+  "contact_order":["environment:sphere--moving-ceiling","interbody:sphere--chain-face"],
+  "probe_contact_impulse_n_s":[3.0,-0.4,0.7,5.0,1.2,-0.8],
+  "covariance_rotation":[[0.36,-0.48,0.8],[0.8,0.6,0.0],[-0.48,0.64,0.6]],
+  "expected_stacked_rank":6,
+  "maximum_frame_error":1e-12,
+  "maximum_kinematic_error_m_s":1e-12,
+  "maximum_normal_velocity_error_m_s":1e-12,
+  "maximum_power_error_w":1e-12,
+  "maximum_covariance_error":1e-12,
+  "authority":{"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

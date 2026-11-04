@@ -1,0 +1,44 @@
+{
+  "schema": "worldmodel.round631.gate10-packaging-regression-contract.v1",
+  "status": "frozen-before-execution",
+  "frozen_before_execution": true,
+  "round": 631,
+  "required_gate_evidence": [
+    "round-631-body-conditioned-tensor-contract-evidence.json",
+    "round-631-sequence-identity-isolation-evidence.json",
+    "round-631-graph-mask-permutation-evidence.json",
+    "round-631-physics-conditioned-transition-evidence.json",
+    "round-631-event-uncertainty-heads-evidence.json",
+    "round-631-counterfactual-rollout-evidence.json",
+    "round-631-embodied-action-scoring-evidence.json",
+    "round-631-scientific-reduction-frame-evidence.json",
+    "round-631-no-code-pytorch-binding-evidence.json"
+  ],
+  "required_gate_evidence_identities": {
+    "round-631-body-conditioned-tensor-contract-evidence.json": "5574b098934a8bd35f559323bb607fe0cac4a10eaed5b703d8171ee4e2037c39",
+    "round-631-sequence-identity-isolation-evidence.json": "caf96392d780b2e34aab34ed6e5a315477730f82e6e50108a237c67aa8e95dc4",
+    "round-631-graph-mask-permutation-evidence.json": "197fd6495444d1a88cf0240219c92e7e41f8d29a55bcf237c1cef04abbdd6aa1",
+    "round-631-physics-conditioned-transition-evidence.json": "94ded6662975697290f722c8c76b95720a15c1299ad40313b5071bfcd87da7f7",
+    "round-631-event-uncertainty-heads-evidence.json": "5ded431113e6a0dd9f5508b971696d6cb4693345e9cdfcb0561cba2e4425c368",
+    "round-631-counterfactual-rollout-evidence.json": "b768452a1a2e2cc2e7f36d7f652934d54e5fac4c39a1ca0c99e5d8cb217bb23c",
+    "round-631-embodied-action-scoring-evidence.json": "85080267eb6f5796c60c07e2891a57c0177ed6842c8d5f7f9baa429a2ff6297c",
+    "round-631-scientific-reduction-frame-evidence.json": "17e831380ac59e7f533684b8b8c723692d5aaa891da3eb50e59b5291dd317d08",
+    "round-631-no-code-pytorch-binding-evidence.json": "b1dce26d86b6cf2d5ab6be588303b3d90c30b91461f7ce1b3d64db2b0b9ffd0d"
+  },
+  "required_source_installed_files": [
+    "src/__init__.py",
+    "src/contracts.py",
+    "src/body_conditioned_physics_core.py",
+    "src/body_conditioned_physics_graph.py",
+    "src/body_conditioned_training_binding.py"
+  ],
+  "required_predecessor": {
+    "file": "round-630-gazebo-packaging-regression-seal-evidence.json",
+    "evidence_identity": "ac30d097297a328790306231d7e37b553413179445312dcc64066da12cd2f6b8"
+  },
+  "required_focused_gates": 9,
+  "required_focused_checks": 148,
+  "required_complete_registered_tests": 393,
+  "training_execution_forbidden": true,
+  "physical_execution_authorized": false
+}

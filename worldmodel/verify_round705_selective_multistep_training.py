@@ -1,0 +1,23 @@
+from __future__ import annotations
+import json
+from pathlib import Path
+import numpy as np
+import torch
+from src.round680_decision_head import canonical_id,sha256,tensor_tree_hash
+from src.round700_multistep_dynamics import TwoStepGraphResidual
+from src.round705_selective_shrinkage import SelectiveShrinkageGate
+from train_round705_selective_multistep_shrinkage import folds
+def main()->None:
+ root=Path(__file__).resolve().parent;d=root/"build-round705-selective-multistep-training";r=json.loads((d/"training-result.json").read_text());td=root/"data/round702-aggregated-multistep-targets";m=json.loads((td/"manifest.json").read_text());v=json.loads((td/"verification.json").read_text())
+ with np.load(td/"targets.npz",allow_pickle=False) as s:a={k:s[k].copy() for k in s.files}
+ expected_fold=folds(a["source_round"],a["task_index"])
+ with np.load(root/r["oof_prediction_path"],allow_pickle=False) as s:o={k:s[k].copy() for k in s.files}
+ base_hash=True;base_trace=True;exclusion=True
+ for row in r["base_runs"]:
+  cp=root/row["checkpoint_path"];tp=root/row["trace_path"];c=torch.load(cp,map_location="cpu",weights_only=False);model=TwoStepGraphResidual();model.load_state_dict(c["model_state_dict"],strict=True);base_hash &= row["checkpoint_sha256"]==sha256(cp) and row["trace_sha256"]==sha256(tp) and row["parameter_hash"]==tensor_tree_hash(model.state_dict());trace=json.loads(tp.read_text());base_trace &= len(trace)==31 and trace[0]["step"]==1 and trace[-1]["step"]==3000 and all(np.isfinite(list(item.values())).all() for item in trace);held=int(np.sum(expected_fold==row["held_fold"]));exclusion &= c.get("held_fold_excluded") is True and c.get("held_fold")==row["held_fold"] and row["held_sequence_count"]==held and row["training_sequence_count"]==len(expected_fold)-held and c.get("evaluation_access_count")==0
+ gate_hash=True;gate_trace=True;gate_bind=True
+ for row in r["gate_runs"]:
+  cp=root/row["checkpoint_path"];tp=root/row["trace_path"];c=torch.load(cp,map_location="cpu",weights_only=False);model=SelectiveShrinkageGate();model.load_state_dict(c["model_state_dict"],strict=True);gate_hash &= row["checkpoint_sha256"]==sha256(cp) and row["trace_sha256"]==sha256(tp) and row["parameter_hash"]==tensor_tree_hash(model.state_dict());trace=json.loads(tp.read_text());gate_trace &= len(trace)==41 and trace[0]["step"]==1 and trace[-1]["step"]==4000 and all(np.isfinite(list(item.values())).all() for item in trace);gate_bind &= c.get("evaluation_access_count")==c.get("round684_access_count")==0 and c["feature_mean"].shape==c["feature_scale"].shape==(45,)
+ counts={str(i):int(np.sum(expected_fold==i)) for i in range(3)};checks={"result_identity":r.get("result_id")==canonical_id({k:v for k,v in r.items() if k!="result_id"}),"target_bindings":r.get("target_manifest_id")==m["manifest_id"] and r.get("target_verification_evidence_id")==v["evidence_id"] and v.get("status")=="passed","preregistration_binding":r.get("preregistration_sha256")==sha256(root/"specs/round705_selective_multistep_shrinkage_preregistration.json"),"fold_assignment":np.array_equal(o["fold"],expected_fold) and r.get("fold_counts")==counts,"base_inventory":len(r.get("base_runs",[]))==3 and {row["held_fold"] for row in r["base_runs"]}=={0,1,2},"base_exclusion":exclusion,"base_hashes":base_hash,"base_traces":base_trace,"oof_identity":r.get("oof_prediction_sha256")==sha256(root/r["oof_prediction_path"]),"oof_inventory":o["oof_corrected"].shape==(2808,4,31) and o["oof_corrected_utility"].shape==(2808,) and o["raw_features"].shape==o["normalized_features"].shape==(2808,45),"oof_finite":all(np.isfinite(value).all() for value in o.values()),"gate_inventory":len(r.get("gate_runs",[]))==3 and {row["seed"] for row in r["gate_runs"]}=={70501,70502,70503},"gate_hashes":gate_hash,"gate_traces":gate_trace,"gate_bindings":gate_bind,"distinct_parameters":len({row["parameter_hash"] for row in r["base_runs"]})==3 and len({row["parameter_hash"] for row in r["gate_runs"]})==3,"firewall":r.get("evaluation_access_count")==r.get("round684_access_count")==0,"no_hardware":r.get("hardware_dispatch_count")==0};checks={k:bool(v) for k,v in checks.items()};e={"schema":"worldmodel.round705.selective-multistep-training-verification.v1","round":705,"status":"passed" if all(checks.values()) else "failed","checks_passed":sum(checks.values()),"checks_total":len(checks),"checks":checks,"training_result_id":r["result_id"],"new_evaluation_authorized":all(checks.values()),"round684_seeds_opened":False,"hardware_dispatch_count":0};e["evidence_id"]=canonical_id(e);(d/"training-verification.json").write_text(json.dumps(e,indent=2)+"\n");print(json.dumps(e,indent=2));
+ if not all(checks.values()):raise SystemExit(1)
+if __name__=="__main__":main()

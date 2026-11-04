@@ -1,0 +1,48 @@
+#ifndef WORLDMODEL_CLOSED_LOOP_ERROR_TUBE_H
+#define WORLDMODEL_CLOSED_LOOP_ERROR_TUBE_H
+#include "worldmodel_transient_energy_budget.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_CLOSED_LOOP_ERROR_TUBE_ABI_VERSION UINT32_C(62)
+#define WM_CLOSED_LOOP_TUBE_VALID UINT32_C(1)
+#define WM_CLOSED_LOOP_TUBE_ABSTAINED UINT32_C(2)
+#define WM_MAX_ERROR_TUBE_STEPS UINT32_C(64)
+typedef struct wm_closed_loop_error_axis {
+ uint32_t struct_size,abi_version,reserved0,reserved1;uint64_t channel_id;
+ double matrix_lower[WM_MAX_ACTION_INTENT_AXES],matrix_upper[WM_MAX_ACTION_INTENT_AXES];
+ double initial_position_radius,disturbance_position_radius,initial_rate_radius,disturbance_rate_radius,initial_force_radius,disturbance_force_radius;
+} wm_closed_loop_error_axis;
+typedef struct wm_closed_loop_error_tube_request {
+ uint32_t struct_size,abi_version,proposal_only,controller_revision;
+ uint64_t controller_evidence_hash,controller_model_id,controller_provenance_hash,controller_sample_id,embodiment_id,state_sample_id;
+ uint32_t horizon_steps,reserved0;double timestep;
+ const wm_transient_energy_budget_request* energy_request;
+} wm_closed_loop_error_tube_request;
+typedef struct wm_closed_loop_error_tube_inputs {
+ uint32_t struct_size,abi_version;const wm_transient_energy_budget_inputs* energy_inputs;const wm_transient_energy_budget_certificate* energy_certificate;
+ const wm_closed_loop_error_axis* axes;uint32_t axis_count,reserved0;
+} wm_closed_loop_error_tube_inputs;
+typedef struct wm_closed_loop_error_tube_certificate {
+ uint32_t struct_size,abi_version,accepted,status,valid,abstained,dimension,controller_revision,horizon_steps,reserved0;
+ uint64_t controller_evidence_hash,controller_model_id,controller_provenance_hash,controller_sample_id,embodiment_id,state_sample_id,candidate_id,action_space_id;
+ double timestep,contraction_upper;
+ uint64_t channel_ids[WM_MAX_ACTION_INTENT_AXES];
+ double matrix_lower[WM_MAX_ACTION_INTENT_AXES][WM_MAX_ACTION_INTENT_AXES];
+ double matrix_upper[WM_MAX_ACTION_INTENT_AXES][WM_MAX_ACTION_INTENT_AXES];
+ double initial_position_radius[WM_MAX_ACTION_INTENT_AXES],disturbance_position_radius[WM_MAX_ACTION_INTENT_AXES];
+ double initial_rate_radius[WM_MAX_ACTION_INTENT_AXES],disturbance_rate_radius[WM_MAX_ACTION_INTENT_AXES];
+ double initial_force_radius[WM_MAX_ACTION_INTENT_AXES],disturbance_force_radius[WM_MAX_ACTION_INTENT_AXES];
+ double maximum_position_radius[WM_MAX_ACTION_INTENT_AXES],maximum_rate_radius[WM_MAX_ACTION_INTENT_AXES],maximum_force_radius[WM_MAX_ACTION_INTENT_AXES];
+ double position_margin[WM_MAX_ACTION_INTENT_AXES],rate_margin[WM_MAX_ACTION_INTENT_AXES],force_margin[WM_MAX_ACTION_INTENT_AXES];
+ wm_transient_energy_budget_certificate energy;
+} wm_closed_loop_error_tube_certificate;
+typedef struct wm_closed_loop_error_tube_summary {
+ uint32_t struct_size,abi_version,status,accepted,valid,abstained,proposal_only,runtime_active,hardware_approved,execution_authorized,dimension,controller_revision,horizon_steps,reserved0;
+ uint64_t controller_evidence_hash,controller_model_id,controller_provenance_hash,controller_sample_id,embodiment_id,state_sample_id,candidate_id,action_space_id;double timestep,contraction_upper;
+} wm_closed_loop_error_tube_summary;
+WM_KIN_API uint32_t wm_validate_closed_loop_error_tube(const wm_closed_loop_error_tube_request*,const wm_closed_loop_error_tube_inputs*,wm_closed_loop_error_tube_certificate*,wm_closed_loop_error_tube_summary*);
+#ifdef __cplusplus
+}
+#endif
+#endif

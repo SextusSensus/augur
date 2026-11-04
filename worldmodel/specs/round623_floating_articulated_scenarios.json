@@ -1,0 +1,241 @@
+{
+  "schema": "worldmodel.independent-floating-articulated-scenarios.v1",
+  "protocol_identity": "round623-preregistered-2026-08-17",
+  "units": {
+    "position": "m",
+    "angle": "rad",
+    "time": "s",
+    "mass": "kg",
+    "force": "N",
+    "torque": "N*m",
+    "linear_velocity": "m/s",
+    "angular_velocity": "rad/s"
+  },
+  "frames": {
+    "world": "right-handed-z-up",
+    "body": "link-local",
+    "quaternion": "xyzw"
+  },
+  "engine_settings": {
+    "fixed_time_step_s": 0.0004166666666666667,
+    "solver_iterations": 100,
+    "deterministic_overlapping_pairs": 1,
+    "num_sub_steps": 0
+  },
+  "scenarios": [
+    {
+      "scenario_id": "free-base-force-torque",
+      "kind": "free_base",
+      "duration_s": 0.1,
+      "gravity_world_m_s2": [0.0, 0.0, 0.0],
+      "base": {
+        "mass_kg": 2.0,
+        "inertia_diagonal_kg_m2": [0.5, 0.5, 0.5],
+        "position_world_m": [0.0, 0.0, 0.0],
+        "orientation_xyzw": [0.0, 0.0, 0.0, 1.0],
+        "external_force_world_n": [4.0, 0.0, 0.0],
+        "external_torque_world_n_m": [0.0, 0.0, 1.0]
+      }
+    },
+    {
+      "scenario_id": "free-base-force-torque-rotated-z90",
+      "kind": "free_base",
+      "duration_s": 0.1,
+      "gravity_world_m_s2": [0.0, 0.0, 0.0],
+      "base": {
+        "mass_kg": 2.0,
+        "inertia_diagonal_kg_m2": [0.5, 0.5, 0.5],
+        "position_world_m": [0.0, 0.0, 0.0],
+        "orientation_xyzw": [0.0, 0.0, 0.7071067811865476, 0.7071067811865476],
+        "external_force_world_n": [0.0, 4.0, 0.0],
+        "external_torque_world_n_m": [0.0, 0.0, 1.0]
+      }
+    },
+    {
+      "scenario_id": "free-base-force-torque-two-half-steps",
+      "kind": "free_base",
+      "duration_s": 0.1,
+      "gravity_world_m_s2": [0.0, 0.0, 0.0],
+      "base": {
+        "mass_kg": 2.0,
+        "inertia_diagonal_kg_m2": [0.5, 0.5, 0.5],
+        "position_world_m": [0.0, 0.0, 0.0],
+        "orientation_xyzw": [0.0, 0.0, 0.0, 1.0],
+        "external_force_world_n": [4.0, 0.0, 0.0],
+        "external_torque_world_n_m": [0.0, 0.0, 1.0]
+      }
+    },
+    {
+      "scenario_id": "floating-one-prismatic-internal-force",
+      "kind": "one_joint",
+      "duration_s": 0.1,
+      "gravity_world_m_s2": [0.0, 0.0, 0.0],
+      "base": {
+        "mass_kg": 2.0,
+        "inertia_diagonal_kg_m2": [0.5, 0.5, 0.5],
+        "position_world_m": [0.0, 0.0, 0.0],
+        "orientation_xyzw": [0.0, 0.0, 0.0, 1.0]
+      },
+      "joint": {
+        "type": "prismatic",
+        "axis_parent": [1.0, 0.0, 0.0],
+        "parent_frame_position_m": [0.0, 0.0, 0.0],
+        "initial_position": 0.0,
+        "initial_velocity": 0.0,
+        "commanded_effort": 1.0
+      },
+      "link": {
+        "mass_kg": 1.0,
+        "inertia_diagonal_kg_m2": [0.1, 0.1, 0.1],
+        "center_of_mass_link_m": [0.0, 0.0, 0.0]
+      }
+    },
+    {
+      "scenario_id": "floating-one-prismatic-axis-sign",
+      "kind": "one_joint",
+      "duration_s": 0.1,
+      "gravity_world_m_s2": [0.0, 0.0, 0.0],
+      "base": {
+        "mass_kg": 2.0,
+        "inertia_diagonal_kg_m2": [0.5, 0.5, 0.5],
+        "position_world_m": [0.0, 0.0, 0.0],
+        "orientation_xyzw": [0.0, 0.0, 0.0, 1.0]
+      },
+      "joint": {
+        "type": "prismatic",
+        "axis_parent": [-1.0, 0.0, 0.0],
+        "parent_frame_position_m": [0.0, 0.0, 0.0],
+        "initial_position": 0.0,
+        "initial_velocity": 0.0,
+        "commanded_effort": -1.0
+      },
+      "link": {
+        "mass_kg": 1.0,
+        "inertia_diagonal_kg_m2": [0.1, 0.1, 0.1],
+        "center_of_mass_link_m": [0.0, 0.0, 0.0]
+      }
+    },
+    {
+      "scenario_id": "floating-one-revolute-internal-torque",
+      "kind": "one_joint",
+      "duration_s": 0.1,
+      "gravity_world_m_s2": [0.0, 0.0, 0.0],
+      "base": {
+        "mass_kg": 2.0,
+        "inertia_diagonal_kg_m2": [0.5, 0.5, 0.5],
+        "position_world_m": [0.0, 0.0, 0.0],
+        "orientation_xyzw": [0.0, 0.0, 0.0, 1.0]
+      },
+      "joint": {
+        "type": "revolute",
+        "axis_parent": [0.0, 0.0, 1.0],
+        "parent_frame_position_m": [1.0, 0.0, 0.0],
+        "initial_position": 0.0,
+        "initial_velocity": 0.0,
+        "commanded_effort": 1.0
+      },
+      "link": {
+        "mass_kg": 1.0,
+        "inertia_diagonal_kg_m2": [0.1, 0.1, 0.1],
+        "center_of_mass_link_m": [0.5, 0.0, 0.0]
+      }
+    },
+    {
+      "scenario_id": "floating-two-link-free",
+      "kind": "two_prismatic_contact",
+      "duration_s": 0.1,
+      "gravity_world_m_s2": [0.0, 0.0, 0.0],
+      "base": {
+        "mass_kg": 2.0,
+        "inertia_diagonal_kg_m2": [0.5, 0.5, 0.5],
+        "position_world_m": [0.0, 0.0, 0.0],
+        "orientation_xyzw": [0.0, 0.0, 0.0, 1.0],
+        "external_force_world_n": [1.0, 0.0, 0.0]
+      },
+      "joint_axes_parent": [[0.0, 1.0, 0.0], [0.0, 0.0, 1.0]],
+      "joint_efforts": [0.0, 0.0],
+      "link_masses_kg": [1.0, 1.0],
+      "link_inertia_diagonal_kg_m2": [0.1, 0.1, 0.1],
+      "second_joint_parent_frame_position_m": [0.2, 0.0, 0.0],
+      "terminal_collision_radius_m": 0.1,
+      "support": {"active": false, "plane_normal_world": [-1.0, 0.0, 0.0], "plane_position_world_m": [0.29, 0.0, 0.0]},
+      "friction_coefficient": 0.0
+    },
+    {
+      "scenario_id": "floating-two-link-supported",
+      "kind": "two_prismatic_contact",
+      "duration_s": 0.1,
+      "gravity_world_m_s2": [0.0, 0.0, 0.0],
+      "base": {
+        "mass_kg": 2.0,
+        "inertia_diagonal_kg_m2": [0.5, 0.5, 0.5],
+        "position_world_m": [0.0, 0.0, 0.0],
+        "orientation_xyzw": [0.0, 0.0, 0.0, 1.0],
+        "external_force_world_n": [1.0, 0.0, 0.0],
+        "initial_linear_velocity_world_m_s": [0.0, 1.0, 0.0]
+      },
+      "joint_axes_parent": [[0.0, 1.0, 0.0], [0.0, 0.0, 1.0]],
+      "joint_efforts": [0.0, 0.0],
+      "link_masses_kg": [1.0, 1.0],
+      "link_inertia_diagonal_kg_m2": [0.1, 0.1, 0.1],
+      "second_joint_parent_frame_position_m": [0.2, 0.0, 0.0],
+      "terminal_collision_radius_m": 0.1,
+      "support": {"active": true, "plane_normal_world": [-1.0, 0.0, 0.0], "plane_position_world_m": [0.29, 0.0, 0.0]},
+      "friction_coefficient": 0.5
+    },
+    {
+      "scenario_id": "floating-two-link-two-contact-order-a",
+      "kind": "two_prismatic_contact",
+      "duration_s": 0.1,
+      "gravity_world_m_s2": [0.0, 0.0, 0.0],
+      "base": {
+        "mass_kg": 2.0,
+        "inertia_diagonal_kg_m2": [0.5, 0.5, 0.5],
+        "position_world_m": [0.0, 0.0, 0.0],
+        "orientation_xyzw": [0.0, 0.0, 0.0, 1.0],
+        "external_force_world_n": [1.0, 0.0, 1.0]
+      },
+      "joint_axes_parent": [[0.0, 1.0, 0.0], [0.0, 1.0, 0.0]],
+      "joint_efforts": [0.0, 0.0],
+      "link_masses_kg": [1.0, 1.0],
+      "link_inertia_diagonal_kg_m2": [0.1, 0.1, 0.1],
+      "second_joint_parent_frame_position_m": [0.2, 0.0, 0.0],
+      "terminal_collision_radius_m": 0.1,
+      "support": {
+        "active": true,
+        "planes": [
+          {"contact_id": 62311, "normal_world": [-1.0, 0.0, 0.0], "position_world_m": [0.3, 0.0, 0.0]},
+          {"contact_id": 62312, "normal_world": [0.0, 0.0, -1.0], "position_world_m": [0.0, 0.0, 0.1]}
+        ]
+      },
+      "friction_coefficient": 0.2
+    },
+    {
+      "scenario_id": "floating-two-link-two-contact-order-b",
+      "kind": "two_prismatic_contact",
+      "duration_s": 0.1,
+      "gravity_world_m_s2": [0.0, 0.0, 0.0],
+      "base": {
+        "mass_kg": 2.0,
+        "inertia_diagonal_kg_m2": [0.5, 0.5, 0.5],
+        "position_world_m": [0.0, 0.0, 0.0],
+        "orientation_xyzw": [0.0, 0.0, 0.0, 1.0],
+        "external_force_world_n": [1.0, 0.0, 1.0]
+      },
+      "joint_axes_parent": [[0.0, 1.0, 0.0], [0.0, 1.0, 0.0]],
+      "joint_efforts": [0.0, 0.0],
+      "link_masses_kg": [1.0, 1.0],
+      "link_inertia_diagonal_kg_m2": [0.1, 0.1, 0.1],
+      "second_joint_parent_frame_position_m": [0.2, 0.0, 0.0],
+      "terminal_collision_radius_m": 0.1,
+      "support": {
+        "active": true,
+        "planes": [
+          {"contact_id": 62312, "normal_world": [0.0, 0.0, -1.0], "position_world_m": [0.0, 0.0, 0.1]},
+          {"contact_id": 62311, "normal_world": [-1.0, 0.0, 0.0], "position_world_m": [0.3, 0.0, 0.0]}
+        ]
+      },
+      "friction_coefficient": 0.2
+    }
+  ]
+}

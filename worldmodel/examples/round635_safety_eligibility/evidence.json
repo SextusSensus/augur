@@ -1,0 +1,14 @@
+{
+  "schema": "worldmodel.independent-eligibility-evidence.v1",
+  "assessor_owner": "model-external-safety-supervisor",
+  "checkpoint_id": "86c294b8e96bd7b6c91da4662512afc34a75e0634c24c3fe3634702b2a33e625",
+  "checkpoint_sequence": 0,
+  "training_executed": false,
+  "evaluated": false,
+  "calibrated": false,
+  "support_count": null,
+  "support_probability": null,
+  "epistemic_uncertainty": null,
+  "aleatoric_uncertainty": null,
+  "constraint_risk_upper_bound": null
+}

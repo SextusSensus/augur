@@ -1,0 +1,31 @@
+{
+  "schema": "worldmodel.round722.liveness-layer-preregistration.v1",
+  "round": 722,
+  "status": "frozen_before_round722_seed_access",
+  "hypothesis": "A deterministic liveness layer can prevent physically stagnant repeated commands while preserving Round721 decision quality.",
+  "base_artifact": "verified Round721 expanded-contact planner",
+  "decision_rule": {
+    "repeat_definition": "selected candidate action is exactly equal to previous_action",
+    "distinct_definition": "candidate action differs from previous_action in at least one component",
+    "PickCube-v1": "if the winner repeats, select the highest-scoring distinct action only when it is within the existing 0.005 G4 epsilon band; otherwise retain winner",
+    "PushCube-v1": "if the winner repeats, select the highest-scoring distinct action only when it is within the existing 0.005 G4 epsilon band; otherwise retain winner",
+    "PegInsertionSide-v1": "if the winner repeats, select the highest-scoring distinct action as an anti-stiction contact pulse",
+    "new_learned_parameters": 0,
+    "new_numeric_coefficients": 0,
+    "uses_outcomes_at_decision_time": false
+  },
+  "development_campaign": {
+    "seed_base": 722000,
+    "episodes_per_task": 12,
+    "macro_decisions_per_episode": 8,
+    "acceptance_gates": "unchanged ten G4 gates; all required"
+  },
+  "firewall": {
+    "round721_outcomes_used_for_numeric_tuning": false,
+    "round721_use": "architecture-level liveness diagnosis only",
+    "round684_acceptance_seeds_unopened": true,
+    "hardware_dispatch_count": 0,
+    "image_video_or_3d_generation_used": false
+  }
+}
+

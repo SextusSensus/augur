@@ -1,0 +1,99 @@
+#ifndef WORLDMODEL_CROSS_CYCLE_EVIDENCE_NONREUSE_AUDIT_H
+#define WORLDMODEL_CROSS_CYCLE_EVIDENCE_NONREUSE_AUDIT_H
+#include "worldmodel_authenticated_remediation_persistence_trajectory_audit.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_CROSS_CYCLE_EVIDENCE_NONREUSE_AUDIT_ABI_VERSION UINT32_C(174)
+#define WM_MAX_CROSS_CYCLE_EVIDENCE_UNITS UINT32_C(64)
+#define WM_EVIDENCE_LAYER_STATISTICAL UINT32_C(1)
+#define WM_EVIDENCE_LAYER_SOURCE_DIVERSITY UINT32_C(2)
+#define WM_EVIDENCE_LAYER_AUTHENTICATION UINT32_C(4)
+#define WM_EVIDENCE_LAYER_ALL UINT32_C(7)
+#define WM_EVIDENCE_NONREUSE_COMPLETE UINT32_C(1)
+#define WM_EVIDENCE_NONREUSE_ABSTAINED UINT32_C(2)
+#define WM_EVIDENCE_NONREUSE_ABSTAIN_LINEAGE_UNAVAILABLE UINT32_C(1)
+#define WM_EVIDENCE_NONREUSE_ABSTAIN_CAPACITY UINT32_C(2)
+typedef struct wm_presealed_cross_cycle_nonreuse_policy_row {
+ uint32_t canonical_index,novelty_mask,required_layer_mask,minimum_new_units_per_cycle;
+ uint32_t require_new_unit,require_new_session,require_new_endpoint,require_new_receipt;
+ uint32_t allow_stable_source_domain,allow_stable_embodiment,reserved0,reserved1;
+} wm_presealed_cross_cycle_nonreuse_policy_row;
+typedef struct wm_presealed_cross_cycle_nonreuse_policy {
+ uint32_t struct_size,abi_version,proposal_only,policy_revision;
+ uint32_t stratum_count,reserved0,reserved1,reserved2;
+ uint64_t policy_evidence_hash,policy_id,policy_provenance_hash,sealing_identity;
+ wm_presealed_cross_cycle_nonreuse_policy_row strata[WM_MAX_NOVELTY_STRATA];
+} wm_presealed_cross_cycle_nonreuse_policy;
+typedef struct wm_presealed_cross_cycle_acquisition_unit {
+ uint32_t canonical_index,cycle_index,stratum_index,novelty_mask;
+ uint32_t evidence_layer_mask,lineage_available,reserved0,reserved1;
+ uint64_t cycle_id,acquisition_time,unit_identity,source_domain_id;
+ uint64_t acquisition_session_id,endpoint_id,receipt_id,embodiment_instance_id;
+} wm_presealed_cross_cycle_acquisition_unit;
+typedef struct wm_presealed_cross_cycle_acquisition_manifest {
+ uint32_t struct_size,abi_version,proposal_only,manifest_revision;
+ uint32_t unit_count,cycle_count,stratum_count,reserved0;
+ uint64_t manifest_evidence_hash,manifest_id,manifest_provenance_hash,sealing_identity;
+ wm_presealed_cross_cycle_acquisition_unit units[WM_MAX_CROSS_CYCLE_EVIDENCE_UNITS];
+} wm_presealed_cross_cycle_acquisition_manifest;
+typedef struct wm_cross_cycle_evidence_nonreuse_request {
+ uint32_t struct_size,abi_version,proposal_only,audit_revision;
+ uint32_t certificate_unit_capacity,certificate_stratum_capacity,expected_unit_count,reserved0;
+ uint64_t audit_evidence_hash,audit_id,audit_provenance_hash;
+ uint64_t expected_trajectory_certificate_identity,expected_trajectory_summary_identity;
+ uint64_t expected_trajectory_manifest_identity,expected_acquisition_manifest_identity;
+ uint64_t expected_policy_identity,expected_policy_semantics_identity;
+ const wm_authenticated_remediation_persistence_certificate* trajectory_certificate;
+ const wm_authenticated_remediation_persistence_summary* trajectory_summary;
+ const wm_presealed_authenticated_remediation_trajectory_manifest* trajectory_manifest;
+ const wm_presealed_cross_cycle_acquisition_manifest* acquisition_manifest;
+ const wm_presealed_cross_cycle_nonreuse_policy* policy;
+} wm_cross_cycle_evidence_nonreuse_request;
+typedef struct wm_cross_cycle_nonreuse_stratum_result {
+ uint32_t canonical_index,novelty_mask,total_unit_count,unique_unit_count;
+ uint32_t newly_acquired_unit_count,reused_unit_count,reused_session_count;
+ uint32_t reused_endpoint_count,reused_receipt_count,stable_source_recurrence_count;
+ uint32_t stable_embodiment_recurrence_count,every_cycle_covered,policy_satisfied;
+ uint32_t trajectory_persistent,nonreuse_qualified_persistence,reserved0,reserved1;
+} wm_cross_cycle_nonreuse_stratum_result;
+typedef struct wm_cross_cycle_evidence_nonreuse_certificate {
+ uint32_t struct_size,abi_version,accepted,status,complete,abstained;
+ uint32_t audit_revision,abstention_reason,unit_count,evaluated_unit_count;
+ uint32_t cycle_count,stratum_count,evaluated_stratum_count;
+ uint32_t policy_satisfied_stratum_count,policy_failed_stratum_count;
+ uint32_t replayed_unit_count,qualified_persistent_stratum_count;
+ uint32_t canonical_lineage_order,cycle_binding_complete,exact_nonreuse_arithmetic;
+ uint32_t family_nonreuse_policy_satisfied,valid_positive_nonreuse,valid_negative_nonreuse;
+ uint32_t statistical_independence_proven,unbiased_sampling_proven,training_causality_proven;
+ uint32_t future_persistence_proven,arbitrary_environment_generalization_proven;
+ uint32_t general_robotics_competence_proven,safety_proven,controller_authorized;
+ uint32_t runtime_active,hardware_approved,execution_authorized,policy_authorized,safety_authorized;
+ uint32_t reserved0,reserved1;
+ uint64_t audit_evidence_hash,audit_id,audit_provenance_hash;
+ uint64_t trajectory_certificate_identity,trajectory_evaluation_id,trajectory_manifest_identity;
+ uint64_t trajectory_manifest_id,acquisition_manifest_identity,acquisition_manifest_id;
+ uint64_t nonreuse_policy_identity,nonreuse_policy_id,sealing_identity;
+ uint32_t failure_indices[WM_MAX_NOVELTY_STRATA];
+ wm_cross_cycle_nonreuse_stratum_result results[WM_MAX_NOVELTY_STRATA];
+} wm_cross_cycle_evidence_nonreuse_certificate;
+typedef struct wm_cross_cycle_evidence_nonreuse_summary {
+ uint32_t struct_size,abi_version,status,accepted,complete,abstained,proposal_only;
+ uint32_t abstention_reason,unit_count,evaluated_unit_count,cycle_count,stratum_count;
+ uint32_t evaluated_stratum_count,policy_satisfied_stratum_count,policy_failed_stratum_count;
+ uint32_t replayed_unit_count,qualified_persistent_stratum_count,canonical_lineage_order;
+ uint32_t cycle_binding_complete,exact_nonreuse_arithmetic,family_nonreuse_policy_satisfied;
+ uint32_t valid_positive_nonreuse,valid_negative_nonreuse,statistical_independence_proven;
+ uint32_t unbiased_sampling_proven,training_causality_proven,future_persistence_proven;
+ uint32_t arbitrary_environment_generalization_proven,general_robotics_competence_proven;
+ uint32_t safety_proven,execution_authorized;
+ uint64_t audit_id,trajectory_evaluation_id,trajectory_manifest_id;
+ uint64_t acquisition_manifest_id,nonreuse_policy_id;
+} wm_cross_cycle_evidence_nonreuse_summary;
+WM_KIN_API uint32_t wm_audit_cross_cycle_evidence_nonreuse(
+ const wm_cross_cycle_evidence_nonreuse_request*,wm_cross_cycle_evidence_nonreuse_certificate*,
+ wm_cross_cycle_evidence_nonreuse_summary*);
+#ifdef __cplusplus
+}
+#endif
+#endif

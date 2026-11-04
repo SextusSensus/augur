@@ -1,0 +1,8 @@
+{
+  "schema": "worldmodel.deformable-contact-plane.v1",
+  "plane_id": "analytical-ground-plane",
+  "unit_normal": [0.0, 0.0, 1.0],
+  "offset_m": 0.0,
+  "friction_coefficient": 0.5,
+  "activation_tolerance_m": 1e-10
+}

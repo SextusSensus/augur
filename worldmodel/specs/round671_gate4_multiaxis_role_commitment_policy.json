@@ -1,0 +1,33 @@
+{
+  "schema": "worldmodel.round671.multiaxis-role-commitment-policy.v1",
+  "round": 671,
+  "gate": 4,
+  "gate3_evidence_identity": "9378c9024ff20defddda51609b718292364d214d4bf8d076dca64e43f4e8773a",
+  "assignment_mode": "reuse-exact-preexisting-source-roles-without-reading-raw-values",
+  "campaign_roles": ["development_train", "development_calibration", "whole_task_holdout", "whole_embodiment_holdout", "within_domain_replay_test", "stress"],
+  "sources": [
+    {"source_id":"aloha-transfer-cube","artifact":"data/round-659-external-aloha-episode-split-certificate.json","container":"role_certificates","episode_key":"episode_ids","mappings":{"train":"development_train","calibration":"development_calibration","test":"within_domain_replay_test"}},
+    {"source_id":"aloha-insertion","artifact":"data/round-660-external-insertion-role-commitment-certificate.json","container":"role_certificates","episode_key":"episode_ids","mappings":{"adaptation_train":"whole_task_holdout","independent_calibration":"whole_task_holdout","zero_shot_test":"whole_task_holdout","adapted_test":"whole_task_holdout"}},
+    {"source_id":"droid-instruction-conditioned","artifact":"data/round-661-droid-task-role-commitment.json","container":"roles","episode_key":"episode_indices","mappings":{"target_train":"development_train","calibration":"development_calibration","heldout_task_test":"within_domain_replay_test","stress":"stress"}},
+    {"source_id":"xarm-pick-place","artifact":"data/round-663-xarm-episode-role-commitment.json","container":"roles","episode_key":"episode_indices","raw_transition_count":7388,"response_horizon_steps":3,"mappings":{"target_train":"whole_embodiment_holdout","calibration":"whole_embodiment_holdout","heldout_episode_test":"whole_embodiment_holdout","stress":"whole_embodiment_holdout"}},
+    {"source_id":"panda-contact-push","artifact":"data/round-665-panda-push-episode-role-commitment.json","container":"role_certificates","episode_key":"episode_ids","transitions_per_episode":64,"mappings":{"train":"development_train","calibration":"development_calibration","heldout":"within_domain_replay_test","stress":"stress"}}
+  ],
+  "expected": {"source_count":5,"episode_count":622,"raw_transition_count":99880,"eligible_supervised_example_count":99676,"role_episode_counts":{"development_train":254,"development_calibration":63,"whole_task_holdout":50,"whole_embodiment_holdout":102,"within_domain_replay_test":64,"stress":89},"role_eligible_supervised_example_counts":{"development_train":36084,"development_calibration":8691,"whole_task_holdout":19950,"whole_embodiment_holdout":7184,"within_domain_replay_test":8773,"stress":18994}},
+  "claim_boundary": {
+    "fresh_within_round671_isolation": true,
+    "historically_unseen": false,
+    "cryptographically_blind": false,
+    "procedurally_protected_public_data": true,
+    "whole_task_holdout_source": "aloha-insertion",
+    "whole_embodiment_holdout_source": "xarm-pick-place",
+    "strong_generalization_claim_requires_fresh_external_evaluation": true,
+    "commitments_bind_prior_artifacts_and_assignments_not_newly_read_raw_values": true
+  },
+  "targets_opened": false,
+  "raw_values_read": false,
+  "training_allowed": false,
+  "hardware_dispatch_performed": false,
+  "deployment_approved": false,
+  "physical_execution_authorized": false,
+  "status": "frozen-before-round671-training-or-target-access"
+}

@@ -1,0 +1,38 @@
+{
+  "schema": "worldmodel.terminal-reachable-cell-constraint-policy.v1",
+  "policy_id": "round654-universal-terminal-cell-physical-admissibility",
+  "round_654_gate4_evidence_identity": "57ccf74bb3f7ff95c74123b3593e8b338c12f561476b01dec5ac01560dbaa5da",
+  "round_654_gate4_causal_receipt_id": "d6d914804936ab339c8d7a27d6420103858d2c9c720e5cbc02ad3ac7270dea3b",
+  "round_654_gate3_evidence_identity": "f23f079c2aed103568aece93922878b11bdd3f3d410066b3376e1329d8e69b73",
+  "round_654_gate3_reachable_sets_receipt_id": "d1aac5d6a5431664b952ee1a60c5a8fc03fb8c305d968192059beb120d9b6ca1",
+  "hard_constraints": {
+    "nonpenetration": {"absolute_contact_gap_max_m": 1e-12},
+    "nonnegative_energy": {"kinetic_energy_min_j": 0.0},
+    "action_envelope_respected": {"applied_actuator_gain_lower": 0.95, "applied_actuator_gain_upper": 1.05},
+    "terminal_contact_mode_certified": {"every_admissible_mode_requires_terminal_path": true},
+    "reachable_set_budget_not_exhausted": {"maximum_created_cells_per_action": 4096}
+  },
+  "quantification": {
+    "every_action": true,
+    "every_terminal_cell": true,
+    "every_admissible_mode_path": true,
+    "every_horizon_state_for_invariants": true
+  },
+  "failure_policy": {
+    "failed_constraint": "action_inadmissible",
+    "missing_cell_or_path": "abstain",
+    "invalid_or_tampered_upstream_receipt": "refuse"
+  },
+  "tightened_probe": {
+    "applied_actuator_gain_lower": 0.99,
+    "applied_actuator_gain_upper": 1.01,
+    "expected_eligible_action_count": 0,
+    "expected_status": "abstain"
+  },
+  "claim_policy": {
+    "hard_constraint_admissibility_is_not_objective_evaluation": true,
+    "hard_constraint_admissibility_is_not_action_selection": true,
+    "proposal_is_not_dispatch": true,
+    "bounded_fixture_only": true
+  }
+}

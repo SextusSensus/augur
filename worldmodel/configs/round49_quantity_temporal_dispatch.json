@@ -1,0 +1,12 @@
+{
+  "schema_version": "worldmodel-round49/1.0",
+  "round38_evidence": "../data/round-38-authoritative-physics-velocity.json",
+  "round46_evidence": "../data/round-46-joint-physical-forecast.json",
+  "round47_evidence": "../data/round-47-receding-horizon-rollout.json",
+  "round48_evidence": "../data/round-48-temporal-support-dispatch.json",
+  "expected_reference_dt_s": 0.016666666666666666,
+  "invariant_tolerance": 1e-12,
+  "maximum_speed_m_s": 2.0,
+  "maximum_supported_contact_brier": 0.05,
+  "outputs": {"evidence": "../data/round-49-quantity-temporal-dispatch.json"}
+}

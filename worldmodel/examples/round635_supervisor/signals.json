@@ -1,0 +1,10 @@
+{
+  "schema": "worldmodel.independent-supervisor-signals.v1",
+  "provider_owner": "model-external-safety-io",
+  "physical_evidence_id": "39de3d9d481918743335fffabed55695415c2b8f78123d595814ac8434d71333",
+  "timestamp_ns": 1002000001,
+  "emergency_stop_active": false,
+  "protective_stop_active": false,
+  "previous_protective_stop_latched": false,
+  "independent_operator_reset_authorized": false
+}

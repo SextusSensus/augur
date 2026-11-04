@@ -1,0 +1,12 @@
+{
+  "schema":"worldmodel.round660.task-scoped-transition-request.v1",
+  "request_id":"round660-adapted-aloha-insertion-probe",
+  "provider":{"provider_id":"builtin.round660.adapted_aloha_insertion_joint_dynamics","interface":"worldmodel.nonvisual-physical-transition-provider.v1","mode":"adapted_external_simulated_aloha_insertion_joint_dynamics"},
+  "scope":{"robot_type":"aloha","task":"Insert the peg into the socket.","dataset_id":"lerobot/aloha_sim_insertion_scripted","dataset_revision":"8ab660912970111cbb26738b11458e6fc4a4aed1","coordinate_system":"publisher_native_unspecified_units","motor_names":["left_waist","left_shoulder","left_elbow","left_forearm_roll","left_wrist_angle","left_wrist_rotate","left_gripper","right_waist","right_shoulder","right_elbow","right_forearm_roll","right_wrist_angle","right_wrist_rotate","right_gripper"],"out_of_scope_behavior":"reject"},
+  "operation":"predict_joint_transition",
+  "input":{"state":[0.0,-0.9599999785423279,1.159999966621399,0.0,-0.30000001192092896,0.0,0.09984833002090454,0.0,-0.9599999785423279,1.159999966621399,0.0,-0.30000001192092896,0.0,0.09984833002090454],"action":[0.0,-0.9599999785423279,1.159999966621399,0.0,-0.30000001192092896,0.0,0.0,0.0,-0.9599999785423279,1.159999966621399,0.0,-0.30000001192092896,0.0,0.0]},
+  "output":{"include_residual":true,"include_path_intervals":true},
+  "modalities":{"structured_state_input":true,"structured_state_output":true,"image_input":false,"image_output":false,"video_input":false,"video_output":false},
+  "user_code_files":[],"callbacks":[],"network_access":"disabled",
+  "authority":{"proposal_only":true,"hardware_dispatch_authorized":false,"deployment_authorized":false,"physical_execution_authorized":false}
+}

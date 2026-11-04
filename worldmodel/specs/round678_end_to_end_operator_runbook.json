@@ -1,0 +1,137 @@
+{
+  "schema": "worldmodel.round678.end-to-end-operator-runbook.v1",
+  "round": 678,
+  "status": "frozen_truthful_runbook_training_and_collection_not_authorized",
+  "entry_progress_percent": 97.34,
+  "operator_state_command": "python inspect_round678_research_to_product_state.py",
+  "operator_state_contract": "specs/round678_research_to_product_state_machine.json",
+  "stages": [
+    {
+      "order": 1,
+      "id": "authorize_and_train_four_baselines",
+      "implementation_status": "implemented_and_preflighted",
+      "authority_status": "not_authorized",
+      "environment_preflight_command": "python audit_round678_training_environment.py",
+      "environment_requirement": "one CUDA device with at least 8 GB VRAM, exact frozen batches finite with measured headroom, and at least 10 GB free disk",
+      "authorization_template": "examples/round678-baseline-training-authorization.template.json",
+      "operator_handoff": "build-round678-operator-handoff/README.md",
+      "non_executable_draft_package": "build-round678-operator-handoff/training-authorization-draft",
+      "authorization_draft_command": "python prepare_round678_training_authorization_package.py --output <new-draft-package-directory> --authorized-by <operator-identity> --independent-oversight-identity <oversight-identity> --nonce <unique-campaign-nonce>",
+      "authorization_command": "python prepare_round678_training_authorization_package.py --output <new-authorization-package-directory> --authorized-by <operator-identity> --independent-oversight-identity <oversight-identity> --nonce <unique-campaign-nonce> --authorize",
+      "authorization_verification_command": "python verify_round678_training_authorization_package.py <authorization-package-directory> --require-authorized",
+      "authorization_staging_command": "python stage_round678_training_authorizations.py --package <authorization-package-directory>",
+      "commands": [
+        "python train_round678_baseline_run.py --run-id tdmpc2_primary_seed_678401 --authorization build-round678-training/authorizations/tdmpc2_primary_seed_678401.json --device cuda:0",
+        "python train_round678_baseline_run.py --run-id policy_pick_seed_678501 --authorization build-round678-training/authorizations/policy_pick_seed_678501.json --device cuda:0",
+        "python train_round678_baseline_run.py --run-id policy_push_seed_678502 --authorization build-round678-training/authorizations/policy_push_seed_678502.json --device cuda:0",
+        "python train_round678_baseline_run.py --run-id policy_insertion_seed_678503 --authorization build-round678-training/authorizations/policy_insertion_seed_678503.json --device cuda:0"
+      ],
+      "expected_output_count": 4,
+      "retry_allowed": false
+    },
+    {
+      "order": 2,
+      "id": "independently_verify_training_completion",
+      "implementation_status": "implemented_and_preflighted",
+      "authority_status": "waiting_for_four_real_run_packages",
+      "command": "python verify_round678_completed_baseline_training_campaign.py",
+      "expected_output": "build-round678-training/completed-campaign-verification.json"
+    },
+    {
+      "order": 3,
+      "id": "reserve_and_collect_fresh_simulator_campaign",
+      "implementation_status": "implemented_and_preflighted",
+      "authority_status": "not_authorized",
+      "minimum_episode_count": 90,
+      "minimum_episode_count_per_task": 30,
+      "required_outputs": [
+        "outcome-free request NPZ per episode",
+        "fresh input manifest with zero Round 676 overlap",
+        "separately held eight-candidate successor and utility outcomes",
+        "independent outcome custody commitment"
+      ],
+      "scientific_requirement": "all eight candidates for an episode must start from the identical committed simulator state and controller history",
+      "authorization_template": "examples/round678-fresh-simulator-collection-authorization.template.json",
+      "authorization_draft_command": "python prepare_round678_fresh_collection_authorization.py --output <new-draft-path> --authorized-by <operator-identity> --custodian-identity <independent-custodian-identity> --nonce <unique-nonce>",
+      "authorization_command": "python prepare_round678_fresh_collection_authorization.py --output <new-authorization-path> --authorized-by <operator-identity> --custodian-identity <independent-custodian-identity> --nonce <unique-nonce> --authorize",
+      "authorization_verification_command": "python verify_round678_fresh_collection_authorization.py <authorization-path> --require-authorized",
+      "collector_command": "python collect_round678_fresh_simulator_campaign.py --authorization <exact-true-collection-authorization> --public-output <new-public-output-directory> --custodian-output <new-distinct-custodian-output-directory>",
+      "preflight_command": "python audit_round678_fresh_simulator_collector_preflight.py",
+      "retry_allowed": false
+    },
+    {
+      "order": 4,
+      "id": "validate_fresh_input_custody",
+      "implementation_status": "library_implemented_and_preflighted",
+      "authority_status": "waiting_for_real_fresh_package",
+      "implementation": "src/round678_protected_comparison_custody.py"
+    },
+    {
+      "order": 5,
+      "id": "authorize_and_freeze_four_system_choices",
+      "implementation_status": "implemented_and_preflighted",
+      "authority_status": "not_authorized",
+      "authorization_template": "examples/round678-four-system-choice-authorization.template.json",
+      "authorization_draft_command": "python prepare_round678_choice_authorization.py --package-root <fresh-package-root> --input-manifest <manifest> --completion build-round678-training/completed-campaign-verification.json --output <new-choice-authorization-draft> --authorized-by <independent-operator> --nonce <unique-nonce>",
+      "authorization_command": "python prepare_round678_choice_authorization.py --package-root <fresh-package-root> --input-manifest <manifest> --completion build-round678-training/completed-campaign-verification.json --output <new-choice-authorization> --authorized-by <independent-operator> --nonce <unique-nonce> --authorize",
+      "authorization_verification_command": "python verify_round678_choice_authorization.py --package-root <fresh-package-root> --input-manifest <manifest> --completion build-round678-training/completed-campaign-verification.json --authorization <choice-authorization> --require-authorized",
+      "command": "python run_round678_four_system_choice_freeze.py --package-root <fresh-package-root> --input-manifest <manifest> --completion build-round678-training/completed-campaign-verification.json --authorization <exact-true-choice-authorization> --output <new-choice-output-directory>",
+      "expected_choice_count": 360,
+      "retry_allowed": false
+    },
+    {
+      "order": 6,
+      "id": "authorize_open_evaluate_and_verify_once",
+      "implementation_status": "implemented_and_preflighted",
+      "authority_status": "not_authorized",
+      "authorization_template": "examples/round678-protected-comparison-authorization.template.json",
+      "custody_template": "examples/round678-protected-outcome-custody.template.json",
+      "custodian_commitment_command": "python prepare_round678_protected_outcome_custody.py --package-root <fresh-package-root> --input-manifest <manifest> --choice-freeze <freeze-json> --protected-outcome-path <custodian-relative-outcome-path> --custodian-identity <independent-custodian> --output <new-custody-json>",
+      "authorization_draft_command": "python prepare_round678_protected_open_authorization.py --package-root <fresh-package-root> --input-manifest <manifest> --choice-freeze <freeze-json> --outcome-custody <custody-json> --output <new-open-authorization-draft> --authorized-by <independent-operator> --nonce <unique-nonce>",
+      "authorization_command": "python prepare_round678_protected_open_authorization.py --package-root <fresh-package-root> --input-manifest <manifest> --choice-freeze <freeze-json> --outcome-custody <custody-json> --output <new-open-authorization> --authorized-by <independent-operator> --nonce <unique-nonce> --authorize",
+      "authorization_verification_command": "python verify_round678_protected_open_authorization.py --package-root <fresh-package-root> --input-manifest <manifest> --choice-freeze <freeze-json> --outcome-custody <custody-json> --authorization <open-authorization> --require-authorized",
+      "command": "python run_round678_protected_comparison_once.py --package-root <fresh-package-root> --input-manifest <manifest> --choices <choices-json> --choice-freeze <freeze-json> --outcome-custody <custody-json> --authorization <exact-true-open-authorization> --output <new-protected-output-directory>",
+      "maximum_outcome_open_count": 1,
+      "additional_verifier_outcome_read_count": 0,
+      "retry_allowed": false
+    },
+    {
+      "order": 7,
+      "id": "external_robot_or_exact_controller_hil",
+      "implementation_status": "round678_handoff_implemented_and_preflighted_external_execution_pending",
+      "authority_status": "no_target_or_physical_authority",
+      "target_declaration_template": "examples/round677_external_target/target-declaration.template.json",
+      "handoff_command": "python prepare_round678_external_hil_handoff.py --target-declaration <completed-external-target-declaration> --protected-result <round678-protected-result> --protected-verification <round678-protected-result-verification> --output <new-external-hil-campaign-directory>",
+      "campaign_operator": "python manage_round670_external_hil_campaign.py --help",
+      "scientific_requirement": "required for product and hardware credit even if the fresh simulator comparison succeeds",
+      "accepted_evidence": ["named real robot nondispatching shadow", "exact target-controller hardware in the loop"],
+      "forbidden_substitutes": ["ManiSkill", "PyBullet", "Gazebo-only output", "repository-generated telemetry", "self-signed development evidence"]
+    }
+  ],
+  "completion_requirements": {
+    "simulator_comparison_complete": [
+      "four verified trained run packages",
+      "fresh zero-overlap 90-episode campaign",
+      "360 real provider choices frozen before open",
+      "one authorized protected outcome open",
+      "independently verified all-four-system result"
+    ],
+    "overall_research_to_product_complete": [
+      "all simulator comparison requirements",
+      "authentic external robot or exact-controller HIL evidence",
+      "safety and timing evidence",
+      "deployment acceptance gates"
+    ]
+  },
+  "current_truth": {
+    "training_output_count": 0,
+    "fresh_real_episode_count": 0,
+    "real_provider_execution_count": 0,
+    "real_choice_freeze_count": 0,
+    "protected_outcome_open_count": 0,
+    "hardware_dispatch_count": 0,
+    "simulator_execution_ready": false,
+    "overall_product_complete": false,
+    "progress_percent": 97.34
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "schema":"worldmodel.round658.typed-calibrated-law-revision-policy.v1",
+  "status":"frozen-before-execution",
+  "round":658,
+  "gate":8,
+  "round_657_law_set":"examples/round657_physical_law_compiler/seven-family-typed-laws.json",
+  "round_657_law_set_sha256":"5d3701e68fa85df90bcf81e244304c2a90c6cbdf004f9f9b8276f6c633ed8da7",
+  "emitted_revision_schema":"worldmodel.round657.calibrated-parameter-binding-revision.v1",
+  "identified_parameter_order":["mass","damping","stiffness","coulomb_friction","normal_restitution"],
+  "parameter_dimensions":{"mass":[0,1,0,0,0,0,0],"damping":[0,1,-1,0,0,0,0],"stiffness":[0,1,-2,0,0,0,0],"coulomb_friction":[0,0,0,0,0,0,0],"normal_restitution":[0,0,0,0,0,0,0]},
+  "compiler_bound_parameters":["damping","stiffness"],
+  "supplemental_typed_parameters":["mass","coulomb_friction","normal_restitution"],
+  "comparison_outputs":["elastic_potential_energy_twice","damping_force","smooth_next_velocity","impact_post_velocity","sliding_impulse_magnitude"],
+  "revision_invariants":{"exact_round657_law_set_bound":true,"round657_dimension_compiler_reused":true,"round657_interval_evaluator_reused":true,"heldout_validated_intervals_only":true,"parameter_dimensions_preserved":true,"identified_intervals_subset_of_priors":true,"identified_consequence_width_not_greater_than_prior":true,"strict_aggregate_width_reduction_required":true,"source_law_bytes_immutable":true,"revision_is_data_not_dispatch_authority":true},
+  "mandatory_abstention":["stale_heldout_evidence","parameter_receipt_mismatch","law_set_hash_mismatch","parameter_dimension_mismatch","identified_interval_mismatch","prior_not_enclosing_identified","compiler_binding_incomplete","round657_dimension_failure","round657_interval_failure","consequence_width_not_improved","source_law_mutated","resource_budget_exhausted"]
+}

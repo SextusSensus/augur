@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://worldmodel.local/schemas/onboarding-project-1.0.json",
+  "title": "WorldModel Guided Onboarding Project",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "project", "template", "source", "recipe", "paths"],
+  "properties": {
+    "schema_version": {"const": "worldmodel-onboarding-project/1.0"},
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "owner"],
+      "properties": {
+        "name": {"type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"},
+        "owner": {"type": "string", "minLength": 1, "maxLength": 128}
+      }
+    },
+    "template": {"const": "lerobot-pusht-keypoints-v1"},
+    "source": {"type": "object"},
+    "recipe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version", "ridge_candidates", "dynamic_threshold_native"],
+      "properties": {
+        "id": {"const": "structured-vector-residual-ridge"},
+        "version": {"const": "1.0.0"},
+        "ridge_candidates": {"const": [0.000001, 0.0001, 0.01, 1.0, 100.0]},
+        "dynamic_threshold_native": {"const": 0.000001}
+      }
+    },
+    "paths": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cache", "package"],
+      "properties": {
+        "cache": {"const": ".cache/lerobot-pusht-keypoints.parquet"},
+        "package": {"const": "package"}
+      }
+    }
+  }
+}

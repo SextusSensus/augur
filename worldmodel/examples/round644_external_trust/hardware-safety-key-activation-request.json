@@ -1,0 +1,16 @@
+{
+  "schema": "worldmodel.hardware-safety-key-activation-request.v1",
+  "gate3_evidence_identity": "06f11928a7e4b4d4952057fe12c43f2d153a8ac3976ce23bf30765d5d39236db",
+  "evaluator_key_activation_request_receipt_id": "",
+  "campaign_key_activation_request_receipt_id": "",
+  "trust_policy_receipt_id": "",
+  "request_id": "",
+  "subjects": [
+    {"role": "hardware_operator", "subject_owner": "", "key_id": "", "public_key_base64": "", "fingerprint_sha256": "", "issued_at_utc": "", "expires_at_utc": "", "proof_nonce": ""},
+    {"role": "safety_approver", "subject_owner": "", "key_id": "", "public_key_base64": "", "fingerprint_sha256": "", "issued_at_utc": "", "expires_at_utc": "", "proof_nonce": ""}
+  ],
+  "requested_external_root_quorum": 2,
+  "external_root_attestations": [],
+  "evidence_origin": "repository_fixture",
+  "authority": {"role_key_activation_requested": true, "production_trust_activated": false, "training_permitted": false, "target_opening_permitted": false, "hardware_dispatch_permitted": false, "safety_approval_permitted": false, "deployment_approved": false, "physical_execution_authorized": false}
+}

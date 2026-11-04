@@ -1,0 +1,55 @@
+{
+  "schema": "worldmodel.round727.recurrent-structured-dynamics-preregistration.v1",
+  "round": 727,
+  "status": "frozen_before_tensor_materialization",
+  "source": {
+    "manifest_id": "6185c0202131571c1160d73c0fce6de3ef03c58b2e8077ecc191f74531534d62",
+    "verification_evidence_id": "3cc907241be76feac4fb6b4749757530b5e959aceb1167e3fa1dc61c2cd3602d",
+    "task": "PegInsertionSide-v1",
+    "seed_blocks": 3,
+    "episodes": 72,
+    "decision_states": 576,
+    "counterfactual_transitions": 4608,
+    "role": "training_only"
+  },
+  "scientific_correction": "Round725 domains are seed blocks under identical simulator physics. No friction/compliance domain label exists, so the experiment must infer interaction state from causal history rather than classify a nonexistent physical domain.",
+  "hypothesis": "A recurrent history encoder trained to predict action-conditioned structured successor states will represent accumulated hybrid contact regime more faithfully than memoryless or one-delta direct utility rankers and will improve unseen-seed-block action decisions.",
+  "causal_inputs": {
+    "history_length_maximum": 8,
+    "history_step_fields": ["structured_state", "structured_edges", "previous_executed_action"],
+    "history_step_width": 204,
+    "query_fields": ["candidate_action", "goal_geometry", "goal_geometry_mask"],
+    "query_width": 20,
+    "history_prefix_only": true,
+    "future_actions_forbidden": true,
+    "actual_successors_forbidden_from_inputs": true,
+    "utility_reward_success_labels_forbidden_from_inputs": true,
+    "visual_image_video_3d_inputs": false
+  },
+  "model": {
+    "architecture": "GRU history encoder plus candidate-conditioned MLP structured residual dynamics head",
+    "history_hidden_width": 128,
+    "candidate_hidden_width": 192,
+    "output": "124-dimensional structured successor residual around frozen analytic ensemble-mean successor",
+    "training_target": "actual counterfactual structured successor state",
+    "member_count": 3,
+    "member_i_training_split": "the two seed blocks other than i",
+    "member_i_validation_split": "seed block i",
+    "optimizer_steps_per_member": 6000,
+    "fixed_terminal_checkpoints": true,
+    "seed_base": 72701
+  },
+  "validation": {
+    "successor_metric": "masked normalized root-mean-square successor error",
+    "per_seed_block_successor_error_must_improve_over_frozen_analytic_baseline": true,
+    "per_seed_block_epsilon_optimal_rate_minimum": 0.95,
+    "per_seed_block_mean_selected_oracle_regret_maximum": 0.005,
+    "all_three_seed_blocks_required": true,
+    "fresh_closed_loop_forbidden_until_independently_verified_pass": true
+  },
+  "firewall": {
+    "round721_through_round724_rejected_development_records_used": false,
+    "round684_acceptance_seeds_unopened": true,
+    "hardware_dispatch_count": 0
+  }
+}

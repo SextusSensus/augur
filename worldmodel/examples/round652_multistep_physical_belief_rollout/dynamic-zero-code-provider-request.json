@@ -1,0 +1,64 @@
+{
+  "schema": "worldmodel.dynamic-multistep-physical-reasoner-request.v1",
+  "request_id": "round652-zero-code-multistep-physical-reasoning",
+  "provider_id": "worldmodel.builtin.dynamic-multistep-physical-reasoner.v1",
+  "gate_8_evidence_identity": "731a76bf044bf49d78435a6514fa13f54595b830607c6c4544520d1ad061c85d",
+  "evidence_files": {
+    "round649_seal": "round-649-packaging-regression-seal-evidence.json",
+    "round651_seal": "round-651-packaging-regression-seal-evidence.json",
+    "gate1": "round-652-multistep-physical-belief-rollout-contract-evidence.json",
+    "gate2": "round-652-multistep-belief-reconciliation-evidence.json",
+    "gate3": "round-652-multistep-geometry-jacobian-evidence.json",
+    "gate4": "round-652-multistep-coupled-operator-evidence.json",
+    "gate5": "round-652-recursive-action-contact-transition-evidence.json",
+    "gate6": "round-652-recursive-bounded-uncertainty-pruning-evidence.json",
+    "gate7": "round-652-multidepth-causal-path-cost-evidence.json",
+    "gate8": "round-652-multistep-robust-minimax-projection-evidence.json"
+  },
+  "inputs": {
+    "rollout": "round652_multistep_physical_belief_rollout/rollout-contract.json",
+    "belief_base": "round652_multistep_physical_belief_rollout/belief-reconciliation-input.json",
+    "geometry": "round652_multistep_physical_belief_rollout/geometry-jacobian-policy.json",
+    "operator": "round652_multistep_physical_belief_rollout/coupled-operator-policy.json",
+    "transition": "round652_multistep_physical_belief_rollout/recursive-transition-policy.json",
+    "uncertainty": "round652_multistep_physical_belief_rollout/uncertainty-pruning-policy.json",
+    "cost": "round652_multistep_physical_belief_rollout/multidepth-causal-cost-policy.json",
+    "minimax": "round652_multistep_physical_belief_rollout/robust-minimax-projection-policy.json",
+    "mesh": "round647_nonlocal_self_contact/nonlocal-tetrahedral-chain.json",
+    "scene": "round649_multibody_contact_graph/multibody-scene.json",
+    "action": "round650_embodied_action_planning/actuator-action.json"
+  },
+  "fresh_observation": {
+    "node_index": 7,
+    "state_sequence": 45,
+    "timestamp_s": 12.504,
+    "evaluation_timestamp_s": 12.5045,
+    "rigid_center_m": [0.541007, 0.539995, 0.09],
+    "rigid_linear_velocity_m_s": [20.002, 19.998, -40.0],
+    "center_half_width_m": [0.000005, 0.000005, 0.000005],
+    "linear_velocity_half_width_m_s": [0.005, 0.005, 0.005],
+    "valid": true
+  },
+  "output": {
+    "include_reasoning_trace": true,
+    "include_policy_alternatives": true,
+    "include_uncertainty_pruning_summary": true
+  },
+  "user_code_files": [],
+  "callbacks": [],
+  "network_access": false,
+  "modalities": {
+    "image_input": false,
+    "image_output": false,
+    "video_input": false,
+    "video_output": false
+  },
+  "authority": {
+    "state_validation_permitted": true,
+    "dynamics_execution_permitted": false,
+    "hardware_dispatch_permitted": false,
+    "safety_approval_permitted": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

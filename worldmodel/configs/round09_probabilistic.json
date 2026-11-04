@@ -1,0 +1,23 @@
+{
+  "config_version": "1.0",
+  "experiment_id": "round-09-calibrated-bootstrap-rollout-v0.1",
+  "dataset_directory": "data/round-07-planar-v0_1",
+  "round08_checkpoint": "checkpoints/round-08-residual-v0_1.json",
+  "ridge_lambda": 0.0001,
+  "ensemble_members": 9,
+  "bootstrap_seed": 9001,
+  "calibration_target": 0.95,
+  "operational_coverage_target": 0.90,
+  "useful_horizon_rmse_limit_m": 0.03,
+  "ood_action_scale": 4.0,
+  "pass_thresholds": {
+    "minimum_test_coverage": 0.85,
+    "maximum_test_coverage_error": 0.10,
+    "minimum_ood_true_positive_rate": 0.90,
+    "maximum_id_false_positive_rate": 0.10,
+    "minimum_ood_auroc": 0.95,
+    "minimum_ood_radius_inflation": 2.0,
+    "minimum_useful_horizon": 5,
+    "maximum_model_to_analytical_rollout_rmse_ratio": 0.70
+  }
+}

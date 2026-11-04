@@ -1,0 +1,27 @@
+#ifndef WORLDMODEL_CANONICAL_HYBRID_SEQUENCE_H
+#define WORLDMODEL_CANONICAL_HYBRID_SEQUENCE_H
+#include "worldmodel_canonical_hybrid_mode_reset.h"
+#include "worldmodel_hybrid_sequence.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_CANONICAL_HYBRID_SEQUENCE_ABI_VERSION UINT32_C(85)
+#define WM_CANONICAL_HYBRID_SEQUENCE_SCHEMA UINT32_C(1)
+#define WM_CANONICAL_KIND_HYBRID_MODE_RESET UINT32_C(15)
+#define WM_CANONICAL_HYBRID_SEQUENCE_BASE_BYTES UINT32_C(152)
+#define WM_MAX_CANONICAL_HYBRID_SEQUENCE_BYTES UINT32_C(472)
+typedef struct wm_canonical_hybrid_sequence_certificate {
+ uint32_t struct_size,abi_version,accepted,status,valid,abstained,sequence_revision,cycle_policy,transition_count,reserved0;
+ uint64_t sequence_evidence_hash,sequence_id,sequence_provenance_hash,clock_domain_id,embodiment_id,state_sample_id,candidate_id,action_space_id,first_event_time,last_event_time,total_horizon;
+ uint32_t child_kind,child_logical_abi,child_canonical_abi,reserved1;
+ uint64_t transition_ids[WM_MAX_HYBRID_TRANSITIONS],source_modes[WM_MAX_HYBRID_TRANSITIONS],target_modes[WM_MAX_HYBRID_TRANSITIONS],event_times[WM_MAX_HYBRID_TRANSITIONS],child_digests[WM_MAX_HYBRID_TRANSITIONS];
+} wm_canonical_hybrid_sequence_certificate;
+WM_KIN_API uint32_t wm_canonical_hybrid_sequence_size(const wm_hybrid_sequence_certificate*,size_t*);
+WM_KIN_API uint32_t wm_encode_canonical_hybrid_sequence(const wm_hybrid_sequence_certificate*,unsigned char*,size_t,size_t*);
+WM_KIN_API uint32_t wm_decode_canonical_hybrid_sequence(const unsigned char*,size_t,wm_canonical_hybrid_sequence_certificate*);
+WM_KIN_API uint32_t wm_digest_canonical_hybrid_sequence(const wm_hybrid_sequence_certificate*,uint64_t*);
+WM_KIN_API uint32_t wm_resolve_canonical_hybrid_sequence(const wm_canonical_hybrid_sequence_certificate*,const wm_hybrid_mode_reset_certificate*,size_t,wm_hybrid_sequence_certificate*);
+#ifdef __cplusplus
+}
+#endif
+#endif

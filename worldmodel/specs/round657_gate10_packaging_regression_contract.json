@@ -1,0 +1,24 @@
+{
+  "schema":"worldmodel.round657.packaging-regression-contract.v1",
+  "status":"frozen-before-execution",
+  "frozen_before_execution":true,
+  "focused_checks":144,
+  "preseal_registered_tests":589,
+  "sealed_registered_tests":590,
+  "required_gate_evidence_identities":{
+    "round-657-physical-law-compiler-contract-evidence.json":"903291097a986b03243bb4ffe21df2fa1d028c11aa503b8a1e728eb40bd2752b",
+    "round-657-dimension-dag-validation-evidence.json":"efaae2e266d6f45d8503636d354a7b3e056fbe45bbb94fa3debd55fe7bdcfab1",
+    "round-657-interval-evaluation-evidence.json":"753cbc208056863bda28e2e6f5d4f7105aeb516f7abe915de1a03aca7ad14fa8",
+    "round-657-energy-derivative-evidence.json":"12541cfc59cd630ac8f31409b726add8ad322f37f9f8d87d6c63799e437dc05b",
+    "round-657-constraint-jacobian-evidence.json":"c3c2de7128184e339fe088092bd8cd423ff0030509dbc52776ea75583b045a6c",
+    "round-657-multifamily-hybrid-evidence.json":"4517c378b24edfa42b7257eb2648b9e99edb56254708e5a44617e1e11b3685ee",
+    "round-657-heldout-law-composition-evidence.json":"5de36b1f9a48b83a5e6be3ecb6ebf84c664d4ddd6c22444de0cd8abbb4427083",
+    "round-657-law-compiled-embodied-selection-evidence.json":"ae49cbdcff4ffcbfdf127b247f796ce390241e1be8a5ffd7500c17b505fb4c85",
+    "round-657-dynamic-law-provider-evidence.json":"fba8961ad562cc927d41454239c54c69dd0779107e98cec27be4b17b77f340a7"
+  },
+  "required_source_installed_files":["src/physical_law_compiler_contract.py","src/dimension_dag_validator.py","src/physical_law_interval_evaluator.py","src/energy_derivative_compiler.py","src/constraint_jacobian_compiler.py","src/multifamily_hybrid_compiler.py","src/heldout_law_composition.py","src/law_compiled_embodied_selection.py","src/dynamic_law_provider.py"],
+  "required_installed_clis":["build_physical_law_compiler_contract.py","build_dimension_dag_validation.py","build_physical_law_interval_evaluation.py","build_energy_derivatives.py","build_constraint_jacobians.py","build_multifamily_hybrid_operators.py","build_heldout_law_composition.py","build_law_embodied_selection.py","run_dynamic_law_provider.py"],
+  "required_installed_templates":["round657_gate1_physical_law_compiler_contract.json","round657_gate2_dimension_dag_validation_policy.json","round657_gate3_interval_evaluation_policy.json","round657_gate4_energy_derivative_policy.json","round657_gate5_constraint_jacobian_policy.json","round657_gate6_multifamily_hybrid_policy.json","round657_gate7_heldout_law_composition_policy.json","round657_gate8_reachable_embodied_selection_policy.json","round657_gate9_dynamic_law_provider_policy.json"],
+  "required_installed_examples":["seven-family-typed-laws.json","interval-bindings.json","energy-derivative-request.json","constraint-jacobian-request.json","multifamily-hybrid-request.json","heldout-seven-family-laws.json","heldout-interval-bindings.json","embodied-rollout-law.json","embodied-selection-request.json","dynamic-law-sequence.json","embodied-rollout-law-explicit-euler.json","embodied-selection-request-reverse-goal.json"],
+  "required_predecessor":{"file":"round-656-packaging-regression-seal-evidence.json","evidence_identity":"c8251d66f2519871db4d33d5c092430d171516cfaa0c1597b3680b18f95c4fa1"}
+}

@@ -1,0 +1,13 @@
+{
+  "schema": "worldmodel.round716.consensus-anchored-tiebreak-preregistration.v1",
+  "round": 716,
+  "status": "frozen_before_closed_loop_seed_access",
+  "hypothesis": "Rare catastrophic regret can be reduced by allowing depth-two lookahead to resolve a one-step near-tie only when all corrected ensemble members agree on the eligible winner.",
+  "decision_rule": {"eligible": "one-step score >= maximum one-step score - 0.005", "member_vote": "each corrected depth-two utility member selects its maximum eligible action", "unanimous": "select the unanimous depth-two winner", "disagreement": "select maximum one-step score", "numeric_penalty": null},
+  "campaign": {"seed_base": 716000, "episodes_per_task": 12, "macro_decisions_per_episode": 8, "permutation_tolerance": 0.000001},
+  "acceptance_gates": "unchanged ten G4 gates; all required",
+  "round715_records_used_for_training_or_numeric_tuning": false,
+  "round684_seeds_opened": false,
+  "hardware_dispatch_count": 0,
+  "image_video_or_3d_generation_used": false
+}

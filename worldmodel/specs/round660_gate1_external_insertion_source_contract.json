@@ -1,0 +1,20 @@
+{
+  "schema":"worldmodel.round660.external-insertion-source-contract.v1",
+  "status":"frozen-before-round660-split-or-inference",
+  "round":660,
+  "gate":1,
+  "predecessor":{"file":"round-659-packaging-regression-seal-evidence.json","evidence_identity":"d1224b831d8f1b8aa617314ef26bad013c51f260f061e62998bbb2b579ac010e"},
+  "dataset":{"id":"lerobot/aloha_sim_insertion_scripted","revision":"8ab660912970111cbb26738b11458e6fc4a4aed1","license":"mit","public":true,"gated":false,"task":"Insert the peg into the socket.","robot_type":"aloha"},
+  "required_files":[
+    {"path":"README.md","bytes":4138,"sha256":"f02f2ae38c9b2bbfa181e2df133fb4500dac87a90d75346d7cbce7d5affccd9e","kind":"dataset_card"},
+    {"path":"data/chunk-000/file-000.parquet","bytes":1223433,"sha256":"ca1ac794a57aedc45665c7406938790af55371f128dac91a5e2f117b082cc56e","kind":"structured_data"},
+    {"path":"data/chunk-000/file-001.parquet","bytes":1223295,"sha256":"0515a20b6eb63ab586be69db89e049b3650a987872baa654f59ef72545fa2d6c","kind":"structured_data"},
+    {"path":"data/chunk-000/file-002.parquet","bytes":954168,"sha256":"351c78b99a4829ce3718aaf6ee91988f59c901071ed785ab0920cb597deb899f","kind":"structured_data"},
+    {"path":"meta/episodes/chunk-000/file-000.parquet","bytes":88016,"sha256":"445f3091fd9adf965dde8adcadb6b44ed2218396d2db7e3f6066cd55a94e55ac","kind":"episode_metadata"},
+    {"path":"meta/info.json","bytes":2676,"sha256":"3fbcb7c176bed7cb429bc739d9d7451d1611551e7cb714e19b61a6453feedd85","kind":"dataset_metadata"},
+    {"path":"meta/stats.json","bytes":6924,"sha256":"88063e0728b0f664bd194d0af009337146a866d0be6e6aafac6c351a2560298c","kind":"publisher_statistics"},
+    {"path":"meta/tasks.parquet","bytes":2185,"sha256":"f84fe7ff7679883b900554f83ca6a8caa7ff1f734ff38baab6a65952ec9dcaa8","kind":"task_metadata"}
+  ],
+  "expected":{"file_count":8,"total_bytes":3504835,"data_shard_count":3,"total_episodes":50,"total_frames":20000,"frames_per_episode":400,"fps":50,"state_dimension":14,"action_dimension":14},
+  "forbidden":{"path_prefixes":["videos/"],"extensions":[".mp4",".avi",".mov",".mkv",".webm",".jpg",".jpeg",".png"],"visual_processing":true,"training":true,"target_opening":true,"hardware_dispatch":true,"deployment":true,"physical_execution":true}
+}

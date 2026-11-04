@@ -1,0 +1,1 @@
+[{"action_id":"idle","duration_s":0.2,"velocity_m_s":[0.0,0.0]},{"action_id":"push_negative_x","duration_s":0.2,"velocity_m_s":[-0.5,0.0]},{"action_id":"push_positive_x","duration_s":0.2,"velocity_m_s":[0.5,0.0]}]

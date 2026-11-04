@@ -1,0 +1,19 @@
+#ifndef WORLDMODEL_SHARED_BUS_H
+#define WORLDMODEL_SHARED_BUS_H
+#include "worldmodel_electrothermal.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_SHARED_BUS_ABI_VERSION UINT32_C(13)
+#define WM_MAX_SHARED_BUSES UINT32_C(16)
+typedef enum wm_bus_limit {WM_BUS_LIMIT_NONE=0,WM_BUS_LIMIT_POWER=1,WM_BUS_LIMIT_VOLTAGE=2,WM_BUS_LIMIT_DISCHARGE_CURRENT=3,WM_BUS_LIMIT_CHARGE_CURRENT=4,WM_BUS_LIMIT_SOC=5,WM_BUS_LIMIT_REGENERATION=6} wm_bus_limit;
+typedef struct wm_source_model {uint32_t struct_size,abi_version;uint64_t source_id,bus_id;double open_circuit_voltage_v,internal_resistance_ohm,minimum_bus_voltage_v,maximum_bus_voltage_v,maximum_discharge_current_a,maximum_charge_current_a,maximum_discharge_power_w,maximum_charge_power_w,capacity_ah,discharge_efficiency,charge_efficiency,minimum_soc,maximum_soc,bus_capacitance_f,auxiliary_power_w,max_step_s;uint32_t voltage_unit,current_unit,power_unit,proposal_only;} wm_source_model;
+typedef struct wm_source_request {uint32_t struct_size,abi_version,time_unit,proposal_only;uint64_t candidate_id,model_identity,trajectory_identity,input_evidence_hash;double timestamp_s;} wm_source_request;
+typedef struct wm_source_state {uint32_t struct_size,abi_version,initialized,reserved0;uint64_t source_id,bus_id;double timestamp_s,state_of_charge,bus_voltage_v;} wm_source_state;
+typedef struct wm_bus_result {uint32_t struct_size,abi_version;uint64_t source_id,bus_id;uint32_t feasible,power_feasible,voltage_feasible,current_feasible,soc_feasible,regeneration_feasible,limiting_constraint,actuator_count;double actuator_power_w,auxiliary_power_w,total_bus_power_w,bus_voltage_v,source_current_a,source_power_w,internal_loss_w,rejected_regeneration_w,soc_before,soc_after,stored_charge_change_c,capacitor_energy_change_j,source_energy_j,load_energy_j,loss_energy_j,energy_balance_residual_j;} wm_bus_result;
+typedef struct wm_bus_summary {uint32_t struct_size,abi_version,status,bus_count,feasible,proposal_only,runtime_active,hardware_approved,execution_authorized,limiting_constraint;uint64_t candidate_id,model_identity,trajectory_identity,input_evidence_hash,limiting_source_id,limiting_bus_id;double maximum_constraint_ratio;} wm_bus_summary;
+WM_KIN_API uint32_t wm_evaluate_shared_bus(const wm_source_request*request,const wm_source_model*models,uint32_t model_count,const wm_electrothermal_result*actuators,uint32_t actuator_count,const wm_source_state*prior_states,uint32_t prior_count,wm_bus_result*results,uint32_t result_capacity,wm_source_state*next_states,uint32_t state_capacity,wm_bus_summary*summary);
+#ifdef __cplusplus
+}
+#endif
+#endif

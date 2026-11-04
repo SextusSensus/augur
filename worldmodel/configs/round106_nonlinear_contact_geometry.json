@@ -1,0 +1,21 @@
+{
+  "schema_version": "worldmodel-round106/1.0",
+  "round105_evidence": "../data/round-105-probe-task-episode-isolation.json",
+  "round105_config": "round105_probe_task_episode_isolation.json",
+  "round101_checkpoint": "../checkpoints/round-101-quantity-specific-terminal-heads-v0_1.json",
+  "basis_candidates": ["radial", "contact_hinge", "contact_time"],
+  "ridge_candidates": [10.0,100.0],
+  "absolute_consistency_weights": [0.1,1.0],
+  "maximum_time_to_contact_s": 2.0,
+  "minimum_state_ablation_degradation": 0.10,
+  "minimum_mechanism_ablation_degradation": 0.10,
+  "maximum_source_physical_error": 0.50,
+  "maximum_unseen_physical_error": 0.50,
+  "maximum_source_ranking_regret": 0.15,
+  "maximum_unseen_ranking_regret": 0.15,
+  "minimum_unseen_ranking_spearman": 0.40,
+  "outputs": {
+    "checkpoint": "../checkpoints/round-106-nonlinear-contact-geometry-v0_1.json",
+    "evidence": "../data/round-106-nonlinear-contact-geometry.json"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "schema": "worldmodel.independent-evaluator-key-activation-request.v1",
+  "gate2_evidence_identity": "fa65851f8721b09d8b7cd77904ca89734935deb45dddbb787df8ab1b117e1099",
+  "campaign_key_activation_request_receipt_id": "",
+  "trust_policy_receipt_id": "",
+  "request_id": "",
+  "role": "independent_evaluator",
+  "subject_owner": "",
+  "key_id": "",
+  "public_key_base64": "",
+  "fingerprint_sha256": "",
+  "issued_at_utc": "",
+  "expires_at_utc": "",
+  "proof_nonce": "",
+  "requested_external_root_quorum": 2,
+  "external_root_attestations": [],
+  "evidence_origin": "repository_fixture",
+  "authority": {"evaluation_signing_activation_requested": true, "production_trust_activated": false, "training_permitted": false, "target_opening_permitted": false, "hardware_dispatch_permitted": false, "deployment_approved": false, "physical_execution_authorized": false}
+}

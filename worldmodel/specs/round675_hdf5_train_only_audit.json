@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "round": 675,
+  "status": "frozen_before_development_train_array_read",
+  "role_commitment_id": "8b2dcf5ca91ab7b733d03cd54698648b53817f5a273f9426385d983ba8f1443d",
+  "role_verification_evidence_id": "7c546c05b9d70e7245f048714efead14fc536f694a14631cf23897b5db2893e8",
+  "hdf5_sha256": {
+    "PickCube-v1": "03ca60546541a7f18321d9d32721f0254bc75217828c0cadacd217d0c014576a",
+    "PushCube-v1": "d74a4c0efdbf68cb5512dabfc9dfa2759fb53c7f221b15ded92b0d03533f3f2b",
+    "PegInsertionSide-v1": "6fa7e4df4cd1980a9cccd23b3ecae11a46a9e068c70b2d96597f4b1656b07b5a"
+  },
+  "authorized_value_role": "development_train",
+  "authorized_value_episode_count_per_task": 20,
+  "required_top_level_datasets": ["actions", "terminated", "truncated"],
+  "required_top_level_groups": ["env_states"],
+  "native_commitment_order": ["hash complete HDF5 bytes", "open authorized episode group", "read native arrays", "hash dtype plus shape plus native C-order bytes", "verify finiteness", "create no cast in this gate"],
+  "forbidden_value_roles": ["development_calibration", "within_domain_test", "stress_test", "decision_test", "quarantined"],
+  "pixel_observations_forbidden": true,
+  "working_cast_forbidden": true,
+  "training_forbidden": true,
+  "probe_disclosure": {
+    "episode": "PickCube-v1/traj_0",
+    "role": "quarantined",
+    "opened": "dataset/group names, shapes, and dtypes only",
+    "array_values_read": false,
+    "effect": "none; the episode was already unavailable to every Round 675 role"
+  }
+}

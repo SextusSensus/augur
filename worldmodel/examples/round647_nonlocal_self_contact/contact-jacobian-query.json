@@ -1,0 +1,16 @@
+{
+  "schema": "worldmodel.nonlocal-contact-jacobian-query.v1",
+  "query_id": "round647-impact-contact-jacobian",
+  "gate3_evidence_identity": "cfa9935102c9fffcad38599f457f7d414612806c1d13015f4a10bc6636655bb4",
+  "gate3_receipt_id": "8720261c01bd3ecb6bc51e0f694bd7cca4eec7985cf76f81df60902a9b981019",
+  "nodal_velocity_m_s": {
+    "n0":[0.9186878007594454,-0.08529486435668387,1.0386228915492612],
+    "n1":[0,0,0],"n2":[0,0,0],"n3":[0,0,0],
+    "n4":[3.6820371123691076,-0.6832716654987081,-3.3129658214752555],
+    "n5":[3.6820371123691076,-0.6832716654987109,-3.3129658214752444],
+    "n6":[3.6820371123690965,-0.6832716654987081,-3.3129658214752444]
+  },
+  "frame_impulse_n_s": [2.0,0.4,-0.3],
+  "expected_relative_velocity_frame_m_s": [-5.0,1.2,-0.7],
+  "authority": {"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

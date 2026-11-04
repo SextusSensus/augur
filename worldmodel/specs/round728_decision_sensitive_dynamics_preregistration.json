@@ -1,0 +1,54 @@
+{
+  "schema": "worldmodel.round728.decision-sensitive-dynamics-preregistration.v1",
+  "round": 728,
+  "status": "frozen_before_training",
+  "source": {
+    "tensor_manifest_id": "06809c8d221605544b45b39cd7d2b0b8f3d61805a2ff8b74d424a357670659c6",
+    "tensor_verification_evidence_id": "8b65644147bd3e5ab8146b4d869c1de4c3a4336652b7ce9a6ca0b87fd1392670",
+    "round727_training_result_role": "diagnostic_only_not_used_as_initialization_or_training_data",
+    "seed_blocks": 3,
+    "decision_states": 576,
+    "counterfactual_transitions": 4608
+  },
+  "hypothesis": "Recurrent history contains useful hybrid contact information, but uniform successor loss underweights decision-critical pose coordinates. Training the same structured dynamics architecture with exact physics-derived utility consistency and candidate ordering will preserve successor improvement while improving unseen-seed-block decisions.",
+  "architecture": {
+    "unchanged_from_round727": true,
+    "type": "GRU causal-history encoder plus candidate-conditioned 124-dimensional structured residual dynamics head",
+    "direct_policy_or_utility_output_head": false,
+    "fresh_initialization_per_member": true,
+    "member_count": 3
+  },
+  "objective": {
+    "masked_normalized_successor_smooth_l1_weight": 1.0,
+    "normalized_physical_utility_smooth_l1_weight": 1.0,
+    "pairwise_candidate_ordering_softplus_weight": 1.0,
+    "physical_utility": "exact differentiable Peg head-in-hole frame violation plus target/workspace anchor drift, matching prospective_task_utility",
+    "utility_normalization": "training-split actual utility mean and standard deviation",
+    "pairwise_pairs": "all 28 unordered candidate pairs per state",
+    "optimizer_steps_per_member": 6000,
+    "batch_size": 48,
+    "learning_rate": 0.0003,
+    "weight_decay": 0.0001,
+    "gradient_clip_norm": 1.0,
+    "fixed_terminal_checkpoints": true,
+    "seed_base": 72801
+  },
+  "splits": {
+    "member_i_training": "two seed blocks other than i",
+    "member_i_validation": "seed block i",
+    "all_validation_blocks_unseen_during_member_training": true
+  },
+  "release": {
+    "per_seed_block_successor_error_must_improve_over_analytic_baseline": true,
+    "per_seed_block_epsilon_optimal_rate_minimum": 0.95,
+    "per_seed_block_mean_selected_oracle_regret_maximum": 0.005,
+    "all_three_seed_blocks_required": true,
+    "fresh_closed_loop_forbidden_until_independently_verified_pass": true
+  },
+  "firewall": {
+    "round684_acceptance_seeds_unopened": true,
+    "round721_through_round724_rejected_development_records_used": false,
+    "visual_image_video_or_3d_processing": false,
+    "hardware_dispatch_count": 0
+  }
+}

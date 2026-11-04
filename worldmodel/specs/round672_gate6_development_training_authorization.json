@@ -1,0 +1,25 @@
+{
+  "schema":"worldmodel.round672.development-training-authorization-candidate.v1","round":672,"gate":6,
+  "predecessor":{"path":"data/round-672-training-execution-zero-step-preflight-evidence.json","sha256":"e949fae780a09b3fb95701042a483a4fdc50c7be0427567811788f121961a289","evidence_identity":"f28fad1b672258cf2aa1b1825c3d2cab7aca6c8c3623fed14f5a9de115253047"},
+  "training_core":{"path":"src/round672_development_training_runner.py","sha256":"242e20b688af1d51e53a989e651736a7a824f24acd1426bd386368675f560d93"},
+  "execution_source":{"path":"src/round672_development_training_execution.py","sha256":"33ffc69caa0fc4d4be99b2515deaaed4b7c5f7d687fafe61a3c29f91b7c6afbf"},
+  "runner_preflight_evidence":{"path":"data/round-672-training-runner-zero-step-preflight-evidence.json","sha256":"c97c0594ae6614feb77a0afdbf444266c6da66e1f10953f6526f8ababfb49d48"},
+  "gate5_policy":{"path":"specs/round672_gate5_architecture_training_preregistration.json","sha256":"53c10a7a54018be4cf1d61bcd5e73dbb77a398f107d21e48764ad09d1e0b10bd"},
+  "semantics_policy":"specs/round672_gate6_rollout_training_semantics.json","semantics_policy_sha256":"98748bd32893f1d7c01427c764c6d678a0949674441aead2cea8e9a98230d3f5",
+  "optimizer":{"name":"AdamW","learning_rate":0.0003,"weight_decay":0.00001,"batch_size":128,"gradient_norm_clip":1.0,"warmup_steps":200,"schedule":"cosine_to_0.1_of_initial","dtype":"float32"},
+  "runs":{
+    "primary-member-1":{"seed":672501,"steps":4000,"variant":"primary","runtime_variant":"primary","output":"data/round672-development-training/primary-member-1"},
+    "primary-member-2":{"seed":672502,"steps":4000,"variant":"primary","runtime_variant":"primary","output":"data/round672-development-training/primary-member-2"},
+    "primary-member-3":{"seed":672503,"steps":4000,"variant":"primary","runtime_variant":"primary","output":"data/round672-development-training/primary-member-3"},
+    "state-only":{"seed":672511,"steps":4000,"variant":"state_only","runtime_variant":"state_only","output":"data/round672-development-training/state-only"},
+    "one-step-only":{"seed":672512,"steps":4000,"variant":"one_step_only","runtime_variant":"primary","output":"data/round672-development-training/one-step-only"},
+    "no-body-adapter":{"seed":672513,"steps":4000,"variant":"no_body_adapter","runtime_variant":"no_body_adapter","output":"data/round672-development-training/no-body-adapter"},
+    "no-task-adapter":{"seed":672514,"steps":4000,"variant":"no_task_adapter","runtime_variant":"no_task_adapter","output":"data/round672-development-training/no-task-adapter"},
+    "no-relations":{"seed":672515,"steps":4000,"variant":"no_relations","runtime_variant":"no_relations","output":"data/round672-development-training/no-relations"},
+    "specialist-aloha":{"seed":672521,"steps":2000,"variant":"specialist","runtime_variant":"primary","source_index":0,"output":"data/round672-development-training/specialist-aloha"},
+    "specialist-droid":{"seed":672522,"steps":2000,"variant":"specialist","runtime_variant":"primary","source_index":1,"output":"data/round672-development-training/specialist-droid"},
+    "specialist-panda":{"seed":672523,"steps":2000,"variant":"specialist","runtime_variant":"primary","source_index":2,"output":"data/round672-development-training/specialist-panda"}
+  },
+  "maximum_total_steps":38000,"checkpoint_interval":500,"terminal_checkpoint_required":true,"planned_boundary_resume_only":true,"retry_after_positive_step_forbidden":true,"central_one_use_registry":"data/round672-development-training/authorization-consumption","run_outputs_fixed":true,
+  "external_seed_committed":false,"targets_created":false,"targets_opened":false,"protected_roles_allowed":[],"hardware_dispatch_performed":false,"deployment_approved":false,"physical_execution_authorized":false,"progress_change_allowed":false,"status":"frozen-before-one-use-authorization"
+}

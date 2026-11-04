@@ -1,0 +1,19 @@
+{
+  "schema":"worldmodel.round658.trajectory-evidence-ingestion-policy.v1",
+  "status":"frozen-before-execution",
+  "round":658,
+  "gate":2,
+  "required_dataset_schema":"worldmodel.round658.structured-trajectory-evidence.v1",
+  "allowed_split_roles":["calibration","validation"],
+  "required_state_quantities":["position","velocity"],
+  "required_action_quantity":"force",
+  "required_dimensions":{"position":[1,0,0,0,0,0,0],"velocity":[1,0,-1,0,0,0,0],"force":[1,1,-2,0,0,0,0]},
+  "required_frames":{"position":"world","velocity":"world","force":"actuator"},
+  "required_provenance_fields":["source_id","source_kind","revision","license"],
+  "allowed_source_kinds":["repository_fixture","simulator","robot_log","virtual_experience"],
+  "continuity":{"sequence_starts_at_zero":true,"sequence_is_contiguous":true,"timestamps_strictly_increase":true,"adjacent_state_intervals_match":true},
+  "uncertainty":{"all_numeric_values_are_closed_intervals":true,"finite_endpoints_only":true,"lower_not_greater_than_upper":true,"silent_imputation_forbidden":true},
+  "split_integrity":{"trajectory_id_belongs_to_exactly_one_role":true,"validation_trajectory_disjoint_from_calibration":true,"minimum_calibration_trajectories":2,"minimum_validation_trajectories":1},
+  "resource_bounds":{"maximum_trajectories":4096,"maximum_transitions":1000000,"maximum_transitions_per_trajectory":100000},
+  "mandatory_abstention":["schema_mismatch","missing_quantity","dimension_mismatch","ambiguous_frame","invalid_interval","nonfinite_endpoint","nonmonotonic_time","sequence_gap","state_discontinuity","split_leakage","invalid_provenance","resource_budget_exhausted"]
+}

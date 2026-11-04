@@ -1,0 +1,13 @@
+{
+  "schema_version": "worldmodel-round40/1.0",
+  "simulator": "../simulators/pybullet_mechanism_bridge.py",
+  "seed": 400040,
+  "source_friction": [0.10, 0.30, 0.55, 0.80, 1.10],
+  "interpolation_friction": [0.20, 0.65, 0.95],
+  "paired_groups_per_source_regime": {"fit": 8, "selection": 4, "calibration": 4},
+  "paired_groups_per_interpolation_regime": 4,
+  "diagnostic_duration_s": 0.016666666666666666,
+  "forecast_duration_s": 0.1,
+  "maximum_energy_j": 20.0,
+  "outputs": {"evidence": "../data/round-40-contact-substrate.json"}
+}

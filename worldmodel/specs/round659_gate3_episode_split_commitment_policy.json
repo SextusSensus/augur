@@ -1,0 +1,14 @@
+{
+  "schema":"worldmodel.round659.episode-split-commitment-policy.v1",
+  "status":"frozen-before-split-materialization",
+  "round":659,
+  "gate":3,
+  "gate2_evidence_identity":"72c468ed6cbcf3e8bed3a4af21a27647a982b434f245d6b28d30435cf8cb946f",
+  "dataset_revision":"c5467ba9059e4c65f27775ced212076980a173fb",
+  "data_content_sha256":"4c74dc47dd06f33105116031d9024abaa1080847dbff99629be01a2d6367e441",
+  "assignment":{"algorithm":"sha256-rank-v1","message":"{dataset_revision}:episode:{episode_index}","ascending_digest_order":true,"role_counts":{"train":35,"calibration":7,"test":8}},
+  "transition_policy":{"exclude_terminal_source_frame":true,"next_state_is_immediate_same_episode_successor":true,"expected_transitions_per_episode":399},
+  "commitment_policy":{"encoding":"little-endian-float32-v1","row_prefix":"little-endian uint32 episode_index, uint32 source_frame_index","test_input_fields":["state_t","action_t"],"test_target_fields":["state_t_plus_1"],"sha256_required":true},
+  "isolation":{"episode_disjoint":true,"test_targets_forbidden_to_training":true,"test_metrics_forbidden_before_gate8":true,"model_selection_roles":["train","calibration"]},
+  "claim_boundary":{"public_data_blinding_is_procedural_not_secret":true,"split_is_not_independent_evaluator_custody":true,"training_executed":false,"physical_execution_authorized":false}
+}

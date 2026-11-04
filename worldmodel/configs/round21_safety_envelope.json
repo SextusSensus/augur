@@ -1,0 +1,21 @@
+{
+  "schema_version": "worldmodel-safety-envelope/1.0",
+  "envelope_id": "round21-three-joint-synthetic-v1",
+  "embodiment_id": "round21-test-arm",
+  "joint_names": ["shoulder", "elbow", "wrist"],
+  "joint_position_min_rad": [-2.5, -2.0, -1.5],
+  "joint_position_max_rad": [2.5, 2.0, 1.5],
+  "joint_position_margin_rad": [0.1, 0.1, 0.08],
+  "joint_velocity_limit_rad_s": [1.2, 1.4, 1.8],
+  "joint_torque_limit_nm": [40.0, 28.0, 12.0],
+  "joint_braking_deceleration_rad_s2": [3.0, 3.5, 4.0],
+  "maximum_end_effector_speed_m_s": 0.8,
+  "maximum_external_force_n": 35.0,
+  "control_period_s": 0.02,
+  "reaction_time_s": 0.12,
+  "maximum_observation_age_s": 0.05,
+  "human_margin_m": 0.5,
+  "human_braking_deceleration_m_s2": 2.0,
+  "obstacle_margin_m": 0.12,
+  "obstacle_braking_deceleration_m_s2": 3.0
+}

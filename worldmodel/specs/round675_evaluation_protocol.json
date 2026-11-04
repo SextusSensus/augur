@@ -1,0 +1,94 @@
+{
+  "schema_version": 2,
+  "round": 675,
+  "status": "amended_during_development_only_preflight_before_calibration_or_protected_value_access",
+  "amendment": "State-only inference now enforces the same zero-normalized-action intervention used in training; rollout stride token is machine-enforced. No calibration or protected episode was opened before this amendment.",
+  "custody_id": "9e67a9c22d85a42e7ff8a4b28cd8b716e9044822b52038aca593104bf2d583c9",
+  "custody_verification_evidence_id": "b6a33c896540239552fd2d92175712315b7b372e37463d73e9b833e423669b86",
+  "evaluator_implementation": "src/round675_evaluator.py",
+  "evaluator_implementation_sha256": "63c8b0fd35c2933ea3c913517d3e88f3f67328eedb511efec53db3bcd86d6043",
+  "primary_ensemble": ["primary_member_1", "primary_member_2", "primary_member_3"],
+  "ablations": {
+    "state_only": "ablation_state_only",
+    "one_step_only": "ablation_one_step_only",
+    "no_physics": "ablation_no_physics",
+    "permuted_action": "ablation_permuted_action"
+  },
+  "specialists": {
+    "PickCube-v1": "specialist_pick",
+    "PushCube-v1": "specialist_push",
+    "PegInsertionSide-v1": "specialist_insertion"
+  },
+  "evaluation_order": ["development_calibration", "within_domain_test", "stress_test", "decision_test"],
+  "zero_retry": true,
+  "rollout": {
+    "mode": "closed_loop independently per ensemble member",
+    "horizons": [1, 2, 4, 8],
+    "start_stride": "equal_to_horizon",
+    "episode_aggregation": "mean over windows, then equal weight per episode",
+    "one_step_probabilistic_stride": 4
+  },
+  "metrics": [
+    "normalized state RMSE",
+    "persistence normalized state RMSE",
+    "object position RMSE meters",
+    "object velocity RMSE meters per second",
+    "sign-invariant quaternion angle radians",
+    "static target/workspace drift meters",
+    "ensemble Gaussian NLL",
+    "90 percent interval coverage and width",
+    "eight-candidate matched action identification accuracy and true-action score advantage"
+  ],
+  "calibration": {
+    "episode_block_conformal_level": 0.9,
+    "upper_rank_formula": "min(n, ceil((n+1)*0.9)) using one-indexed sorted episode scores",
+    "variance_temperature": "per-task scalar from the 90th quantile of absolute normalized ensemble residual divided by 1.6448536269514722, squared",
+    "variance_temperature_min": 0.01,
+    "variance_temperature_max": 100.0,
+    "threshold_fit_models": "primary ensemble only",
+    "model_or_checkpoint_selection_forbidden": true,
+    "single_use": true
+  },
+  "action_identification": {
+    "candidate_count": 8,
+    "candidate_rule": "true action then episode actions at (step + 17*k) mod T for k=1..7",
+    "stride": 4,
+    "score": "primary ensemble mean normalized one-step residual squared error",
+    "correctness": "strict true score less than every alternative; ties are incorrect",
+    "chance_rate": 0.125,
+    "confidence_bound": "Wilson 95 percent lower bound"
+  },
+  "acceptance": {
+    "all_outputs_finite": true,
+    "within_episode_conformal_coverage_min": 0.8,
+    "one_step_primary_vs_persistence_ratio_max": 0.9,
+    "one_step_primary_vs_state_only_ratio_max": 0.98,
+    "one_step_primary_vs_permuted_action_ratio_max": 0.98,
+    "horizon8_primary_vs_one_step_only_ratio_max": 0.98,
+    "physics_composite_primary_vs_no_physics_ratio_max": 0.98,
+    "shared_vs_specialist_horizon8_ratio_max_each_task": 1.25,
+    "calibrated_interval_coverage_min": 0.8,
+    "calibrated_interval_coverage_max": 0.98,
+    "stress_designated_median_vs_within_ratio_max": 1.25,
+    "action_identification_wilson_lower_strictly_above_chance": true,
+    "action_identification_mean_true_advantage_strictly_positive": true,
+    "conjunctive": true
+  },
+  "physics_composite": "mean of normalized object position RMSE, quaternion angle/pi, and static drift divided by 0.01 m",
+  "stress_role_claim": "randomly committed tail holdout only; not a perturbation or external-distribution stress test",
+  "maximum_positive_claim_if_all_gates_pass": "learned action-conditioned structured dynamics generalize to fresh episodes from the same simulator revision, robot, controller, and three tasks through horizon 8, with calibrated uncertainty and matched action identification",
+  "claims_forbidden": [
+    "unseen task generalization",
+    "unseen embodiment generalization",
+    "real hardware competence",
+    "ground-truth contact understanding",
+    "online goal-directed decision competence",
+    "independent safety validation",
+    "deployment approval",
+    "physical execution authority"
+  ],
+  "calibration_open_authorized": false,
+  "protected_open_authorized": false,
+  "calibration_open_count_at_amendment": 0,
+  "protected_open_count_at_amendment": 0
+}

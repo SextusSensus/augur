@@ -1,0 +1,15 @@
+{
+  "schema_version": "worldmodel-round50/1.0",
+  "simulator": "../simulators/pybullet_mechanism_bridge.py",
+  "seed": 500050,
+  "source_friction": [0.1, 0.3, 0.55, 0.8, 1.1],
+  "interpolation_friction": [0.2, 0.65, 0.95],
+  "paired_groups_per_source_role": {"fit": 2, "selection": 1, "calibration": 1},
+  "paired_groups_per_interpolation": 1,
+  "base_action_schedule": ["retract", "idle", "chase", "fast_chase", "lateral_chase"],
+  "diagnostic_duration_s": 0.016666666666666666,
+  "transition_duration_s": 0.1,
+  "force_impulse_threshold_n_s": 0.000001,
+  "maximum_energy_j": 20.0,
+  "outputs": {"evidence": "../data/round-50-multitransition-substrate.json"}
+}

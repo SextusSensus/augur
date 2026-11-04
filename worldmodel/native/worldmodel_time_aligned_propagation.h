@@ -1,0 +1,42 @@
+#ifndef WORLDMODEL_TIME_ALIGNED_PROPAGATION_H
+#define WORLDMODEL_TIME_ALIGNED_PROPAGATION_H
+#include "worldmodel_state_reconciliation.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_TIME_ALIGNED_PROPAGATION_ABI_VERSION UINT32_C(23)
+typedef struct wm_time_aligned_propagation_request {
+ uint32_t struct_size,abi_version,time_unit,proposal_only;
+ uint64_t observation_id,candidate_id,model_identity,trajectory_identity,input_evidence_hash;
+ double resource_timestamp_s,horizon_timestamp_s,maximum_gap_s,timestamp_tolerance_s;
+} wm_time_aligned_propagation_request;
+typedef struct wm_time_aligned_propagation_inputs {
+ uint32_t struct_size,abi_version;
+ const wm_state_reconciliation_certificate*reconciliation_certificate;
+ const wm_state_reconciliation_summary*reconciliation_summary;
+ const wm_joint_dynamics_state*reconciled_joints;uint32_t joint_count,reserved0;
+ const wm_compliant_contact_state*reconciled_contacts;uint32_t contact_count,reserved1;
+ const wm_contact_mode_state*reconciled_modes;uint32_t mode_count,reserved2;
+ const wm_actuator_exposure_state*reconciled_exposures;uint32_t exposure_count,reserved3;
+ const wm_electrothermal_state*reconciled_thermal;uint32_t thermal_count,reserved4;
+ const wm_source_state*reconciled_sources;uint32_t source_count,reserved5;
+ const wm_contact_load_pipeline_request*horizon_request;
+ const wm_contact_load_pipeline_inputs*horizon_inputs;
+} wm_time_aligned_propagation_inputs;
+typedef struct wm_time_aligned_propagation_certificate {
+ uint32_t struct_size,abi_version,feasible,state_aligned;
+ uint64_t observation_id,candidate_id,model_identity,trajectory_identity,input_evidence_hash;
+ double resource_timestamp_s,horizon_timestamp_s,propagation_interval_s;
+ wm_contact_load_pipeline_certificate pipeline_certificate;
+} wm_time_aligned_propagation_certificate;
+typedef struct wm_time_aligned_propagation_summary {
+ uint32_t struct_size,abi_version,status,feasible,state_committed;
+ uint32_t contact_count,actuator_count,source_count,proposal_only,runtime_active,hardware_approved,execution_authorized;
+ uint64_t observation_id,candidate_id,model_identity,trajectory_identity,input_evidence_hash;
+ double resource_timestamp_s,horizon_timestamp_s,propagation_interval_s,maximum_physics_residual;
+} wm_time_aligned_propagation_summary;
+WM_KIN_API uint32_t wm_propagate_resources_to_joint_horizon(const wm_time_aligned_propagation_request*request,const wm_time_aligned_propagation_inputs*inputs,wm_time_aligned_propagation_certificate*certificate,wm_compliant_contact_state*next_contacts,uint32_t contact_capacity,wm_contact_mode_state*next_modes,uint32_t mode_capacity,wm_actuator_exposure_state*next_exposures,uint32_t exposure_capacity,wm_electrothermal_state*next_thermal,uint32_t thermal_capacity,wm_source_state*next_sources,uint32_t source_capacity,wm_time_aligned_propagation_summary*summary);
+#ifdef __cplusplus
+}
+#endif
+#endif

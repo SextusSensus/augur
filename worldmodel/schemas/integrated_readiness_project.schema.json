@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "worldmodel-integrated-readiness-project/1.0",
+  "title": "Worldmodel Integrated Training Readiness Project",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "project", "resolved_recipe_plan", "record_derived_dataset_manifest", "envelope_policy_manifest", "embodiment_manifest", "action", "export"],
+  "properties": {
+    "schema_version": {"const": "worldmodel-integrated-readiness-project/1.0"},
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "owner", "purpose"],
+      "properties": {
+        "name": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"},
+        "owner": {"type": "string", "minLength": 1},
+        "purpose": {"type": "string", "minLength": 1}
+      }
+    },
+    "resolved_recipe_plan": {"$ref": "#/$defs/artifact"},
+    "record_derived_dataset_manifest": {"$ref": "#/$defs/artifact"},
+    "envelope_policy_manifest": {"$ref": "#/$defs/artifact"},
+    "embodiment_manifest": {"$ref": "#/$defs/artifact"},
+    "action": {"const": "resolve-readiness-only"},
+    "export": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["directory", "overwrite"],
+      "properties": {
+        "directory": {"type": "string", "minLength": 1},
+        "overwrite": {"const": false}
+      }
+    }
+  },
+  "$defs": {"artifact": {"type": "object", "additionalProperties": false, "required": ["path", "sha256"], "properties": {"path": {"type": "string", "minLength": 1}, "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}}}
+}

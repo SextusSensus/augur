@@ -1,0 +1,13 @@
+{
+  "schema":"worldmodel.round659.aloha-trajectory-audit-policy.v1",
+  "status":"frozen-before-audit",
+  "round":659,
+  "gate":2,
+  "gate1_evidence_identity":"a066cd7cba486a7cdb5d65d010aee310feb7c06938be5ec8c29a7f649dfddcd0",
+  "required_tabular_columns":["observation.state","action","episode_index","frame_index","timestamp","next.done","index","task_index"],
+  "required_content_sha256":{"data/chunk-000/file-000.parquet":"4c74dc47dd06f33105116031d9024abaa1080847dbff99629be01a2d6367e441","meta/episodes/chunk-000/file-000.parquet":"96acb6fdda23b08b1ee91ab2d54a6f0916ff53756830ab4e4dea908d2962ff74"},
+  "expected":{"episodes":50,"frames":20000,"frames_per_episode":400,"fps":50,"time_step_seconds":0.02,"state_dimension":14,"action_dimension":14,"task_index":0},
+  "audit_invariants":{"finite_state_action":true,"strict_episode_order":true,"contiguous_frame_indices":true,"contiguous_global_indices":true,"timestamp_matches_frame_over_fps":true,"terminal_only_on_final_frame":true,"episode_metadata_ranges_match_rows":true,"single_declared_task":true,"no_visual_tabular_column":true},
+  "tolerances":{"timestamp_absolute_seconds":0.000001},
+  "claim_boundary":{"native_coordinates_only":true,"joint_names_are_labels_not_unit_proof":true,"object_state_absent":true,"contact_state_absent":true,"training_executed":false,"physical_execution_authorized":false}
+}

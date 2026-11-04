@@ -1,0 +1,16 @@
+{
+  "schema_version": "worldmodel-round24/1.0",
+  "source_config": "round19_independent_structured_data.json",
+  "horizons": [4, 8],
+  "fit_episode_count": 120,
+  "selection_episode_count": 12,
+  "calibration_episode_count": 12,
+  "ridge_candidates": [0.000001, 0.0001, 0.01, 1.0, 100.0],
+  "alpha": 0.10,
+  "minimum_test_coverage": 0.87,
+  "stress_action_scale": 1.5,
+  "outputs": {
+    "checkpoint": "../checkpoints/round-24-multi-horizon-v0_1.json",
+    "evidence": "../data/round-24-multi-horizon-uncertainty.json"
+  }
+}

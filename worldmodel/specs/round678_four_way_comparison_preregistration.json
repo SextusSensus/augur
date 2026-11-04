@@ -1,0 +1,94 @@
+{
+  "schema": "worldmodel.round678.four-way-comparison-preregistration.v1",
+  "round": 678,
+  "status": "frozen_before_tdmpc2_adaptation_training_provider_execution_or_new_outcome_collection",
+  "entry_progress_percent": 97.34,
+  "percentage_awarded": 0.0,
+  "systems": [
+    "round676_ranked_three_member_ensemble",
+    "tdmpc2_pinned_state_observation_adapter",
+    "round676_frozen_task_specialist",
+    "frozen_persistence_or_analytic_controller"
+  ],
+  "upstream_tdmpc2": {
+    "repository": "https://github.com/nicklashansen/tdmpc2.git",
+    "commit": "e9f59321933cbc8e11a002b842adc7d4ffae8ff1",
+    "tree": "6c20d5b0327d939ce99561184b645d9ddfae1d9e",
+    "license": "MIT",
+    "license_sha256": "7793ba319a3ad7757f01765fbcdb241aa4c24308ca15c48ae1a4169dbe032a9c",
+    "readme_sha256": "70fa23498228a3d23c5cd26377508474863d61e21da5b9d4d3cd2992ce6854c3",
+    "config_sha256": "1a61f1e077c9076779b677d78bc0cd823f832d54b66b74a430d8cab373058c27",
+    "agent_sha256": "0ed960561c94eb31f39dc74c07194238d83404f249fd874c3c9e55c683bfb738",
+    "world_model_sha256": "f1fe1173b11ff386c8faa24deece7f22e7e2632c51c600293dc9e4e882552c72",
+    "cache": "data/external-cache/tdmpc2-e9f5932",
+    "pretrained_checkpoint_primary_eligible": false,
+    "upstream_default_planner": {"horizon": 3, "num_samples": 512, "num_elites": 64, "num_pi_trajs": 24, "iterations": 6}
+  },
+  "tracks": {
+    "primary": "same_structured_observation_same_ordered_candidate_actions_score_every_candidate",
+    "secondary": "native_action_generation_with_measured_unmatched_compute_reported_separately"
+  },
+  "primary_information": {
+    "structured_state_history": true,
+    "task_and_embodiment_identity": true,
+    "same_ordered_candidate_actions": true,
+    "images": false,
+    "video": false,
+    "language": false,
+    "future_state": false,
+    "protected_reward_or_outcome": false
+  },
+  "training_policy": {
+    "same_development_episode_roles": true,
+    "whole_episode_disjointness": true,
+    "tdmpc2_fresh_initialization": true,
+    "tdmpc2_pretrained_checkpoint_forbidden": true,
+    "known_round676_protected_outcomes_forbidden": true,
+    "terminal_checkpoint_fixed_before_training": true,
+    "best_test_checkpoint_selection_forbidden": true,
+    "retry_after_protected_open_forbidden": true
+  },
+  "primary_metrics": [
+    "action_selection_accuracy",
+    "mean_true_selected_action_advantage",
+    "task_success_or_reward_when_available",
+    "wilson_lower_bound",
+    "abstention_rate",
+    "invalid_output_rate",
+    "timeout_rate",
+    "paired_episode_differences"
+  ],
+  "resource_metrics": [
+    "trainable_parameter_count",
+    "optimizer_steps",
+    "examples_consumed",
+    "accelerator_time",
+    "peak_memory",
+    "inference_wall_time",
+    "model_calls_per_decision",
+    "candidate_state_evaluations_per_decision"
+  ],
+  "protected_policy": {
+    "fresh_round678_outcomes_required": true,
+    "round676_opened_outcomes_ineligible": true,
+    "choices_frozen_before_outcome_open": true,
+    "one_open": true,
+    "report_all_four_systems": true,
+    "failure_preserved_without_retry": true
+  },
+  "claim_boundary": {
+    "fresh_simulator_comparison_may_strengthen_science": true,
+    "fresh_simulator_comparison_earns_hardware_credit": false,
+    "external_robot_or_exact_controller_hil_still_required": true
+  },
+  "authority": {
+    "source_audit_authorized": true,
+    "adapter_implementation_authorized": false,
+    "training_authorized": false,
+    "protected_outcome_collection_authorized": false,
+    "protected_outcome_open_authorized": false,
+    "hardware_dispatch_authorized": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

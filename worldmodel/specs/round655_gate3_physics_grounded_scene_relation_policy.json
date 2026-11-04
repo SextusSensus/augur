@@ -1,0 +1,27 @@
+{
+  "schema": "worldmodel.physics-grounded-scene-relation-policy.v1",
+  "policy_id": "round655-eight-relation-interval-certificates",
+  "round_655_gate2_evidence_identity": "138da9e09315b874a03a8dc5fbb410d37b31512bd6409a230cf2c7409e2129b3",
+  "round_655_gate2_scene_graph_receipt_id": "a727fa3f9abf3d7c095d13f4659fbb754fd6317cf972ba62c8a75df9bf52142b",
+  "geometry": {
+    "contact_gap_tolerance_m": 0.0020000001,
+    "support_max_normal_relative_velocity_m_s": 0.000000000001,
+    "robot_reach_radius_m": 0.8,
+    "ray_box_method": "all_endpoint_corners_intersect_obstacle_core",
+    "aabb_uncertainty_method": "outer_for_required_containment_inner_for_robust_intersection"
+  },
+  "physics": {"gravity_interval_m_s2": [9.8, 9.82], "support_requires_projected_center_stability": true, "dependency_requires_removal_counterfactual": true},
+  "queries": [
+    {"relation":"supports","source_id":"table","target_id":"cube","expected_verdict":"certified_true"},
+    {"relation":"contacts","source_id":"table","target_id":"cube","expected_verdict":"certified_true"},
+    {"relation":"contains","source_id":"table","target_id":"cube","expected_verdict":"certified_false"},
+    {"relation":"blocks","source_id":"barrier","target_id":"robot->person","expected_verdict":"certified_true"},
+    {"relation":"reachable_from","source_id":"cube","target_id":"robot","expected_verdict":"certified_true"},
+    {"relation":"occludes","source_id":"barrier","target_id":"robot->person","expected_verdict":"certified_true"},
+    {"relation":"attached_to","source_id":"cube","target_id":"robot","expected_verdict":"certified_false"},
+    {"relation":"depends_on","source_id":"cube","target_id":"table","expected_verdict":"certified_true"}
+  ],
+  "completeness": {"one_certificate_per_query": true, "all_interval_endpoints_required": true, "estimated_entities_retain_estimate_status": true, "unresolved_is_not_false": true},
+  "failure_policy": {"missing_entity_or_geometry":"refuse", "stale_or_mismatched_scene":"refuse", "incomplete_endpoint_proof":"unresolved", "nonfinite_math":"refuse"},
+  "claim_policy": {"relation_certificate_is_not_affordance": true, "relation_certificate_is_not_action_selection": true, "proposal_is_not_dispatch": true, "bounded_fixture_only": true}
+}

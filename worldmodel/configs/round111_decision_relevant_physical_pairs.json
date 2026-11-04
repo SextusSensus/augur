@@ -1,0 +1,21 @@
+{
+  "schema_version": "worldmodel-round111/1.0",
+  "round110_evidence": "../data/round-110-whole-system-ablation.json",
+  "round110_config": "round110_whole_system_ablation.json",
+  "round109_config": "round109_prephysics_state_intervention.json",
+  "round101_checkpoint": "../checkpoints/round-101-quantity-specific-terminal-heads-v0_1.json",
+  "ridge": 100.0,
+  "absolute_consistency_weight": 0.1,
+  "relevance_alpha_candidates": [0.5,1.0,2.0,4.0],
+  "minimum_state_ablation_degradation": 0.10,
+  "minimum_mechanism_ablation_degradation": 0.10,
+  "maximum_source_physical_error": 0.50,
+  "maximum_unseen_physical_error": 0.50,
+  "maximum_source_ranking_regret": 0.15,
+  "maximum_unseen_ranking_regret": 0.15,
+  "minimum_unseen_ranking_spearman": 0.40,
+  "outputs": {
+    "checkpoint": "../checkpoints/round-111-decision-relevant-physical-pairs-v0_1.json",
+    "evidence": "../data/round-111-decision-relevant-physical-pairs.json"
+  }
+}

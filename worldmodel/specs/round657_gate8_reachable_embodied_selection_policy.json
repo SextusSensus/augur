@@ -1,0 +1,13 @@
+{
+  "schema":"worldmodel.round657.reachable-embodied-selection-policy.v1",
+  "status":"frozen-before-execution",
+  "round_657_gate7_evidence_identity":"5de36b1f9a48b83a5e6be3ecb6ebf84c664d4ddd6c22444de0cd8abbb4427083",
+  "round_657_gate7_receipt_id":"1aba6073633fd02ad409f42a193024b393f7e257d78b43355f2ac7f30ed5bb8f",
+  "required_law_families":["actuation"],
+  "expected_counts":{"quantity_count":3,"parameter_count":5,"law_count":1,"expression_node_count":20,"output_count":5,"unique_operator_count":7,"unique_node_kind_count":5},
+  "resource_bounds":{"maximum_laws":16,"maximum_nodes_per_law":256,"maximum_quantities":64,"maximum_parameters":64,"maximum_piecewise_branches":16,"maximum_derivative_order":2},
+  "selection_semantics":{"candidate_must_have_all_reachable_constraints_certified":true,"unresolved_constraint_is_ineligible":true,"robust_objective_uses_interval_upper_bound":true,"strict_margin_required":true,"tie_or_insufficient_margin":"abstain"},
+  "required_outputs":["bounded_force","acceleration","next_velocity","next_position","goal_cost"],
+  "failure_policy":{"dimension_or_frame_error":"refuse","singular_mass":"refuse","nonpositive_timestep":"refuse","candidate_missing":"refuse","unbounded_reachable_state":"refuse","unresolved_constraint":"ineligible","no_eligible_candidate":"abstain","insufficient_selection_margin":"abstain","stale_predecessor":"refuse"},
+  "claim_policy":{"one_step_interval_is_not_long_horizon_reachability":true,"selected_action_is_proposal_only":true,"fixture_selection_is_not_policy_training":true,"proposal_is_not_dispatch":true}
+}

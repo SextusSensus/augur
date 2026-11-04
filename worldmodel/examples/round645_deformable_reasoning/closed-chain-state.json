@@ -1,0 +1,41 @@
+{
+  "schema": "worldmodel.planar-two-branch-closed-chain.v1",
+  "mechanism_id": "analytical-four-bar-loop",
+  "frame": {
+    "frame_id": "world",
+    "handedness": "right",
+    "planar_axes": ["x", "y"],
+    "position_unit": "m",
+    "angle_unit": "rad",
+    "angular_velocity_unit": "rad/s"
+  },
+  "anchors": {"left_m": [-1.0, 0.0], "right_m": [1.0, 0.0]},
+  "links": {
+    "left_proximal_m": 1.0,
+    "left_distal_m": 1.0,
+    "right_proximal_m": 1.0,
+    "right_distal_m": 1.0
+  },
+  "generalized_coordinates": {
+    "left_base_rad": 1.0471975511965976,
+    "left_elbow_rad": -2.0943951023931953,
+    "right_base_rad": 2.0943951023931953,
+    "right_elbow_rad": 2.0943951023931953
+  },
+  "generalized_velocities": {
+    "left_base_rad_s": 0.0,
+    "left_elbow_rad_s": 0.0,
+    "right_base_rad_s": 0.0,
+    "right_elbow_rad_s": 0.0
+  },
+  "closure_tolerance_m": 1e-10,
+  "velocity_tolerance_m_s": 1e-10,
+  "authority": {
+    "state_validation_permitted": true,
+    "dynamics_execution_permitted": false,
+    "hardware_dispatch_permitted": false,
+    "safety_approval_permitted": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

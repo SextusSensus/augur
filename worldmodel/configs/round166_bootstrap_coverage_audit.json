@@ -1,0 +1,1 @@
+{"bca_fallback":true,"bootstrap_replicates":512,"clusters_per_population":18,"confidence_level":0.9,"minimum_acceptable_coverage":0.87,"populations":1000,"schema_version":"worldmodel-bootstrap-coverage-audit/1.0","seed":"round166-known-populations-v1","scenarios":["symmetric_gaussian","skewed_exponential","heteroscedastic_gaussian"]}

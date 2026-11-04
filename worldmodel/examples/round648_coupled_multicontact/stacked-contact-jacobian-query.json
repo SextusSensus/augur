@@ -1,0 +1,22 @@
+{
+  "schema": "worldmodel.stacked-multicontact-jacobian-query.v1",
+  "query_id": "round648-tied-stacked-contact-jacobian",
+  "gate2_evidence_identity": "2f464ce2277fa389ac59411e87f0d57e59d217fe3ced4ee360ff73def8468f9f",
+  "gate2_receipt_id": "7c74043e694cf1331b8a4c02b0cebf88cfa3a82c4efb9b946e9fed51d679c7e1",
+  "evaluation_mode": "exact_tie_probe",
+  "nodal_velocity_m_s": {
+    "n0":[0.9186878007594454,-0.08529486435668387,1.0386228915492612],
+    "n1":[0,0,0],"n2":[0,0,0],"n3":[0,0,0],
+    "n4":[3.6820371123691076,-0.6832716654987081,-3.3129658214752555],
+    "n5":[3.6820371123691076,-0.6832716654987109,-3.3129658214752444],
+    "n6":[3.6820371123690965,-0.6832716654987081,-3.3129658214752444]
+  },
+  "environment_plane_tangent_reference": [1.0,0.0,0.0],
+  "frame_impulses_n_s": {
+    "environment:n3--moving-plane":[3.0,0.2,-0.1],
+    "self:n0--n4-n5-n6":[2.0,0.4,-0.3]
+  },
+  "covariance_rotation": [[0.0,-1.0,0.0],[1.0,0.0,0.0],[0.0,0.0,1.0]],
+  "minimum_stacked_rank": 6,
+  "authority": {"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

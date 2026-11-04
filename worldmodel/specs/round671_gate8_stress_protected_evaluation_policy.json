@@ -1,0 +1,15 @@
+{
+  "schema":"worldmodel.round671.stress-protected-evaluation-policy.v1","round":671,"gate":8,
+  "predecessor_whole_embodiment_evidence_identity":"08d0315883a17b013250fe747e6f7a2132610c748fedc6e2d88fff6712ea5fb6","predecessor_verdict":"rejected_preserved",
+  "calibration_evidence_identity":"bdb5d68cf930f7449258752f7bae17f41ae4fe1dcecd7772cdcaeaef43ac132b","calibration_certificate_sha256":"128b1f17b925e7e38be62e1d60b25a5e81cc41cabf7e7937699042f5656205a6",
+  "role":"stress","episode_count":89,"example_count":18994,"open_count":1,
+  "sources":[
+    {"task_id":"droid-instruction-conditioned","data":"data/external-cache/lerobot-droid-100-87301a2/data/chunk-000/file-000.parquet","data_sha256":"8ce5831e998d9e9b1d743fe42f91dbb654e4172069354de50aa0de874b3bebc8","episodes":"data/external-cache/lerobot-droid-100-87301a2/meta/episodes/chunk-000/file-000.parquet","episodes_sha256":"a22cd872be7140555b7f8dfa6c34ff64642b0308d933c9aa658a89b69746fbbb","roles":"data/round-661-droid-task-role-commitment.json","roles_sha256":"e4fab90ca530baa27861a69ee5e6aba04ef356c2eb932ffdae8ee8b6cf44eaf1","source_role":"stress","episode_count":57,"example_count":16946,"target_commitment":"c0ebfdd548e7a73d1ff320eab5cd46fd449c14e46e1c078e7b6a445a9f9ec078","action_permutation_shift":17,"rollout_horizons":[1,5,10,25]},
+    {"task_id":"panda-contact-push","data":"data/round-665-panda-push-trajectories.npz","data_sha256":"4dca483f44a54bb46c93e9c3ff2ed14ab6876ea905915fe573c0c0027bad7c8c","roles":"data/round-665-panda-push-episode-role-commitment.json","roles_sha256":"1afabea80c348215cde4c484e588ceb4ed66e757a9126dcb19fdc926a0e14502","source_role":"stress","episode_count":32,"example_count":2048,"commitment_horizons":[1,5,10],"action_permutation_shift":11,"rollout_horizons":[1,5,10,20]}
+  ],
+  "models":["shared ensemble","calibrated hybrid with frozen analytic or persistence fallback","persistence or Panda analytic","action-permuted primary"],
+  "acceptance":{"shared_rmse_fraction_of_fallback_max":1.05,"zero_constraint_violation_excess_vs_analytic":true,"all_tasks_conjunctive":true},
+  "uncertainty_policy":"use frozen development-calibration epistemic thresholds; report fallback rate without asserting exchangeable conformal coverage",
+  "raw_target_artifact_forbidden":true,"retuning_forbidden":true,"retry_forbidden":true,"decision_outcomes_opening_allowed":false,
+  "hardware_dispatch_performed":false,"deployment_approved":false,"physical_execution_authorized":false,"status":"frozen-before-stress-target-open"
+}

@@ -1,0 +1,62 @@
+{
+  "schema": "worldmodel.round649.gate10-packaging-regression-contract.v1",
+  "status": "frozen-before-execution",
+  "frozen_before_execution": true,
+  "round": 649,
+  "required_gate_evidence_identities": {
+    "round-649-multibody-contact-graph-scene-contract-evidence.json": "a0cd6478e0b85c394413c780b1f29620534eadb7de96f7164fdd7e9ff878b378",
+    "round-649-multibody-contact-candidate-witness-evidence.json": "b4c4256d89d0e574d1a73dfef22b4d031cafcaf115d417f1bef871d925f7133d",
+    "round-649-multibody-continuous-event-order-evidence.json": "9744ccbb55a13d5704a5471fc6891f674a2ec02b8615b4353259c5c8dcfd3a9f",
+    "round-649-multibody-contact-frame-jacobian-evidence.json": "9a501bb5f1a8dbb4215574fb5002293ed8eb35c542f57c31f3bc0090258cf61a",
+    "round-649-multibody-coupled-delassus-evidence.json": "1ef53fe3036d4c641b1d7b0caf52d10c8f6a698b50995cbf2f18acbb348b4310",
+    "round-649-multibody-monolithic-coulomb-response-evidence.json": "7cf385ee45477369170b06d4588df0ba88b510b9cd694a283bdfd91bfe2f9f06",
+    "round-649-multibody-event-driven-transition-evidence.json": "5d33a0423f50e958fe6c35a6e5d5232623d674c5e62813d06fceac1b47b99ca9",
+    "round-649-multibody-contact-lifecycle-audit-evidence.json": "b51bc33a6ef46f1bc5d085544a60f1feca031876c8e343389e001f98ee97764c",
+    "round-649-unified-multibody-reasoning-provider-evidence.json": "e81fdfe57bd98112b1df631c57e9b8e1fdd732c9a1afcc475e216de1568eef9f"
+  },
+  "required_source_installed_files": [
+    "src/multibody_contact_graph_scene_contract.py",
+    "src/multibody_contact_candidate_witness.py",
+    "src/multibody_continuous_event_order.py",
+    "src/multibody_contact_frame_jacobian.py",
+    "src/multibody_coupled_delassus.py",
+    "src/multibody_monolithic_coulomb_response.py",
+    "src/multibody_event_driven_transition.py",
+    "src/multibody_contact_lifecycle_audit.py",
+    "src/unified_multibody_reasoning_provider.py"
+  ],
+  "required_installed_clis": [
+    "build_multibody_contact_graph_scene_contract.py",
+    "build_multibody_contact_candidates.py",
+    "build_multibody_continuous_event_order.py",
+    "build_multibody_contact_jacobian.py",
+    "build_multibody_coupled_delassus.py",
+    "build_multibody_monolithic_coulomb_response.py",
+    "build_multibody_event_driven_transition.py",
+    "build_multibody_contact_lifecycle_audit.py",
+    "run_unified_multibody_reasoning.py"
+  ],
+  "required_installed_templates": [
+    "multibody-scene.json",
+    "contact-candidate-query.json",
+    "continuous-event-order-query.json",
+    "contact-jacobian-query.json",
+    "coupled-delassus-query.json",
+    "monolithic-coulomb-response-query.json",
+    "event-driven-transition-query.json",
+    "contact-lifecycle-query.json",
+    "unified-multibody-reasoning-request.json"
+  ],
+  "required_predecessor": {
+    "file": "round-648-packaging-regression-seal-evidence.json",
+    "evidence_identity": "775410089dd7f3c46b357b30af1f741a4488c73100bd3ffafd710c0f6dc2a10d"
+  },
+  "required_focused_gates": 9,
+  "required_focused_checks": 144,
+  "required_complete_registered_tests": 510,
+  "visual_processing_forbidden": true,
+  "training_execution_forbidden": true,
+  "hardware_dispatch_forbidden": true,
+  "deployment_approval_forbidden": true,
+  "physical_execution_authorized": false
+}

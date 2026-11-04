@@ -1,0 +1,14 @@
+{
+  "schema":"worldmodel.coupled-multicontact-delassus-query.v1",
+  "query_id":"round648-consistent-mass-coupled-delassus",
+  "gate3_evidence_identity":"ae85e0dbea4d89ffc94739ac407fabc6dac00a6625a45b1fd45c31b10fdc64c4",
+  "gate3_receipt_id":"7c4dd2798f2d46cbc3dbae92804fbaad30944623b680bce156959c52e701524d",
+  "effective_metric_model":"consistent_mass_plus_graph_elastic_tangent",
+  "implicit_step_s":0.01,
+  "edge_stiffness_n_m":1000000.0,
+  "probe_contact_impulse_n_s":[3.0,0.2,-0.1,2.0,0.4,-0.3],
+  "minimum_off_diagonal_frobenius_kg_inverse":1e-6,
+  "maximum_symmetry_error_kg_inverse":1e-12,
+  "minimum_eigenvalue_kg_inverse":1e-12,
+  "authority":{"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

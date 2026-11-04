@@ -1,0 +1,56 @@
+{
+  "schema": "worldmodel.round683.on-policy-decision-repair-preregistration.v1",
+  "round": 683,
+  "status": "frozen_before_new_dataset_collection_or_training",
+  "failure_evidence": {
+    "round682_campaign_report_id": "41da86e4a520d3904b3dd42a9dba2496ee499951b807204e0a19e774fa72e7bb",
+    "round682_verification_evidence_id": "76fe6abc31e0ea52dfc4012e2cbccfd41219f79742896eca7ad481447347145a",
+    "round682_postmortem_evidence_id": "9cc9d5bdb357c1da151edc02ac535cfe3bdc7981137570c0812a4d8d746a420e",
+    "fresh_epsilon_optimal_rate": 0.9004207573632539,
+    "required_epsilon_optimal_rate": 0.95,
+    "fresh_mean_regret": 0.08800479132689053,
+    "failure_mechanism": "the first value head was trained on states induced by a fixed cyclic exploration policy but evaluated on states induced by its own closed-loop choices"
+  },
+  "contamination_firewall": {
+    "round682_seed_ranges_are_analysis_only": ["682000-682029", "692000-692029", "702000-702029"],
+    "round682_data_for_training_calibration_or_selection": false,
+    "round681_failed_attempt_data_for_training_calibration_or_selection": false,
+    "new_development_seed_base": 683000,
+    "new_acceptance_seed_base_frozen_now": 684000,
+    "acceptance_seed_access_before_development_freeze": false,
+    "single_acceptance_campaign": true
+  },
+  "repair": {
+    "method": "on-policy counterfactual dataset aggregation",
+    "tasks": ["PickCube-v1", "PushCube-v1", "PegInsertionSide-v1"],
+    "development_episodes_per_task": 32,
+    "macro_decisions_per_episode": 8,
+    "candidate_actions_per_state": 8,
+    "control_ticks_per_candidate": 8,
+    "trajectory_policy": "freeze the Round 680 integrated head choice before outcomes, label every candidate by causal replay, then follow the selected live branch",
+    "whole_episode_roles_per_task": {"train": 24, "calibration": 4, "development_test": 4},
+    "training_corpus": "Round 680 training episodes plus Round 683 on-policy training episodes only",
+    "architecture": "same shared 477-256-128-1 goal-conditioned value head; no task-specific heads",
+    "loss_change": "add within-state listwise soft targets and retain Huber plus pairwise ranking",
+    "checkpoint_selection": "fixed terminal checkpoint",
+    "round683_development_test_access_during_training": 0
+  },
+  "development_acceptance": {
+    "epsilon_optimal_regret_threshold": 0.005,
+    "minimum_epsilon_optimal_rate": 0.95,
+    "maximum_per_task_mean_oracle_regret": 0.005,
+    "mean_selected_true_advantage_must_be_positive": true,
+    "each_task_mean_selected_true_advantage_must_be_nonnegative": true,
+    "all_tasks_must_have_nonconstant_actions": true,
+    "invalid_output_rate": 0.0,
+    "candidate_permutation_consistency_required": true
+  },
+  "fresh_g4_acceptance": {
+    "seed_base": 684000,
+    "episodes_per_task": 30,
+    "same_round679_gates_without_relaxation": true,
+    "retry_or_threshold_edit_after_opening": false
+  },
+  "claim_boundary": "structured-state simulation decision competence only; no hardware, raw-image perception, video, or 3D-generation claim",
+  "next_step": "implement and independently verify the Round 683 on-policy counterfactual dataset compiler"
+}

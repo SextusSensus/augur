@@ -1,0 +1,59 @@
+"""Exact persistent-environment to Round 631 body-conditioned graph adapter."""
+from __future__ import annotations
+import copy,hashlib,json,math,re,shutil,tempfile
+from pathlib import Path
+from typing import Any,Mapping
+import numpy as np
+import torch
+from safetensors.torch import load_file,save_file
+from .body_conditioned_environment_memory import validate_environment_memory
+from .body_conditioned_physics_core import CoreCapacity,tensorize_scene
+from .contracts import ContractValidationError
+SCHEMA="worldmodel.body-conditioned-environment-graph-adapter-config.v1";HEX=re.compile(r"[0-9a-f]{64}")
+def canonical(v:Any)->bytes:return (json.dumps(v,sort_keys=True,separators=(",",":"),allow_nan=False)+"\n").encode()
+def sha(v:bytes)->str:return hashlib.sha256(v).hexdigest()
+def fail(c:bool,m:str)->None:
+ if c:raise ContractValidationError(m)
+def qmul(a,b):
+ x1,y1,z1,w1=a;x2,y2,z2,w2=b;return np.asarray([w1*x2+x1*w2+y1*z2-z1*y2,w1*y2-x1*z2+y1*w2+z1*x2,w1*z2+x1*y2-y1*x2+z1*w2,w1*w2-x1*x2-y1*y2-z1*z2])
+def qconj(q):return np.asarray([-q[0],-q[1],-q[2],q[3]])
+def validate_config(c:Mapping[str,Any])->dict[str,Any]:
+ fields={"schema","protocol_identity","forecast_duration_s","body_types","relation_type","joint_types","geometry_registry","joint_registry","contact_registry","goal_tolerance","capacity"};fail(not isinstance(c,Mapping) or set(c)!=fields or c["schema"]!=SCHEMA,"graph adapter config differs");fail(not isinstance(c["protocol_identity"],str) or not c["protocol_identity"],"adapter protocol differs");fail(isinstance(c["forecast_duration_s"],bool) or not isinstance(c["forecast_duration_s"],(int,float)) or not 0<c["forecast_duration_s"]<=10,"forecast duration differs");fail(set(c["capacity"])!={"bodies","relations","joints","contacts","action_channels"} or any(not isinstance(v,int) or isinstance(v,bool) or v<=0 for v in c["capacity"].values()),"adapter capacity differs")
+ for registry in (c["geometry_registry"],c["joint_registry"],c["contact_registry"]):
+  fail(not isinstance(registry,Mapping),"adapter registry differs")
+  for item in registry.values():fail(not isinstance(item.get("provenance_sha256"),str) or HEX.fullmatch(item["provenance_sha256"]) is None,"registry provenance differs")
+ fail(not isinstance(c["goal_tolerance"],list) or len(c["goal_tolerance"])!=3 or any(not isinstance(x,(int,float)) or isinstance(x,bool) or x<0 for x in c["goal_tolerance"]),"goal tolerance differs");return dict(c)
+def adapt_environment_memory_to_graph(memory_raw:Mapping[str,Any],config_raw:Mapping[str,Any])->dict[str,Any]:
+ memory=validate_environment_memory(memory_raw);c=validate_config(config_raw);env=memory["state_envelope"];entities=sorted([e for e in env["observations"]["entities"] if e["lifecycle"] in {"observed","estimated"}],key=lambda e:e["entity_id"]);fail(not entities,"no physical entities available");cap=CoreCapacity(**c["capacity"]);fail(len(entities)>cap.bodies,"body capacity exceeded");ids=[e["entity_id"] for e in entities];index={x:i for i,x in enumerate(ids)};bodies=[];uncertainty=np.zeros((cap.bodies,13),np.float32);estimated=np.zeros(cap.bodies,np.bool_);geometry_provenance={}
+ for i,e in enumerate(entities):
+  fail(e["pose"] is None or e["twist"] is None or e["physical"] is None,"physical entity state missing");g=c["geometry_registry"].get(e["entity_id"]);fail(g is None or set(g)!={"summary_m","provenance_sha256"} or len(g["summary_m"])!=4 or any(not isinstance(x,(int,float)) or isinstance(x,bool) or x<0 for x in g["summary_m"]),"geometry registry entry differs");geometry_provenance[e["entity_id"]]=g["provenance_sha256"];inertia=e["physical"]["inertia_diagonal_kg_m2"];bodies.append({"id":e["entity_id"],"type":c["body_types"][e["entity_type"]],"position":e["pose"]["position_m"],"orientation_xyzw":e["pose"]["orientation_xyzw"],"linear_velocity":e["twist"]["linear_m_s"],"angular_velocity":e["twist"]["angular_rad_s"],"mass":e["physical"]["mass_kg"],"inertia":[*inertia,0.0,0.0,0.0],"geometry_summary":g["summary_m"],"valid":True});u=e["uncertainty"];uncertainty[i]=np.asarray([*u["position_variance_m2"],*u["orientation_variance_rad2"],*u["linear_velocity_variance_m2_s2"],*u["angular_velocity_variance_rad2_s2"],u["confidence"]],np.float32);estimated[i]=e["lifecycle"]=="estimated"
+ relations=[]
+ for a in range(len(entities)):
+  for b in range(a+1,len(entities)):
+   ea,eb=entities[a],entities[b];pa=np.asarray(ea["pose"]["position_m"]);pb=np.asarray(eb["pose"]["position_m"]);qa=np.asarray(ea["pose"]["orientation_xyzw"]);qb=np.asarray(eb["pose"]["orientation_xyzw"]);va=np.asarray(ea["twist"]["linear_m_s"]);vb=np.asarray(eb["twist"]["linear_m_s"]);wa=np.asarray(ea["twist"]["angular_rad_s"]);wb=np.asarray(eb["twist"]["angular_rad_s"]);qr=qmul(qconj(qa),qb);relations.append({"body_indices":[a,b],"type":c["relation_type"],"relative_position":(pb-pa).tolist(),"relative_orientation_xyzw":(qr/np.linalg.norm(qr)).tolist(),"relative_linear_velocity":(vb-va).tolist(),"relative_angular_velocity":(wb-wa).tolist(),"valid":True})
+ joints=[];joint_provenance={}
+ for j in env["observations"]["joints"]:
+  fail(j["parent_entity_id"] not in index or j["child_entity_id"] not in index,"joint references unavailable body");r=c["joint_registry"].get(j["joint_id"]);fail(r is None,"joint registry missing");joint_provenance[j["joint_id"]]=r["provenance_sha256"];joints.append({"body_indices":[index[j["parent_entity_id"]],index[j["child_entity_id"]]],"type":c["joint_types"][j["joint_type"]],"axis":r["axis"],"position":j["position"],"velocity":j["velocity"],"effort":j["effort"],"lower":r["lower"],"upper":r["upper"],"velocity_limit":r["velocity_limit"],"effort_limit":r["effort_limit"],"valid":True})
+ contacts=[];contact_provenance={};dt=c["forecast_duration_s"]
+ for x in env["observations"]["contacts"]:
+  fail(x["entity_a"] not in index or x["entity_b"] not in index,"contact references unavailable body");r=c["contact_registry"].get(x["contact_id"]);fail(r is None,"contact registry missing");contact_provenance[x["contact_id"]]=r["provenance_sha256"];a=index[x["entity_a"]];b=index[x["entity_b"]];relative=(np.asarray(entities[b]["twist"]["linear_m_s"])-np.asarray(entities[a]["twist"]["linear_m_s"])).tolist();impulse=(np.asarray(x["normal_unit"])*x["normal_force_n"]*dt).tolist();contacts.append({"body_indices":[a,b],"point":x["point_m"],"normal":x["normal_unit"],"gap":r["gap_m"],"relative_velocity":relative,"impulse":impulse,"friction":r["friction"],"valid":True})
+ target=[0.0]*16;tolerance=[0.0]*16;mask=[False]*16
+ if env["observations"]["goals"]:
+  fail(len(env["observations"]["goals"])!=1,"graph adapter supports one explicit goal");g=env["observations"]["goals"][0];fail(g["target_units"]!="m" or len(g["target"])!=3,"goal mapping differs");target[:3]=g["target"];tolerance[:3]=c["goal_tolerance"];mask[:3]=[True]*3
+ scene={"schema":"worldmodel.body-conditioned-physics-scene.v1","identity":{"protocol_identity":c["protocol_identity"],"embodiment_id":env["identity"]["embodiment_id"],"capability_manifest_sha256":env["identity"]["capability_manifest_sha256"],"state_receipt":memory["state_id"],"session_id":env["identity"]["session_id"],"epoch":env["identity"]["epoch"],"timestamp_ns":env["identity"]["timestamp_ns"],"frame_id":env["identity"]["frame_id"],"units":{"length":"m","velocity":"m/s","angle":"rad","angular_velocity":"rad/s","mass":"kg","force":"N","effort":"N*m","impulse":"N*s","time":"s"}},"bodies":bodies,"relations":relations,"joints":joints,"contacts":contacts,"goal":{"target":target,"tolerance":tolerance,"mask":mask},"action":{"values":[0.0]*cap.action_channels,"mask":[False]*cap.action_channels,"duration_s":dt}}
+ tensors=tensorize_scene(scene,cap);analytic=np.zeros((cap.bodies,13),np.float32)
+ for i,e in enumerate(entities):analytic[i,:3]=np.asarray(e["pose"]["position_m"])+np.asarray(e["twist"]["linear_m_s"])*dt;q=np.asarray(e["pose"]["orientation_xyzw"]);w=np.asarray(e["twist"]["angular_rad_s"]);angle=float(np.linalg.norm(w))*dt
+ # Preserve orientation exactly at zero angular rate; otherwise compose an SO(3) increment.
+ for i,e in enumerate(entities):
+  q=np.asarray(e["pose"]["orientation_xyzw"],dtype=float);w=np.asarray(e["twist"]["angular_rad_s"],dtype=float);angle=float(np.linalg.norm(w))*dt
+  dq=np.asarray([0,0,0,1.0]) if angle==0 else np.asarray([*(w/np.linalg.norm(w)*math.sin(angle/2)),math.cos(angle/2)]);qn=qmul(q,dq);analytic[i,3:7]=qn/np.linalg.norm(qn);analytic[i,7:10]=e["twist"]["linear_m_s"];analytic[i,10:13]=e["twist"]["angular_rad_s"]
+ lineage={"memory_state_id":memory["state_id"],"environment_envelope_id":env["envelope_id"],"geometry_provenance":geometry_provenance,"joint_provenance":joint_provenance,"contact_provenance":contact_provenance};return {"scene":scene,"tensors":tensors,"analytic_next_body":analytic,"body_uncertainty":uncertainty,"body_estimated_mask":estimated,"body_ids":ids,"lineage":lineage}
+def build_graph_adapter_package(memory_path:Path,config_path:Path,output:Path)->dict[str,Any]:
+ memory=json.loads(memory_path.read_text());config=json.loads(config_path.read_text());value=adapt_environment_memory_to_graph(memory,config);arrays={**{k:torch.from_numpy(v) for k,v in value["tensors"].arrays().items()},"analytic_next_body":torch.from_numpy(value["analytic_next_body"]),"body_uncertainty":torch.from_numpy(value["body_uncertainty"]),"body_estimated_mask":torch.from_numpy(value["body_estimated_mask"])}
+ with tempfile.TemporaryDirectory(dir=output.parent,prefix=output.name+".tmp-") as td:
+  t=Path(td);save_file(arrays,str(t/"graph-inputs.safetensors"));metadata={"schema":"worldmodel.body-conditioned-environment-graph-adapter.v1","canonical_tensor_sha256":value["tensors"].canonical_sha256,"body_ids":value["body_ids"],"lineage":value["lineage"],"tensor_shapes":{k:list(v.shape) for k,v in arrays.items()},"status":{"neutral_action_only":True,"raw_modalities_processed":[],"model_inference_executed":False,"training_executed":False,"physical_execution_authorized":False}};(t/"scene.json").write_bytes(canonical(value["scene"]));(t/"adapter.json").write_bytes(canonical(metadata));manifest={"schema":"worldmodel.body-conditioned-environment-graph-artifact-manifest.v1","canonical_tensor_sha256":value["tensors"].canonical_sha256,"files":{n:sha((t/n).read_bytes()) for n in ("scene.json","adapter.json","graph-inputs.safetensors")}};(t/"artifact_manifest.json").write_bytes(canonical(manifest));
+  if output.exists():shutil.rmtree(output)
+  shutil.copytree(t,output)
+ return inspect_graph_adapter_package(output,memory_path,config_path)
+def inspect_graph_adapter_package(package:Path,memory_path:Path,config_path:Path)->dict[str,Any]:
+ m=json.loads((package/"artifact_manifest.json").read_text());names=("scene.json","adapter.json","graph-inputs.safetensors");fail(m.get("schema")!="worldmodel.body-conditioned-environment-graph-artifact-manifest.v1" or set(m.get("files",{}))!=set(names) or any(sha((package/n).read_bytes())!=m["files"][n] for n in names),"graph package receipt differs");expected=adapt_environment_memory_to_graph(json.loads(memory_path.read_text()),json.loads(config_path.read_text()));scene=json.loads((package/"scene.json").read_text());meta=json.loads((package/"adapter.json").read_text());stored=load_file(str(package/"graph-inputs.safetensors"));fail(scene!=expected["scene"] or meta["canonical_tensor_sha256"]!=expected["tensors"].canonical_sha256 or m["canonical_tensor_sha256"]!=expected["tensors"].canonical_sha256,"graph package metadata differs");arrays={**expected["tensors"].arrays(),"analytic_next_body":expected["analytic_next_body"],"body_uncertainty":expected["body_uncertainty"],"body_estimated_mask":expected["body_estimated_mask"]};fail(set(stored)!=set(arrays) or any(not np.array_equal(stored[k].numpy(),v) for k,v in arrays.items()),"graph tensor bytes differ");return {"manifest":m,"metadata":meta,"scene":scene,"tensors":stored}

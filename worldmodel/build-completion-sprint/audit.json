@@ -1,0 +1,22 @@
+{
+  "schema": "worldmodel.one-hour-completion-sprint-audit.v1",
+  "status": "complete_with_verified_negative_result",
+  "verified_progress_percent": 60,
+  "gates": {
+    "G1_structured_contract": true,
+    "G2_action_conditioned_world_model": true,
+    "G3_fresh_action_discrimination": true,
+    "G4_reliable_fresh_closed_loop": false,
+    "G5_trained_four_way_comparison": false,
+    "G6_reproducible_product_package": false
+  },
+  "reasoning_side_100_percent": false,
+  "product_side_100_percent": false,
+  "calibration_evidence_id": "2729a7528a59ecb2b687a405cf1d1a54dfca53fcd453103aee1275a4b562f59c",
+  "api_evidence_id": "a866850b92eb481c1aab71cca2314623baf3708ed6fbbe475fff53a8399b68ef",
+  "closed_loop_not_run_reason": "frozen learned and authorized hybrid calibration both rejected; fresh collection permission denied",
+  "four_way_not_run_reason": "real TD-MPC2 and task-specific providers remain untrained; the one-hour plan forbids new training",
+  "deployment_approved": false,
+  "round684_seeds_opened": false,
+  "evidence_id": "56243049cc2891f37deabfe09ddab6f61b2a66632b9ba00cd372d841847c8d27"
+}

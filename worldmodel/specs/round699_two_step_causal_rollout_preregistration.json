@@ -1,0 +1,39 @@
+{
+  "schema": "worldmodel.round699.two-step-causal-rollout-preregistration.v1",
+  "round": 699,
+  "status": "frozen_after_round698_runtime-integrity-rejection_before_round699_seed_access",
+  "round698_rejection": {
+    "cause": "minimax selected an action producing no structured-state update",
+    "campaign_report_accepted": false,
+    "seeds_considered_opened": true,
+    "interpretation": "worst-case one-step selection can freeze behavior"
+  },
+  "hypothesis": "explicitly simulating the best reachable second physical state will reduce rare one-step ranking errors and behavioral freezing without a learned policy head",
+  "rollout": {
+    "depth": 2,
+    "first_step_candidates": 8,
+    "second_step_candidates_per_branch": 8,
+    "first_successor_model": "Round695 arbitrated physical dynamics",
+    "second_successor_model": "same Round695 arbitrated physical dynamics",
+    "second_action_generator": "frozen observed-feasible local action generator centered on the first action",
+    "branch_score": "maximum prospective task utility among the eight second-step successors",
+    "root_score": "branch_score",
+    "discount_factor": null,
+    "uncertainty_penalty": 0.0,
+    "learned_policy_or_value_head": false,
+    "new_trainable_parameters": 0
+  },
+  "development_campaign": {
+    "seed_base": 699000,
+    "episodes_per_task": 12,
+    "macro_decisions_per_episode": 8,
+    "acceptance_gates": "unchanged ten G4 development gates",
+    "candidate_permutation_score_tolerance": 1e-6,
+    "all_gates_required": true
+  },
+  "firewall": {
+    "round697_or_698_records_used_for_training_or_numeric_tuning": false,
+    "round684_acceptance_seeds_unopened": true,
+    "hardware_dispatch_count": 0
+  }
+}

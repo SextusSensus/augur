@@ -1,0 +1,45 @@
+{
+  "schema": "worldmodel.round656.variable-scene-ingestion-policy.v1",
+  "status": "frozen-before-execution",
+  "frozen_before_execution": true,
+  "round_656_gate1_receipt_id": "c37e29acbf7bdb672b64b9ab4d390ee2abd365d26698f0d8f9f584a718c06ee1",
+  "required_scene_ids": ["compact-workcell-301", "shared-aisle-302"],
+  "required_entity_counts": [4, 9],
+  "required_type_descriptor_count": 7,
+  "required_geometry_models": ["aabb", "sphere", "capsule", "plane", "articulated_chain"],
+  "canonicalization": {
+    "sort_type_descriptors_by_type_id": true,
+    "sort_entities_by_entity_id": true,
+    "storage_order_must_not_change_scene_identity": true,
+    "canonical_si_quantities_only": true,
+    "unknown_fields_fail_closed": true
+  },
+  "validation": {
+    "stable_unique_entity_identity": true,
+    "declared_type_required": true,
+    "declared_geometry_required": true,
+    "finite_ordered_intervals_required": true,
+    "dimension_vector_required": true,
+    "reference_frame_required": true,
+    "all_declared_required_quantities_present": true,
+    "resource_bounds_enforced_before_materialization": true
+  },
+  "permutation_trials_per_scene": 8,
+  "mandatory_refusals": [
+    "duplicate_entity_id",
+    "undeclared_type",
+    "unsupported_geometry",
+    "invalid_interval",
+    "dimension_mismatch",
+    "ambiguous_frame",
+    "missing_required_quantity",
+    "entity_budget_exceeded",
+    "stale_sequence",
+    "predecessor_receipt_mismatch"
+  ],
+  "claim_policy": {
+    "ingestion_is_not_relation_certification": true,
+    "two_scene_fixture_is_not_arbitrary_world_generalization": true,
+    "scene_state_is_not_action_authority": true
+  }
+}

@@ -1,0 +1,18 @@
+#ifndef WORLDMODEL_CANDIDATE_PARTITION_H
+#define WORLDMODEL_CANDIDATE_PARTITION_H
+#include "worldmodel_constraint_conjunction.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_CANDIDATE_PARTITION_ABI_VERSION UINT32_C(50)
+#define WM_MAX_PARTITION_CANDIDATES UINT32_C(32)
+typedef struct wm_candidate_constraint_record {uint32_t struct_size,abi_version;uint64_t candidate_id,action_space_id,provenance_hash;const wm_constraint_conjunction_certificate*conjunction;} wm_candidate_constraint_record;
+typedef struct wm_candidate_partition_request {uint32_t struct_size,abi_version,proposal_only,reserved0;uint64_t partition_evidence_hash;} wm_candidate_partition_request;
+typedef struct wm_candidate_partition_inputs {uint32_t struct_size,abi_version;const wm_candidate_constraint_record*records;uint32_t record_count,reserved0;} wm_candidate_partition_inputs;
+typedef struct wm_candidate_partition_certificate {uint32_t struct_size,abi_version,accepted,candidate_count;uint32_t exact_admissible_count,geometric_admissible_count,rejected_count,unresolved_count;uint64_t partition_evidence_hash,action_space_id,provenance_hash;uint64_t exact_admissible_ids[WM_MAX_PARTITION_CANDIDATES],geometric_admissible_ids[WM_MAX_PARTITION_CANDIDATES],rejected_ids[WM_MAX_PARTITION_CANDIDATES],unresolved_ids[WM_MAX_PARTITION_CANDIDATES];} wm_candidate_partition_certificate;
+typedef struct wm_candidate_partition_summary {uint32_t struct_size,abi_version,status,accepted,candidate_count,exact_admissible_count,geometric_admissible_count,rejected_count,unresolved_count,proposal_only,runtime_active,hardware_approved,execution_authorized,reserved0;uint64_t partition_evidence_hash,action_space_id;} wm_candidate_partition_summary;
+WM_KIN_API uint32_t wm_partition_candidates(const wm_candidate_partition_request*,const wm_candidate_partition_inputs*,wm_candidate_partition_certificate*,wm_candidate_partition_summary*);
+#ifdef __cplusplus
+}
+#endif
+#endif

@@ -1,0 +1,54 @@
+{
+  "schema": "worldmodel.failure-directed-revision-no-code-workflow.v1",
+  "workflow_id": "round639-user-owned-model-revision-workflow-v1",
+  "inputs": {
+    "objective": "examples/round639_revision_objective/objective.json",
+    "batch": "examples/round639_revision_batch/batch.json",
+    "predictions": "examples/round639_revision_loss/predictions.json",
+    "backend_adapter": "examples/round639_revision_backend/adapter.json",
+    "round638_seal": "data/round-638-packaging-regression-seal-evidence.json",
+    "round638_verdict": "data/round-638-lifecycle-subgroup-verdict-evidence.json",
+    "round638_long_horizon": "data/round-638-long-horizon-metrics-evidence.json",
+    "round638_uncertainty": "data/round-638-uncertainty-calibration-evidence.json",
+    "round638_counterfactual": "data/round-638-counterfactual-effect-metrics-evidence.json"
+  },
+  "gate_evidence_identities": {
+    "gate_1": "d47a98d631457b0d303ddacc534b5e558f0fd083e5875ebcd9cfb6650218e195",
+    "gate_2": "d6efa425efff0f918610a55161da1dca1654d5f86388bce48b2e8b4152759b39",
+    "gate_3": "63c51e841e45cfb866751db92fd9c36493f71aaef05c4c78d5a46f8d84d72c62",
+    "gate_4": "062d668e6a4307ee4d1cd188c921434f7c8adb500ce51485aec593bc3e8ae0d9",
+    "gate_5": "2adc93b35bbb1b3e00d0fe1908e154e7f813b1104a056df995e4ba2762b0366b",
+    "gate_6": "449cb56610c17c33b26b72d7823d52d3430cae0eca12246ef4f0c93ee407de56",
+    "gate_7": "3383bcdf2e7005e670287d3e49326203dd16226dd27a4e458dfda793bffa210c",
+    "gate_8": "70c238ae7646842d470a59f294faf4b90ccd549a470cc53a80c5513bd3053f35"
+  },
+  "operations": [
+    "compile_failure_directed_objective",
+    "compile_revision_trajectory_batch",
+    "compute_differentiable_reference_loss",
+    "audit_horizon_drift",
+    "audit_proper_uncertainty",
+    "audit_selective_risk",
+    "audit_counterfactual_preservation",
+    "compile_user_backend_adapter",
+    "write_external_training_handoff"
+  ],
+  "execution": {
+    "offline": true,
+    "source_edits": false,
+    "mathematical_edits": false,
+    "training": false,
+    "optimizer_steps": false,
+    "checkpoint_writes": false,
+    "network": false,
+    "device_access": false,
+    "hardware_dispatch": false
+  },
+  "authority": {
+    "prepared_for_user_training": true,
+    "repository_training_authorized": false,
+    "external_improvement_claimed": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

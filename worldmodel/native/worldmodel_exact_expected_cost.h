@@ -1,0 +1,33 @@
+#ifndef WORLDMODEL_EXACT_EXPECTED_COST_H
+#define WORLDMODEL_EXACT_EXPECTED_COST_H
+#include "worldmodel_dimensioned_leaf_outcome.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_EXACT_EXPECTED_COST_ABI_VERSION UINT32_C(90)
+#define WM_EXPECTED_COST_QUANTITY_COUNT UINT32_C(6)
+#define WM_EXPECTED_COST_VALID UINT32_C(1)
+typedef struct wm_exact_expected_cost_request {
+ uint32_t struct_size,abi_version,proposal_only,aggregation_revision;
+ uint64_t aggregation_evidence_hash,aggregation_id,aggregation_provenance_hash,expected_measure_identity,expected_outcome_identity;
+ const wm_exact_scenario_measure_certificate* measure;
+ const wm_dimensioned_leaf_outcome_certificate* outcomes;
+} wm_exact_expected_cost_request;
+typedef struct wm_exact_expected_cost_certificate {
+ uint32_t struct_size,abi_version,accepted,status,valid,aggregation_revision,quantity_count,leaf_count;
+ uint64_t aggregation_evidence_hash,aggregation_id,aggregation_provenance_hash,measure_id,outcome_id,tree_id,measure_identity,outcome_identity,chance_common_denominator;
+ uint32_t quantity_kinds[WM_EXPECTED_COST_QUANTITY_COUNT],cost_directions[WM_EXPECTED_COST_QUANTITY_COUNT];
+ uint64_t quantity_ids[WM_EXPECTED_COST_QUANTITY_COUNT];
+ int8_t si_exponents[WM_EXPECTED_COST_QUANTITY_COUNT][WM_SI_BASE_DIMENSIONS];uint8_t reserved0[WM_EXPECTED_COST_QUANTITY_COUNT];
+ double expected_cost_lowers[WM_EXPECTED_COST_QUANTITY_COUNT],expected_cost_uppers[WM_EXPECTED_COST_QUANTITY_COUNT];
+ uint64_t possible_violation_numerators[WM_EXPECTED_COST_QUANTITY_COUNT],certain_violation_numerators[WM_EXPECTED_COST_QUANTITY_COUNT];
+} wm_exact_expected_cost_certificate;
+typedef struct wm_exact_expected_cost_summary {
+ uint32_t struct_size,abi_version,status,accepted,valid,proposal_only,runtime_active,hardware_approved,execution_authorized,quantity_count,leaf_count,action_ranking_authorized,cvar_authorized,safety_authorized;
+ uint64_t aggregation_id,measure_id,outcome_id,tree_id;
+} wm_exact_expected_cost_summary;
+WM_KIN_API uint32_t wm_validate_exact_expected_cost(const wm_exact_expected_cost_request*,wm_exact_expected_cost_certificate*,wm_exact_expected_cost_summary*);
+#ifdef __cplusplus
+}
+#endif
+#endif

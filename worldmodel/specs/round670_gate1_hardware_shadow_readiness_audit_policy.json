@@ -1,0 +1,29 @@
+{
+  "schema": "worldmodel.round670.hardware-shadow-readiness-audit-policy.v1",
+  "round": 670,
+  "gate": 1,
+  "predecessor_seal_identity": "213fbfc50a82468f38c72411560cbf2076b7bc9542279494a806447bfb8e424a",
+  "required_inventory": [
+    "accepted learned decision evidence",
+    "real robot offline traces",
+    "independent runtime safety gateway",
+    "external hardware evidence qualification boundary",
+    "live or hardware-in-the-loop telemetry",
+    "actuator dispatch authority"
+  ],
+  "readiness_levels": [
+    "repository_component_available",
+    "shadow_interface_implementation_ready",
+    "protected_real_or_hil_evaluation_ready",
+    "physical_execution_authorized"
+  ],
+  "real_or_hil_evidence_must_not_be_inferred_from_simulation": true,
+  "offline_real_trace_is_not_live_telemetry": true,
+  "software_safety_gateway_is_not_safety_certification": true,
+  "missing_external_evidence_must_fail_closed": true,
+  "training_performed": false,
+  "hardware_dispatch_performed": false,
+  "deployment_approved": false,
+  "physical_execution_authorized": false,
+  "status": "frozen-before-audit"
+}

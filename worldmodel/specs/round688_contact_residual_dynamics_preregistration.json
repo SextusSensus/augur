@@ -1,0 +1,49 @@
+{
+  "schema": "worldmodel.round688.contact-residual-dynamics-preregistration.v1",
+  "round": 688,
+  "status": "frozen_before_training",
+  "scientific_hypothesis": "remaining rare high-regret decisions are caused by successor-feature error on contact-rich transitions rather than insufficient ranking-loss pressure",
+  "entry_evidence": {
+    "round685_verification_evidence_id": "30e6b296a2ded6da6ed50107b6d407d9dbf93dd959787dca3de4569a232e499c",
+    "round687_verification_evidence_id": "7305f2c07959610862d7aa17e9bfb230816551fd3eb8149b73a4faf14de83e96",
+    "relational_ranker_epsilon_rate": 0.975177304964539,
+    "regret_sensitive_epsilon_rate": 0.9293286219081273,
+    "conclusion": "loss reweighting alone is rejected as the next repair mechanism"
+  },
+  "model": {
+    "type": "shared residual structured-successor ensemble",
+    "input": ["current structured state", "edge features", "goal mask only for feature compatibility", "embodiment", "candidate action", "frozen Round 676 predicted successor mean and uncertainty"],
+    "output": "124-dimensional correction to the frozen predicted successor",
+    "task_specific_parameters": false,
+    "candidate_specific_parameters": false,
+    "visual_input": false,
+    "physics_constraints": ["masked-node invariance", "finite state", "bounded correction", "quaternion normalization where represented"],
+    "ensemble_members": 3
+  },
+  "training_data": {
+    "authorized_roles": "training only",
+    "source_rounds": [680, 683, 686],
+    "state_count": 1440,
+    "candidate_transition_count": 11520,
+    "rejected_round682_683_685_687_evaluations_forbidden": true
+  },
+  "objectives": {
+    "successor_huber": 1.0,
+    "task_utility_consistency": 1.0,
+    "contact_or_high_utility_range_weighting": "preregistered from training labels only",
+    "ensemble_uncertainty_calibration": "authorized calibration role only after terminal training"
+  },
+  "acceptance_before_decision_integration": {
+    "new_disjoint_seed_base": 688000,
+    "must_improve_over_frozen_round676_on_successor_error": true,
+    "must_improve_over_frozen_round676_on_candidate_utility_ranking": true,
+    "permutation_consistency_required": true,
+    "invalid_output_rate": 0.0
+  },
+  "firewall": {
+    "round684_acceptance_seeds_unopened": true,
+    "no_hardware": true,
+    "no_image_video_or_3d_generation": true
+  },
+  "next_step": "materialize physics-constrained residual-dynamics training targets and baseline error strata"
+}

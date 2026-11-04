@@ -1,0 +1,42 @@
+{
+  "schema": "worldmodel.round656.variable-scene-benchmark.v1",
+  "type_descriptors": [
+    {"type_id":"arm","geometry_model":"articulated_chain","required_quantities":["position","velocity"],"physical_properties":["mass_kg"],"geometry_parameters":["link_half_extents_m"],"capability_references":["manipulation"],"required_frames":["world","tool"]},
+    {"type_id":"parcel","geometry_model":"aabb","required_quantities":["position","velocity"],"physical_properties":["mass_kg","friction_interval"],"geometry_parameters":["half_extent_m"],"capability_references":[],"required_frames":["world"]},
+    {"type_id":"bench","geometry_model":"plane","required_quantities":["position"],"physical_properties":["friction_interval"],"geometry_parameters":["normal","half_extent_m"],"capability_references":[],"required_frames":["world"]},
+    {"type_id":"mobile_base","geometry_model":"capsule","required_quantities":["position","velocity"],"physical_properties":["mass_kg"],"geometry_parameters":["radius_m","half_length_m"],"capability_references":["locomotion"],"required_frames":["world","base"]},
+    {"type_id":"person","geometry_model":"capsule","required_quantities":["position","velocity"],"physical_properties":["mass_kg"],"geometry_parameters":["radius_m","half_length_m"],"capability_references":[],"required_frames":["world"]},
+    {"type_id":"bollard","geometry_model":"sphere","required_quantities":["position"],"physical_properties":["mass_kg"],"geometry_parameters":["radius_m"],"capability_references":[],"required_frames":["world"]},
+    {"type_id":"door","geometry_model":"aabb","required_quantities":["position","joint_position"],"physical_properties":["mass_kg","joint_limits_rad"],"geometry_parameters":["half_extent_m"],"capability_references":[],"required_frames":["world","hinge"]}
+  ],
+  "quantity_definitions": {
+    "position":{"dimension_vector":[1,0,0,0,0,0,0],"component_order":["x","y","z"]},
+    "velocity":{"dimension_vector":[1,0,-1,0,0,0,0],"component_order":["vx","vy","vz"]},
+    "joint_position":{"dimension_vector":[0,0,0,0,0,0,0],"component_order":["theta"]}
+  },
+  "scenes": [
+    {
+      "scene_id":"compact-workcell-301","state_sequence":301,"source_time_ns":2010000000,"reference_frame":"world",
+      "entities":[
+        {"entity_id":"arm-a","type_id":"arm","position":[[0,0],[0,0],[0,0]],"velocity":[[0,0],[0,0],[0,0]],"mass_kg":[38,42],"link_half_extents_m":[[0.20,0.05,0.05],[0.18,0.04,0.04]]},
+        {"entity_id":"parcel-a","type_id":"parcel","position":[[0.48,0.52],[-0.02,0.02],[0.54,0.56]],"velocity":[[0,0],[0,0],[0,0]],"mass_kg":[1.0,1.2],"friction_interval":[0.4,0.6],"half_extent_m":[0.05,0.05,0.05]},
+        {"entity_id":"bench-a","type_id":"bench","position":[[0.5,0.5],[0,0],[0.5,0.5]],"friction_interval":[0.5,0.7],"normal":[0,0,1],"half_extent_m":[0.6,0.4,0.0]},
+        {"entity_id":"door-a","type_id":"door","position":[[1.18,1.22],[0.38,0.42],[1.0,1.0]],"joint_position":[[0.0,0.03]],"mass_kg":[24,26],"joint_limits_rad":[0,1.57],"half_extent_m":[0.45,0.04,1.0]}
+      ]
+    },
+    {
+      "scene_id":"shared-aisle-302","state_sequence":302,"source_time_ns":2020000000,"reference_frame":"world",
+      "entities":[
+        {"entity_id":"base-a","type_id":"mobile_base","position":[[0.0,0.04],[-0.02,0.02],[0.5,0.5]],"velocity":[[0.2,0.3],[0,0],[0,0]],"mass_kg":[38,42],"radius_m":0.25,"half_length_m":0.25},
+        {"entity_id":"base-b","type_id":"mobile_base","position":[[2.0,2.04],[0.98,1.02],[0.5,0.5]],"velocity":[[-0.2,-0.1],[0,0],[0,0]],"mass_kg":[44,48],"radius_m":0.28,"half_length_m":0.25},
+        {"entity_id":"person-a","type_id":"person","position":[[1.18,1.22],[-0.02,0.02],[0.9,0.9]],"velocity":[[0.0,0.1],[-0.05,0.05],[0,0]],"mass_kg":[60,85],"radius_m":0.25,"half_length_m":0.65},
+        {"entity_id":"person-b","type_id":"person","position":[[1.48,1.52],[0.78,0.82],[0.9,0.9]],"velocity":[[-0.1,0.0],[-0.05,0.05],[0,0]],"mass_kg":[55,90],"radius_m":0.25,"half_length_m":0.65},
+        {"entity_id":"bollard-a","type_id":"bollard","position":[[0.88,0.92],[0.38,0.42],[0.45,0.45]],"mass_kg":[80,120],"radius_m":0.18},
+        {"entity_id":"bollard-b","type_id":"bollard","position":[[1.58,1.62],[0.38,0.42],[0.45,0.45]],"mass_kg":[80,120],"radius_m":0.18},
+        {"entity_id":"parcel-b","type_id":"parcel","position":[[0.58,0.62],[0.78,0.82],[0.1,0.1]],"velocity":[[0,0],[0,0],[0,0]],"mass_kg":[2.0,2.4],"friction_interval":[0.3,0.5],"half_extent_m":[0.1,0.08,0.1]},
+        {"entity_id":"bench-b","type_id":"bench","position":[[1.5,1.5],[1.0,1.0],[0.5,0.5]],"friction_interval":[0.5,0.7],"normal":[0,0,1],"half_extent_m":[0.7,0.4,0.0]},
+        {"entity_id":"door-b","type_id":"door","position":[[2.48,2.52],[0.38,0.42],[1.0,1.0]],"joint_position":[[0.2,0.25]],"mass_kg":[24,28],"joint_limits_rad":[0,1.57],"half_extent_m":[0.45,0.04,1.0]}
+      ]
+    }
+  ]
+}

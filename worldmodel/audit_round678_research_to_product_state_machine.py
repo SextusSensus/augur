@@ -1,0 +1,33 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from src.round678_protected_comparison_custody import canonical_id, sha256
+from src.round678_research_to_product_state import Round678OperatorStateError, classify
+from inspect_round678_research_to_product_state import current_state
+
+
+ROOT=Path(__file__).resolve().parent; MODULE=ROOT/"src/round678_research_to_product_state.py"; RUNNER=ROOT/"inspect_round678_research_to_product_state.py"; MACHINE=ROOT/"specs/round678_research_to_product_state_machine.json"; TEMPLATE=ROOT/"examples/round678-operator-state-input.template.json"; PROGRESS=ROOT/"data/round678-progress.json"; OUT=ROOT/"build-round678-comparison/research-to-product-state-machine-preflight.json"
+
+
+def rejected(state:dict)->bool:
+    try: classify(state,{})
+    except Round678OperatorStateError:return True
+    return False
+
+
+def main()->None:
+    base=json.loads(TEMPLATE.read_text(encoding="utf-8")); commands={name:name for name in ("prepare_and_verify_training_authorization","independent_operator_review_and_issue_training_authorization","execute_remaining_training_runs","verify_training_completion","prepare_and_verify_collection_authorization","collect_fresh_simulator_campaign","verify_fresh_input_custody","prepare_and_verify_choice_authorization","execute_and_freeze_choices","prepare_custody_and_verify_open_authorization","open_evaluate_and_verify_once","verify_protected_result","complete_external_target_declaration","prepare_external_hil_handoff","execute_external_shadow_or_exact_hil_campaign","accept_independent_safety_and_timing_evidence","run_deployment_acceptance_gate")}
+    observed=[]; state=dict(base)
+    def mark(expected:str)->None: observed.append(classify(state,commands)["next_action"]==expected)
+    mark("prepare_and_verify_training_authorization"); state["training_authorization_draft_ready"]=True; mark("independent_operator_review_and_issue_training_authorization"); state["training_authorization_verified"]=True; mark("execute_remaining_training_runs"); state["verified_training_run_count"]=4; mark("verify_training_completion"); state["training_completion_verified"]=True; mark("prepare_and_verify_collection_authorization"); state["collection_authorization_verified"]=True; mark("collect_fresh_simulator_campaign"); state["fresh_episode_count"]=90; mark("verify_fresh_input_custody"); state["fresh_input_custody_verified"]=True; mark("prepare_and_verify_choice_authorization"); state["choice_authorization_verified"]=True; mark("execute_and_freeze_choices"); state["frozen_choice_count"]=360; mark("prepare_custody_and_verify_open_authorization"); state["protected_open_authorization_verified"]=True; mark("open_evaluate_and_verify_once"); state["protected_outcome_open_count"]=1; mark("verify_protected_result"); state["protected_result_verified"]=True; mark("complete_external_target_declaration"); state["external_target_declared"]=True; mark("prepare_external_hil_handoff"); state["external_hil_handoff_verified"]=True; mark("execute_external_shadow_or_exact_hil_campaign"); state["external_evidence_accepted"]=True; mark("accept_independent_safety_and_timing_evidence"); state["independent_safety_timing_accepted"]=True; mark("run_deployment_acceptance_gate"); state["deployment_acceptance_passed"]=True; terminal=classify(state,commands)
+    impossible=[]
+    for mutations in ({"training_completion_verified":True},{"verified_training_run_count":1},{"fresh_input_custody_verified":True},{"choice_authorization_verified":True},{"frozen_choice_count":1},{"protected_open_authorization_verified":True},{"protected_outcome_open_count":1},{"protected_result_verified":True},{"external_hil_handoff_verified":True},{"external_evidence_accepted":True},{"deployment_acceptance_passed":True}): bad=dict(base); bad.update(mutations); impossible.append(rejected(bad))
+    progress=json.loads(PROGRESS.read_text(encoding="utf-8")); current=current_state(progress); current_result=classify(current,commands)
+    checks={"all_seventeen_next_actions_ordered":all(observed) and len(observed)==17,"terminal_state_exact":terminal["overall_research_to_product_complete"] is True and terminal["next_action"]=="none","eleven_impossible_states_rejected":all(impossible) and len(impossible)==11,"frozen_count_ceilings_rejected":rejected({**base,"verified_training_run_count":5}) and rejected({**base,"fresh_episode_count":91}) and rejected({**base,"frozen_choice_count":361}) and rejected({**base,"protected_outcome_open_count":2}),"current_state_derived_from_progress":current["verified_training_run_count"]==progress["training_run_output_count"] and current["hardware_dispatch_count"]==progress["hardware_dispatch_count"] and current["training_authorization_draft_ready"] is True,"current_gate_truthful":current_result["current_gate"]=="authorize_and_verify_four_training_runs" and current_result["next_action"]=="independent_operator_review_and_issue_training_authorization","current_simulator_and_overall_incomplete":current_result["simulator_comparison_complete"] is False and current_result["overall_research_to_product_complete"] is False,"read_only_authority":json.loads(MACHINE.read_text(encoding="utf-8"))["authority"]=={"read_only_inspection":True,"training":False,"collection":False,"choice_execution":False,"protected_outcome_open":False,"hardware_dispatch":False,"deployment_approval":False,"physical_execution":False},"runner_has_no_execution_calls":all(token not in RUNNER.read_text(encoding="utf-8") for token in ("subprocess","torch.optim","read_authorized_outcome_once","dispatch_hardware(","env.step(")),"zero_progress_credit":progress["current_progress_percent"]==97.34}
+    evidence={"schema":"worldmodel.round678.research-to-product-state-machine-preflight.v1","round":678,"supersedes_failed_evidence_id":"048e3ffc7cafb292db7d43ab4258989e4986e04f8e863895c3a80b43826745a9","checks":checks,"checks_passed":sum(checks.values()),"checks_total":len(checks),"passed":all(checks.values()),"state_module_sha256":sha256(MODULE),"state_runner_sha256":sha256(RUNNER),"state_machine_sha256":sha256(MACHINE),"legal_next_action_count":17,"impossible_state_case_count":11,"current_gate":current_result["current_gate"],"current_next_action":current_result["next_action"],"training_executed":False,"protected_outcome_open_count":0,"hardware_dispatch_count":0,"percentage_awarded":0.0}; evidence["evidence_id"]=canonical_id(evidence); OUT.parent.mkdir(parents=True,exist_ok=True); OUT.write_text(json.dumps(evidence,indent=2)+"\n",encoding="utf-8"); print(json.dumps(evidence,indent=2))
+    if not evidence["passed"]: raise SystemExit(1)
+
+
+if __name__=="__main__": main()

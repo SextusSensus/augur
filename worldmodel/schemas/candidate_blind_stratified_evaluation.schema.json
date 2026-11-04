@@ -1,0 +1,15 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"worldmodel-candidate-blind-stratified-evaluation/1.0",
+  "type":"object","additionalProperties":false,
+  "required":["schema_version","protocol_sha256","test_artifact_sha256","records","minimum_support","aggregate","strata","status","report_id"],
+  "properties":{
+    "schema_version":{"const":"worldmodel-candidate-blind-stratified-evaluation/1.0"},
+    "protocol_sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"},"test_artifact_sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"},
+    "records":{"type":"integer","minimum":1},"minimum_support":{"const":15},"aggregate":{"type":"object"},
+    "strata":{"type":"object","additionalProperties":false,"required":["mechanism","contact_regime","rollout_depth"],"properties":{"mechanism":{"$ref":"#/$defs/groups"},"contact_regime":{"$ref":"#/$defs/groups"},"rollout_depth":{"$ref":"#/$defs/groups"}}},
+    "status":{"const":{"candidate_blind":true,"metric_only":true,"training_access_allowed":false,"training_started":false,"simulation_eligible":false,"hardware_approved":false}},
+    "report_id":{"type":"string","pattern":"^[0-9a-f]{16}$"}
+  },
+  "$defs":{"groups":{"type":"object","additionalProperties":{"type":"object","additionalProperties":false,"required":["support","sufficient_support","metrics"],"properties":{"support":{"type":"integer","minimum":1},"sufficient_support":{"type":"boolean"},"metrics":{"type":["object","null"]}}}}}
+}

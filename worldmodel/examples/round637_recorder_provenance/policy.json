@@ -1,0 +1,42 @@
+{
+  "schema": "worldmodel.recorder-provenance-policy.v1",
+  "evaluator_id": "round637-development-independent-evaluator",
+  "schedule_id": "dfb1135f00c0e80c26474dae3b55b90b173857b85cc220a4938206cf06e052c6",
+  "clock": {
+    "domain": "monotonic",
+    "timestamp_unit": "nanosecond",
+    "strictly_increasing": true
+  },
+  "frames": {
+    "reference-arm-v1": "arm-base",
+    "reference-mobile-v1": "map"
+  },
+  "units": {
+    "position": "meter",
+    "angle": "radian",
+    "linear_velocity": "meter_per_second",
+    "angular_velocity": "radian_per_second",
+    "time": "second",
+    "force": "newton",
+    "torque": "newton_meter"
+  },
+  "recorder_calibrations": {
+    "independent-motion-recorder-arm-v1": "d367264bad69884de2730509429291a2b80fc8234ed0c251f671575157726897",
+    "independent-motion-recorder-mobile-v1": "069349611d55bca8ee2d5c9859f4258f198061c97710ec1758ee45d73eecf187",
+    "independent-safety-recorder-arm-v1": "5dca741bb67486f1b91d98fb82f010be1aa5a071fc333ee57581c692746c8513",
+    "independent-safety-recorder-mobile-v1": "f6cfc3a85749ce9dbe6a0d968e9179489cbabf3aa03d09ce5598e862afece99d"
+  },
+  "required_capture_receipts": [
+    "action_receipt",
+    "reset_receipt",
+    "raw_log_sha256"
+  ],
+  "authority": {
+    "contract_only": true,
+    "network_access_permitted": false,
+    "device_access_permitted": false,
+    "hardware_dispatch_permitted": false,
+    "physical_execution_authorized": false,
+    "deployment_approved": false
+  }
+}

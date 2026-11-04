@@ -1,0 +1,119 @@
+#ifndef WORLDMODEL_EMBODIMENT_ADAPTER_CONFORMANCE_H
+#define WORLDMODEL_EMBODIMENT_ADAPTER_CONFORMANCE_H
+#include "worldmodel_promoted_model_artifact_registration.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_EMBODIMENT_ADAPTER_CONFORMANCE_ABI_VERSION UINT32_C(186)
+#define WM_ADAPTER_MAX_CHANNELS UINT32_C(8)
+#define WM_ADAPTER_MAX_PROBES UINT32_C(4)
+#define WM_ADAPTER_TARGET_ROBOT UINT32_C(1)
+#define WM_ADAPTER_TARGET_VIRTUAL UINT32_C(2)
+#define WM_ADAPTER_TARGET_SIMULATOR UINT32_C(3)
+#define WM_ADAPTER_TARGET_HARDWARE_IN_LOOP UINT32_C(4)
+#define WM_ADAPTER_ACTION_POSITION UINT32_C(1)
+#define WM_ADAPTER_ACTION_VELOCITY UINT32_C(2)
+#define WM_ADAPTER_ACTION_TORQUE UINT32_C(4)
+#define WM_ADAPTER_ACTION_GRIPPER UINT32_C(8)
+#define WM_ADAPTER_ACTION_KNOWN_MASK UINT32_C(15)
+#define WM_ADAPTER_MISSING_REJECT UINT32_C(1)
+#define WM_ADAPTER_SATURATION_REJECT UINT32_C(1)
+#define WM_ADAPTER_CONFORMANCE_COMPLETE UINT32_C(1)
+#define WM_ADAPTER_CONFORMANCE_ABSTAINED UINT32_C(2)
+#define WM_ADAPTER_CONFORMANCE_ABSTAIN_ARTIFACT_UNAVAILABLE UINT32_C(1)
+#define WM_ADAPTER_CONFORMANCE_ABSTAIN_CAPACITY UINT32_C(2)
+typedef struct wm_presealed_embodiment_adapter_manifest {
+ uint32_t struct_size,abi_version,proposal_only,revision;
+ uint32_t adapter_available,immutable_content_addressed,target_class,right_handed_frame;
+ uint32_t state_dimension,action_dimension,action_mode_mask,missing_data_policy;
+ uint32_t saturation_policy,update_rate_millihz,latency_budget_microseconds,reserved0;
+ uint64_t evidence_hash,manifest_id,provenance_hash,sealing_identity;
+ uint64_t registration_certificate_identity,model_artifact_manifest_identity;
+ uint64_t adapter_package_identity,embodiment_descriptor_identity,kinematic_model_identity;
+ uint64_t source_state_schema_identity,canonical_world_state_schema_identity;
+ uint64_t canonical_action_schema_identity,target_action_schema_identity;
+ uint32_t state_source_axis[WM_ADAPTER_MAX_CHANNELS];
+ int32_t state_sign[WM_ADAPTER_MAX_CHANNELS];
+ double state_si_scale[WM_ADAPTER_MAX_CHANNELS];
+ uint32_t action_target_axis[WM_ADAPTER_MAX_CHANNELS];
+ int32_t action_sign[WM_ADAPTER_MAX_CHANNELS];
+ double action_target_scale[WM_ADAPTER_MAX_CHANNELS];
+ double action_lower_limit[WM_ADAPTER_MAX_CHANNELS];
+ double action_upper_limit[WM_ADAPTER_MAX_CHANNELS];
+} wm_presealed_embodiment_adapter_manifest;
+typedef struct wm_embodiment_adapter_probe {
+ uint32_t canonical_index,reserved0,reserved1,reserved2;
+ double source_state[WM_ADAPTER_MAX_CHANNELS];
+ double expected_canonical_state[WM_ADAPTER_MAX_CHANNELS];
+ double canonical_action[WM_ADAPTER_MAX_CHANNELS];
+ double expected_target_action[WM_ADAPTER_MAX_CHANNELS];
+} wm_embodiment_adapter_probe;
+typedef struct wm_presealed_embodiment_adapter_probe_suite {
+ uint32_t struct_size,abi_version,proposal_only,revision;
+ uint32_t probe_count,state_dimension,action_dimension,reserved0;
+ uint64_t evidence_hash,suite_id,provenance_hash,sealing_identity;
+ uint64_t adapter_manifest_identity;
+ wm_embodiment_adapter_probe probes[WM_ADAPTER_MAX_PROBES];
+} wm_presealed_embodiment_adapter_probe_suite;
+typedef struct wm_embodiment_adapter_conformance_request {
+ uint32_t struct_size,abi_version,proposal_only,evaluation_revision;
+ uint32_t certificate_probe_capacity,reserved0,reserved1,reserved2;
+ uint64_t evaluation_evidence_hash,evaluation_id,evaluation_provenance_hash;
+ uint64_t expected_registration_certificate_identity,expected_registration_summary_identity;
+ uint64_t expected_model_artifact_manifest_identity,expected_adapter_manifest_identity;
+ uint64_t expected_probe_suite_identity,expected_adapter_package_identity;
+ uint64_t expected_embodiment_descriptor_identity,expected_kinematic_model_identity;
+ uint64_t expected_source_state_schema_identity,expected_target_action_schema_identity;
+ const wm_promoted_model_artifact_registration_certificate* registration_certificate;
+ const wm_promoted_model_artifact_registration_summary* registration_summary;
+ const wm_presealed_portable_model_artifact_manifest* model_artifact_manifest;
+ const wm_presealed_embodiment_adapter_manifest* adapter_manifest;
+ const wm_presealed_embodiment_adapter_probe_suite* probe_suite;
+} wm_embodiment_adapter_conformance_request;
+typedef struct wm_embodiment_adapter_conformance_result {
+ uint32_t canonical_index,state_mapping_conformant,action_mapping_conformant;
+ uint32_t finite_values,bounds_respected,probe_conformant,reserved0,reserved1;
+} wm_embodiment_adapter_conformance_result;
+typedef struct wm_embodiment_adapter_conformance_certificate {
+ uint32_t struct_size,abi_version,accepted,status,complete,abstained;
+ uint32_t evaluation_revision,abstention_reason,target_class,probe_count,evaluated_probe_count;
+ uint32_t conformant_probe_count,failed_probe_count,candidate_registered;
+ uint32_t identity_consistent,schema_consistent,dimension_consistent;
+ uint32_t unit_scale_conformant,frame_conformant,axis_order_conformant,sign_conformant;
+ uint32_t action_modes_conformant,policies_conformant,timing_declaration_valid;
+ uint32_t adapter_conformant,valid_positive_conformance,valid_negative_conformance;
+ uint32_t semantic_physical_correctness_proven,realtime_guarantee_proven;
+ uint32_t arbitrary_environment_generalization_proven,general_robotics_competence_proven;
+ uint32_t safety_proven,deployment_authorized,controller_authorized,runtime_active;
+ uint32_t model_loaded,hardware_approved,execution_authorized,policy_authorized;
+ uint32_t safety_authorized,reserved0,reserved1;
+ uint64_t evaluation_evidence_hash,evaluation_id,evaluation_provenance_hash;
+ uint64_t registration_certificate_identity,registration_evaluation_id;
+ uint64_t model_artifact_manifest_identity,adapter_manifest_identity,adapter_manifest_id;
+ uint64_t probe_suite_identity,probe_suite_id,adapter_package_identity;
+ uint64_t embodiment_descriptor_identity,kinematic_model_identity;
+ uint64_t source_state_schema_identity,target_action_schema_identity,sealing_identity;
+ uint32_t failure_indices[WM_ADAPTER_MAX_PROBES];
+ wm_embodiment_adapter_conformance_result results[WM_ADAPTER_MAX_PROBES];
+} wm_embodiment_adapter_conformance_certificate;
+typedef struct wm_embodiment_adapter_conformance_summary {
+ uint32_t struct_size,abi_version,status,accepted,complete,abstained,proposal_only;
+ uint32_t abstention_reason,target_class,probe_count,evaluated_probe_count;
+ uint32_t conformant_probe_count,failed_probe_count,candidate_registered;
+ uint32_t identity_consistent,schema_consistent,dimension_consistent;
+ uint32_t unit_scale_conformant,frame_conformant,axis_order_conformant,sign_conformant;
+ uint32_t action_modes_conformant,policies_conformant,timing_declaration_valid;
+ uint32_t adapter_conformant,valid_positive_conformance,valid_negative_conformance;
+ uint32_t semantic_physical_correctness_proven,realtime_guarantee_proven;
+ uint32_t safety_proven,deployment_authorized,execution_authorized;
+ uint64_t evaluation_id,registration_evaluation_id,adapter_manifest_id;
+ uint64_t probe_suite_id,adapter_package_identity,embodiment_descriptor_identity;
+} wm_embodiment_adapter_conformance_summary;
+WM_KIN_API uint32_t wm_verify_embodiment_adapter_conformance(
+ const wm_embodiment_adapter_conformance_request*,
+ wm_embodiment_adapter_conformance_certificate*,
+ wm_embodiment_adapter_conformance_summary*);
+#ifdef __cplusplus
+}
+#endif
+#endif

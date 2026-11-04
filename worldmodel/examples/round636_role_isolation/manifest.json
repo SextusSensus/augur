@@ -1,0 +1,84 @@
+{
+  "schema": "worldmodel.external-role-isolation-source.v1",
+  "roles": [
+    {
+      "role": "train",
+      "evidence_status": "present_fixture",
+      "targets_visible": true,
+      "may_update_weights": true,
+      "may_select_checkpoint": false,
+      "causal_group_ids": ["round632-seq-cause-train"],
+      "episode_ids": ["round632-seq-episode-train"],
+      "environment_ids": ["round632-environment-train"],
+      "session_ids": ["round632-seq-train"],
+      "intervention_ids": ["round632-intervention-train"],
+      "source_ids": ["round632-source-train"]
+    },
+    {
+      "role": "validation",
+      "evidence_status": "present_fixture",
+      "targets_visible": false,
+      "may_update_weights": false,
+      "may_select_checkpoint": true,
+      "causal_group_ids": ["round632-seq-cause-validation"],
+      "episode_ids": ["round632-seq-episode-validation"],
+      "environment_ids": ["round632-environment-validation"],
+      "session_ids": ["round632-seq-validation"],
+      "intervention_ids": ["round632-intervention-validation"],
+      "source_ids": ["round632-source-validation"]
+    },
+    {
+      "role": "calibration",
+      "evidence_status": "present_fixture",
+      "targets_visible": false,
+      "may_update_weights": false,
+      "may_select_checkpoint": false,
+      "causal_group_ids": ["round632-seq-cause-calibration"],
+      "episode_ids": ["round632-seq-episode-calibration"],
+      "environment_ids": ["round632-environment-calibration"],
+      "session_ids": ["round632-seq-calibration"],
+      "intervention_ids": ["round632-intervention-calibration"],
+      "source_ids": ["round632-source-calibration"]
+    },
+    {
+      "role": "test",
+      "evidence_status": "present_fixture",
+      "targets_visible": false,
+      "may_update_weights": false,
+      "may_select_checkpoint": false,
+      "causal_group_ids": ["round632-seq-cause-test"],
+      "episode_ids": ["round632-seq-episode-test"],
+      "environment_ids": ["round632-environment-test"],
+      "session_ids": ["round632-seq-test"],
+      "intervention_ids": ["round632-intervention-test"],
+      "source_ids": ["round632-source-test"]
+    },
+    {
+      "role": "simulator",
+      "evidence_status": "missing",
+      "targets_visible": false,
+      "may_update_weights": false,
+      "may_select_checkpoint": false,
+      "causal_group_ids": [], "episode_ids": [], "environment_ids": [],
+      "session_ids": [], "intervention_ids": [], "source_ids": []
+    },
+    {
+      "role": "hardware",
+      "evidence_status": "missing",
+      "targets_visible": false,
+      "may_update_weights": false,
+      "may_select_checkpoint": false,
+      "causal_group_ids": [], "episode_ids": [], "environment_ids": [],
+      "session_ids": [], "intervention_ids": [], "source_ids": []
+    },
+    {
+      "role": "safety",
+      "evidence_status": "missing",
+      "targets_visible": false,
+      "may_update_weights": false,
+      "may_select_checkpoint": false,
+      "causal_group_ids": [], "episode_ids": [], "environment_ids": [],
+      "session_ids": [], "intervention_ids": [], "source_ids": []
+    }
+  ]
+}

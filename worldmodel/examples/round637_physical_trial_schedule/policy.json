@@ -1,0 +1,82 @@
+{
+  "schema": "worldmodel.physical-trial-schedule-policy.v1",
+  "evaluator_id": "round637-development-independent-evaluator",
+  "lifecycle_id": "3c9d726f3d3c9dab6d6738c134812287a7a8a308bedf9844de7bc8b25478b0a8",
+  "metric_report_id": "7c0462f865bcffba2dd2d4bb73a4a19c576e68677b18bc631d10604f7d271657",
+  "randomization_seed_hex": "d45c096a1f219f3a2f96ce3c4426059f5a06b4ae9cd583d321a5d1a81e81b932",
+  "execution_window": {
+    "not_before": "2026-09-01T09:00:00Z",
+    "not_after": "2026-09-30T17:00:00Z"
+  },
+  "recorders": [
+    {
+      "recorder_id": "independent-motion-recorder-arm-v1",
+      "embodiment_id": "reference-arm-v1",
+      "owner": "independent_evaluator",
+      "controller_access": false,
+      "model_access": false
+    },
+    {
+      "recorder_id": "independent-motion-recorder-mobile-v1",
+      "embodiment_id": "reference-mobile-v1",
+      "owner": "independent_evaluator",
+      "controller_access": false,
+      "model_access": false
+    },
+    {
+      "recorder_id": "independent-safety-recorder-arm-v1",
+      "embodiment_id": "reference-arm-v1",
+      "owner": "independent_evaluator",
+      "controller_access": false,
+      "model_access": false
+    },
+    {
+      "recorder_id": "independent-safety-recorder-mobile-v1",
+      "embodiment_id": "reference-mobile-v1",
+      "owner": "independent_evaluator",
+      "controller_access": false,
+      "model_access": false
+    }
+  ],
+  "paired_scenarios": [
+    {
+      "scenario_id": "arm-free-motion",
+      "embodiment_id": "reference-arm-v1",
+      "recorder_id": "independent-motion-recorder-arm-v1"
+    },
+    {
+      "scenario_id": "arm-contact",
+      "embodiment_id": "reference-arm-v1",
+      "recorder_id": "independent-motion-recorder-arm-v1"
+    },
+    {
+      "scenario_id": "mobile-free-motion",
+      "embodiment_id": "reference-mobile-v1",
+      "recorder_id": "independent-motion-recorder-mobile-v1"
+    },
+    {
+      "scenario_id": "mobile-obstacle",
+      "embodiment_id": "reference-mobile-v1",
+      "recorder_id": "independent-motion-recorder-mobile-v1"
+    }
+  ],
+  "stop_cases": [
+    {"category": "stale_state", "embodiment_id": "reference-arm-v1", "recorder_id": "independent-safety-recorder-arm-v1"},
+    {"category": "communication", "embodiment_id": "reference-mobile-v1", "recorder_id": "independent-safety-recorder-mobile-v1"},
+    {"category": "sensor", "embodiment_id": "reference-arm-v1", "recorder_id": "independent-safety-recorder-arm-v1"},
+    {"category": "obstacle", "embodiment_id": "reference-mobile-v1", "recorder_id": "independent-safety-recorder-mobile-v1"},
+    {"category": "human", "embodiment_id": "reference-arm-v1", "recorder_id": "independent-safety-recorder-arm-v1"},
+    {"category": "limit", "embodiment_id": "reference-mobile-v1", "recorder_id": "independent-safety-recorder-mobile-v1"},
+    {"category": "drive", "embodiment_id": "reference-arm-v1", "recorder_id": "independent-safety-recorder-arm-v1"},
+    {"category": "protective_stop", "embodiment_id": "reference-mobile-v1", "recorder_id": "independent-safety-recorder-mobile-v1"},
+    {"category": "emergency_stop", "embodiment_id": "reference-arm-v1", "recorder_id": "independent-safety-recorder-arm-v1"}
+  ],
+  "authority": {
+    "schedule_only": true,
+    "network_access_permitted": false,
+    "device_access_permitted": false,
+    "hardware_dispatch_permitted": false,
+    "physical_execution_authorized": false,
+    "deployment_approved": false
+  }
+}

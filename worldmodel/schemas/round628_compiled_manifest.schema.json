@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://worldmodel.local/schemas/round628-compiled-manifest.schema.json",
+  "title": "Round 628 compiled variable embodiment manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "protocol_identity", "source_identity", "embodiments", "timing", "authority", "physical_execution_authorized", "manifest_identity"],
+  "properties": {
+    "schema": {"const": "worldmodel.compiled-variable-embodiment-manifest.v1"},
+    "protocol_identity": {"type": "string", "minLength": 1},
+    "source_identity": {"$ref": "#/$defs/sha256"},
+    "embodiments": {"type": "object", "minProperties": 2, "additionalProperties": {"$ref": "#/$defs/embodiment"}},
+    "timing": {"$ref": "#/$defs/timing"},
+    "authority": {"$ref": "#/$defs/authority"},
+    "physical_execution_authorized": {"const": false},
+    "manifest_identity": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "names": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "frame": {
+      "type": "object", "additionalProperties": false, "required": ["name", "parent"],
+      "properties": {"name": {"type": "string", "minLength": 1}, "parent": {"type": ["string", "null"]}}
+    },
+    "channel": {
+      "type": "object", "additionalProperties": false,
+      "required": ["name", "kind", "frame", "position_unit", "position_abs_max", "velocity_unit", "velocity_abs_max", "effort_unit", "effort_abs_max"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1}, "kind": {"enum": ["revolute", "continuous", "prismatic"]}, "frame": {"type": "string", "minLength": 1},
+        "position_unit": {"enum": ["rad", "m"]}, "position_abs_max": {"type": "number", "exclusiveMinimum": 0},
+        "velocity_unit": {"enum": ["rad/s", "m/s"]}, "velocity_abs_max": {"type": "number", "exclusiveMinimum": 0},
+        "effort_unit": {"enum": ["N*m", "N"]}, "effort_abs_max": {"type": "number", "exclusiveMinimum": 0}
+      }
+    },
+    "capability": {
+      "type": "object", "additionalProperties": false,
+      "required": ["family", "channels", "unit", "absolute_bounds", "dimension"],
+      "properties": {
+        "family": {"enum": ["joint_position", "joint_velocity", "joint_effort", "wheel_velocity", "gripper_position"]},
+        "channels": {"$ref": "#/$defs/names"}, "unit": {"enum": ["rad", "rad/s", "N*m", "m", "m/s", "N"]},
+        "absolute_bounds": {"type": "array", "minItems": 1, "items": {"type": "number", "exclusiveMinimum": 0}},
+        "dimension": {"type": "integer", "minimum": 1}
+      }
+    },
+    "vendor": {
+      "type": "object", "additionalProperties": false,
+      "required": ["vendor_id", "frame_id", "channel_order", "position_scale_to_si", "velocity_scale_to_si", "effort_scale_to_si", "axis_sign", "position_zero_raw", "timestamp_scale_to_s", "timestamp_zero_raw", "configuration_identity"],
+      "properties": {
+        "vendor_id": {"type": "string", "minLength": 1}, "frame_id": {"type": "string", "minLength": 1}, "channel_order": {"$ref": "#/$defs/names"},
+        "position_scale_to_si": {"$ref": "#/$defs/positive_numbers"}, "velocity_scale_to_si": {"$ref": "#/$defs/positive_numbers"}, "effort_scale_to_si": {"$ref": "#/$defs/positive_numbers"},
+        "axis_sign": {"type": "array", "minItems": 1, "items": {"enum": [-1, 1]}}, "position_zero_raw": {"$ref": "#/$defs/numbers"},
+        "timestamp_scale_to_s": {"type": "number", "exclusiveMinimum": 0}, "timestamp_zero_raw": {"type": "number"}, "configuration_identity": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "numbers": {"type": "array", "minItems": 1, "items": {"type": "number"}},
+    "positive_numbers": {"type": "array", "minItems": 1, "items": {"type": "number", "exclusiveMinimum": 0}},
+    "embodiment": {
+      "type": "object", "additionalProperties": false,
+      "required": ["embodiment_id", "root_frame", "frames", "channels", "canonical_channel_order", "capabilities", "vendors", "embodiment_identity"],
+      "properties": {
+        "embodiment_id": {"type": "string", "minLength": 1}, "root_frame": {"type": "string", "minLength": 1},
+        "frames": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/frame"}},
+        "channels": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/channel"}},
+        "canonical_channel_order": {"$ref": "#/$defs/names"},
+        "capabilities": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/capability"}},
+        "vendors": {"type": "object", "minProperties": 2, "additionalProperties": {"$ref": "#/$defs/vendor"}},
+        "embodiment_identity": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "timing": {
+      "type": "object", "additionalProperties": false,
+      "required": ["maximum_age_s", "maximum_future_lead_s", "negotiation_ttl_s", "process_timeout_s", "maximum_output_bytes"],
+      "properties": {"maximum_age_s": {"type": "number", "exclusiveMinimum": 0}, "maximum_future_lead_s": {"type": "number", "exclusiveMinimum": 0}, "negotiation_ttl_s": {"type": "number", "exclusiveMinimum": 0}, "process_timeout_s": {"type": "number", "exclusiveMinimum": 0}, "maximum_output_bytes": {"type": "number", "exclusiveMinimum": 0}}
+    },
+    "authority": {
+      "type": "object", "additionalProperties": false,
+      "required": ["virtual_dispatch_requires_gateway", "physical_execution_authorized"],
+      "properties": {"virtual_dispatch_requires_gateway": {"const": true}, "physical_execution_authorized": {"const": false}}
+    }
+  }
+}

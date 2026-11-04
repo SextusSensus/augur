@@ -1,0 +1,28 @@
+{
+  "schema": "worldmodel.round705.selective-multistep-shrinkage-preregistration.v1",
+  "round": 705,
+  "status": "frozen_before_fold_model_or_gate_training",
+  "hypothesis": "a shared gate trained on out-of-fold correction predictions can retain beneficial multistep residuals while suppressing harmful task-geometry bias",
+  "training_manifest_id": "246a475696449a94c474b6b02da889d223a50d23bbeae91e62cd05fa7c80cdb5",
+  "out_of_fold_protocol": {
+    "fold_count": 3,
+    "assignment": "sha256(source_round, task_index, immutable sequence index) modulo three",
+    "correction_member_per_fold": 1,
+    "fold_model_optimizer_steps": 3000,
+    "every_gate_target_predicted_by_model_excluding_its_fold": true
+  },
+  "gate": {
+    "shared_across_tasks": true,
+    "inputs": ["task one-hot", "two actions", "goal geometry and mask", "per-node correction magnitude", "per-node recursive motion", "per-node valid-field density", "recursive terminal utility", "corrected terminal utility"],
+    "hidden_width": 64,
+    "output": "four sigmoid correction strengths, one per physical node",
+    "successor": "recursive terminal plus node-wise strength times predicted correction",
+    "actor_quaternions_renormalized": true,
+    "gate_ensemble_seeds": [70501, 70502, 70503],
+    "optimizer_steps": 4000,
+    "loss_coefficients": {"masked_state": 1.0, "quaternion": 1.0, "task_normalized_utility": 1.0},
+    "checkpoint_selection": "fixed terminal only"
+  },
+  "evaluation": {"new_disjoint_seed_base": 705500, "same_five_physical_gates": true, "closed_loop_only_after_pass": true},
+  "firewall": {"round700_and_round703_evaluations_forbidden": true, "round684_seeds_unopened": true, "hardware_dispatch_count": 0}
+}

@@ -1,0 +1,19 @@
+{
+  "schema": "worldmodel.round670.external-auditor-qualification-contract.v1",
+  "round": 670,
+  "gate": 7,
+  "intake_readiness_evidence_identity": "f12e6e4c2286daf496c984c0590aabb9ee9357f5cef6b2e3192aa9c396e0cdb1",
+  "approval_schema": "worldmodel.external-shadow-auditor-approval.v1",
+  "signature_algorithm": "Ed25519",
+  "signed_fields": ["schema", "auditor_id", "key_id", "intake_receipt_id", "submission_manifest_sha256", "input_batches_sha256", "outcome_commitment_sha256", "approved_source_mode", "robot_id", "controller_id", "qualification_status", "checked_at_utc"],
+  "required_qualification_status": "approved",
+  "eligible_source_modes": ["hardware_in_the_loop", "live_robot"],
+  "role_counts": {"calibration": 64, "nominal_protected": 96, "shift_protected": 64, "stress_protected": 32},
+  "role_assignment": "sort SHA-256(submission_id || input_receipt || round670-role-v1), then slice frozen counts",
+  "outcomes_must_remain_unopened": true,
+  "test_or_inactive_key_cannot_assign_roles": true,
+  "hardware_dispatch_performed": false,
+  "deployment_approved": false,
+  "physical_execution_authorized": false,
+  "status": "frozen-before-implementation"
+}

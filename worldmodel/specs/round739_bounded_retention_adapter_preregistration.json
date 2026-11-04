@@ -1,0 +1,68 @@
+{
+  "schema": "worldmodel.round739.bounded-retention-adapter-preregistration.v1",
+  "round": 739,
+  "status": "frozen_before_adapter_training_and_fresh_evaluation_collection",
+  "hypothesis": "A zero-initialized, bounded residual action-ranker can improve uncertain near-tie decisions while exact parent routing prevents catastrophic forgetting on confident states.",
+  "parent": {
+    "round736_training_result_id": "759e8c44b041649ab5379547f6a99fee5e12039fbb0bc0246c372a721ed97b57",
+    "all_parent_parameters_frozen": true,
+    "round738_repair_not_used_as_parent": true
+  },
+  "adapter": {
+    "candidate_permutation_equivariant": true,
+    "inputs": ["three parent member utilities", "member utility mean", "member utility standard deviation", "parent score margin", "candidate action", "task geometry"],
+    "hidden_width": 64,
+    "output": "bounded utility correction",
+    "maximum_absolute_correction": 0.25,
+    "initial_output_exactly_zero": true,
+    "routing": {
+      "confident_parent": "exact parent score with zero correction",
+      "uncertain_parent": "parent score plus bounded residual correction",
+      "uncertain_if": "member argmax disagreement or parent top-two margin below 0.05"
+    }
+  },
+  "training": {
+    "source": "Round736 fit role only",
+    "seeds": [73901, 73902, 73903],
+    "optimizer_steps_per_member": 5000,
+    "batch_mixture": "half uniform states and half equal-step inverse-clipped-span states",
+    "losses": {
+      "true_utility_regression": 1.0,
+      "near_tie_pairwise_ordering": 1.0,
+      "oracle_action_cross_entropy": 1.0,
+      "parent_score_distillation": 2.0,
+      "confident_parent_correction_exact_zero": "architectural"
+    },
+    "retry_count": 0
+  },
+  "fresh_evaluation_collection": {
+    "task": "PegInsertionSide-v1",
+    "trajectory_policy": "frozen Round721 expanded-contact planner",
+    "blocks": [
+      {"block": 0, "seed_base": 739300, "episodes": 16, "role": "selection"},
+      {"block": 1, "seed_base": 739400, "episodes": 16, "role": "calibration"}
+    ],
+    "macro_decisions_per_episode": 8,
+    "candidate_actions_per_state": 8,
+    "exact_causal_replay_required": true
+  },
+  "selection": {
+    "candidates_in_fixed_order": ["parent_lower_confidence_bound", "adapter_mean", "adapter_median", "adapter_lower_confidence_bound"],
+    "criterion": "maximize 0.01-epsilon-optimal rate, then minimize mean regret, then fixed order",
+    "parent_retention_required": "chosen candidate epsilon-optimal rate and mean regret must not be worse than parent on selection"
+  },
+  "calibration_go_no_go": {
+    "epsilon_optimal_rate_minimum": 0.97,
+    "mean_selected_oracle_regret_maximum": 0.01,
+    "transition_posterior_error_ratio_maximum": 0.9,
+    "expected_calibration_error_maximum": 0.1,
+    "parent_retention_required": true,
+    "all_required": true
+  },
+  "authority": {
+    "outer_collection_permission": "denied_until_independent_calibration_pass",
+    "fresh_closed_loop_permission": "denied",
+    "round684_seeds_opened": false,
+    "hardware_dispatch_count": 0
+  }
+}

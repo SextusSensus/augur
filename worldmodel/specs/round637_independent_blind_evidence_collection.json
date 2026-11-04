@@ -1,0 +1,26 @@
+{
+  "schema": "worldmodel.round637.independent-blind-evidence-collection-spec.v1",
+  "round": 637,
+  "status": "frozen-before-implementation",
+  "date": "2026-08-18",
+  "predecessor_round": 636,
+  "gates": [
+    "evaluator_owned_challenge_issuance",
+    "blind_prediction_commitment",
+    "controlled_target_opening",
+    "independent_metric_recomputation",
+    "calibration_test_lifecycle",
+    "physical_trial_challenge_schedule",
+    "recorder_clock_provenance",
+    "independent_evidence_verdict",
+    "no_code_collection_workflow",
+    "packaging_and_regression"
+  ],
+  "authority": {
+    "repository_training_execution": false,
+    "repository_hardware_dispatch": false,
+    "physical_execution_authorized": false,
+    "deployment_approved": false
+  },
+  "score_policy": "No score for protocol fixtures; only authentic external and physical evidence can close product gaps."
+}

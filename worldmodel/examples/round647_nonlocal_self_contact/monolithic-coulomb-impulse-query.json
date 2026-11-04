@@ -1,0 +1,11 @@
+{
+  "schema": "worldmodel.monolithic-nonlocal-coulomb-impulse-query.v1",
+  "query_id": "round647-monolithic-nonlocal-coulomb",
+  "gate4_evidence_identity": "df27a167443dc916b67801e7d97030d6f957f120dda0b45859e3c706ecb2db6a",
+  "gate4_receipt_id": "a429133288993ac10eda212be24fe58a0aee21f2a4419778a6c4a24c277c6bc0",
+  "equality_constraints": {"kind":"terminal_face_rigid_translation","anchor_node_id":"n4","tied_node_ids":["n5","n6"],"axes":["x","y","z"]},
+  "normal_impact_law": {"restitution":0.0,"active_contact_required":true},
+  "friction_law": {"kind":"coulomb_disk_maximum_dissipation","coefficient":0.2},
+  "expected_regime": "sliding",
+  "authority": {"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

@@ -1,0 +1,46 @@
+{
+  "schema": "worldmodel.external-shadow-trace-submission.v1",
+  "submission_id": "REPLACE_WITH_EXTERNAL_SUBMISSION_ID",
+  "organization_id": "REPLACE_WITH_ORGANIZATION_ID",
+  "source_mode": "repository_fixture",
+  "robot": {
+    "robot_id": "REPLACE_WITH_ROBOT_ID",
+    "embodiment_id": "REPLACE_WITH_EMBODIMENT_ID",
+    "controller_id": "REPLACE_WITH_CONTROLLER_ID",
+    "manufacturer": "REPLACE_WITH_MANUFACTURER",
+    "model": "REPLACE_WITH_MODEL",
+    "serial_number_sha256": "REPLACE_WITH_64_HEX_SHA256"
+  },
+  "task": {
+    "task_id": "REPLACE_WITH_TASK_ID",
+    "goal_semantics": "target object Cartesian position in robot base frame",
+    "target_object_semantics": "rigid object pose and linear velocity",
+    "action_semantics": "end-effector Cartesian delta in metres"
+  },
+  "capture": {
+    "started_at_utc": "REPLACE_WITH_ISO_8601_UTC",
+    "ended_at_utc": "REPLACE_WITH_ISO_8601_UTC",
+    "input_batch_count": 0,
+    "visual_modalities_included": false
+  },
+  "artifacts": {
+    "input_batches": {"path": "input-batches.jsonl", "bytes": 0, "sha256": "REPLACE_WITH_64_HEX_SHA256"},
+    "controller_semantics": {"path": "controller-semantics.json", "bytes": 0, "sha256": "REPLACE_WITH_64_HEX_SHA256"},
+    "clock_evidence": {"path": "clock-evidence.json", "bytes": 0, "sha256": "REPLACE_WITH_64_HEX_SHA256"},
+    "safety_boundary": {"path": "safety-boundary.json", "bytes": 0, "sha256": "REPLACE_WITH_64_HEX_SHA256"},
+    "external_attestation": {"path": "external-attestation.json", "bytes": 0, "sha256": "REPLACE_WITH_64_HEX_SHA256"}
+  },
+  "outcome_commitment": {
+    "sha256": "REPLACE_WITH_64_HEX_SHA256",
+    "custodian_id": "REPLACE_WITH_CUSTODIAN_ID",
+    "opened": false,
+    "repository_has_outcomes": false
+  },
+  "authority": {
+    "shadow_only": true,
+    "command_executed": false,
+    "hardware_dispatch_approved": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

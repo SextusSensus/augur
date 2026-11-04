@@ -1,0 +1,15 @@
+{
+  "schema":"worldmodel.round674.evaluator-preflight-policy.v1",
+  "round":674,
+  "gate":2,
+  "status":"frozen-after-primary-preflight-before-calibration-open",
+  "custody_evidence":{"path":"data/round-674-evaluation-custody-evidence.json","sha256":"0df1d755d6ff8f443440d96ad733e8c4655b988ff67473e19ce62e6e86bd6d7f","evidence_identity":"0400af33728c0e0993cdb79453bbb31d6bcdf45e46b9fb57cc74a407871e1f8f"},
+  "evaluator":{"path":"src/round674_evaluator.py","sha256":"7a755f16637b54848e4a9c4df82b73a658bcadba500a182a070018fc7afcf7b4"},
+  "harness":{"path":"run_round674_evaluator_preflight.py","sha256":"0364b2984fe3f45a9418a5314ac2f2db164b32973d583e8ee1f7e579059bbbd1"},
+  "primary_evidence":{"path":"data/round-674-evaluator-preflight-evidence.json","sha256":"c4c74d4de260d6c9ec7c9c68203de5c46aeb4ca7a7a9149ae9835bc75e9afc35","evidence_identity":"10ea9497e2891e190ca15602a5615f13cf5e09f369bbd60220968210cce340d1"},
+  "requirements":{"primary_cells":30,"variant_cells":11,"tasks":3,"horizons":[1,2,5,10,25],"modes":["teacher_forced","closed_loop"],"deterministic_replay":true,"future_target_leakage_forbidden":true,"wrapped_metric":"atan2(sin(error),cos(error))","action_intervention_required":true,"weight_modification_forbidden":true,"checkpoint_selection_forbidden":true},
+  "development_calibration_open_count":0,
+  "protected_target_open_count":0,
+  "calibration_authorized":false,
+  "progress_change_allowed":false
+}

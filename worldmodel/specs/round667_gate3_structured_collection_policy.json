@@ -1,0 +1,18 @@
+{
+  "schema":"worldmodel.round667.structured-collection-policy.v1",
+  "status":"frozen-before_round667_simulator_calls",
+  "round":667,
+  "gate":3,
+  "gate2_evidence_identity":"5765ea76186f3bca527aba9b5766284505e814582476a1878b6c8325ce72f7b0",
+  "seed_role_commitment_receipt_id":"5fd0f5beb9f3539c733da6a73c79aacc9995435dc2c7f3914987f014944a231a",
+  "steps_per_episode":64,
+  "segments":{
+    "nominal":{"base_seed":667000,"episodes":368,"roles":["train","calibration","prediction_heldout","decision_heldout"],"policy":{"approach_steps":12,"behind_cube_offset_metres":0.09,"approach_clearance_metres":0.035,"push_overshoot_metres":0.035,"exploration_noise_std_metres":0.0008,"exploration_noise_clip_metres":0.0015,"action_component_clip_metres":0.006}},
+    "stress":{"base_seed":667368,"episodes":32,"roles":["stress"],"policy":{"approach_steps":10,"behind_cube_offset_metres":0.10,"approach_clearance_metres":0.038,"push_overshoot_metres":0.050,"exploration_noise_std_metres":0.0015,"exploration_noise_clip_metres":0.0030,"action_component_clip_metres":0.008}}
+  },
+  "arrays":{"state":{"shape":[400,65,13],"dtype":"float64"},"action":{"shape":[400,64,3],"dtype":"float64"},"reward":{"shape":[400,64],"dtype":"float64"},"done":{"shape":[400,64],"dtype":"bool"},"seed":{"shape":[400],"dtype":"int64"},"initial_cube":{"shape":[400,3],"dtype":"float64"},"goal":{"shape":[400,3],"dtype":"float64"}},
+  "quality_thresholds":{"minimum_contact_episode_fraction":0.70,"minimum_moved_episode_fraction":0.60,"moved_cube_distance_metres":0.03,"minimum_median_cube_displacement_metres":0.04,"maximum_initial_cube_position_error_metres":0.0005,"terminal_count":400},
+  "determinism":{"byte_identical_recollection_required":true,"canonical_npz_entry_order":["state.npy","action.npy","reward.npy","done.npy","seed.npy","initial_cube.npy","goal.npy"],"zip_timestamp":"1980-01-01T00:00:00","compression":"deflate level 9"},
+  "protection":{"training_role_exposable_after_collection":true,"calibration_targets_opened":false,"prediction_heldout_targets_opened":false,"decision_heldout_targets_opened":false,"stress_targets_opened":false,"role_changes_forbidden":true},
+  "claim_boundary":{"structured_nonvisual_only":true,"rendering_performed":false,"training_executed":false,"inference_executed":false,"learned_claim_authorized":false,"hardware_dispatch_performed":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

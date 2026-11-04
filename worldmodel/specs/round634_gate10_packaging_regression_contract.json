@@ -1,0 +1,54 @@
+{
+  "schema": "worldmodel.round634.gate10-packaging-regression-contract.v1",
+  "status": "frozen-before-execution",
+  "frozen_before_execution": true,
+  "round": 634,
+  "required_gate_evidence_identities": {
+    "round-634-structured-observation-envelope-evidence.json": "2e98d046b8b29e02087cc052ea8e8ba5e860cef9816527a7027f190b14cd3212",
+    "round-634-frame-unit-clock-canonicalization-evidence.json": "1cd6b9d1653ce5474c87509d3d106514a57e28bb59da441e559a0b5a5de377a4",
+    "round-634-entity-association-missingness-evidence.json": "509b635075459e12f04bbcb7c63fe297a475eddb931087128d59670ea7c7f6df",
+    "round-634-uncertainty-occlusion-state-evidence.json": "d6b2aaa424a052a91701f8e5d45049a27c463d44f0c88bc7cb2f2e0e3ffb4dd3",
+    "round-634-persistent-state-reconciliation-evidence.json": "e66031390c220492f4b239a6fe3c0bb3cd5b3c6a6e5185514d70b32d2cb697a6",
+    "round-634-body-conditioned-graph-adapter-evidence.json": "a1a1b726cd9cff5fa9f045a0a0a6dad1e4ce2176e011a5b68931f80d616b6466",
+    "round-634-reasoning-core-inference-evidence.json": "0ea08bc4309d5cd3efcde8c909d28a1c04562158c7686d1f6a0a465ccbd996ea",
+    "round-634-counterfactual-action-interface-evidence.json": "bf21dc561e76244d6bdf407d3923ac93d05407635b54d2f7a2e7f9fe0f3c5688",
+    "round-634-no-code-company-integration-evidence.json": "a4ae159ac41fa112be92c3d3034aeb846282fc9248be275aef0a9fa309661667"
+  },
+  "required_source_installed_files": [
+    "src/__init__.py",
+    "src/contracts.py",
+    "src/body_conditioned_physics_core.py",
+    "src/body_conditioned_physics_graph.py",
+    "src/body_conditioned_observation_ingress.py",
+    "src/body_conditioned_observation_canonicalization.py",
+    "src/body_conditioned_entity_association.py",
+    "src/body_conditioned_occlusion_state.py",
+    "src/body_conditioned_environment_memory.py",
+    "src/body_conditioned_environment_graph_adapter.py",
+    "src/body_conditioned_environment_inference.py",
+    "src/body_conditioned_counterfactual_action_interface.py",
+    "src/body_conditioned_company_environment_integration.py"
+  ],
+  "required_installed_clis": [
+    "materialize_round634_observation_envelopes.py",
+    "materialize_round634_canonical_observations.py",
+    "materialize_round634_entity_associations.py",
+    "materialize_round634_occlusion_states.py",
+    "materialize_round634_environment_memory.py",
+    "build_body_conditioned_environment_graph.py",
+    "build_body_conditioned_environment_inference.py",
+    "build_body_conditioned_counterfactual_actions.py",
+    "materialize_round634_company_integration_fixtures.py",
+    "integrate_body_conditioned_company.py"
+  ],
+  "required_predecessor": {
+    "file": "round-633-packaging-regression-seal-evidence.json",
+    "evidence_identity": "500fad59c8b94e069759a336b4116f7ce9aa986ef65446c17c4e44f77118c9fc"
+  },
+  "required_focused_gates": 9,
+  "required_focused_checks": 156,
+  "required_complete_registered_tests": 393,
+  "training_execution_forbidden": true,
+  "raw_image_video_processing": false,
+  "physical_execution_authorized": false
+}

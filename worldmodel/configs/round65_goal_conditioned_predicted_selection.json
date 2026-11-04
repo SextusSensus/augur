@@ -1,0 +1,22 @@
+{
+  "schema_version": "worldmodel-round65/1.0",
+  "round63_evidence": "../data/round-63-richer-physical-decision-substrate.json",
+  "round64_evidence": "../data/round-64-dimensioned-target-state-objective.json",
+  "round64_suite": "../checkpoints/round-64-target-objective-suite-v0_1.json",
+  "degrees": [1, 2],
+  "ridge_candidates": [0.001, 0.01, 0.1, 1.0, 10.0],
+  "contact_threshold_candidates": [0.25, 0.5, 0.75],
+  "impulse_scale_n_s": 0.20,
+  "maximum_action_speed_m_s": 1.50,
+  "minimum_top_accuracy": {"calibration": 0.75, "interpolation_test": 0.60},
+  "maximum_mean_normalized_regret": {"calibration": 0.15, "interpolation_test": 0.25},
+  "maximum_group_normalized_regret": {"calibration": 0.50, "interpolation_test": 0.75},
+  "minimum_pairwise_accuracy": {"calibration": 0.80, "interpolation_test": 0.70},
+  "minimum_displacement_improvement": {"calibration": 0.50, "interpolation_test": 0.30},
+  "minimum_impulse_improvement": {"calibration": 0.20, "interpolation_test": 0.10},
+  "minimum_contact_balanced_accuracy": {"calibration": 0.80, "interpolation_test": 0.70},
+  "outputs": {
+    "checkpoint": "../checkpoints/round-65-physical-outcome-model-v0_1.json",
+    "evidence": "../data/round-65-goal-conditioned-predicted-selection.json"
+  }
+}

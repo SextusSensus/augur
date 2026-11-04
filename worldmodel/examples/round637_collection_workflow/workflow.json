@@ -1,0 +1,36 @@
+{
+  "schema": "worldmodel.independent-collection-workflow-source.v1",
+  "workflow_id": "round637-independent-blind-collection-workflow",
+  "stages": [
+    {"gate": 1, "name": "challenge", "package_path": "packages/round-637-evaluator-blind-challenge", "identity_field": "challenge_receipt", "identity": "5fe56b186273f9b0a2bdc1893ba45cca1caab1277617c88e57ee8cb9706e7e21", "evidence_path": "data/round-637-evaluator-blind-challenge-evidence.json", "evidence_identity": "7aabe5fbe0f76f04e1e5b032e184097677ed8b69c1f3b4f4cd7cdfbfb8c4927d"},
+    {"gate": 2, "name": "prediction", "package_path": "packages/round-637-blind-prediction-commitment", "identity_field": "prediction_commitment_id", "identity": "52bcb3d0f37b09c9d3c8aba97f1f5d48c40a9bb700c9a556dc58482ccfd4f79a", "evidence_path": "data/round-637-blind-prediction-commitment-evidence.json", "evidence_identity": "f7dd6f33db5a08fafe782cce5aaa9a659a9e7d6537d65aa133722b7ee776e3fc"},
+    {"gate": 3, "name": "target_opening", "package_path": "packages/round-637-controlled-target-opening", "identity_field": "target_opening_receipt", "identity": "5eba39da9368808442559b9dc868f44cedc86ea63785718221c00d43b22b222a", "evidence_path": "data/round-637-controlled-target-opening-evidence.json", "evidence_identity": "91734994c689aa7c45b37b7ecbe7c7cabfb89ffdc92c53dd0ae9da9b7f16b6b7"},
+    {"gate": 4, "name": "metrics", "package_path": "packages/round-637-independent-blind-metrics", "identity_field": "metric_report_id", "identity": "7c0462f865bcffba2dd2d4bb73a4a19c576e68677b18bc631d10604f7d271657", "evidence_path": "data/round-637-independent-blind-metrics-evidence.json", "evidence_identity": "31aaebef58993334da275f6f645e961d6bea58532b7ebcea71c691f60f832d10"},
+    {"gate": 5, "name": "lifecycle", "package_path": "packages/round-637-calibration-test-lifecycle", "identity_field": "lifecycle_id", "identity": "3c9d726f3d3c9dab6d6738c134812287a7a8a308bedf9844de7bc8b25478b0a8", "evidence_path": "data/round-637-calibration-test-lifecycle-evidence.json", "evidence_identity": "738031f2da239aade78fa6d7a762e37ffd545aef3ceec7bfc582719c9a2fcf85"},
+    {"gate": 6, "name": "schedule", "package_path": "packages/round-637-physical-trial-schedule", "identity_field": "schedule_id", "identity": "dfb1135f00c0e80c26474dae3b55b90b173857b85cc220a4938206cf06e052c6", "evidence_path": "data/round-637-physical-trial-schedule-evidence.json", "evidence_identity": "60f9aaa9757342a7b7afa14ce0a7dda2316f7c752c6b1b04f278181a84e24ace"},
+    {"gate": 7, "name": "recorder", "package_path": "packages/round-637-recorder-provenance", "identity_field": "contract_set_id", "identity": "1caa4731cd3b456a5f7aebdec0fce0431b74c9a3e4fe78af6e65613b4d2b1aa9", "evidence_path": "data/round-637-recorder-provenance-evidence.json", "evidence_identity": "298ac9fe17c68f09a90666e1e53cb664c6832ef7b3bfa02915c9e6873cd46592"},
+    {"gate": 8, "name": "verdict", "package_path": "packages/round-637-independent-evidence-verdict", "identity_field": "qualification_verdict_id", "identity": "6b60413826d83e4d1fbc1245355bc28894c2db4f00ee8a89fe81c4897750cd2f", "evidence_path": "data/round-637-independent-evidence-verdict-evidence.json", "evidence_identity": "16b5d56d088015e47e183277a7876de80b28a5621855844047e4544299e8f526"}
+  ],
+  "operations": [
+    "verify_challenge",
+    "verify_prediction_commitment",
+    "verify_target_opening",
+    "verify_metrics",
+    "verify_lifecycle",
+    "verify_trial_schedule",
+    "verify_recorder_contracts",
+    "verify_verdict",
+    "prepare_offline_bundle",
+    "report_gaps"
+  ],
+  "output_mode": "offline_prepared_not_sent",
+  "authority": {
+    "source_edits_required": false,
+    "training_permitted": false,
+    "network_access_permitted": false,
+    "device_access_permitted": false,
+    "hardware_dispatch_permitted": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

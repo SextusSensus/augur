@@ -1,0 +1,2 @@
+def invalid_step(first, loss, optimizer):
+    if first is None:first=float(loss.detach());optimizer.zero_grad(set_to_none=True);loss.backward();optimizer.step()

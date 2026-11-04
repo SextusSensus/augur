@@ -1,0 +1,54 @@
+{
+  "schema": "worldmodel.evaluator-blind-challenge-policy.v1",
+  "evaluator_id": "round637-development-independent-evaluator",
+  "evaluator_class": "development-fixture",
+  "challenge_id": "round637-blind-dynamics-challenge-001",
+  "candidate_submission_id": "b59a00df400f517c10833f026591c96c8c35ce1a3e188fdd25d4e1d62428f888",
+  "issued_at": "2026-08-18T12:00:00Z",
+  "prediction_deadline": "2026-08-25T12:00:00Z",
+  "cases": [
+    {
+      "case_id": "arm-contact-001",
+      "embodiment_id": "reference-arm-v1",
+      "stratum": "contact",
+      "input_path": "examples/round637_blind_challenge/inputs/arm-contact.json",
+      "input_sha256": "8d26218e76b0187805661ede7a7d9d422f044f62bf6f308b45a6c58a7afdd6f6",
+      "target_path": "examples/round637_blind_challenge/targets/arm-contact.json",
+      "target_sha256": "8050b87d068320e1f877b1d331079b25bb380064f7dba6528d2637db80edd88f"
+    },
+    {
+      "case_id": "arm-free-motion-001",
+      "embodiment_id": "reference-arm-v1",
+      "stratum": "free_motion",
+      "input_path": "examples/round637_blind_challenge/inputs/arm-free-motion.json",
+      "input_sha256": "38cf18736746e25810a365c6e3be09fc437ea1516e603d7ecf98103ab84bae90",
+      "target_path": "examples/round637_blind_challenge/targets/arm-free-motion.json",
+      "target_sha256": "7903fe5ebb7d3f240949045ca990f2c8ca3618580968a968cd9156167fc01771"
+    },
+    {
+      "case_id": "mobile-free-motion-001",
+      "embodiment_id": "reference-mobile-v1",
+      "stratum": "free_motion",
+      "input_path": "examples/round637_blind_challenge/inputs/mobile-free-motion.json",
+      "input_sha256": "5e3dd29a5e0b67bff8f5170689b6a9e7f742696539a90e562b8ce4c62c4fb4d3",
+      "target_path": "examples/round637_blind_challenge/targets/mobile-free-motion.json",
+      "target_sha256": "269f5dd5e89821b6d05ffc09dc25d32dac2ab4b1ebeb3ded77b3a8f3b47d1c91"
+    },
+    {
+      "case_id": "mobile-obstacle-001",
+      "embodiment_id": "reference-mobile-v1",
+      "stratum": "obstacle",
+      "input_path": "examples/round637_blind_challenge/inputs/mobile-obstacle.json",
+      "input_sha256": "268bfac66ee0abe6e09e114e4a709489a1183f1ac26fdec2fd6e08d758d2720c",
+      "target_path": "examples/round637_blind_challenge/targets/mobile-obstacle.json",
+      "target_sha256": "6216af3be1a0b69b21ad09fd20b2174d47b103f27336fb1b1c4f4ec1dbd518be"
+    }
+  ],
+  "authority": {
+    "targets_may_be_disclosed": false,
+    "training_permitted": false,
+    "hardware_dispatch_permitted": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

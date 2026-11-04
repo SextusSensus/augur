@@ -1,0 +1,35 @@
+{
+  "schema": "worldmodel.hil-branch-qualification-submission.v1",
+  "hil_submission_id": "REPLACE_WITH_HIL_QUALIFICATION_ID",
+  "trace_submission_id": "REPLACE_WITH_EXTERNAL_TRACE_SUBMISSION_ID",
+  "external_qualification_receipt_id": "REPLACE_WITH_64_HEX_SHA256",
+  "controller": {
+    "controller_id": "REPLACE_WITH_CONTROLLER_ID",
+    "hil_plant_id": "REPLACE_WITH_HIL_PLANT_ID",
+    "reset_authority_id": "REPLACE_WITH_RESET_AUTHORITY_ID",
+    "independent_observer_id": "REPLACE_WITH_DISTINCT_OBSERVER_ID"
+  },
+  "reset_qualification": {
+    "path": "hil-reset-qualification.jsonl",
+    "bytes": 0,
+    "sha256": "REPLACE_WITH_64_HEX_SHA256",
+    "scene_count": 0,
+    "repetitions_per_scene": 0,
+    "candidate_outcomes_executed": false
+  },
+  "candidate_schedule_commitment": {
+    "sha256": "REPLACE_WITH_64_HEX_SHA256",
+    "scene_count": 256,
+    "candidate_count": 16,
+    "horizon_steps": 80,
+    "executed": false
+  },
+  "authority": {
+    "hil_only": true,
+    "real_robot_execution": false,
+    "outcomes_opened": false,
+    "hardware_dispatch_approved": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

@@ -1,0 +1,43 @@
+from __future__ import annotations
+import copy,hashlib,json,subprocess,sys,tempfile
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
+from src.law_compiled_embodied_selection import LawCompiledSelectionError,compile_law_embodied_selection
+from src.variable_scene_reasoning_contract import canonical
+G7=ROOT/"data/round-657-heldout-law-composition-evidence.json";G1=ROOT/"data/round-657-physical-law-compiler-contract-evidence.json";G2=ROOT/"data/round-657-dimension-dag-validation-evidence.json";G3P=ROOT/"specs/round657_gate3_interval_evaluation_policy.json";POLICY=ROOT/"specs/round657_gate8_reachable_embodied_selection_policy.json";LAW=ROOT/"examples/round657_physical_law_compiler/embodied-rollout-law.json";REQUEST=ROOT/"examples/round657_physical_law_compiler/embodied-selection-request.json"
+def build(g7=G7,policy=POLICY,law=LAW,request=REQUEST,frozen=True):return compile_law_embodied_selection(g7,G1,G2,G3P,policy,law,request,enforce_frozen_inputs=frozen)
+def main():
+ inputs=(G7,G1,G2,G3P,POLICY,LAW,REQUEST);before={p:hashlib.sha256(p.read_bytes()).hexdigest() for p in inputs};r=build();rows={x["action_id"]:x for x in r["candidate_certificates"]};checks=[]
+ def check(n,p):checks.append({"name":n,"passed":bool(p)})
+ check("gate7_heldout_composition_evidence_is_exact_and_self_verified",r["round_657_gate7_evidence_identity"]=="5de36b1f9a48b83a5e6be3ecb6ebf84c664d4ddd6c22444de0cd8abbb4427083" and r["round_657_gate7_receipt_id"]=="1aba6073633fd02ad409f42a193024b393f7e257d78b43355f2ac7f30ed5bb8f")
+ check("rollout_law_dimensions_cover_twenty_nodes_five_outputs_and_seven_operators",r["dimension_counts"]=={"quantity_count":3,"parameter_count":5,"law_count":1,"expression_node_count":20,"output_count":5,"unique_operator_count":7,"unique_node_kind_count":5})
+ check("all_three_candidates_receive_complete_law_compiled_reachable_consequences",set(rows)=={"gentle-forward","reverse","aggressive-forward"} and all(all(k in x for k in ("bounded_force_interval","acceleration_interval","next_velocity_interval","next_position_interval","goal_cost_interval")) for x in rows.values()))
+ check("aggressive_force_is_saturated_to_declared_limit",rows["aggressive-forward"]["bounded_force_interval"][1]<=5.000000000000001 and rows["aggressive-forward"]["action_force_interval"][0][1]==5.5)
+ check("action_conditioned_dynamics_preserve_forward_and_reverse_causal_signs",rows["gentle-forward"]["acceleration_interval"][0]>0 and rows["reverse"]["acceleration_interval"][1]<0)
+ check("aggressive_reachable_position_crosses_bound_and_is_ineligible",not rows["aggressive-forward"]["reachable_constraint_checks"]["maximum_position"] and rows["aggressive-forward"]["eligibility"]=="ineligible_unresolved_or_violated_constraint")
+ check("only_fully_constraint_certified_candidates_enter_robust_selection",r["eligible_action_ids"]==["gentle-forward","reverse"] and all(rows[x]["all_reachable_constraints_certified"] for x in r["eligible_action_ids"]))
+ check("candidate_robust_values_are_exact_objective_interval_upper_bounds",all(x["robust_worst_case_objective"]==x["total_objective_interval"][1] for x in rows.values()))
+ check("gentle_forward_wins_with_strict_preregistered_margin",r["selected_action_id"]=="gentle-forward" and r["selection_matches_expectation"] and r["selection_margin"]>=.01 and r["abstention_reason"] is None)
+ check("candidate_and_complete_receipt_identities_are_canonical",all(x["candidate_certificate_id"]==hashlib.sha256(canonical({k:v for k,v in x.items() if k!="candidate_certificate_id"})).hexdigest() for x in rows.values()) and r["law_compiled_selection_receipt_id"]==hashlib.sha256(canonical({k:v for k,v in r.items() if k!="law_compiled_selection_receipt_id"})).hexdigest())
+ with tempfile.TemporaryDirectory(prefix="wm657-g8-") as temporary:
+  d=Path(temporary);out=d/"nested/result.json";cmd=[sys.executable,str(ROOT/"build_law_embodied_selection.py"),"--gate7-evidence",str(G7),"--gate1-evidence",str(G1),"--base-gate2-evidence",str(G2),"--gate3-policy",str(G3P),"--policy",str(POLICY),"--law",str(LAW),"--request",str(REQUEST),"--output",str(out)];run=subprocess.run(cmd,cwd=ROOT,capture_output=True,text=True,timeout=60);cli=json.loads(out.read_text()) if out.is_file() else {};q=json.loads(REQUEST.read_text());q["candidates"].reverse();path=d/"reordered.json";path.write_bytes(canonical(q));rr=build(request=path,frozen=False)
+  check("zero_code_cli_repetition_and_candidate_storage_order_are_deterministic",run.returncode==0 and cli.get("law_compiled_selection_receipt_id")==r["law_compiled_selection_receipt_id"]==build()["law_compiled_selection_receipt_id"]==rr["law_compiled_selection_receipt_id"] and before=={p:hashlib.sha256(p.read_bytes()).hexdigest() for p in inputs})
+  base=json.loads(REQUEST.read_text());refused=[]
+  for i,mutation in enumerate((lambda x:x["common_bindings"]["parameter_intervals"].__setitem__("mass",[-1.,1.]),lambda x:x["common_bindings"]["parameter_intervals"].__setitem__("timestep",[0.,.1]),lambda x:x["objective"].__setitem__("goal_cost_weight",-1.),lambda x:x["objective"].__setitem__("effort_squared_weight",-1.),lambda x:x["objective"].__setitem__("minimum_selection_margin",0.),lambda x:x["reachable_constraints"].__setitem__("maximum_absolute_next_velocity",-1.),lambda x:x["reachable_constraints"].__setitem__("minimum_next_position",1.))):
+   q=copy.deepcopy(base);mutation(q);path=d/f"physical-{i}.json";path.write_bytes(canonical(q))
+   try:build(request=path,frozen=False);refused.append(False)
+   except (ValueError,KeyError,TypeError):refused.append(True)
+  check("invalid_physical_and_optimization_domains_fail_closed",all(refused))
+  law=json.loads(LAW.read_text());law["laws"][0]["outputs"][1]["dimension_vector"]=[0]*7;path=d/"bad-law.json";path.write_bytes(canonical(law))
+  try:build(law=path,frozen=False);bad=False
+  except (ValueError,KeyError,TypeError):bad=True
+  check("malformed_rollout_dimension_fails_closed",bad)
+  q=copy.deepcopy(base);q["reachable_constraints"]["maximum_next_position"]=-.049;path=d/"none.json";path.write_bytes(canonical(q));none=build(request=path,frozen=False);q=copy.deepcopy(base);q["objective"]["minimum_selection_margin"]=10.;path=d/"margin.json";path.write_bytes(canonical(q));tie=build(request=path,frozen=False)
+  check("no_eligible_and_insufficient_margin_cases_abstain",none["status"]=="abstained" and none["abstention_reason"]=="no_eligible_candidate" and tie["status"]=="abstained" and tie["abstention_reason"]=="insufficient_selection_margin")
+  g=json.loads(G7.read_text());g["evidence_identity"]="0"*64;path=d/"bad-g7.json";path.write_bytes(canonical(g))
+  try:build(g7=path,frozen=False);bad=False
+  except (ValueError,KeyError,TypeError):bad=True
+  check("stale_predecessor_lineage_fails_closed",bad)
+ check("selection_is_proposal_only_without_training_dispatch_or_physical_authority",r["law_compiled_rollouts_executed"] and r["reachable_constraints_evaluated"] and r["robust_minimax_selection_executed"] and r["proposal_emitted"] and r["proposal_only"] and not r["long_horizon_reachability_claimed"] and not any(r[x] for x in ("visual_processing_performed","training_executed","hardware_dispatch_performed","safety_approval_received","deployment_approved","physical_execution_authorized")))
+ passed=sum(x["passed"] for x in checks);e={"schema":"worldmodel.round657.law-compiled-embodied-selection-evidence.v1","round":657,"gate":8,"status":"pass" if passed==16 else "fail","checks":checks,"checks_passed":passed,"checks_total":16,"round_657_gate7_evidence_identity":r["round_657_gate7_evidence_identity"],"round_657_gate7_receipt_id":r["round_657_gate7_receipt_id"],"law_compiled_selection_receipt_id":r["law_compiled_selection_receipt_id"],"candidate_count":3,"eligible_candidate_count":len(r["eligible_action_ids"]),"selected_action_id":r["selected_action_id"],"selection_margin":r["selection_margin"],"law_compiled_rollouts_executed":True,"reachable_constraints_evaluated":True,"robust_minimax_selection_executed":True,"proposal_emitted":True,"proposal_only":True,"one_step_fixture_only":True,"long_horizon_reachability_claimed":False,"visual_processing_performed":False,"training_executed":False,"hardware_dispatch_performed":False,"safety_approval_received":False,"deployment_approved":False,"physical_execution_authorized":False};e["evidence_identity"]=hashlib.sha256(canonical(e)).hexdigest();(ROOT/"data/round-657-law-compiled-embodied-selection-evidence.json").write_bytes(canonical(e));assert len(checks)==16,len(checks);assert passed==16,json.dumps(e,indent=2);print(json.dumps(e,indent=2));return 0
+if __name__=="__main__":raise SystemExit(main())

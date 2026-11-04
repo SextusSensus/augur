@@ -1,0 +1,20 @@
+{
+  "schema_version": "worldmodel-novelty-integration-training-recipe/1.0",
+  "recipe_id": "novelty-integration-experiment",
+  "recipe_version": "1.0.0",
+  "model_entrypoint": "src.trainable_dynamics_plugin:TrainableStructuredDynamicsPlugin",
+  "training_method": "replay-balanced old-plus-novel transition fitting",
+  "optimizer": {"name": "adamw", "learning_rate": 0.0001, "weight_decay": 0.00001},
+  "epochs": 50,
+  "batch_size": 256,
+  "random_seeds": [201, 202, 203],
+  "deterministic_algorithms": true,
+  "compute_profile": {"accelerator": "single-gpu", "maximum_hours": 24, "maximum_memory_gb": 24},
+  "sampling": {"old_support_fraction": 0.75, "novel_support_fraction": 0.25, "interface_training_fraction": 0.0},
+  "objectives": ["multi_horizon_state_transition", "causal_effect_direction", "calibrated_safety_bound"],
+  "mandatory_post_training_audits": ["sealed_novelty_integration", "interface_catastrophic_forgetting", "rollback_qualification"],
+  "interface_policy": "abstain; never train unsupported interpolation as supported",
+  "checkpoint_format": "safe-json-state-dict-with-content-manifest",
+  "network_required": false,
+  "training_enabled_by_default": false
+}

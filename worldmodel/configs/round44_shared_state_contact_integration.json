@@ -1,0 +1,16 @@
+{
+  "schema_version": "worldmodel-round44/1.0",
+  "round39_evidence": "../data/round-39-unified-state-contract.json",
+  "round39_checkpoint": "../checkpoints/round-39-unified-position-v0_1.json",
+  "round40_evidence": "../data/round-40-contact-substrate.json",
+  "round41_evidence": "../data/round-41-force-bearing-contact.json",
+  "round42_checkpoint": "../checkpoints/round-42-probabilistic-contact-v0_1.json",
+  "round43_evidence": "../data/round-43-contact-occurrence-authority.json",
+  "diagnostic_duration_s": 0.016666666666666666,
+  "forecast_duration_s": 0.1,
+  "minimum_position_improvement": 0.20,
+  "minimum_velocity_improvement": 0.10,
+  "outputs": {
+    "evidence": "../data/round-44-shared-state-contact-integration.json"
+  }
+}

@@ -1,0 +1,21 @@
+from __future__ import annotations
+import json
+from pathlib import Path
+import numpy as np
+import torch
+from src.round680_decision_features import FEATURE_GROUPS,feature_slices
+from src.round680_decision_head import canonical_id,sha256
+from src.round688_residual_dynamics import ResidualSuccessorModel,normalize_actor_quaternions,task_utility
+def main()->None:
+ root=Path(__file__).resolve().parent;source=root/"data/round688-residual-dynamics-targets";training=root/"build-round688-residual-dynamics-training";sm=json.loads((source/"manifest.json").read_text());sv=json.loads((source/"verification.json").read_text());tr=json.loads((training/"training-result.json").read_text());tv=json.loads((training/"training-verification.json").read_text())
+ if sv.get("status")!="passed" or tv.get("status")!="passed":raise SystemExit("verified prerequisites differ")
+ with np.load(source/"targets.npz",allow_pickle=False) as s:a={k:s[k].copy() for k in s.files}
+ raw=a["input_raw_features"].astype(np.float32);flat=raw.reshape(-1,477);frozen=a["frozen_successor_mean"].reshape(-1,4,31);current=np.repeat(raw[:,0,:124].reshape(1440,1,4,31),8,axis=1).reshape(-1,4,31);geometry=np.repeat(raw[:,0,212:218][:,None,:],8,axis=1).reshape(-1,6);tasks=np.repeat(a["task_index"][:,None],8,axis=1).reshape(-1);members=[];utilities=[]
+ for row in tr["runs"]:
+  c=torch.load(root/row["checkpoint_path"],map_location="cpu",weights_only=False);m=ResidualSuccessorModel();m.load_state_dict(c["model_state_dict"],strict=True);m.eval();im=c["input_mean"].numpy();isc=c["input_scale"].numpy();rm=c["residual_mean"].numpy();rs=c["residual_scale"].numpy();corrected=[];predicted_utility=[]
+  with torch.inference_mode():
+   for start in range(0,len(flat),1024):
+    end=min(start+1024,len(flat));x=torch.from_numpy(((flat[start:end].astype(np.float64)-im)/isc).astype(np.float32));z=m(x).numpy();state=torch.from_numpy(frozen[start:end]+(z*rs+rm).reshape(-1,4,31));state=normalize_actor_quaternions(state);corrected.append(state.numpy());predicted_utility.append(task_utility(state,torch.from_numpy(current[start:end]),torch.from_numpy(geometry[start:end]),torch.from_numpy(tasks[start:end]).long()).numpy())
+  members.append(np.concatenate(corrected));utilities.append(np.concatenate(predicted_utility))
+ ms=np.asarray(members).reshape(3,1440,8,4,31);mu=np.asarray(utilities).reshape(3,1440,8);corrected_raw=raw.copy();corrected_raw[:,:,227:351]=ms.mean(0).reshape(1440,8,124);corrected_raw[:,:,351:475]=ms.std(0).reshape(1440,8,124);corrected_raw[:,:,475]=mu.mean(0);corrected_raw[:,:,476]=mu.std(0);fit=corrected_raw.reshape(-1,477).astype(np.float64);mean,scale=fit.mean(0),fit.std(0);constant=scale<1e-8;scale[constant]=1;normalized=((corrected_raw.astype(np.float64)-mean)/scale).astype(np.float32);arrays={"raw_features":corrected_raw,"normalized_features":normalized,"feature_mean":mean,"feature_scale":scale,"constant_feature_mask":constant,"utility_target":a["utility_target"],"task_index":a["task_index"],"role":np.full(1440,"train",dtype="U32"),"source_round":a["source_round"],"corrected_member_successor":ms,"corrected_member_utility":mu};out=root/"data/round689-corrected-decision-features";out.mkdir(parents=True,exist_ok=True);tp=out/"features.npz";np.savez_compressed(tp,**arrays);m={"schema":"worldmodel.round689.corrected-decision-features.v1","round":689,"status":"training_features_complete","state_count":1440,"candidate_count":8,"feature_width":477,"normalization_fit_candidate_rows":11520,"feature_groups":FEATURE_GROUPS,"feature_slices":feature_slices(),"residual_target_manifest_id":sm["manifest_id"],"residual_training_result_id":tr["result_id"],"residual_training_verification_evidence_id":tv["evidence_id"],"replaced_feature_groups":["predicted_successor_mean","predicted_successor_std","predicted_utility_mean","predicted_utility_std"],"rejected_or_evaluation_data_used":False,"round684_or_689_development_seeds_opened":False,"hardware_dispatch_count":0,"preregistration_sha256":sha256(root/"specs/round689_corrected_dynamics_integration_preregistration.json")};m["tensor_sha256"]=sha256(tp);m["manifest_id"]=canonical_id(m);(out/"manifest.json").write_text(json.dumps(m,indent=2)+"\n");print(json.dumps(m,indent=2))
+if __name__=="__main__":main()

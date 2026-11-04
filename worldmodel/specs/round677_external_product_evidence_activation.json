@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "round": 677,
+  "status": "frozen_before_external_target_declaration_or_evidence_access",
+  "entry_progress_percent": 97.34,
+  "round676_protected_result_id": "bc5448f850b885444e903caa770503d6952fa85b63f9739a751f2a3d0cff0340",
+  "round676_protected_verification_evidence_id": "002c362666a9425dad343176e135e5610a0f4deda781f050bc3422ea8b72b0d8",
+  "campaign": "activate existing round670 external shadow and optional HIL evidence path",
+  "target_class": "one named seven-joint manipulation robot or exact HIL controller",
+  "reference_embodiment": "Franka Panda shape only; presence is not claimed and alternatives require explicit mappings",
+  "benchmark": "bounded push or reach with synchronized robot, object, contact, goal, and safety state",
+  "required_declaration": [
+    "robot manufacturer model serial or stable laboratory identity",
+    "controller and firmware identity",
+    "middleware and message semantics",
+    "task and workspace geometry",
+    "sensor or external tracking source and calibration identity",
+    "independent safety owner",
+    "external evidence auditor",
+    "outcome custodian"
+  ],
+  "minimum_shadow_batches": 256,
+  "minimum_frames_per_batch": 4,
+  "hil_reset_scenes": 32,
+  "hil_reset_observations_per_scene": 4,
+  "hil_candidates_per_scene": 16,
+  "hil_horizon_steps": 80,
+  "hil_total_candidate_outcomes": 4096,
+  "perception_output_required": [
+    "object identity and observed status",
+    "base-frame position and sign-normalized orientation",
+    "linear and angular velocity covariance",
+    "support or contact hypothesis confidence",
+    "timestamp sequence transform and calibration identity",
+    "occlusion and bounded propagation uncertainty"
+  ],
+  "independent_safety_required": [
+    "emergency and protective stop paths",
+    "deadman and independent reset",
+    "workspace velocity acceleration effort contact force and energy limits",
+    "watchdog and disconnect behavior",
+    "measured stop latency and braking distance",
+    "external fault-injection evidence",
+    "named final approving authority"
+  ],
+  "accepted_source_modes": [
+    "named real robot nondispatching shadow",
+    "exact target-controller hardware in the loop"
+  ],
+  "forbidden_substitutes": [
+    "ManiSkill",
+    "PyBullet",
+    "Gazebo-only output",
+    "repository-generated telemetry",
+    "self-signed development evidence",
+    "unexecuted real-shadow counterfactual outcome claims"
+  ],
+  "external_target_declared": false,
+  "external_submission_present": false,
+  "perception_evidence_present": false,
+  "hil_or_real_shadow_evidence_present": false,
+  "independent_physical_safety_evidence_present": false,
+  "dispatch_authorized": false,
+  "deployment_approved": false,
+  "physical_execution_authority": false,
+  "progress_change_authorized": false,
+  "claim_boundary": "External product-evidence activation contract only; no external target, evidence, deployment approval, or physical execution authority exists."
+}

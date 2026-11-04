@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://worldmodel.local/schemas/round628-runtime-lifecycle-frame.schema.json",
+  "title": "Round 628 exact runtime lifecycle frame union",
+  "oneOf": [
+    {"$ref": "#/$defs/capability_request"},
+    {"$ref": "#/$defs/capability_selection"},
+    {"$ref": "#/$defs/vendor_telemetry"},
+    {"$ref": "#/$defs/canonical_state"},
+    {"$ref": "#/$defs/action_proposal"},
+    {"$ref": "#/$defs/gateway_decision"},
+    {"$ref": "#/$defs/typed_action"},
+    {"$ref": "#/$defs/vendor_command"},
+    {"$ref": "#/$defs/acknowledgement"},
+    {"$ref": "#/$defs/outcome"}
+  ],
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "names": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "numbers": {"type": "array", "minItems": 1, "items": {"type": "number"}},
+    "capability": {
+      "type": "object", "additionalProperties": false,
+      "required": ["family", "channels", "unit", "absolute_bounds", "dimension"],
+      "properties": {
+        "family": {"enum": ["joint_position", "joint_velocity", "joint_effort", "wheel_velocity", "gripper_position"]},
+        "channels": {"$ref": "#/$defs/names"}, "unit": {"enum": ["rad", "rad/s", "N*m", "m", "m/s", "N"]},
+        "absolute_bounds": {"type": "array", "minItems": 1, "items": {"type": "number", "exclusiveMinimum": 0}},
+        "dimension": {"type": "integer", "minimum": 1}
+      }
+    },
+    "capability_request": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema", "protocol_identity", "manifest_identity", "embodiment_id", "session_id", "sequence", "issued_at_s", "expires_at_s", "reasoning_required", "adapter_supported", "device_supported", "gateway_permitted", "physical_execution_authorized"],
+      "properties": {
+        "schema": {"const": "worldmodel.capability-negotiation-request.v1"}, "protocol_identity": {"type": "string", "minLength": 1},
+        "manifest_identity": {"$ref": "#/$defs/sha256"}, "embodiment_id": {"type": "string", "minLength": 1},
+        "session_id": {"type": "string", "minLength": 1}, "sequence": {"const": 0},
+        "issued_at_s": {"type": "number"}, "expires_at_s": {"type": "number"},
+        "reasoning_required": {"$ref": "#/$defs/names"}, "adapter_supported": {"$ref": "#/$defs/names"},
+        "device_supported": {"$ref": "#/$defs/names"}, "gateway_permitted": {"$ref": "#/$defs/names"},
+        "physical_execution_authorized": {"const": false}
+      }
+    },
+    "capability_selection": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema", "protocol_identity", "manifest_identity", "embodiment_id", "embodiment_identity", "session_id", "sequence", "issued_at_s", "expires_at_s", "offer_identity", "selected_capabilities", "selected_families", "available_intersection", "virtual_dispatch_requires_gateway", "physical_execution_authorized", "selection_identity"],
+      "properties": {
+        "schema": {"const": "worldmodel.capability-selection.v1"}, "protocol_identity": {"type": "string", "minLength": 1},
+        "manifest_identity": {"$ref": "#/$defs/sha256"}, "embodiment_id": {"type": "string", "minLength": 1},
+        "embodiment_identity": {"$ref": "#/$defs/sha256"}, "session_id": {"type": "string", "minLength": 1}, "sequence": {"const": 0},
+        "issued_at_s": {"type": "number"}, "expires_at_s": {"type": "number"}, "offer_identity": {"$ref": "#/$defs/sha256"},
+        "selected_capabilities": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/capability"}},
+        "selected_families": {"$ref": "#/$defs/names"}, "available_intersection": {"$ref": "#/$defs/names"},
+        "virtual_dispatch_requires_gateway": {"const": true}, "physical_execution_authorized": {"const": false},
+        "selection_identity": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "vendor_envelope_base": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema", "protocol_identity", "manifest_identity", "embodiment_identity", "selection_identity", "vendor_id", "configuration_identity", "sequence", "payload", "payload_digest", "physical_execution_authorized"],
+      "properties": {
+        "schema": {"type": "string"}, "protocol_identity": {"type": "string", "minLength": 1},
+        "manifest_identity": {"$ref": "#/$defs/sha256"}, "embodiment_identity": {"$ref": "#/$defs/sha256"},
+        "selection_identity": {"$ref": "#/$defs/sha256"}, "vendor_id": {"type": "string", "minLength": 1},
+        "configuration_identity": {"$ref": "#/$defs/sha256"}, "sequence": {"type": "integer", "minimum": 0},
+        "payload": {"type": "object"}, "payload_digest": {"$ref": "#/$defs/sha256"},
+        "physical_execution_authorized": {"const": false}
+      }
+    },
+    "vendor_telemetry": {
+      "allOf": [
+        {"$ref": "#/$defs/vendor_envelope_base"},
+        {"properties": {"schema": {"const": "worldmodel.variable-vendor-telemetry.v1"}, "payload": {
+          "type": "object", "additionalProperties": false,
+          "required": ["frame_id", "timestamp_raw", "channel_names", "position_raw", "velocity_raw", "effort_raw"],
+          "properties": {"frame_id": {"type": "string", "minLength": 1}, "timestamp_raw": {"type": "number"}, "channel_names": {"$ref": "#/$defs/names"}, "position_raw": {"$ref": "#/$defs/numbers"}, "velocity_raw": {"$ref": "#/$defs/numbers"}, "effort_raw": {"$ref": "#/$defs/numbers"}}
+        }}}
+      ]
+    },
+    "canonical_state": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema", "protocol_identity", "manifest_identity", "embodiment_id", "embodiment_identity", "selection_identity", "session_id", "sequence", "timestamp_s", "channel_names", "channel_kinds", "position_si", "velocity_si", "effort_si", "source_vendor_id", "source_configuration_identity", "source_payload_digest", "physical_execution_authorized", "state_identity"],
+      "properties": {
+        "schema": {"const": "worldmodel.variable-canonical-robot-state.v1"}, "protocol_identity": {"type": "string", "minLength": 1},
+        "manifest_identity": {"$ref": "#/$defs/sha256"}, "embodiment_id": {"type": "string", "minLength": 1}, "embodiment_identity": {"$ref": "#/$defs/sha256"},
+        "selection_identity": {"$ref": "#/$defs/sha256"}, "session_id": {"type": "string", "minLength": 1}, "sequence": {"type": "integer", "minimum": 0}, "timestamp_s": {"type": "number"},
+        "channel_names": {"$ref": "#/$defs/names"}, "channel_kinds": {"type": "array", "minItems": 1, "items": {"enum": ["revolute", "continuous", "prismatic"]}},
+        "position_si": {"$ref": "#/$defs/numbers"}, "velocity_si": {"$ref": "#/$defs/numbers"}, "effort_si": {"$ref": "#/$defs/numbers"},
+        "source_vendor_id": {"type": "string", "minLength": 1}, "source_configuration_identity": {"$ref": "#/$defs/sha256"}, "source_payload_digest": {"$ref": "#/$defs/sha256"},
+        "physical_execution_authorized": {"const": false}, "state_identity": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "action_proposal": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema", "protocol_identity", "manifest_identity", "embodiment_identity", "selection_identity", "session_id", "sequence", "state_sequence", "state_identity", "family", "channels", "unit", "values", "analysis_only", "physical_execution_authorized", "proposal_digest"],
+      "properties": {
+        "schema": {"const": "worldmodel.typed-action-proposal.v1"}, "protocol_identity": {"type": "string", "minLength": 1}, "manifest_identity": {"$ref": "#/$defs/sha256"}, "embodiment_identity": {"$ref": "#/$defs/sha256"}, "selection_identity": {"$ref": "#/$defs/sha256"}, "session_id": {"type": "string", "minLength": 1}, "sequence": {"type": "integer", "minimum": 0}, "state_sequence": {"type": "integer", "minimum": 0}, "state_identity": {"$ref": "#/$defs/sha256"},
+        "family": {"type": "string", "minLength": 1}, "channels": {"$ref": "#/$defs/names"}, "unit": {"type": "string", "minLength": 1}, "values": {"$ref": "#/$defs/numbers"}, "analysis_only": {"const": true}, "physical_execution_authorized": {"const": false}, "proposal_digest": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "gateway_decision": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema", "protocol_identity", "manifest_identity", "embodiment_identity", "selection_identity", "session_id", "sequence", "decision_id", "command_family", "channels", "unit", "values", "permitted", "latched", "hazards", "previous_audit_hash", "audit_hash", "virtual_dispatch_authorized", "physical_execution_authorized", "decision_digest"],
+      "properties": {
+        "schema": {"const": "worldmodel.variable-typed-gateway-decision.v1"}, "protocol_identity": {"type": "string", "minLength": 1}, "manifest_identity": {"$ref": "#/$defs/sha256"}, "embodiment_identity": {"$ref": "#/$defs/sha256"}, "selection_identity": {"$ref": "#/$defs/sha256"}, "session_id": {"type": "string", "minLength": 1}, "sequence": {"type": "integer", "minimum": 0}, "decision_id": {"type": "string", "minLength": 1}, "command_family": {"type": "string", "minLength": 1}, "channels": {"type": "array", "uniqueItems": true, "items": {"type": "string"}}, "unit": {"type": "string"}, "values": {"type": "array", "items": {"type": "number"}}, "permitted": {"type": "boolean"}, "latched": {"type": "boolean"}, "hazards": {"type": "array", "items": {"type": "string"}}, "previous_audit_hash": {"$ref": "#/$defs/sha256"}, "audit_hash": {"$ref": "#/$defs/sha256"}, "virtual_dispatch_authorized": {"type": "boolean"}, "physical_execution_authorized": {"const": false}, "decision_digest": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "typed_action": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema", "protocol_identity", "manifest_identity", "embodiment_identity", "selection_identity", "session_id", "sequence", "family", "channels", "unit", "values", "gateway_decision_id", "gateway_audit_hash", "gateway_virtual_dispatch_authorized", "gateway_physical_execution_authorized"],
+      "properties": {
+        "schema": {"const": "worldmodel.typed-canonical-action.v1"}, "protocol_identity": {"type": "string", "minLength": 1}, "manifest_identity": {"$ref": "#/$defs/sha256"}, "embodiment_identity": {"$ref": "#/$defs/sha256"}, "selection_identity": {"$ref": "#/$defs/sha256"}, "session_id": {"type": "string", "minLength": 1}, "sequence": {"type": "integer", "minimum": 0}, "family": {"type": "string", "minLength": 1}, "channels": {"$ref": "#/$defs/names"}, "unit": {"type": "string", "minLength": 1}, "values": {"$ref": "#/$defs/numbers"}, "gateway_decision_id": {"type": "string", "minLength": 1}, "gateway_audit_hash": {"$ref": "#/$defs/sha256"}, "gateway_virtual_dispatch_authorized": {"const": true}, "gateway_physical_execution_authorized": {"const": false}
+      }
+    },
+    "vendor_command": {
+      "allOf": [
+        {"$ref": "#/$defs/vendor_envelope_base"},
+        {"properties": {"schema": {"const": "worldmodel.variable-vendor-command.v1"}, "payload": {
+          "type": "object", "additionalProperties": false,
+          "required": ["frame_id", "family", "unit", "channel_names", "values_raw", "gateway_decision_id", "gateway_audit_hash"],
+          "properties": {"frame_id": {"type": "string", "minLength": 1}, "family": {"type": "string", "minLength": 1}, "unit": {"type": "string", "minLength": 1}, "channel_names": {"$ref": "#/$defs/names"}, "values_raw": {"$ref": "#/$defs/numbers"}, "gateway_decision_id": {"type": "string", "minLength": 1}, "gateway_audit_hash": {"$ref": "#/$defs/sha256"}}
+        }}}
+      ]
+    },
+    "acknowledgement": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema", "selection_identity", "session_id", "sequence", "decision_id", "decision_digest", "command_digest", "accepted", "physical_execution_authorized", "payload_digest"],
+      "properties": {"schema": {"const": "worldmodel.variable-command-acknowledgement.v1"}, "selection_identity": {"$ref": "#/$defs/sha256"}, "session_id": {"type": "string", "minLength": 1}, "sequence": {"type": "integer", "minimum": 0}, "decision_id": {"type": "string", "minLength": 1}, "decision_digest": {"$ref": "#/$defs/sha256"}, "command_digest": {"$ref": "#/$defs/sha256"}, "accepted": {"const": true}, "physical_execution_authorized": {"const": false}, "payload_digest": {"$ref": "#/$defs/sha256"}}
+    },
+    "outcome": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema", "selection_identity", "session_id", "sequence", "decision_id", "command_digest", "family", "channels", "unit", "realized_values", "physical_execution_authorized", "payload_digest"],
+      "properties": {"schema": {"const": "worldmodel.variable-command-outcome.v1"}, "selection_identity": {"$ref": "#/$defs/sha256"}, "session_id": {"type": "string", "minLength": 1}, "sequence": {"type": "integer", "minimum": 0}, "decision_id": {"type": "string", "minLength": 1}, "command_digest": {"$ref": "#/$defs/sha256"}, "family": {"type": "string", "minLength": 1}, "channels": {"$ref": "#/$defs/names"}, "unit": {"type": "string", "minLength": 1}, "realized_values": {"$ref": "#/$defs/numbers"}, "physical_execution_authorized": {"const": false}, "payload_digest": {"$ref": "#/$defs/sha256"}}
+    }
+  }
+}

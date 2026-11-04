@@ -1,0 +1,28 @@
+{
+  "schema_version": "worldmodel-round59/1.0",
+  "round50_evidence": "../data/round-50-multitransition-substrate.json",
+  "round51_evidence": "../data/round-51-temporal-transition-model.json",
+  "round54_evidence": "../data/round-54-conditional-impulse-model.json",
+  "round55_evidence": "../data/round-55-closed-endogenous-history-rollout.json",
+  "round56_evidence": "../data/round-56-counterfactual-action-ranking.json",
+  "round57_evidence": "../data/round-57-causal-effect-factorization.json",
+  "round58_evidence": "../data/round-58-quantity-specific-effect-factorization.json",
+  "degrees": [1, 2],
+  "ridge_candidates": [0.01, 1.0, 100.0, 10000.0],
+  "temperature_candidates": [0.5, 0.75, 1.0, 1.5, 2.0],
+  "decision_threshold_candidates": [0.3, 0.4, 0.5, 0.6, 0.7],
+  "effect_tolerance": 1e-9,
+  "minimum_auroc": 0.90,
+  "minimum_balanced_accuracy": 0.90,
+  "maximum_false_effect_rate": 0.10,
+  "minimum_brier_improvement": 0.20,
+  "maximum_ece": 0.20,
+  "minimum_pair_accuracy": 0.90,
+  "minimum_calibration_top_accuracy": 0.80,
+  "minimum_interpolation_top_accuracy": 0.6666666666666666,
+  "maximum_tied_separation": {"position_x": 0.02, "velocity_x": 0.30, "contact": 0.30, "impulse": 0.10},
+  "outputs": {
+    "checkpoint": "../checkpoints/round-59-paired-effect-classifiers-v0_1.json",
+    "evidence": "../data/round-59-paired-effect-classifier.json"
+  }
+}

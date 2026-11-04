@@ -1,0 +1,30 @@
+#ifndef WORLDMODEL_CANONICAL_CALIBRATED_AXIS_TRANSFORM_H
+#define WORLDMODEL_CANONICAL_CALIBRATED_AXIS_TRANSFORM_H
+#include "worldmodel_canonical_embodiment_axis_mapping.h"
+#include "worldmodel_calibrated_axis_transform.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_CANONICAL_CALIBRATED_AXIS_TRANSFORM_ABI_VERSION UINT32_C(77)
+#define WM_CANONICAL_CALIBRATED_AXIS_TRANSFORM_SCHEMA UINT32_C(1)
+#define WM_CANONICAL_KIND_EMBODIMENT_AXIS_MAPPING UINT32_C(7)
+#define WM_CANONICAL_CALIBRATED_AXIS_TRANSFORM_BASE_BYTES UINT32_C(120)
+#define WM_MAX_CANONICAL_CALIBRATED_AXIS_TRANSFORM_BYTES UINT32_C(1400)
+typedef struct wm_canonical_calibrated_axis_transform_certificate {
+ uint32_t struct_size,abi_version,accepted,status,valid,abstained,dimension,calibration_revision;
+ uint32_t child_kind,child_logical_abi,child_canonical_abi,reserved0;
+ uint64_t calibration_evidence_hash,calibration_set_id,calibration_provenance_hash;
+ uint64_t embodiment_id,schema_id,candidate_id,action_space_id,child_digest;
+ uint64_t channel_ids[WM_MAX_ACTION_INTENT_AXES];
+ double calibrated_lower[WM_MAX_ACTION_INTENT_AXES],calibrated_upper[WM_MAX_ACTION_INTENT_AXES];
+ double channel_lower_limits[WM_MAX_ACTION_INTENT_AXES],channel_upper_limits[WM_MAX_ACTION_INTENT_AXES];
+} wm_canonical_calibrated_axis_transform_certificate;
+WM_KIN_API uint32_t wm_canonical_calibrated_axis_transform_size(const wm_calibrated_axis_transform_certificate*,size_t*);
+WM_KIN_API uint32_t wm_encode_canonical_calibrated_axis_transform(const wm_calibrated_axis_transform_certificate*,unsigned char*,size_t,size_t*);
+WM_KIN_API uint32_t wm_decode_canonical_calibrated_axis_transform(const unsigned char*,size_t,wm_canonical_calibrated_axis_transform_certificate*);
+WM_KIN_API uint32_t wm_digest_canonical_calibrated_axis_transform(const wm_calibrated_axis_transform_certificate*,uint64_t*);
+WM_KIN_API uint32_t wm_resolve_canonical_calibrated_axis_transform(const wm_canonical_calibrated_axis_transform_certificate*,const wm_embodiment_axis_mapping_certificate*,wm_calibrated_axis_transform_certificate*);
+#ifdef __cplusplus
+}
+#endif
+#endif

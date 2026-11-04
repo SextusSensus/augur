@@ -1,0 +1,21 @@
+{
+  "schema":"worldmodel.round664.virtual-xarm-push-source-contract.v1",
+  "status":"frozen-after-source-screening-before-round664-semantics-split-target-opening-inference-or-training",
+  "round":664,
+  "gate":1,
+  "predecessor":{"file":"round-663-packaging-regression-seal-evidence.json","evidence_identity":"c809ed1024fa4aaf5259566db0bb1421212a4d57fadeecacec6cd05d4ebe1cfb","verdict":"real_xarm_cross_embodiment_heldout_rejected_result_round_sealed"},
+  "screening_boundary":{"metadata_and_aggregate_ranges_screened":true,"formal_round664_episode_roles_assigned":false,"formal_round664_targets_materialized":false,"formal_round664_inference_executed":false,"formal_round664_training_executed":false},
+  "dataset":{"id":"lerobot/xarm_push_medium","revision":"50352b1fd09fd7cb440a3f09c0c0f0b362e45876","license":"mit","public":true,"gated":false,"source_family":"TD-MPC xArm push medium replay","collection_domain":"offline simulated MuJoCo xArm push","hardware_evidence":false,"publisher_robot_type_field":"unknown"},
+  "primary_provenance":{"dataset":"https://huggingface.co/datasets/lerobot/xarm_push_medium","environment":"https://github.com/huggingface/gym-xarm","tdmpc":"https://github.com/nicklashansen/tdmpc","paper":"https://arxiv.org/abs/2203.04955"},
+  "required_files":[
+    {"path":"README.md","bytes":3337,"sha256":"6b91bb5476aa838f8d7f28e7e19515a71c2b26c17bcf6c36f84be3619cc491f8","kind":"dataset_card"},
+    {"path":"data/chunk-000/file-000.parquet","bytes":1061228,"sha256":"f8f7e49b97704a808e553053884271239220fbfe366b59a6e418decb1a8a287c","kind":"structured_data"},
+    {"path":"meta/episodes/chunk-000/file-000.parquet","bytes":309223,"sha256":"255f6b574682f37a0bee287b06907cf7ce4d5630bbf7b593c19c7c0f149c13e9","kind":"episode_metadata"},
+    {"path":"meta/info.json","bytes":2161,"sha256":"29cfbed085873e7173b84f03600be0bc9bfd8cf979130d79498f0d781afa00ef","kind":"dataset_metadata"},
+    {"path":"meta/stats.json","bytes":4561,"sha256":"ef6dde348de063ac245fad9cc44dc485af0e1d6a1f12861f381d196c74772840","kind":"publisher_statistics"},
+    {"path":"meta/tasks.parquet","bytes":2180,"sha256":"412c8924f476c5edff06f00eec32d087a13b896a6a8e93f3376325717ce7229d","kind":"task_metadata"}
+  ],
+  "expected":{"file_count":6,"total_bytes":1382690,"data_shard_count":1,"total_episodes":800,"total_frames":20000,"total_tasks":1,"frames_per_episode":25,"fps":15,"state_dimension":4,"action_dimension":3,"video_stream_count_in_publisher_schema":1,"terminal_count":800,"global_index_contiguous":true},
+  "semantic_qualification_required":{"gate":2,"historical_environment_revision_required":true,"historical_conversion_revision_required":true,"state_component_meanings_required":true,"action_component_meanings_required":true,"coordinate_frame_and_units_required":true,"absolute_delta_velocity_or_force_action_resolution_required":true,"control_timing_required":true,"training_before_qualification_forbidden":true},
+  "forbidden":{"path_prefixes":["videos/"],"extensions":[".mp4",".avi",".mov",".mkv",".webm",".jpg",".jpeg",".png"],"real_robot_claim":true,"hardware_evidence_claim":true,"split_materialization":true,"target_materialization":true,"inference":true,"training":true,"hardware_dispatch":true,"deployment":true,"physical_execution":true}
+}

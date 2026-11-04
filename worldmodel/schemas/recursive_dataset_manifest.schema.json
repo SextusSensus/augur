@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "worldmodel-recursive-dataset-manifest/1.1",
+  "title": "Portable Recursive Physical Dataset Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "dataset", "contract", "required_fields", "roles", "coverage", "artifacts"],
+  "properties": {
+    "schema_version": {"const": "worldmodel-recursive-dataset-manifest/1.1"},
+    "dataset": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "version", "producer", "license", "source_kind"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1}, "version": {"type": "string", "minLength": 1},
+        "producer": {"type": "string", "minLength": 1}, "license": {"type": "string", "minLength": 1},
+        "source_kind": {"type": "string", "minLength": 1}
+      }
+    },
+    "contract": {
+      "type": "object", "additionalProperties": false,
+      "required": ["state_schema", "action_schema", "frame", "length_unit", "velocity_unit", "time_unit", "impulse_unit", "control_dt_s"],
+      "properties": {
+        "state_schema": {"const": "structured-planar-physical-state/1.0"},
+        "action_schema": {"const": "cartesian-velocity-action/1.0"}, "frame": {"const": "world"},
+        "length_unit": {"const": "m"}, "velocity_unit": {"const": "m/s"}, "time_unit": {"const": "s"},
+        "impulse_unit": {"const": "N*s"}, "control_dt_s": {"const": 0.2}
+      }
+    },
+    "required_fields": {
+      "type": "array", "minItems": 8, "maxItems": 8, "uniqueItems": true,
+      "items": {"enum": ["robot_position_m", "object_position_m", "object_velocity_m_s", "action_vector_m_s", "duration_s", "contact_occurred", "normal_impulse_n_s", "mechanism_fingerprint"]}
+    },
+    "roles": {
+      "type": "object", "additionalProperties": false,
+      "required": ["fit_observational", "fit_on_policy", "calibration", "test"],
+      "properties": {
+        "fit_observational": {"type": "integer", "minimum": 1}, "fit_on_policy": {"type": "integer", "minimum": 1},
+        "calibration": {"type": "integer", "minimum": 1}, "test": {"type": "integer", "minimum": 0}
+      }
+    },
+    "coverage": {
+      "type": "object", "additionalProperties": false,
+      "required": ["programs", "distinct_actions", "mechanism_settings", "branch_depths", "contact_records", "noncontact_records", "maximum_abs_position_m", "maximum_object_speed_m_s"],
+      "properties": {
+        "programs": {"type": "integer", "minimum": 1}, "distinct_actions": {"type": "integer", "minimum": 5},
+        "mechanism_settings": {"type": "integer", "minimum": 2},
+        "branch_depths": {"const": [1, 2, 3, 4, 5, 6, 7, 8, 9]},
+        "contact_records": {"type": "integer", "minimum": 1}, "noncontact_records": {"type": "integer", "minimum": 1},
+        "maximum_abs_position_m": {"type": "number", "minimum": 0}, "maximum_object_speed_m_s": {"type": "number", "minimum": 0}
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["role", "path", "sha256"],
+        "properties": {
+          "role": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"},
+          "path": {"type": "string", "minLength": 1},
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+        }
+      }
+    }
+  }
+}

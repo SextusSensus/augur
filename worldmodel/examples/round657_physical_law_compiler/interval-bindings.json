@@ -1,0 +1,22 @@
+{
+  "schema":"worldmodel.round657.interval-bindings.v1",
+  "quantity_intervals":{
+    "position":[[1.0,1.1],[2.0,2.2],[0.5,0.6]],
+    "target_position":[[1.5,1.6],[2.4,2.5],[0.7,0.8]],
+    "velocity":[[-0.2,0.3],[0.9,1.1],[-0.1,0.2]],
+    "gap":[-0.002,0.004],
+    "contact_active":[0.0,1.0],
+    "desired_force":[[-12.0,15.0],[-4.0,6.0],[-20.0,2.0]],
+    "position_error":[[-0.2,0.3],[-0.1,0.2],[0.0,0.4]],
+    "clock":[0.0,1.0]
+  },
+  "parameter_intervals":{
+    "stiffness":[40.0,42.0],
+    "damping":[0.4,0.6],
+    "zero_gap":[0.0,0.0],
+    "force_limit":[[10.0,10.5],[5.0,5.5],[8.0,8.5]],
+    "variance":[0.24,0.26]
+  },
+  "constant_intervals":{"zero_length":[0.0,0.0]},
+  "time_derivative_intervals":{"velocity-from-position:q:1":[[0.1,0.2],[-0.3,-0.1],[0.0,0.05]]}
+}

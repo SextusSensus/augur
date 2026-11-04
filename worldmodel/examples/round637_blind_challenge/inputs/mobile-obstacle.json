@@ -1,0 +1,1 @@
+{"action":{"base_velocity_m_s":[0.2,0.0],"yaw_rate_rad_s":0.0},"dt_s":0.2,"obstacle":{"distance_m":0.12,"normal":[-1.0,0.0]},"state":{"base_position_m":[0.0,0.0],"base_velocity_m_s":[0.0,0.0],"yaw_rad":0.0}}

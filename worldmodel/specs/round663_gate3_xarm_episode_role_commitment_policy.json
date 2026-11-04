@@ -1,0 +1,16 @@
+{
+  "schema":"worldmodel.round663.xarm-episode-role-commitment-policy.v1",
+  "status":"frozen-before-role-materialization-target-opening-inference-or-training",
+  "round":663,
+  "gate":3,
+  "gate2_evidence_identity":"bcbd2ee5e10d5f38ec909acd33e024c998ce34f80ab9dab7a598c5175648a17f",
+  "response_horizon":{"steps":3,"seconds":0.3,"terminal_crossing_forbidden":true,"target_coordinates":["end_effector_x","end_effector_y","end_effector_z","yaw","pitch","roll"],"target_padding_excluded":true},
+  "assignment":{"unit":"episode_index","ranking":"ascending_sha256_then_integer_episode_index","salt":"worldmodel-round663-xarm-episode-role-v1:","ordered_role_episode_counts":{"target_train":60,"calibration":14,"heldout_episode_test":18,"stress":10}},
+  "expected":{"episodes":102,"frames":7490,"horizon_three_transitions":7184,"roles":{"target_train":{"episodes":60,"frames":4395,"transitions":4215,"minimum_episode_length":59,"maximum_episode_length":95},"calibration":{"episodes":14,"frames":1000,"transitions":958,"minimum_episode_length":62,"maximum_episode_length":83},"heldout_episode_test":{"episodes":18,"frames":1330,"transitions":1276,"minimum_episode_length":57,"maximum_episode_length":92},"stress":{"episodes":10,"frames":765,"transitions":735,"minimum_episode_length":63,"maximum_episode_length":98}}},
+  "input_record_fields":["episode_index","frame_index","task_index","state_t_pose","state_availability_mask","action_t_absolute_pose_gripper"],
+  "target_record_fields":["episode_index","frame_index","target_frame_index","state_tp3_pose"],
+  "commitment_encoding":"sha256(canonical_json(array_of_records_in_global_index_order))",
+  "target_access_policy":{"trusted_curator_may_hash_targets":true,"model_or_training_code_may_access_test_targets":false,"heldout_target_artifact_must_exist":false,"stress_target_artifact_must_exist":false,"test_open_count":0},
+  "required_invariants":{"episode_groups_pairwise_disjoint":true,"complete_episode_frame_horizon_three_transition_coverage":true,"terminal_crossing_excluded":true,"inputs_and_targets_committed_separately":true,"unavailable_padding_never_enters_state_or_target_values":true,"no_visual_processing":true},
+  "claim_boundary":{"split_only":true,"prediction_targets_materialized":false,"test_targets_opened":false,"inference_executed":false,"training_executed":false,"hardware_dispatch_performed":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

@@ -1,0 +1,22 @@
+{
+  "schema":"worldmodel.round657.physical-law-compiler-contract.v1",
+  "status":"frozen-before-execution",
+  "frozen_before_execution":true,
+  "contract_id":"round657-dimensionally-typed-declarative-physical-law-compiler",
+  "round_656_seal_evidence_identity":"c8251d66f2519871db4d33d5c092430d171516cfaa0c1597b3680b18f95c4fa1",
+  "si_base_dimensions":["length","mass","time","electric_current","thermodynamic_temperature","amount_of_substance","luminous_intensity"],
+  "quantity_descriptor_fields":["symbol","dimension_vector","frame","component_order","value_domain","uncertainty_interval"],
+  "law_descriptor_fields":["law_id","law_family","inputs","parameters","expression_dag","outputs","validity_domain","proof_obligations"],
+  "law_families":["kinematic","energy","constitutive","constraint","contact","actuation","observation"],
+  "expression_node_kinds":["constant","quantity_reference","parameter_reference","unary_operator","binary_operator","reduction","piecewise","time_derivative"],
+  "supported_operators":["add","subtract","multiply","divide","integer_power","negate","absolute_value","dot","sum","squared_norm","sqrt","exp","log","minimum","maximum","clamp"],
+  "compiler_stages":["schema_validation","reference_resolution","cycle_detection","dimension_inference","frame_inference","topological_lowering","interval_domain_analysis","symbolic_differentiation","proof_obligation_discharge","certified_operator_emission"],
+  "dimension_invariants":{"dimension_vector_length_is_seven":true,"addition_requires_equal_dimensions":true,"comparison_requires_equal_dimensions":true,"multiplication_adds_dimensions":true,"division_subtracts_dimensions":true,"integer_power_scales_dimensions":true,"transcendental_arguments_dimensionless":true,"time_derivative_subtracts_time_dimension":true},
+  "frame_invariants":{"every_spatial_quantity_has_frame":true,"addition_requires_frame_compatibility":true,"dot_product_requires_declared_basis_compatibility":true,"frame_transform_must_be_explicit":true,"component_order_cannot_be_inferred_from_storage":true},
+  "differentiation_obligations":{"gradient_from_same_expression_dag":true,"hessian_from_same_expression_dag":true,"nonsmooth_points_explicit":true,"finite_difference_or_interval_remainder_check":true,"derivative_dimensions_verified":true},
+  "resource_bounds":{"maximum_laws":256,"maximum_nodes_per_law":4096,"maximum_quantities":1024,"maximum_parameters":1024,"maximum_piecewise_branches":256,"maximum_derivative_order":2},
+  "mandatory_abstention":["unknown_symbol","cyclic_expression","dimension_mismatch","ambiguous_frame","invalid_interval","operator_domain_violation","singular_division","unsupported_nonsmooth_derivative","unbounded_output","inconsistent_guard_reset","resource_budget_exhausted","stale_law_revision"],
+  "claim_policy":{"declarative_law_is_not_discovered_law":true,"dimensionally_valid_is_not_physically_true":true,"compiled_operator_is_not_calibrated_model":true,"repository_fixture_is_not_open_world_generalization":true,"proposal_is_not_dispatch":true},
+  "modalities":{"image_input":false,"image_output":false,"video_input":false,"video_output":false},
+  "authority":{"proposal_only":true,"dispatch_authorized":false,"safety_approval_received":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

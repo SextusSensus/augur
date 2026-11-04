@@ -1,0 +1,28 @@
+#ifndef WORLDMODEL_CANDIDATE_RISK_CONTEXT_H
+#define WORLDMODEL_CANDIDATE_RISK_CONTEXT_H
+#include "worldmodel_exact_cvar_terminal_loss.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_CANDIDATE_RISK_CONTEXT_ABI_VERSION UINT32_C(92)
+#define WM_CANDIDATE_RISK_CONTEXT_VALID UINT32_C(1)
+typedef struct wm_candidate_risk_context_request {
+ uint32_t struct_size,abi_version,proposal_only,context_revision;
+ uint64_t context_evidence_hash,context_id,context_provenance_hash,objective_id,constraint_semantics_id,expected_risk_identity,expected_tree_identity;
+ const wm_exact_cvar_terminal_loss_certificate* risk;
+ const wm_hybrid_scenario_tree_certificate* tree;
+} wm_candidate_risk_context_request;
+typedef struct wm_candidate_risk_context_certificate {
+ uint32_t struct_size,abi_version,accepted,status,valid,context_revision,quantity_kind,reserved0;
+ uint64_t context_evidence_hash,context_id,context_provenance_hash,objective_id,constraint_semantics_id,risk_id,risk_identity,tree_id,tree_identity,tree_provenance_hash,candidate_id,embodiment_id,action_space_id,clock_domain_id,alpha_numerator,alpha_denominator;
+ double expected_loss_lower,expected_loss_upper,cvar_lower,cvar_upper;
+} wm_candidate_risk_context_certificate;
+typedef struct wm_candidate_risk_context_summary {
+ uint32_t struct_size,abi_version,status,accepted,valid,proposal_only,runtime_active,hardware_approved,execution_authorized,comparison_authorized,policy_authorized,safety_authorized;
+ uint64_t context_id,objective_id,constraint_semantics_id,candidate_id,embodiment_id,action_space_id;
+} wm_candidate_risk_context_summary;
+WM_KIN_API uint32_t wm_validate_candidate_risk_context(const wm_candidate_risk_context_request*,wm_candidate_risk_context_certificate*,wm_candidate_risk_context_summary*);
+#ifdef __cplusplus
+}
+#endif
+#endif

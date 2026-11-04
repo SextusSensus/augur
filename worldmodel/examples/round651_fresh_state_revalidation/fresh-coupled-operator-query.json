@@ -1,0 +1,22 @@
+{
+  "schema":"worldmodel.fresh-multibody-coupled-operator-query.v1",
+  "query_id":"round651-sequence-41-fresh-coupled-operator",
+  "gate_3_evidence_identity":"0931f848cfb14dc3a77d9e43f1a5e8b5a5501ccf6a08b880462fd452ea63368a",
+  "effective_step_s":0.001,
+  "deformable_edge_stiffness_n_m":2000.0,
+  "deformable_tangent_model":"fresh_current_edge_axial_rank_one",
+  "mass_model":"declared_lumped_nodal_plus_world_rigid_spatial",
+  "compliance_model":"inverse_effective_metric",
+  "minimum_effective_metric_eigenvalue":0.001,
+  "minimum_delassus_eigenvalue_kg_inverse":0.000001,
+  "minimum_cross_contact_block_frobenius_kg_inverse":0.01,
+  "minimum_angular_inertia_contribution_frobenius_kg_inverse":1.0,
+  "minimum_off_diagonal_response_delta_m_s":0.001,
+  "probe_contact_impulse_n_s":[2.0,-0.3,0.4,4.0,0.8,-0.6],
+  "covariance_rotation":[[0.36,-0.48,0.8],[0.8,0.6,0.0],[-0.48,0.64,0.6]],
+  "maximum_symmetry_error":1e-12,
+  "maximum_inverse_closure_error":1e-10,
+  "maximum_duality_error_j":1e-12,
+  "maximum_covariance_error":1e-10,
+  "authority":{"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

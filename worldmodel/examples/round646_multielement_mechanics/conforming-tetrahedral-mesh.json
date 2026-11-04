@@ -1,0 +1,23 @@
+{
+  "schema": "worldmodel.dimensioned-conforming-tetrahedral-mesh.v1",
+  "mesh_id": "round646-two-tetrahedra",
+  "frame": {"frame_id":"world","handedness":"right","position_unit":"m","velocity_unit":"m/s","force_unit":"N","mass_unit":"kg","time_unit":"s"},
+  "time": {"tick":0,"seconds":0.0},
+  "nodes": [
+    {"node_id":"n0","reference_position_m":[0.0,0.0,0.0],"position_m":[0.0,0.0,0.0],"velocity_m_s":[0.0,0.0,0.0],"mass_kg":25.0},
+    {"node_id":"n1","reference_position_m":[1.0,0.0,0.0],"position_m":[1.0,0.0,0.0],"velocity_m_s":[0.1,0.0,0.0],"mass_kg":75.0},
+    {"node_id":"n2","reference_position_m":[0.0,1.0,0.0],"position_m":[0.0,1.0,0.0],"velocity_m_s":[0.0,0.2,0.0],"mass_kg":75.0},
+    {"node_id":"n3","reference_position_m":[0.0,0.0,1.0],"position_m":[0.0,0.0,1.0],"velocity_m_s":[0.0,0.0,0.3],"mass_kg":75.0},
+    {"node_id":"n4","reference_position_m":[1.0,1.0,1.0],"position_m":[1.0,1.0,1.0],"velocity_m_s":[0.0,0.0,0.0],"mass_kg":50.0}
+  ],
+  "elements": [
+    {"element_id":"e0","node_ids":["n0","n1","n2","n3"],"material_region_id":"soft","orientation":"positive","reference_volume_unit":"m^3"},
+    {"element_id":"e1","node_ids":["n1","n2","n3","n4"],"material_region_id":"soft","orientation":"positive","reference_volume_unit":"m^3"}
+  ],
+  "material_regions": [
+    {"material_region_id":"soft","model":"isotropic_hyperelastic","density_kg_m3":600.0,"young_modulus_pa":1000000.0,"poisson_ratio":0.3,"parameter_source":"declared_fixture"}
+  ],
+  "boundary_conditions": ["n0"],
+  "external_forces": [{"node_id":"n4","force_n":[0.0,0.0,-9.81]}],
+  "authority": {"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

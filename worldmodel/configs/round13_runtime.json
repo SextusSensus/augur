@@ -1,0 +1,22 @@
+{
+  "config_version": "1.0",
+  "experiment_id": "round-13-independent-virtual-runtime-v0.1",
+  "package_directory": "packages/round-12-transfer-v0_2",
+  "runtime_script": "runtime/independent_runtime.py",
+  "simulator_script": "simulators/planar_external_sim.py",
+  "third_party_simulator_script": "simulators/pybullet_planar_bridge.py",
+  "dataset_directory": "data/round-11-cross-embodiment-v0_2",
+  "deployment_target": "virtual",
+  "latency_budget_ms": 20.0,
+  "maximum_closed_loop_steps": 48,
+  "third_party_maximum_closed_loop_steps": 100,
+  "success_tolerance_m": 0.045,
+  "pass_thresholds": {
+    "minimum_success_rate": 1.0,
+    "minimum_third_party_success_rate": 1.0,
+    "maximum_safety_stops_in_nominal_trials": 0,
+    "maximum_p95_inference_latency_ms": 5.0,
+    "maximum_runtime_rss_mb": 64.0,
+    "maximum_prediction_equivalence_error_m": 1e-12
+  }
+}

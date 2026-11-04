@@ -1,0 +1,36 @@
+#ifndef WORLDMODEL_CANONICAL_CLOSED_LOOP_ERROR_TUBE_H
+#define WORLDMODEL_CANONICAL_CLOSED_LOOP_ERROR_TUBE_H
+#include "worldmodel_canonical_transient_energy_budget.h"
+#include "worldmodel_closed_loop_error_tube.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_CANONICAL_CLOSED_LOOP_ERROR_TUBE_ABI_VERSION UINT32_C(82)
+#define WM_CANONICAL_CLOSED_LOOP_ERROR_TUBE_SCHEMA UINT32_C(1)
+#define WM_CANONICAL_KIND_TRANSIENT_ENERGY_BUDGET UINT32_C(12)
+#define WM_CANONICAL_CLOSED_LOOP_ERROR_TUBE_BASE_BYTES UINT32_C(152)
+#define WM_MAX_CANONICAL_CLOSED_LOOP_ERROR_TUBE_BYTES UINT32_C(19864)
+typedef struct wm_canonical_closed_loop_error_tube_certificate {
+ uint32_t struct_size,abi_version,accepted,status,valid,abstained,dimension,controller_revision,horizon_steps,reserved0;
+ uint64_t controller_evidence_hash,controller_model_id,controller_provenance_hash,controller_sample_id;
+ uint64_t embodiment_id,state_sample_id,candidate_id,action_space_id;
+ double timestep,contraction_upper;
+ uint32_t child_kind,child_logical_abi,child_canonical_abi,reserved1;uint64_t child_digest;
+ uint64_t channel_ids[WM_MAX_ACTION_INTENT_AXES];
+ double matrix_lower[WM_MAX_ACTION_INTENT_AXES][WM_MAX_ACTION_INTENT_AXES];
+ double matrix_upper[WM_MAX_ACTION_INTENT_AXES][WM_MAX_ACTION_INTENT_AXES];
+ double initial_position_radius[WM_MAX_ACTION_INTENT_AXES],disturbance_position_radius[WM_MAX_ACTION_INTENT_AXES];
+ double initial_rate_radius[WM_MAX_ACTION_INTENT_AXES],disturbance_rate_radius[WM_MAX_ACTION_INTENT_AXES];
+ double initial_force_radius[WM_MAX_ACTION_INTENT_AXES],disturbance_force_radius[WM_MAX_ACTION_INTENT_AXES];
+ double maximum_position_radius[WM_MAX_ACTION_INTENT_AXES],maximum_rate_radius[WM_MAX_ACTION_INTENT_AXES],maximum_force_radius[WM_MAX_ACTION_INTENT_AXES];
+ double position_margin[WM_MAX_ACTION_INTENT_AXES],rate_margin[WM_MAX_ACTION_INTENT_AXES],force_margin[WM_MAX_ACTION_INTENT_AXES];
+} wm_canonical_closed_loop_error_tube_certificate;
+WM_KIN_API uint32_t wm_canonical_closed_loop_error_tube_size(const wm_closed_loop_error_tube_certificate*,size_t*);
+WM_KIN_API uint32_t wm_encode_canonical_closed_loop_error_tube(const wm_closed_loop_error_tube_certificate*,unsigned char*,size_t,size_t*);
+WM_KIN_API uint32_t wm_decode_canonical_closed_loop_error_tube(const unsigned char*,size_t,wm_canonical_closed_loop_error_tube_certificate*);
+WM_KIN_API uint32_t wm_digest_canonical_closed_loop_error_tube(const wm_closed_loop_error_tube_certificate*,uint64_t*);
+WM_KIN_API uint32_t wm_resolve_canonical_closed_loop_error_tube(const wm_canonical_closed_loop_error_tube_certificate*,const wm_transient_energy_budget_certificate*,wm_closed_loop_error_tube_certificate*);
+#ifdef __cplusplus
+}
+#endif
+#endif

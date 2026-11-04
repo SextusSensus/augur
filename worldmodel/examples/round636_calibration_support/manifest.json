@@ -1,0 +1,30 @@
+{
+  "schema": "worldmodel.external-calibration-support-source.v1",
+  "methods": {
+    "epistemic": "ensemble-dispersion",
+    "aleatoric": "proper-score-and-standardized-residual",
+    "conformal": "split-conformal-heldout-coverage",
+    "reliability": "fixed-bin-ece-and-brier",
+    "shift": "reference-vs-audit-two-sample-score",
+    "support": "neighborhood-count-and-mass",
+    "constraint_risk": "one-sided-upper-confidence-bound"
+  },
+  "thresholds": {
+    "maximum_epistemic_uncertainty": 0.05,
+    "maximum_aleatoric_uncertainty": 0.1,
+    "minimum_conformal_coverage": 0.9,
+    "maximum_expected_calibration_error": 0.05,
+    "maximum_distribution_shift_score": 0.1,
+    "minimum_support_count": 30,
+    "minimum_support_probability": 0.95,
+    "maximum_constraint_risk_upper_bound": 0.01
+  },
+  "strata": [
+    {"stratum_type":"global","stratum_id":"all","evidence_status":"missing","metrics":{"epistemic_uncertainty":null,"aleatoric_uncertainty":null,"conformal_coverage":null,"expected_calibration_error":null,"distribution_shift_score":null,"support_count":null,"support_probability":null,"constraint_risk_upper_bound":null}},
+    {"stratum_type":"embodiment","stratum_id":"arm","evidence_status":"missing","metrics":{"epistemic_uncertainty":null,"aleatoric_uncertainty":null,"conformal_coverage":null,"expected_calibration_error":null,"distribution_shift_score":null,"support_count":null,"support_probability":null,"constraint_risk_upper_bound":null}},
+    {"stratum_type":"horizon","stratum_id":"one-step","evidence_status":"missing","metrics":{"epistemic_uncertainty":null,"aleatoric_uncertainty":null,"conformal_coverage":null,"expected_calibration_error":null,"distribution_shift_score":null,"support_count":null,"support_probability":null,"constraint_risk_upper_bound":null}},
+    {"stratum_type":"contact_regime","stratum_id":"mixed","evidence_status":"missing","metrics":{"epistemic_uncertainty":null,"aleatoric_uncertainty":null,"conformal_coverage":null,"expected_calibration_error":null,"distribution_shift_score":null,"support_count":null,"support_probability":null,"constraint_risk_upper_bound":null}},
+    {"stratum_type":"event_type","stratum_id":"mixed","evidence_status":"missing","metrics":{"epistemic_uncertainty":null,"aleatoric_uncertainty":null,"conformal_coverage":null,"expected_calibration_error":null,"distribution_shift_score":null,"support_count":null,"support_probability":null,"constraint_risk_upper_bound":null}}
+  ],
+  "policy": {"calibration_may_update_weights":false,"test_may_tune_thresholds":false,"missing_is_failure":true,"aggregate_only_is_insufficient":true}
+}

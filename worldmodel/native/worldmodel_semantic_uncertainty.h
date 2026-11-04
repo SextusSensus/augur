@@ -1,0 +1,25 @@
+#ifndef WORLDMODEL_SEMANTIC_UNCERTAINTY_H
+#define WORLDMODEL_SEMANTIC_UNCERTAINTY_H
+#include "worldmodel_nine_axis_projection.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_SEMANTIC_UNCERTAINTY_ABI_VERSION UINT32_C(44)
+#define WM_MAX_AFFINE_DIMENSION UINT32_C(6)
+#define WM_MAX_AFFINE_AXES UINT32_C(16)
+#define WM_SEMANTIC_POLICY_EXACT_OR_ABSTAIN UINT32_C(1)
+#define WM_SEMANTIC_POLICY_OUTWARD_BOX UINT32_C(2)
+#define WM_SEMANTIC_STATUS_EXACT UINT32_C(1)
+#define WM_SEMANTIC_STATUS_COARSENED UINT32_C(2)
+#define WM_SEMANTIC_STATUS_ABSTAINED UINT32_C(3)
+typedef struct wm_semantic_uncertainty_request {uint32_t struct_size,abi_version,proposal_only,policy;uint32_t consumer_axis_capacity,reserved0,reserved1,reserved2;uint64_t interface_evidence_hash;const wm_nine_axis_projection_request*projection_request;} wm_semantic_uncertainty_request;
+typedef struct wm_semantic_uncertainty_inputs {uint32_t struct_size,abi_version;const wm_nine_axis_projection_inputs*projection_inputs;const wm_nine_axis_projection_certificate*projection_certificate;} wm_semantic_uncertainty_inputs;
+typedef struct wm_affine_uncertainty_state {uint32_t struct_size,abi_version,dimension,axis_count;uint32_t status,semantic_loss,contact_frame,reserved0;uint64_t state_id,partition_id,sensor_id,contact_id,provenance_hash;double center[WM_MAX_AFFINE_DIMENSION];uint32_t coordinate_units[WM_MAX_AFFINE_DIMENSION];uint64_t axis_ids[WM_MAX_AFFINE_AXES];double axis_values[WM_MAX_AFFINE_AXES][WM_MAX_AFFINE_DIMENSION];} wm_affine_uncertainty_state;
+typedef struct wm_affine_coarsening_receipt {uint32_t struct_size,abi_version,status,semantic_loss;uint64_t state_id;uint32_t input_axis_count,output_axis_count,preserved_count,discarded_count;uint64_t preserved_ids[WM_MAX_AFFINE_AXES],discarded_ids[WM_MAX_AFFINE_AXES],replacement_ids[WM_MAX_AFFINE_DIMENSION];double input_radii[WM_MAX_AFFINE_DIMENSION],output_radii[WM_MAX_AFFINE_DIMENSION],replacement_radii[WM_MAX_AFFINE_DIMENSION];} wm_affine_coarsening_receipt;
+typedef struct wm_semantic_uncertainty_certificate {uint32_t struct_size,abi_version,accepted,state_count;uint32_t exact_count,coarsened_count,abstained_count,reserved0;uint64_t interface_evidence_hash,limiting_state_id;wm_affine_uncertainty_state states[WM_MAX_TAYLOR_TIME_CELLS];wm_affine_coarsening_receipt receipts[WM_MAX_TAYLOR_TIME_CELLS];wm_nine_axis_projection_certificate projection;} wm_semantic_uncertainty_certificate;
+typedef struct wm_semantic_uncertainty_summary {uint32_t struct_size,abi_version,status,accepted,state_count,exact_count,coarsened_count,abstained_count,proposal_only,runtime_active,hardware_approved,execution_authorized;uint64_t interface_evidence_hash,limiting_state_id;} wm_semantic_uncertainty_summary;
+WM_KIN_API uint32_t wm_negotiate_semantic_uncertainty(const wm_semantic_uncertainty_request*,const wm_semantic_uncertainty_inputs*,wm_semantic_uncertainty_certificate*,wm_compliant_contact_input*,uint32_t,wm_semantic_uncertainty_summary*);
+#ifdef __cplusplus
+}
+#endif
+#endif

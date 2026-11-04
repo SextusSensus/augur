@@ -1,0 +1,47 @@
+"""Focused ABI175 fail-closed persistence plus non-reuse promotion verifier."""
+import ctypes as C
+import importlib.util,json,pathlib,subprocess
+R=pathlib.Path(__file__).resolve().parents[1];DLL=R/"build-round511/Release/worldmodel_action_filter.dll";S=7
+def load(n,f):
+ spec=importlib.util.spec_from_file_location(n,R/"experiments"/f);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
+m510=load("r510_for_511","510_cross_cycle_evidence_nonreuse_audit_harness.py");m509=m510.m509
+class PolicyRow(C.Structure):_fields_=[(n,C.c_uint32) for n in ("index","mask","layers","require_persistent","require_no_regression","require_nonreuse","require_qualified","reserved0","reserved1")]
+class Policy(C.Structure):_fields_=[(n,C.c_uint32) for n in ("size","abi","proposal","revision","strata","reserved0","reserved1","reserved2")]+[(n,C.c_uint64) for n in ("evidence","policy_id","provenance","seal")]+[("rows",PolicyRow*S)]
+class Req(C.Structure):_fields_=[(n,C.c_uint32) for n in ("size","abi","proposal","revision","capacity","reserved0","reserved1","reserved2")]+[(n,C.c_uint64) for n in ("evidence","evaluation_id","provenance","expected_persistence","expected_persistence_summary","expected_nonreuse","expected_nonreuse_summary","expected_nonreuse_policy","expected_nonreuse_policy_semantics","expected_policy","expected_policy_semantics")]+[("persistence",C.POINTER(m509.Cert)),("persistence_summary",C.POINTER(m509.Summary)),("nonreuse",C.POINTER(m510.Cert)),("nonreuse_summary",C.POINTER(m510.Summary)),("nonreuse_policy",C.POINTER(m510.Policy)),("policy",C.POINTER(Policy))]
+class Result(C.Structure):_fields_=[(n,C.c_uint32) for n in ("index","mask","blockers","persistent","no_regression","nonreuse_ok","qualified","layers_covered","eligible","reserved0","reserved1")]
+CERT_U32=("size","abi","accepted","status","complete","abstained","revision","reason","strata","evaluated","eligible_count","blocked_count","simultaneous_count","identity_consistent","novelty_consistent","blockers_enforced","family_eligible","valid_positive","valid_negative","independence","training_causality","future_persistence","arbitrary_generalization","robotics_competence","safety","controller","runtime","hardware","execution","policy_authorized","safety_authorized","reserved0","reserved1")
+class Cert(C.Structure):_fields_=[(n,C.c_uint32) for n in CERT_U32]+[(n,C.c_uint64) for n in ("evidence","evaluation_id","provenance","persistence_identity","persistence_id","nonreuse_identity","nonreuse_id","policy_identity","policy_id","seal")]+[("failures",C.c_uint32*S),("results",Result*S)]
+SUMMARY_U32=("size","abi","status","accepted","complete","abstained","proposal","reason","strata","evaluated","eligible_count","blocked_count","simultaneous_count","identity_consistent","novelty_consistent","blockers_enforced","family_eligible","valid_positive","valid_negative","independence","training_causality","future_persistence","arbitrary_generalization","robotics_competence","safety","execution")
+class Summary(C.Structure):_fields_=[(n,C.c_uint32) for n in SUMMARY_U32]+[(n,C.c_uint64) for n in ("evaluation_id","persistence_id","nonreuse_id","policy_id")]
+def clone(v):return type(v).from_buffer_copy(bytes(v))
+def ident(lib,v):return lib.wm_certificate_content_id(C.cast(C.byref(v),C.POINTER(C.c_ubyte)),C.sizeof(v))
+CACHE={}
+def upstream(lib,replay=True,unavailable=False):
+ key=(replay,unavailable)
+ if key not in CACHE:
+  x=m510.invoke(lib,replay=replay,unavailable=unavailable);assert x[0]==0;CACHE[key]=(clone(x[5]),clone(x[6]),clone(x[1]),clone(x[2]),clone(x[9]))
+ return tuple(clone(v) for v in CACHE[key])
+def invoke(lib,replay=True,unavailable=False,capacity=7,mutate=None):
+ pc,ps,nc,ns,np=upstream(lib,replay,unavailable);p=Policy(C.sizeof(Policy),175,1,1,pc.strata,0,0,0,51101,51102,51103,51104)
+ for i in range(pc.strata):p.rows[i]=PolicyRow(i,pc.rows[i].mask,7,1,1,1,1,0,0)
+ q=Req(C.sizeof(Req),175,1,1,capacity,0,0,0,51105,51106,51107,ident(lib,pc),ident(lib,ps),ident(lib,nc),ident(lib,ns),ident(lib,np),ident(lib,np.rows),ident(lib,p),ident(lib,p.rows),C.pointer(pc),C.pointer(ps),C.pointer(nc),C.pointer(ns),C.pointer(np),C.pointer(p));out,s=Cert(),Summary();C.memset(C.byref(out),0xA5,C.sizeof(out));C.memset(C.byref(s),0x5A,C.sizeof(s));before=bytes(out),bytes(s)
+ if mutate:mutate(q,pc,ps,nc,ns,np,p)
+ code=lib.wm_evaluate_nonreuse_qualified_persistent_promotion(C.byref(q),C.byref(out),C.byref(s));return code,out,s,before,q,pc,ps,nc,ns,np,p
+def rejected(x):return x[0]!=0 and bytes(x[1])==x[3][0] and bytes(x[2])==x[3][1]
+def main():
+ lib=C.CDLL(str(DLL));lib.wm_certificate_content_id.restype=C.c_uint64
+ for fn in ("wm_plan_exact_binomial_acceptance_boundaries","wm_join_presealed_acceptance_boundary_attainment","wm_audit_presealed_multi_endpoint_acceptance_suite","wm_audit_presealed_factorial_benchmark_coverage","wm_audit_presealed_out_of_design_generalization_challenge","wm_audit_presealed_novelty_stratified_replication","wm_audit_presealed_novelty_source_lineage","wm_audit_presealed_source_attestation_receipts","wm_evaluate_authenticated_novelty_evidence_promotion","wm_derive_authenticated_novelty_evidence_remediation","wm_audit_authenticated_remediation_persistence_trajectory","wm_audit_cross_cycle_evidence_nonreuse","wm_evaluate_nonreuse_qualified_persistent_promotion"):getattr(lib,fn).restype=C.c_uint32
+ good=invoke(lib);c=good[1];exact=good[0]==0 and c.complete and c.eligible_count==3 and c.blocked_count==1 and c.simultaneous_count==1 and not c.family_eligible and c.valid_negative and all(c.results[i].eligible and not c.results[i].blockers for i in range(3)) and not c.results[3].eligible and c.results[3].blockers==15 and not c.results[3].persistent and not c.results[3].no_regression and not c.results[3].nonreuse_ok and not c.results[3].qualified and c.results[3].layers_covered
+ fresh=invoke(lib,replay=False);separation=fresh[0]==0 and fresh[1].results[3].blockers==11 and fresh[1].results[3].nonreuse_ok and not fresh[1].results[3].persistent and not fresh[1].results[3].qualified
+ unavailable=invoke(lib,unavailable=True);capacity=invoke(lib,capacity=3);abstain=unavailable[0]==capacity[0]==0 and unavailable[1].reason==1 and capacity[1].reason==2
+ def reseal(f):
+  def x(q,pc,ps,nc,ns,np,p):f(q,pc,ps,nc,ns,np,p);q.expected_policy=ident(lib,p)
+  return x
+ bad=[invoke(lib,mutate=reseal(lambda q,pc,ps,nc,ns,np,p:setattr(p.rows[3],"require_nonreuse",0))),invoke(lib,mutate=lambda q,pc,ps,nc,ns,np,p:setattr(q,"expected_nonreuse",q.expected_nonreuse+1)),invoke(lib,mutate=lambda q,pc,ps,nc,ns,np,p:setattr(nc,"trajectory_identity",nc.trajectory_identity+1)),invoke(lib,mutate=lambda q,pc,ps,nc,ns,np,p:setattr(p.rows[2],"index",3)),invoke(lib,mutate=lambda q,pc,ps,nc,ns,np,p:setattr(p.rows[2],"mask",7)),invoke(lib,mutate=lambda q,pc,ps,nc,ns,np,p:setattr(np.rows[1],"layers",1)),invoke(lib,mutate=lambda q,pc,ps,nc,ns,np,p:setattr(q,"reserved0",1))]
+ shared=C.create_string_buffer(max(C.sizeof(Cert),C.sizeof(Summary)));before=bytes(shared);alias=lib.wm_evaluate_nonreuse_qualified_persistent_promotion(C.byref(good[4]),C.cast(shared,C.POINTER(Cert)),C.cast(shared,C.POINTER(Summary)));refusal=all(rejected(x) for x in bad) and alias==7 and bytes(shared)==before
+ deterministic=bytes(c)==bytes(invoke(lib)[1]);authority=not any(getattr(c,n) for n in ("independence","training_causality","future_persistence","arbitrary_generalization","robotics_competence","safety","controller","runtime","hardware","execution","policy_authorized","safety_authorized"))
+ metadata=json.loads((R/"build-round511/worldmodel-action-filter-metadata.json").read_text());tests=subprocess.run(["ctest","--test-dir",str(R/"build-round511"),"-C","Release","--output-on-failure"],capture_output=True,text=True);passed=tests.stdout.count("   Passed")
+ gates={"exact_fail_closed_conjunction_and_three_eligible_strata":exact,"composed_preserves_persistence_regression_nonreuse_and_qualification_blockers":c.results[3].blockers==15 and c.simultaneous_count==1,"fresh_nonreuse_control_does_not_erase_persistence_regression_failure":separation,"upstream_unavailable_and_capacity_abstentions_distinct":abstain,"policy_relaxation_omission_mask_cross_run_identity_reserved_alias_reject":refusal,"byte_deterministic":deterministic,"independence_training_causality_future_generalization_safety_controller_hardware_execution_denied":authority,"package_metadata_abi175":metadata.get("package_version")=="1.75.0" and metadata.get("nonreuse_qualified_persistent_promotion_gate_abi_version")==175,"native_suite_178_of_178":tests.returncode==0 and passed==178}
+ report={"round":511,"result":"PASS" if all(gates.values()) else "FAIL","gates":gates,"eligible_strata":[0,1,2],"blocked_strata":[3],"composed_blocker_mask":c.results[3].blockers,"composed_blockers":["not_persistent","late_regression","nonreuse_policy_failed","not_nonreuse_qualified"],"family_eligible":False,"native_tests":f"{passed}/178","claim_boundary":"finite sealed evidence-promotion eligibility only; no independence, training causality, future persistence, generalization, safety, controller, hardware, runtime, or execution authority","execution_authorized":False,"project_complete":False}
+ (R/"data/round-511-nonreuse-qualified-persistent-promotion-gate.json").write_text(json.dumps(report,indent=2)+"\n");print(json.dumps(report,indent=2));return 0 if report["result"]=="PASS" else 1
+if __name__=="__main__":raise SystemExit(main())

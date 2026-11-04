@@ -1,0 +1,14 @@
+{
+  "schema":"worldmodel.fresh-multibody-contact-geometry-query.v1",
+  "query_id":"round651-sequence-41-contact-geometry",
+  "gate_1_evidence_identity":"678733d4330ebed8e36f1a71e1eb9b72eea5d59e5bfe6cf222fb726a5ec557bd",
+  "sphere":{"body_id":"rigid:sphere","radius_m":0.1},
+  "interbody":{"contact_id":"interbody:sphere--chain-face","face_node_ids":["n1","n2","n3"],"algorithm":"exact_closest_point_sphere_triangle"},
+  "environment":{"contact_id":"environment:sphere--moving-ceiling","plane_normal":[0.0,0.0,-1.0],"plane_offset_m":-0.35,"plane_offset_velocity_m_s":40.0,"algorithm":"exact_sphere_plane_signed_gap"},
+  "uncertainty_policy":"exhaustive_rigid_center_interval_corners",
+  "expected_interbody_classification":"robustly_separated",
+  "expected_environment_classification":"contact_uncertain_within_measurement_interval",
+  "maximum_witness_reconstruction_error_m":1e-12,
+  "maximum_unit_normal_error":1e-12,
+  "authority":{"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

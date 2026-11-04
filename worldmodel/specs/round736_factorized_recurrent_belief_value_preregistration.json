@@ -1,0 +1,77 @@
+{
+  "schema": "worldmodel.round736.factorized-recurrent-belief-value-preregistration.v1",
+  "round": 736,
+  "status": "frozen_before_fresh_development_collection",
+  "hypothesis": "A dynamics belief can remain transition-calibrated while a separate recurrent decision decoder learns how physical belief and causal history determine candidate action value.",
+  "fresh_development_collection": {
+    "task": "PegInsertionSide-v1",
+    "trajectory_policy": "frozen Round721 expanded-contact planner",
+    "blocks": [
+      {"block": 0, "seed_base": 736000, "episodes": 16, "role": "fit"},
+      {"block": 1, "seed_base": 736100, "episodes": 16, "role": "fit"},
+      {"block": 2, "seed_base": 736200, "episodes": 16, "role": "fit"},
+      {"block": 3, "seed_base": 736300, "episodes": 16, "role": "selection"},
+      {"block": 4, "seed_base": 736400, "episodes": 16, "role": "calibration"}
+    ],
+    "macro_decisions_per_episode": 8,
+    "candidate_actions_per_state": 8,
+    "control_ticks_per_candidate": 8,
+    "exact_causal_replay_required": true,
+    "round729_and_round734_roles_for_training_or_selection": false
+  },
+  "model": {
+    "candidate_permutation_equivariance_required": true,
+    "causal_history_encoder": "GRU over structured states, masks, executed actions, and observed state deltas",
+    "dynamics_belief_head": "mixture distribution over structured successor residuals with normalized likelihood",
+    "decision_value_head": "shared candidate decoder over causal history state, dynamics posterior statistics, candidate action, and posterior predictive physical-effect summaries",
+    "factorization": "dynamics likelihood defines belief; decision loss cannot relabel dynamics modes",
+    "outputs": ["candidate expected utility", "candidate downside utility", "candidate success probability", "candidate information gain"],
+    "visual_image_video_or_3d_inputs": false
+  },
+  "training": {
+    "fit_blocks": [0, 1, 2],
+    "independent_initializations": 3,
+    "seeds": [73601, 73602, 73603],
+    "optimizer_steps_per_initialization": 10000,
+    "final_checkpoint_only": true,
+    "retry_count": 0,
+    "losses": {
+      "successor_negative_log_likelihood": 1.0,
+      "utility_regression": 1.0,
+      "pairwise_action_ordering": 2.0,
+      "oracle_action_cross_entropy": 1.0,
+      "success_calibration": 0.5,
+      "candidate_information_gain_consistency": 0.25
+    }
+  },
+  "selection": {
+    "block": 3,
+    "aggregations_in_fixed_order": ["mean", "median", "lower_confidence_bound"],
+    "criterion": "maximize epsilon-optimal rate, then minimize mean regret, then fixed aggregation order",
+    "calibration_opening_forbidden_until_independent_selection_verification": true
+  },
+  "calibration_go_no_go": {
+    "block": 4,
+    "epsilon_optimal_rate_minimum": 0.97,
+    "mean_selected_oracle_regret_maximum": 0.01,
+    "transition_posterior_error_ratio_maximum": 0.9,
+    "expected_calibration_error_maximum": 0.1,
+    "all_required": true
+  },
+  "future_outer_commitment": {
+    "blocks": [
+      {"block": 5, "seed_base": 736500, "episodes": 16},
+      {"block": 6, "seed_base": 736600, "episodes": 16}
+    ],
+    "collection_forbidden_until_calibration_passes_and_is_independently_verified": true,
+    "per_block_epsilon_optimal_rate_minimum": 0.95,
+    "per_block_mean_selected_oracle_regret_maximum": 0.005,
+    "fresh_closed_loop_forbidden_until_both_outer_blocks_pass": true
+  },
+  "firewall": {
+    "opened_round734_roles_are_diagnostic_only": true,
+    "round684_acceptance_seeds_unopened": true,
+    "hardware_dispatch_count": 0,
+    "physical_execution_authorized": false
+  }
+}

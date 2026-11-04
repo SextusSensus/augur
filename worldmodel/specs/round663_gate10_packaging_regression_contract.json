@@ -1,0 +1,25 @@
+{
+  "schema":"worldmodel.round663.packaging-regression-contract.v1",
+  "status":"frozen-before-execution",
+  "frozen_before_execution":true,
+  "focused_checks":144,
+  "preseal_registered_tests":641,
+  "sealed_registered_tests":642,
+  "required_gate_evidence_identities":{
+    "round-663-external-xarm-source-evidence.json":"1518653f21af0b276f9e6a8c33fa11dfe4670225897d80be1a06ed2ace13609d",
+    "round-663-xarm-semantic-trajectory-audit-evidence.json":"bcbd2ee5e10d5f38ec909acd33e024c998ce34f80ab9dab7a598c5175648a17f",
+    "round-663-xarm-episode-role-commitment-evidence.json":"3ed80c44752f8d011887862a66d01276b7ac2451c432663f78f4f7c21b6d2ae8",
+    "round-663-xarm-typed-transition-tensorization-evidence.json":"e102c9090241e2c0f5c5887989a41bfb8f52b9bcfb21a226223688dae2ba225a",
+    "round-663-xarm-evaluation-preregistration-evidence.json":"4b56e4999b15129f5dec5c3c1fda61aaebf9daf25ad4f59213a7b3c13ed2caa8",
+    "round-663-xarm-zero-shot-calibration-evidence.json":"ec09b63db63ac9665389cc404efc5b3f4374461c9e3832d25f7b2f03172a59e5",
+    "round-663-xarm-target-adaptation-evidence.json":"7b621df651ff48af1bd6a362b3b24b35279866d1c8a71a43bb83f622b56298f9",
+    "round-663-xarm-heldout-evaluation-evidence.json":"2483795776ed02f9329390b35ca2509ee8607173baf8bf8ccd325dd73d937240",
+    "round-663-xarm-proposal-provider-package-evidence.json":"85c757470b2e113d283ae83a1a277008c1b8321ed60ce97a65ba72f6a301b54b"
+  },
+  "required_source_installed_files":["src/external_xarm_source.py","src/external_xarm_semantic_trajectory_audit.py","src/external_xarm_episode_role_commitment.py","src/external_xarm_typed_transition_tensorization.py","src/external_xarm_evaluation_preregistration.py","src/external_xarm_zero_shot_calibration.py","src/external_xarm_target_adaptation.py","src/external_xarm_heldout_evaluation.py","src/typed_token_dynamics.py","src/xarm_proposal_provider.py","src/xarm_proposal_provider_package.py"],
+  "required_installed_clis":["verify_external_xarm_source.py","audit_external_xarm_semantic_trajectories.py","commit_external_xarm_episode_roles.py","tensorize_external_xarm_typed_transitions.py","compile_external_xarm_evaluation_preregistration.py","calibrate_external_xarm_zero_shot.py","adapt_external_xarm_target.py","evaluate_external_xarm_heldout.py","package_xarm_proposal_provider.py","run_xarm_proposal_provider.py"],
+  "required_installed_templates":["round663_gate1_external_xarm_source_contract.json","round663_gate2_xarm_semantic_trajectory_audit_policy.json","round663_gate3_xarm_episode_role_commitment_policy.json","round663_gate4_xarm_typed_transition_tensorization_policy.json","round663_gate5_xarm_cross_embodiment_evaluation_policy.json","round663_gate10_packaging_regression_contract.json"],
+  "required_installed_provider_files":["provider.py","typed_token_dynamics.py","xarm-adapted-shared.safetensors","manifest.json"],
+  "required_predecessor":{"file":"round-661-packaging-regression-seal-evidence.json","evidence_identity":"2e7397211c6cc9defdd625379f48bb2bf31ce7d01fc1a13299095471dcd7886e"},
+  "score_revision":{"actual_training_validation_completion":75,"weighted_completion_percent":96.59,"public_shorthand_percent":97,"score_increase":0.0,"reason":"heldout_cross_embodiment_acceptance_failed_servo_baseline"}
+}

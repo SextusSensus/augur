@@ -1,0 +1,33 @@
+{
+  "schema": "worldmodel.unified-self-contact-transition-request.v1",
+  "request_id": "round647-unified-nonlocal-self-contact-transition",
+  "provider": {"provider_id":"builtin.round647.nonlocal_self_contact","interface":"worldmodel.nonvisual-physical-transition-provider.v1","mode":"analytical_repository_fixture"},
+  "operation": "predict_nonlocal_self_contact_transition",
+  "inputs": {
+    "mesh":"nonlocal-tetrahedral-chain.json",
+    "folded_geometry":"folded-nonlocal-query.json",
+    "sweep":"swept-nonlocal-ccd-query.json",
+    "contact_kinematics":"contact-jacobian-query.json",
+    "coulomb":"monolithic-coulomb-impulse-query.json",
+    "transition":"coupled-implicit-transition-query.json",
+    "solver_audit":"solver-convergence-audit-query.json",
+    "uncertainty":"uncertainty-refinement-query.json"
+  },
+  "action_interface": {"kind":"structured_nodal_state_and_contact_impulse","state_source":"coupled_transition.next_position_m_and_next_velocity_m_s","action_source":"coupled_transition.contact_impulse_frame_n_s"},
+  "output": {"contract":"worldmodel.unified-nonvisual-self-contact-transition.v1","include_collision_certificate":true,"include_contact_certificate":true,"include_convergence_certificate":true,"include_uncertainty_certificate":true},
+  "modalities": {"structured_state_input":true,"structured_state_output":true,"image_input":false,"image_output":false,"video_input":false,"video_output":false},
+  "required_evidence": [
+    {"gate":1,"file":"round-647-nonlocal-tetrahedral-chain-contract-evidence.json","schema":"worldmodel.round647.nonlocal-tetrahedral-chain-contract-evidence.v1","evidence_identity":"7f7e1512f421f23ee6d0aaf308d792b4a256a79da3b6d30b60617e883abf6133"},
+    {"gate":2,"file":"round-647-nonlocal-vertex-triangle-closest-point-evidence.json","schema":"worldmodel.round647.nonlocal-vertex-triangle-closest-point-evidence.v1","evidence_identity":"162f817ea05de9c6186383d389162a8c4e97c67f82d808803f86f7e8322b79ad"},
+    {"gate":3,"file":"round-647-swept-nonlocal-vertex-face-ccd-evidence.json","schema":"worldmodel.round647.swept-nonlocal-vertex-face-ccd-evidence.v1","evidence_identity":"cfa9935102c9fffcad38599f457f7d414612806c1d13015f4a10bc6636655bb4"},
+    {"gate":4,"file":"round-647-nonlocal-contact-frame-jacobian-evidence.json","schema":"worldmodel.round647.nonlocal-contact-frame-jacobian-evidence.v1","evidence_identity":"df27a167443dc916b67801e7d97030d6f957f120dda0b45859e3c706ecb2db6a"},
+    {"gate":5,"file":"round-647-monolithic-nonlocal-coulomb-impulse-evidence.json","schema":"worldmodel.round647.monolithic-nonlocal-coulomb-impulse-evidence.v1","evidence_identity":"1b77f37b4939fcf950cf36557c171d0419d6bfe8f0eec57ea9fca5710a2e702c"},
+    {"gate":6,"file":"round-647-coupled-implicit-nonlocal-contact-transition-evidence.json","schema":"worldmodel.round647.coupled-implicit-nonlocal-contact-transition-evidence.v1","evidence_identity":"4725360a880918bc74e39b11ab4916414769d2363c09ab54a73919086491488d"},
+    {"gate":7,"file":"round-647-nonlocal-contact-solver-convergence-audit-evidence.json","schema":"worldmodel.round647.nonlocal-contact-solver-convergence-audit-evidence.v1","evidence_identity":"2291554c14cb0ffde5efd9eb3dd2a5a5e9bcb7fd9b7b5a3a2735306da1a86139"},
+    {"gate":8,"file":"round-647-nonlocal-self-contact-uncertainty-refinement-evidence.json","schema":"worldmodel.round647.nonlocal-self-contact-uncertainty-refinement-evidence.v1","evidence_identity":"2c7ca38773b16705b1bd3723bfd3b00231fbb8ffd23abc86594150add92b7e86"}
+  ],
+  "user_code_files": [],
+  "callbacks": [],
+  "network_access": "disabled",
+  "authority": {"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

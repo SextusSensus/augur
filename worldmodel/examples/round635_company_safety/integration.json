@@ -1,0 +1,24 @@
+{
+  "schema": "worldmodel.company-safety-integration.v1",
+  "company_id": "example-robotics-company",
+  "safety_owner": "company-independent-safety-domain",
+  "parent_fault_matrix_id": "51a889eae8327c45d4694ec44bcf06d6a668e1f33f5266a3b63c4a2f7a2547fe",
+  "bindings": [
+    {"alias": "action_registry", "schema": "worldmodel.external-abstract-action-registry-source.v1", "path": "examples/round635_safety_action_registry/registry-source.json"},
+    {"alias": "action_registry_trust", "schema": "worldmodel.action-registry-trust-anchor.v1", "path": "examples/round635_safety_action_registry/trust.json"},
+    {"alias": "state_revalidation_policy", "schema": "worldmodel.independent-state-revalidation-policy.v1", "path": "examples/round635_safety_revalidation/policy.json"},
+    {"alias": "eligibility_policy", "schema": "worldmodel.independent-eligibility-policy.v1", "path": "examples/round635_safety_eligibility/policy.json"},
+    {"alias": "eligibility_evidence_provider", "schema": "worldmodel.independent-eligibility-evidence.v1", "path": "examples/round635_safety_eligibility/evidence.json"},
+    {"alias": "physical_constraint_policy", "schema": "worldmodel.independent-physical-constraint-policy.v1", "path": "examples/round635_physical_constraints/policy.json"},
+    {"alias": "physical_evidence_provider", "schema": "worldmodel.independent-physical-evidence-source.v1", "path": "examples/round635_physical_constraints/evidence.json"},
+    {"alias": "supervisor_policy", "schema": "worldmodel.independent-supervisor-policy.v1", "path": "examples/round635_supervisor/policy.json"},
+    {"alias": "supervisor_signal_provider", "schema": "worldmodel.independent-supervisor-signals.v1", "path": "examples/round635_supervisor/signals.json"},
+    {"alias": "safe_response_policy", "schema": "worldmodel.safe-response-policy.v1", "path": "examples/round635_safe_response/policy.json"},
+    {"alias": "arm_embodiment_mapping", "schema": "worldmodel.body-conditioned-company-mapping.v1", "path": "examples/round632_company_mapping/arm.json"},
+    {"alias": "mobile_embodiment_mapping", "schema": "worldmodel.body-conditioned-company-mapping.v1", "path": "examples/round632_company_mapping/mobile_manipulator.json"}
+  ],
+  "source_code_changes_required": false,
+  "training_execution_requested": false,
+  "hardware_dispatch_forbidden": true,
+  "physical_execution_authorized": false
+}

@@ -1,0 +1,15 @@
+{
+  "schema":"worldmodel.round658.hybrid-contact-identification-policy.v1",
+  "status":"frozen-before-execution",
+  "round":658,
+  "gate":6,
+  "parameters":["coulomb_friction","normal_restitution"],
+  "parameter_dimensions":{"coulomb_friction":[0,0,0,0,0,0,0],"normal_restitution":[0,0,0,0,0,0,0]},
+  "physical_domains":{"coulomb_friction":[0.0,1.5],"normal_restitution":[0.0,1.0]},
+  "event_types":["normal_impact","tangential_slide","tangential_stick","tangential_ambiguous"],
+  "identification_rules":{"normal_impact":"restitution=post_normal_speed/negative_pre_normal_speed","tangential_slide":"friction=absolute_tangent_impulse/positive_normal_impulse","tangential_stick":"friction>=absolute_tangent_impulse/positive_normal_impulse","tangential_ambiguous":"union(stick_lower_bound,slide_interval)_retaining_both_modes"},
+  "mode_invariants":{"impact_requires_strictly_closing_pre_velocity":true,"impact_requires_nonnegative_separating_post_velocity":true,"slide_requires_slip_interval_excluding_zero":true,"slide_impulse_opposes_slip":true,"stick_post_slip_contains_zero":true,"ambiguous_post_slip_contains_zero":true,"ambiguous_mode_union_not_intersection":true,"every_event_content_addressed":true},
+  "interval_arithmetic":{"outward_binary64_rounding":true,"absolute_value_hulls_sign_uncertainty":true,"division_requires_positive_denominator":true,"definite_equalities_intersect":true,"inequalities_contract_one_sided":true},
+  "resource_bounds":{"maximum_events":1000000,"maximum_mode_branches_per_event":8},
+  "mandatory_abstention":["stale_smooth_parameter_evidence","contact_content_mismatch","unknown_event_type","dimension_mismatch","ambiguous_frame","invalid_interval","nonpositive_normal_impulse","nonclosing_impact","nonseparating_impact","slide_direction_inconsistent","empty_contact_parameter_set","resource_budget_exhausted"]
+}

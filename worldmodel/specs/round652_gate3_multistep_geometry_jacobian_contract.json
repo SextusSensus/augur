@@ -1,0 +1,15 @@
+{
+  "schema": "worldmodel.round652.gate3-multistep-geometry-jacobian-contract.v1",
+  "status": "frozen-before-execution",
+  "frozen_before_execution": true,
+  "round": 652,
+  "gate": 3,
+  "required_gate_2_evidence_identity": "7d527ee96b0012b78e4eddf3dee601184de745faf30882227177b0f25c685063",
+  "required_checks": 16,
+  "required_registered_test": 533,
+  "visual_processing_forbidden": true,
+  "training_execution_forbidden": true,
+  "hardware_dispatch_forbidden": true,
+  "deployment_approval_forbidden": true,
+  "physical_execution_authorized": false
+}

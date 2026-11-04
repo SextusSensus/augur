@@ -1,0 +1,17 @@
+{
+  "schema": "worldmodel.dimensioned-tetrahedral-state.v1",
+  "state_id": "round645-analytical-tetrahedron",
+  "frame": {"frame_id":"world","handedness":"right","position_unit":"m","velocity_unit":"m/s","force_unit":"N","mass_unit":"kg","time_unit":"s"},
+  "time": {"tick":0,"seconds":0.0},
+  "nodes": [
+    {"node_id":"n0","reference_position_m":[0,0,0],"position_m":[0.1,-0.2,0.3],"velocity_m_s":[0,0,0],"mass_kg":25.0},
+    {"node_id":"n1","reference_position_m":[1,0,0],"position_m":[1.1,-0.2,0.3],"velocity_m_s":[0.1,0,0],"mass_kg":25.0},
+    {"node_id":"n2","reference_position_m":[0,1,0],"position_m":[0.1,0.8,0.3],"velocity_m_s":[0,0.2,0],"mass_kg":25.0},
+    {"node_id":"n3","reference_position_m":[0,0,1],"position_m":[0.1,-0.2,1.3],"velocity_m_s":[0,0,0.3],"mass_kg":25.0}
+  ],
+  "tetrahedron": {"element_id":"tet0","node_ids":["n0","n1","n2","n3"],"orientation":"positive","reference_volume_unit":"m^3"},
+  "material": {"model":"isotropic_hyperelastic","density_kg_m3":600.0,"young_modulus_pa":1000000.0,"poisson_ratio":0.3,"parameter_source":"declared_fixture"},
+  "boundary_conditions": ["n0"],
+  "external_forces": [{"node_id":"n3","force_n":[0,0,-9.81]}],
+  "authority": {"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

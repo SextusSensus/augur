@@ -1,0 +1,9 @@
+{
+  "schema_version": "worldmodel-recursive-embodiment-manifest/1.0",
+  "embodiment": {"id": "reference-planar-pusher", "version": "1.0.0", "degrees_of_freedom": 2, "description": "Planar Cartesian pusher compatibility fixture"},
+  "state_interface": {"frame": "world", "position_unit": "m", "velocity_unit": "m/s", "required_fields": ["robot_position_m", "object_position_m", "object_velocity_m_s", "contact_occurred", "normal_impulse_n_s"]},
+  "action_interface": {"control_mode": "cartesian_velocity", "frame": "world", "velocity_unit": "m/s", "duration_unit": "s", "control_hz": 5.0, "maximum_speed_m_s": 1.5},
+  "limits": {"workspace_half_extent_m": 4.0, "maximum_object_speed_m_s": 1.5},
+  "adapter": {"id": "reference-planar-structured-adapter", "version": "1.0.0", "contains_planning_logic": false, "contains_world_dynamics": false},
+  "hardware_status": {"hardware_validated": false, "independent_safety_controller_required": true}
+}

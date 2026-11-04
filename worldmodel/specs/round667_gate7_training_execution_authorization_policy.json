@@ -1,0 +1,17 @@
+{
+  "schema":"worldmodel.round667.training-execution-authorization-policy.v1",
+  "status":"frozen_before_training_or_calibration_access",
+  "round":667,
+  "gate":7,
+  "gate6_evidence_identity":"312c31dd65f76611102874828d81169264f4c31966ba32f2c7578d13e7b34b50",
+  "preregistration_receipt_id":"80f48f4272a80e946fff39eb7e5f23f5fd99e844841dead2cd1ec3b249c962b6",
+  "training_source_sha256":"fd7e5344c39192ebc8cf2a9cdb6a00a7a1dca12448806dc9ab2e3db7876abf71",
+  "models":["bounded_gated_hybrid","ungated_hybrid","learned_only","state_only"],
+  "steps_per_model":1200,
+  "total_optimizer_steps":4800,
+  "runtime_proof":"counter increments immediately after every optimizer.step outside all first-loss conditions; per-model and aggregate assertions required",
+  "checkpoint_before_calibration":true,
+  "deterministic_replay_required":true,
+  "retry_count":0,
+  "claim_boundary":{"training_executed":false,"calibration_targets_opened":false,"prediction_heldout_targets_opened":false,"stress_targets_opened":false,"model_selections_executed":false,"decision_outcomes_materialized":false,"learned_claim_authorized":false,"hardware_dispatch_performed":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

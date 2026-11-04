@@ -1,0 +1,17 @@
+from __future__ import annotations
+import json
+from pathlib import Path
+import numpy as np
+from src.round680_decision_head import canonical_id,sha256
+from src.round678_fresh_simulator_collector import NODE_MASK
+
+def main()->None:
+ root=Path(__file__).resolve().parent;fd=root/"data/round686-regret-sensitive-features";fm=json.loads((fd/"manifest.json").read_text());fv=json.loads((fd/"verification.json").read_text())
+ if fv.get("status")!="passed" or fm.get("tensor_sha256")!=sha256(fd/"features.npz"):raise SystemExit("verified training features differ")
+ with np.load(fd/"features.npz",allow_pickle=False) as s:f={k:s[k].copy() for k in s.files}
+ sources=[]
+ for directory,name in (("data/round680-counterfactual-development","counterfactual-decision-data.npz"),("data/round683-on-policy-counterfactuals","counterfactuals.npz"),("data/round686-regret-training-counterfactuals","counterfactuals.npz")):
+  with np.load(root/directory/name,allow_pickle=False) as s:
+   role=s["role"] if "role" in s.files else np.full(len(s["state"]),"train");mask=role=="train";sources.append({"successor":s["candidate_successor_states"][mask].copy(),"task":s["task_index"][mask].copy(),"utilities":s["candidate_utilities"][mask].copy()})
+ truth=np.concatenate([s["successor"] for s in sources]);tasks=np.concatenate([s["task"] for s in sources]).astype(np.int64);utilities=np.concatenate([s["utilities"] for s in sources]).astype(np.float32);raw=f["raw_features"];frozen=raw[:,:,227:351].reshape(-1,8,4,31).astype(np.float32);mask=np.broadcast_to(NODE_MASK,(len(raw),8,4,31));residual=(truth-frozen).astype(np.float32);valid=residual[mask].astype(np.float64);residual_scale=float(np.std(valid));range_utility=utilities.max(1)-utilities.min(1);threshold=float(np.quantile(range_utility,.75));baseline_state_mae=float(np.mean(np.abs(residual[mask])));frozen_utility=raw[:,:,475].astype(np.float64);selected=np.argmax(frozen_utility,axis=1);regret=utilities.max(1)-utilities[np.arange(len(utilities)),selected];arrays={"input_raw_features":raw,"frozen_successor_mean":frozen,"true_successor":truth.astype(np.float32),"residual_target":residual,"node_feature_mask":np.broadcast_to(NODE_MASK,(len(raw),4,31)),"utility_target":utilities,"frozen_predicted_utility":frozen_utility.astype(np.float32),"task_index":tasks,"source_round":f["source_round"],"high_utility_range_mask":range_utility>=threshold};out=root/"data/round688-residual-dynamics-targets";out.mkdir(parents=True,exist_ok=True);tp=out/"targets.npz";np.savez_compressed(tp,**arrays);m={"schema":"worldmodel.round688.residual-dynamics-targets.v1","round":688,"status":"training_targets_complete","state_count":len(raw),"candidate_transition_count":len(raw)*8,"input_width":477,"successor_shape":[4,31],"valid_successor_field_count":int(NODE_MASK.sum()),"residual_scale":residual_scale,"high_utility_range_quantile":.75,"high_utility_range_threshold":threshold,"baseline_masked_state_mae":baseline_state_mae,"baseline_epsilon_optimal_rate":float(np.mean(regret<=.005)),"baseline_mean_oracle_regret":float(np.mean(regret)),"source_feature_manifest_id":fm["manifest_id"],"source_feature_verification_evidence_id":fv["evidence_id"],"rejected_evaluation_data_used":False,"round684_or_688_evaluation_seeds_opened":False,"hardware_dispatch_count":0};m["tensor_sha256"]=sha256(tp);m["manifest_id"]=canonical_id(m);(out/"manifest.json").write_text(json.dumps(m,indent=2)+"\n");print(json.dumps(m,indent=2))
+if __name__=="__main__":main()

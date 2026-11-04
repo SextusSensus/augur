@@ -1,0 +1,4 @@
+# Reproducible optional dependencies for the full Gauntlet experiment suite.
+-r requirements-external-data.txt
+psutil==7.0.0
+pybullet==3.2.7

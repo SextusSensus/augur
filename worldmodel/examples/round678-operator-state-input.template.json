@@ -1,0 +1,23 @@
+{
+  "schema": "worldmodel.round678.operator-state-input.v1",
+  "round": 678,
+  "training_authorization_verified": false,
+  "training_authorization_draft_ready": false,
+  "verified_training_run_count": 0,
+  "training_completion_verified": false,
+  "collection_authorization_verified": false,
+  "fresh_episode_count": 0,
+  "fresh_input_custody_verified": false,
+  "choice_authorization_verified": false,
+  "frozen_choice_count": 0,
+  "protected_open_authorization_verified": false,
+  "protected_outcome_open_count": 0,
+  "protected_result_verified": false,
+  "external_target_declared": false,
+  "external_hil_handoff_verified": false,
+  "external_evidence_accepted": false,
+  "independent_safety_timing_accepted": false,
+  "deployment_acceptance_passed": false,
+  "hardware_dispatch_count": 0,
+  "physical_execution_authorized": false
+}

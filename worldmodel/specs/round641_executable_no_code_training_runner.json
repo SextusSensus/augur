@@ -1,0 +1,27 @@
+{
+  "schema": "worldmodel.round641.executable-no-code-training-runner-spec.v1",
+  "round": 641,
+  "status": "frozen-before-implementation",
+  "date": "2026-08-18",
+  "predecessor_round": 640,
+  "scientific_question": "Can the sealed no-code backend become a bounded, resumable, auditable executable runner without requiring user code or confusing infrastructure probes with authentic external training evidence?",
+  "gates": [
+    "explicit_external_execution_authorization",
+    "external_dataset_intake_and_content_binding",
+    "deterministic_role_split_and_streaming_sampler",
+    "bounded_optimizer_step_executor",
+    "atomic_step_checkpoint_and_exact_resume",
+    "validation_selection_and_early_stop",
+    "postfreeze_calibration_and_blind_test",
+    "signed_nonexecutable_export_and_status",
+    "independent_end_to_end_runner_acceptance",
+    "packaging_and_regression"
+  ],
+  "authority": {
+    "repository_external_training_execution": false,
+    "repository_hardware_dispatch": false,
+    "physical_execution_authorized": false,
+    "deployment_approved": false
+  },
+  "score_policy": "No score for runner infrastructure or synthetic probes. Only authentic external-data training plus blind held-out evidence may advance actual-model-training completion."
+}

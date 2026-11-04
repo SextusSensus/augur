@@ -1,0 +1,11 @@
+from __future__ import annotations
+import json
+from pathlib import Path
+import numpy as np
+from src.round680_decision_head import canonical_id,sha256
+def main()->None:
+ root=Path(__file__).resolve().parent;d=root/"data/round711-frozen-correction-predictions";m=json.loads((d/"manifest.json").read_text());target=json.loads((root/"data/round711-nested-domain-targets/manifest.json").read_text());tv=json.loads((root/"data/round711-nested-domain-targets/verification.json").read_text());tp=d/"predictions.npz"
+ with np.load(tp,allow_pickle=False) as s:a={k:s[k].copy() for k in s.files}
+ checks={"identity":m.get("result_id")==canonical_id({k:v for k,v in m.items() if k!="result_id"}),"tensor":m.get("tensor_sha256")==sha256(tp),"target_binding":m.get("target_manifest_id")==target["manifest_id"] and m.get("target_verification_evidence_id")==tv["evidence_id"],"correction_binding":isinstance(m.get("correction_artifact_id"),str) and len(m["correction_artifact_id"])==64,"inventory":m.get("sequence_count")==13824 and m.get("member_count")==3 and a["corrected_members"].shape==(3,13824,4,31),"mean_exact":np.array_equal(a["corrected_mean"],a["corrected_members"].mean(0).astype(np.float32)),"features":m.get("feature_width")==49 and a["raw_features"].shape==(13824,49),"domain_balance":all(np.sum(a["domain_index"]==i)==2304 for i in range(6)),"finite":all(np.isfinite(x).all() for x in a.values()),"firewall":m.get("prior_evaluation_data_used") is False and m.get("round684_seeds_opened") is False,"no_hardware":m.get("hardware_dispatch_count")==0,"training_unopened":m.get("status")=="predictions_complete_gate_training_unopened"};checks={k:bool(v) for k,v in checks.items()};e={"schema":"worldmodel.round711.frozen-correction-prediction-verification.v1","round":711,"status":"passed" if all(checks.values()) else "failed","checks_passed":sum(checks.values()),"checks_total":len(checks),"checks":checks,"prediction_result_id":m["result_id"],"domain_gate_training_authorized":all(checks.values()),"round684_seeds_opened":False,"hardware_dispatch_count":0};e["evidence_id"]=canonical_id(e);(d/"verification.json").write_text(json.dumps(e,indent=2)+"\n");print(json.dumps(e,indent=2));
+ if not all(checks.values()):raise SystemExit(1)
+if __name__=="__main__":main()

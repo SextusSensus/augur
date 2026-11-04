@@ -1,0 +1,16 @@
+{
+  "schema":"worldmodel.round657.constraint-jacobian-request.v1",
+  "request_id":"distance-set-membership-three-dispositions",
+  "law_id":"target-distance-squared",
+  "output_symbol":"distance_squared",
+  "differentiate_with_respect_to":"position",
+  "residual_dimension_vector":[2,0,0,0,0,0,0],
+  "jacobian_dimension_vector":[1,0,0,0,0,0,0],
+  "frame":"world",
+  "component_order":["x","y","z"],
+  "constraints":[
+    {"constraint_id":"outer-reach-ball","relation":"less_equal","reference_value":0.75,"tolerance":0.0,"expected_disposition":"certified_admissible"},
+    {"constraint_id":"tight-reach-ball","relation":"less_equal","reference_value":0.15,"tolerance":0.0,"expected_disposition":"certified_inadmissible"},
+    {"constraint_id":"iso-distance-shell","relation":"equal","reference_value":0.4125,"tolerance":0.01,"expected_disposition":"unresolved"}
+  ]
+}

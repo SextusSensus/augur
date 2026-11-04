@@ -1,0 +1,17 @@
+{
+  "schema":"worldmodel.round667.typed-materialization-policy.v1",
+  "status":"frozen-before_typed_materialization_or_protected_target_access",
+  "round":667,
+  "gate":4,
+  "gate3_evidence_identity":"a27f7ef6182c07511c4032b100c29c65b73c7037c880368fa815ff43a3e048a2",
+  "dataset_sha256":"91e825d2d06c464c520837a909bd5aacaa6f2de03893f67fb3f928ce37bb3700",
+  "local_episode_ranges":{"train":[0,192],"calibration":[192,240],"prediction_heldout":[240,304],"decision_heldout":[304,368],"stress":[368,400]},
+  "state":{"dimension":13,"fields":["eef_x_m","eef_y_m","eef_z_m","cube_x_m","cube_y_m","cube_z_m","cube_vx_m_s","cube_vy_m_s","cube_vz_m_s","goal_x_m","goal_y_m","goal_z_m","robot_cube_contact"]},
+  "action":{"dimension":3,"fields":["eef_delta_x_m","eef_delta_y_m","eef_delta_z_m"],"component_limit_metres":0.008},
+  "prediction":{"horizons":[1,5,10],"windows_per_episode":55,"input_arrays":["initial_state","action_sequence","episode_seed","step_id"]},
+  "train_arrays":["state","action","next_continuous_state","next_contact","episode_seed","step_id"],
+  "decision":{"prefix_steps":12,"candidate_count":9,"candidate_horizon":10,"angle_offsets_degrees":[-60,-45,-30,-15,0,15,30,45,60],"xy_action_magnitude_metres":0.006,"z_action_metres":0.0,"input_arrays":["decision_state","replay_prefix","candidate_action_sequences","episode_seed","angle_offsets_degrees"],"simulator_outcomes_materialized":false},
+  "protected_prediction_roles":["calibration","prediction_heldout","stress"],
+  "decision_inputs_opened":true,
+  "claim_boundary":{"calibration_targets_opened":false,"prediction_heldout_targets_opened":false,"decision_outcomes_materialized":false,"decision_outcomes_opened":false,"stress_targets_opened":false,"training_executed":false,"inference_executed":false,"learned_claim_authorized":false,"hardware_dispatch_performed":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

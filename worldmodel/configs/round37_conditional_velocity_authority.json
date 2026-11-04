@@ -1,0 +1,13 @@
+{
+  "schema_version": "worldmodel-round37/1.0",
+  "round36_evidence": "../data/round-36-mechanism-heldout-velocity.json",
+  "round36_checkpoint": "../checkpoints/round-36-mechanism-robust-velocity-v0_1.json",
+  "round34_evidence": "../data/round-34-velocity-substrate.json",
+  "bin_quantiles": [0.0, 0.2, 0.4, 0.6, 0.8, 1.0],
+  "minimum_bin_calibration_episodes": 5,
+  "minimum_bin_physics_improvement": 0.10,
+  "minimum_calibration_learned_coverage": 0.20,
+  "minimum_interpolation_learned_coverage": 0.20,
+  "maximum_speed_m_s": 2.0,
+  "outputs": {"evidence": "../data/round-37-conditional-velocity-authority.json"}
+}

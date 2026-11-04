@@ -1,0 +1,27 @@
+{
+  "schema": "worldmodel.experimental-software-autonomy-audit-verification.v1",
+  "status": "passed",
+  "checks_passed": 8,
+  "checks_total": 8,
+  "checks": {
+    "identity": true,
+    "inventory": true,
+    "metrics": true,
+    "causal": true,
+    "permutation": true,
+    "exact_replay": true,
+    "routing_inventory": true,
+    "authority": true
+  },
+  "report_id": "075a080c6d739820014ba396ab6e799123ec923bbfd9a9998aabd9899511aced",
+  "learned_decision_count": 61,
+  "planner_fallback_decision_count": 67,
+  "epsilon_optimal_rate": 0.953125,
+  "mean_regret": 0.020641369728480574,
+  "maximum_regret": 1.0037887746582221,
+  "catastrophic_count": 4,
+  "successful_episode_count": 0,
+  "validated_simulation_autonomy": false,
+  "hardware_execution_enabled": false,
+  "evidence_id": "3470d20c0c1b99af5424a25e4990f7607170be0d4469abf77105efc7e6f49018"
+}

@@ -1,0 +1,12 @@
+{
+  "schema": "worldmodel.hil-outcome-custodian-release.v1",
+  "custodian_id": "REPLACE_WITH_REGISTERED_CUSTODIAN_ID",
+  "key_id": "REPLACE_WITH_REGISTERED_KEY_ID",
+  "execution_authorization_receipt_id": "REPLACE_WITH_64_HEX_SHA256",
+  "outcome_artifact_sha256": "REPLACE_WITH_64_HEX_SHA256",
+  "frozen_choices_receipt_id": "REPLACE_WITH_64_HEX_SHA256",
+  "choices_frozen_before_release": true,
+  "outcome_count": 4096,
+  "released_at_utc": "REPLACE_WITH_ISO_8601_UTC",
+  "signature_base64": "REPLACE_WITH_ED25519_SIGNATURE_BASE64"
+}

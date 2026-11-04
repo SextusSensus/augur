@@ -1,0 +1,16 @@
+{
+  "schema": "worldmodel.dimensioned-multibody-contact-graph-scene.v1",
+  "scene_id": "round649-deformable-rigid-environment",
+  "predecessor_evidence_identity": "775410089dd7f3c46b357b30af1f741a4488c73100bd3ffafd710c0f6dc2a10d",
+  "duration_s": 0.01,
+  "bodies": [
+    {"body_id":"deformable:chain","kind":"deformable_tetrahedral","mesh_id":"round647-four-tetrahedron-chain","state_frame":"world","position_source":"mesh_current_position_m"},
+    {"body_id":"rigid:sphere","kind":"rigid_sphere","state_frame":"world","radius_m":0.1,"mass_kg":2.0,"body_inertia_kg_m2":[[0.008,0,0],[0,0.008,0],[0,0,0.008]],"start_center_m":[0.506538414090221,0.506538414090221,0.506538414090221],"end_center_m":[0.3622008467928146,0.3622008467928146,0.3622008467928146],"start_linear_velocity_m_s":[-14.433756729740644,-14.433756729740644,-14.433756729740644],"start_angular_velocity_rad_s":[0.0,3.0,0.0],"orientation_quaternion_wxyz":[1.0,0.0,0.0,0.0]}
+  ],
+  "environment": {"environment_id":"environment:moving-ceiling","kind":"moving_plane","normal":[0.0,0.0,-1.0],"start_offset_m":-0.75,"end_offset_m":-0.35},
+  "contacts": [
+    {"contact_id":"interbody:sphere--chain-face","kind":"sphere_deformable_face","body_a":"rigid:sphere","body_b":"deformable:chain","face_node_ids":["n1","n2","n3"]},
+    {"contact_id":"environment:sphere--moving-ceiling","kind":"sphere_moving_plane","body_a":"rigid:sphere","body_b":"environment:moving-ceiling"}
+  ],
+  "authority": {"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

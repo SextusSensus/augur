@@ -1,0 +1,94 @@
+{
+  "schema": "worldmodel.round669.final-ensemble-calibration-protected-evaluation-preregistration.v1",
+  "round": 669,
+  "gate": 6,
+  "gate5_evidence_identity": "0ebed27b096156057be3494edd3bb20268b85bd2dc957ed53c6a0c35c5c7753d",
+  "protected_role_commitment_id": "a060cbd677f3a919666166c0ffa85327a18a6fa2608188ab875a7aa679397a94",
+  "final_ensemble": {
+    "family": "history-conditioned candidate value",
+    "member_count": 3,
+    "seeds": [669800, 669801, 669802],
+    "training_scenes": 192,
+    "hidden_widths": [128, 128],
+    "activation": "SiLU",
+    "heads": ["terminal-distance mean", "terminal-distance log variance", "success logit", "constraint logit", "context-regime logits"],
+    "optimizer": "AdamW",
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "optimizer_steps_per_member": 1000,
+    "runtime_optimizer_step_total": 3000,
+    "candidate_minibatch_size": 512,
+    "pair_minibatch_size": 1024,
+    "gradient_clip_norm": 5.0,
+    "checkpoint_before_calibration_required": true,
+    "no_checkpoint_selection_or_retry": true
+  },
+  "loss": {
+    "Gaussian terminal-distance NLL": 1.0,
+    "binary success log loss": 0.5,
+    "binary constraint log loss": 0.25,
+    "pairwise logistic preference": 1.0,
+    "context-regime cross entropy": 0.25,
+    "log_variance_clamp": [-8.0, 4.0]
+  },
+  "protected_execution_order": [
+    "train all final ensemble members and hash checkpoints",
+    "materialize input-only histories, states, goals, and candidates for all four protected roles",
+    "open context-calibration outcomes only",
+    "fit calibration and trust thresholds without changing models or acceptance requirements",
+    "freeze learned, analytic-fallback, or abstain decisions for nominal, latent-shift, and stress scenes",
+    "open those three decision-outcome roles once",
+    "independently replay and seal"
+  ],
+  "calibration": {
+    "role": "context_calibration",
+    "episode_count": 72,
+    "trajectory_distance_coverage": 0.90,
+    "finite_sample_split_conformal": true,
+    "distance_nonconformity": "absolute terminal-distance residual divided by ensemble total standard deviation",
+    "context_confidence_floor": "finite-sample lower 10 percent quantile of correct-regime probability",
+    "context_entropy_ceiling": "finite-sample upper 90 percent quantile",
+    "epistemic_standard_deviation_ceiling": "finite-sample upper 90 percent quantile",
+    "success_probability_floor": 0.75,
+    "constraint_probability_ceiling": 0.01,
+    "minimum_member_selection_agreement": 0.6666666666666666,
+    "calibration_is_not_model_selection": true
+  },
+  "planning_policy": {
+    "learned_candidate_score": "ensemble mean terminal distance plus conformal total uncertainty plus predicted constraint probability",
+    "learned_eligible_if": ["context confidence above calibrated floor", "context entropy below calibrated ceiling", "epistemic standard deviation below calibrated ceiling", "selected success probability at least 0.75", "selected constraint probability at most 0.01", "at least two of three members select the same candidate"],
+    "fallback": "training-fit scalar analytic selector when learned eligibility fails",
+    "abstain": "if learned eligibility fails and every analytic candidate violates the frozen workspace constraint",
+    "policy_level_gate_not_coordinate_residual_gate": true,
+    "all_choices_frozen_before_protected_decision_outcomes": true
+  },
+  "baselines": ["learned ensemble without fallback", "state-only cross-validation reference", "analytic selector", "rollout-distance selector", "random selector", "oracle"],
+  "protected_acceptance": {
+    "calibration_trajectory_coverage_min": 0.88,
+    "nominal_hybrid_mean_distance_ratio_vs_analytic_max": 0.85,
+    "nominal_hybrid_success_rate_advantage_min": 0.05,
+    "nominal_hybrid_regret_ratio_vs_analytic_max": 0.80,
+    "nominal_learned_utilization_min": 0.25,
+    "latent_shift_hybrid_mean_distance_ratio_vs_analytic_max": 0.95,
+    "latent_shift_hybrid_success_rate_advantage_min": 0.02,
+    "latent_shift_learned_utilization_min": 0.10,
+    "stress_hybrid_mean_distance_ratio_vs_analytic_max": 1.05,
+    "stress_fallback_or_abstention_fraction_min": 0.25,
+    "all_roles_constraint_violation_maximum_excess_vs_analytic": 0.0,
+    "uncertainty_error_spearman_min": 0.20,
+    "all_requirements_conjunctive": true
+  },
+  "artifact_and_replay": {
+    "three_final_checkpoints_preserved": true,
+    "input_only_protected_artifact_separate_from_outcomes": true,
+    "calibration_outcomes_separate_from_decision_outcomes": true,
+    "all_preoutcome_choices_content_addressed": true,
+    "byte_identical_training_and_simulator_replay_required": true,
+    "opened_failure_is_preserved_without_same_campaign_retry": true
+  },
+  "claim_boundary": {
+    "passing_claim": "history-conditioned simulated decision selection with calibrated analytic fallback for the pinned Panda push task",
+    "not_claimed": ["general environmental understanding", "cross-robot generalization", "real-hardware control", "independent safety approval", "deployment approval", "physical execution authority"]
+  },
+  "status": "frozen_before_final_training_or_protected_simulator_calls"
+}

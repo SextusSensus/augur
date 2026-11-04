@@ -1,0 +1,11 @@
+{
+  "schema":"worldmodel.round658.heldout-intervention-validation-request.v1",
+  "request_id":"round658-heldout-intervention-validation-v1",
+  "structured_trajectory_file":"structured-trajectory-evidence.json",
+  "structured_trajectory_content_sha256":"821d94129d16e2ee7a9e0ae507a57c93b447ac803c1f4f6486ddcea95d982b03",
+  "heldout_contact_file":"heldout-contact-interventions.json",
+  "heldout_contact_content_sha256":"acf3a5e9e888eca1311156420e5c9c1323bdaca9f9af277e3f2ef52fbd7d247f",
+  "smooth_prior_baseline":{"mass":[1.0,3.0],"damping":[0.0,1.5],"stiffness":[2.0,6.0]},
+  "contact_prior_baseline":{"coulomb_friction":[0.0,1.0],"normal_restitution":[0.0,1.0]},
+  "purpose":"validate_frozen_identified_sets_on_disjoint_interventions"
+}

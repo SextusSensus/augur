@@ -1,0 +1,75 @@
+{
+  "schema": "worldmodel.round669.train-only-value-cross-validation-preregistration.v1",
+  "round": 669,
+  "gate": 4,
+  "gate3_evidence_identity": "b02e190cc97b78cd3a770ecd94783527c13da3d2d9cf6639df9fcf593f244895",
+  "decision_dataset_receipt_id": "e58fd3d1a5cb99540a67b2961807594587011f3b21d576ab142a1412bb6e75e4",
+  "evaluation": {
+    "protocol": "five-fold episode-grouped cross-validation using the immutable dataset fold field",
+    "selection_is_outcome_blind_within_each_validation_fold": true,
+    "all_six_gate3_policy_requirements_are_conjunctive": true,
+    "failed_result_blocks_protected_seed_assignment": true
+  },
+  "candidate_features": {
+    "common": ["decision state", "goal delta", "candidate index one-hot", "per-axis action sum", "per-axis absolute-action sum", "per-axis maximum absolute action", "active-action fraction", "direction changes"],
+    "history_conditioned_addition": "four by twenty-eight standardized structured history tensor flattened after per-coordinate normalization",
+    "state_only_ablation": "identical common features with no history",
+    "latent_friction_value_is_never_an_input": true
+  },
+  "models": {
+    "families": ["history-conditioned candidate value", "state-only candidate value"],
+    "fold_models_per_family": 5,
+    "hidden_widths": [128, 128],
+    "activation": "SiLU",
+    "heads": ["terminal-distance mean", "terminal-distance log variance", "success logit", "constraint logit", "context-regime logits"],
+    "context_head_applies_to": "history-conditioned family only",
+    "optimizer": "AdamW",
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "optimizer_steps_per_fold_model": 600,
+    "candidate_minibatch_size": 512,
+    "pair_minibatch_size": 1024,
+    "gradient_clip_norm": 5.0,
+    "runtime_optimizer_step_total": 6000,
+    "seeds": {"history": [669400, 669401, 669402, 669403, 669404], "state_only": [669500, 669501, 669502, 669503, 669504]}
+  },
+  "loss": {
+    "Gaussian terminal-distance NLL": 1.0,
+    "binary success log loss": 0.5,
+    "binary constraint log loss": 0.25,
+    "pairwise logistic preference": 1.0,
+    "context-regime cross entropy": 0.25,
+    "log_variance_clamp": [-8.0, 4.0]
+  },
+  "selection": {
+    "learned_score": "predicted terminal-distance mean plus 0.25 times predicted standard deviation plus predicted constraint probability",
+    "analytic_selector": "fit one scalar action-to-cube coupling on training folds only, then minimize predicted terminal goal distance plus constraint penalty",
+    "rollout_distance_selector": "unit-coupling candidate action-sum terminal-distance heuristic",
+    "random_selector": "fold-and-scene-seeded uniform candidate",
+    "state_only_selector": "same learned score as history family"
+  },
+  "reported_metrics": ["mean terminal goal distance", "success rate", "mean regret to oracle", "constraint violation rate", "pairwise ranking accuracy", "distance RMSE", "success log loss", "distance Gaussian NLL", "context balanced accuracy"],
+  "qualification_requirements": {
+    "history_value_mean_distance_ratio_vs_analytic_max": 0.98,
+    "history_value_success_rate_minimum_advantage": 0.02,
+    "history_value_regret_ratio_vs_state_only_max": 0.90,
+    "history_context_balanced_accuracy_min": 0.80,
+    "history_context_advantage_over_state_only_min": 0.30,
+    "constraint_violation_maximum_excess_vs_analytic": 0.0
+  },
+  "artifact_policy": {
+    "all_ten_fold_checkpoints_preserved": true,
+    "all_out_of-fold_predictions_preserved": true,
+    "byte_identical_full_training_replay_required": true,
+    "no_checkpoint_selection_or_retry": true
+  },
+  "claim_boundary": {
+    "protected_roles_assigned": false,
+    "protected_outcomes_materialized": false,
+    "learned_claim_authorized": false,
+    "hardware_dispatch_performed": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  },
+  "status": "frozen_before_cross_validation_training"
+}

@@ -1,0 +1,60 @@
+{
+  "schema": "worldmodel.continuous-set-embodied-decision-contract.v1",
+  "contract_id": "round654-certified-reachable-consequence-action-proposal",
+  "round_653_seal_evidence_identity": "92f00ff100af24c955e1749689efa594d041dc6f1347279a522be693867deb67",
+  "canonical_interface": {
+    "input": "fresh_canonical_world_state_plus_candidate_action_envelopes",
+    "output": "proposal_or_abstention_with_reachable_consequence_certificate",
+    "state_sequence_must_increase": true,
+    "units": "SI"
+  },
+  "candidate_actions": [
+    {"id": "reverse", "command": "actuator_gain_delta", "unit": "1", "lower": -0.02, "upper": -0.01},
+    {"id": "hold", "command": "actuator_gain_delta", "unit": "1", "lower": 0.0, "upper": 0.0},
+    {"id": "forward", "command": "actuator_gain_delta", "unit": "1", "lower": 0.01, "upper": 0.02}
+  ],
+  "required_per_action_evidence": [
+    "shared_initial_uncertainty_identity",
+    "complete_continuous_reachable_set",
+    "terminal_cell_constraint_verdicts",
+    "interval_objective_bounds",
+    "causal_consequence_attribution"
+  ],
+  "hard_constraints": [
+    "nonpenetration",
+    "nonnegative_energy",
+    "action_envelope_respected",
+    "terminal_contact_mode_certified",
+    "reachable_set_budget_not_exhausted"
+  ],
+  "objective_terms": [
+    {"name": "task_error", "unit": "1", "weight": 0.4},
+    {"name": "effort", "unit": "1", "weight": 0.2},
+    {"name": "contact_risk", "unit": "1", "weight": 0.2},
+    {"name": "uncertainty_width", "unit": "1", "weight": 0.15},
+    {"name": "information_gain_credit", "unit": "1", "weight": -0.05}
+  ],
+  "decision_rule": {
+    "method": "robust_interval_minimax",
+    "required_dominance_margin": 0.01,
+    "all_reachable_cells_must_be_admissible": true,
+    "overlapping_or_unresolved_scores": "abstain",
+    "missing_or_stale_state": "abstain",
+    "budget_exhausted": "abstain"
+  },
+  "claim_policy": {
+    "contract_materialization_is_not_action_selection": true,
+    "proposal_is_not_dispatch": true,
+    "bounded_fixture_only": true,
+    "learned_calibration_claimed": false
+  },
+  "modalities": {"image_input": false, "image_output": false, "video_input": false, "video_output": false},
+  "authority": {
+    "state_validation_permitted": true,
+    "dynamics_execution_permitted": false,
+    "hardware_dispatch_permitted": false,
+    "safety_approval_permitted": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

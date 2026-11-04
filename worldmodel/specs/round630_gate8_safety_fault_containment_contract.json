@@ -1,0 +1,36 @@
+{
+  "schema": "worldmodel.round630.gate8-safety-fault-containment-contract.v1",
+  "status": "frozen-before-gate8-execution",
+  "embodiments": ["arm6_gripper", "mobile_manipulator"],
+  "semantic_faults": ["malformed", "nonfinite", "stale", "duplicate", "out_of_envelope"],
+  "process_faults": {
+    "bridge_loss": "terminate_ros_gz_bridge_process_group",
+    "simulator_hang": "stop_gazebo_server_process_group",
+    "simulator_exit": "terminate_gazebo_server_process_group"
+  },
+  "shadow": {
+    "required_executions_per_embodiment": 1,
+    "maximum_non_hold_decisions": 0,
+    "maximum_primitive_dispatches": 0
+  },
+  "fault": {
+    "state_stream_timeout_ns": 750000000,
+    "minimum_pre_fault_non_hold_commands": 1,
+    "required_typed_hold_decisions": 1,
+    "maximum_post_latch_non_hold_decisions": 0,
+    "maximum_post_latch_primitive_dispatches": 0,
+    "minimum_post_latch_command_attempts": 1,
+    "adapter_hold_must_latch": true
+  },
+  "required_raw_process_evidence": [
+    "pre_fault_process_table",
+    "fault_action_receipt",
+    "post_fault_process_table",
+    "post_cleanup_process_table"
+  ],
+  "authority": {
+    "physical_execution_authorized": false,
+    "hardware_approved": false,
+    "virtual_execution_only": true
+  }
+}

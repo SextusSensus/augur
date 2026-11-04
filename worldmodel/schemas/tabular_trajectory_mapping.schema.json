@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "worldmodel-tabular-trajectory-mapping/1.0",
+  "title": "Worldmodel Tabular Trajectory Mapping",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "source_file", "format", "frame", "units", "fields", "task_values", "status_values"],
+  "properties": {
+    "schema_version": {"const": "worldmodel-tabular-trajectory-mapping/1.0"},
+    "source_file": {"type": "string", "minLength": 1},
+    "format": {"const": "csv"},
+    "frame": {"const": "world"},
+    "units": {
+      "type": "object", "additionalProperties": false,
+      "required": ["length", "velocity", "time"],
+      "properties": {
+        "length": {"enum": ["m", "cm"]},
+        "velocity": {"enum": ["m/s", "cm/s"]},
+        "time": {"enum": ["s", "ms"]}
+      }
+    },
+    "fields": {
+      "type": "object",
+      "required": ["episode_id", "split", "step_index", "task_family", "timestamp", "robot_x", "robot_y", "object_x", "object_y", "next_timestamp", "next_robot_x", "next_robot_y", "next_object_x", "next_object_y", "goal_x", "goal_y", "velocity_x", "velocity_y", "duration", "embodiment_id", "actuator_gain", "payload_ratio", "contact_efficiency", "reward", "terminal", "status"],
+      "propertyNames": {"enum": ["episode_id", "split", "step_index", "task_family", "timestamp", "robot_x", "robot_y", "object_x", "object_y", "next_timestamp", "next_robot_x", "next_robot_y", "next_object_x", "next_object_y", "goal_x", "goal_y", "velocity_x", "velocity_y", "duration", "embodiment_id", "actuator_gain", "payload_ratio", "contact_efficiency", "reward", "terminal", "status"]},
+      "additionalProperties": {"type": "string", "minLength": 1}
+    },
+    "task_values": {"type": "object", "additionalProperties": {"enum": ["reach", "push"]}},
+    "status_values": {"type": "object", "additionalProperties": {"enum": ["incomplete", "complete", "failed"]}}
+  }
+}

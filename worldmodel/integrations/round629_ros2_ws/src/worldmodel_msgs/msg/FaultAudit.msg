@@ -1,0 +1,10 @@
+ContractIdentity identity
+string severity
+string fault_class
+string semantic_decision
+string related_receipt_sha256
+string previous_audit_sha256
+string audit_sha256
+bool latched
+bool dispatch_permitted
+bool physical_execution_authorized

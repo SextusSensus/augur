@@ -1,0 +1,41 @@
+{
+  "schema": "worldmodel.round691.on-policy-physical-dynamics-aggregation.v1",
+  "round": 691,
+  "status": "frozen_before_training-data collection",
+  "failure_evidence": {
+    "round690_report_id": "814ffa6a002ddf3d42fb8a5d8eb95cb2c7a219629f7a93963fb12bafe948bf08",
+    "round690_verification_evidence_id": "e50e4b49503a3003226efa37ff676e63e6b12a43051ee94c846c73e50074db75",
+    "mechanism": "physical-model covariate shift between prior-policy training trajectories and direct-planner closed-loop trajectories"
+  },
+  "collection": {
+    "trajectory_policy": "frozen Round 690 direct corrected-model planner",
+    "seed_base": 691000,
+    "training_episodes_per_task": 24,
+    "tasks": ["PickCube-v1", "PushCube-v1", "PegInsertionSide-v1"],
+    "macro_decisions_per_episode": 8,
+    "candidate_count": 8,
+    "control_ticks_per_candidate": 8,
+    "role": "training_only",
+    "all_candidate_outcomes_by_postfreeze_causal_replay": true
+  },
+  "physical_model": {
+    "architecture": "unchanged shared 477-512-256-124 residual successor ensemble",
+    "training_corpus": "existing 11520 transitions plus new 4608 direct-planner transitions",
+    "ensemble_seeds": [69101, 69102, 69103],
+    "optimizer_steps_per_member": 6000,
+    "objectives": ["masked standardized successor Huber", "task-normalized utility Huber"],
+    "checkpoint_selection": "fixed terminal only"
+  },
+  "decision_rule": "unchanged direct ensemble-mean corrected prospective utility",
+  "new_development": {
+    "seed_base": 692000,
+    "episodes_per_task": 12,
+    "same_G4_development_gates": true,
+    "open_only_after_training_freeze": true
+  },
+  "firewall": {
+    "all_prior_evaluation_states_forbidden_from_training": true,
+    "round684_acceptance_seeds_unopened": true,
+    "hardware_dispatch_count": 0
+  }
+}

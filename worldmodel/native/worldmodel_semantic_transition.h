@@ -1,0 +1,20 @@
+#ifndef WORLDMODEL_SEMANTIC_TRANSITION_H
+#define WORLDMODEL_SEMANTIC_TRANSITION_H
+#include "worldmodel_semantic_uncertainty.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_SEMANTIC_TRANSITION_ABI_VERSION UINT32_C(45)
+#define WM_TRANSITION_STATUS_EXACT UINT32_C(1)
+#define WM_TRANSITION_STATUS_GEOMETRIC_ONLY UINT32_C(2)
+#define WM_TRANSITION_STATUS_NO_TRANSITION UINT32_C(3)
+typedef struct wm_semantic_transition_request {uint32_t struct_size,abi_version,proposal_only,reserved0;uint64_t transition_evidence_hash;double duration_s,curvature_center_m_s3;const wm_semantic_uncertainty_request*uncertainty_request;} wm_semantic_transition_request;
+typedef struct wm_semantic_transition_inputs {uint32_t struct_size,abi_version;const wm_semantic_uncertainty_inputs*uncertainty_inputs;const wm_semantic_uncertainty_certificate*uncertainty_certificate;} wm_semantic_transition_inputs;
+typedef struct wm_affine_transition_result {uint32_t struct_size,abi_version,status,semantic_loss;uint64_t source_state_id,partition_id,sensor_id,contact_id,provenance_hash;double duration_s,curvature_center_m_s3;wm_affine_uncertainty_state output;} wm_affine_transition_result;
+typedef struct wm_semantic_transition_certificate {uint32_t struct_size,abi_version,accepted,result_count;uint32_t exact_count,geometric_only_count,no_transition_count,reserved0;uint64_t transition_evidence_hash,limiting_state_id;wm_affine_transition_result results[WM_MAX_TAYLOR_TIME_CELLS];wm_semantic_uncertainty_certificate uncertainty;} wm_semantic_transition_certificate;
+typedef struct wm_semantic_transition_summary {uint32_t struct_size,abi_version,status,accepted,result_count,exact_count,geometric_only_count,no_transition_count,proposal_only,runtime_active,hardware_approved,execution_authorized;uint64_t transition_evidence_hash,limiting_state_id;} wm_semantic_transition_summary;
+WM_KIN_API uint32_t wm_propagate_semantic_transition(const wm_semantic_transition_request*,const wm_semantic_transition_inputs*,wm_semantic_transition_certificate*,wm_compliant_contact_input*,uint32_t,wm_semantic_transition_summary*);
+#ifdef __cplusplus
+}
+#endif
+#endif

@@ -1,0 +1,15 @@
+{
+  "schema":"worldmodel.round665.panda-push-episode-role-policy.v1",
+  "status":"frozen-before-role-materialization",
+  "round":665,
+  "gate":3,
+  "gate2_evidence_identity":"a4e49141cd43d333cf80da5e8047f27ae43beaa25d8ab259013b51711d0e3ca0",
+  "dataset_sha256":"4dca483f44a54bb46c93e9c3ff2ed14ab6876ea905915fe573c0c0027bad7c8c",
+  "episode_count":320,
+  "role_counts":{"train":192,"calibration":48,"heldout":48,"stress":32},
+  "stress_selection":{"inputs_only":true,"score":"max(abs((initial_x-0.55)/0.03),abs(initial_y/0.08),abs((goal_dx-0.13)/0.03),abs(goal_dy/0.05))","selection":"32 largest scores; ties by ascending episode id"},
+  "remaining_assignment":{"seed":665003,"generator":"numpy PCG64 default_rng","operation":"ascending remaining ids then in-place shuffle","slices":{"train":[0,192],"calibration":[192,240],"heldout":[240,288]},"stored_ids_sorted_within_role":true},
+  "expected_role_id_sha256":{"train":"d9c23c67e75f44d14c9dba56b66190b5ac05c86f13b550ddf56fbc1b860cb13e","calibration":"e199108168f3d47e97645e9959cc4d3208d5574f4f48e9cb534432ecc00d4bcb","heldout":"cfde4bb4183f9d70b0aecb9a6c9d16e886a497a33e7f51a9757e7adb1b147c8d","stress":"fcce9f710029ab08f995423a254afe9ba9b04accca9d06a466e595143f0b9147"},
+  "future_horizons":[1,5,10],
+  "claim_boundary":{"role_assignment_may_read_only_episode_id_initial_cube_and_goal":true,"prediction_targets_materialized":false,"calibration_targets_opened":false,"heldout_targets_opened":false,"stress_targets_opened":false,"inference_executed":false,"training_executed":false,"hardware_dispatch_performed":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

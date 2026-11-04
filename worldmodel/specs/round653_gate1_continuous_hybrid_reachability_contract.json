@@ -1,0 +1,61 @@
+{
+  "schema": "worldmodel.continuous-hybrid-reachability-contract.v1",
+  "contract_id": "round653-five-axis-continuous-contact-mode-inclusion",
+  "round_652_seal_evidence_identity": "ba89646f39c349592edf378ddd53729ac3f528448928a0471522a66602c56fd1",
+  "uncertainty_domain": {
+    "representation": "closed_axis_aligned_box",
+    "axes": [
+      {"name": "rigid_center_x_offset_m", "unit": "m", "lower": -0.0000002, "upper": 0.0000002},
+      {"name": "rigid_center_y_offset_m", "unit": "m", "lower": -0.0000002, "upper": 0.0000002},
+      {"name": "rigid_center_z_offset_m", "unit": "m", "lower": -0.000000005, "upper": 0.000000005},
+      {"name": "rigid_normal_velocity_offset_m_s", "unit": "m/s", "lower": -0.0002, "upper": 0.0002},
+      {"name": "actuator_gain", "unit": "1", "lower": 0.98, "upper": 1.02}
+    ],
+    "continuum_cardinality": "uncountable",
+    "endpoint_vertices_are_diagnostics_only": true
+  },
+  "validated_numerics": {
+    "enclosure": "second_order_taylor_model_with_interval_remainder",
+    "rounding": "outward_directed",
+    "dependency_tracking": "named_noise_symbols_preserved_across_depth",
+    "maximum_subdivision_depth": 12,
+    "minimum_axis_width_fraction": 0.000244140625
+  },
+  "hybrid_modes": [
+    "separated",
+    "environment_contact",
+    "interbody_contact",
+    "coupled_environment_and_interbody_contact"
+  ],
+  "subdivision_triggers": [
+    "environment_gap_sign_indeterminate",
+    "interbody_gap_sign_indeterminate",
+    "normal_velocity_sign_indeterminate",
+    "stick_slide_regime_indeterminate",
+    "taylor_remainder_exceeds_budget"
+  ],
+  "required_certificates": [
+    "initial_box_coverage",
+    "mode_guard_coverage_without_gaps",
+    "per_mode_flow_inclusion",
+    "reset_map_inclusion",
+    "child_union_covers_parent",
+    "terminal_constraint_interval_bounds",
+    "unresolved_cells_force_abstention"
+  ],
+  "claim_policy": {
+    "continuous_containment_requires_every_cell_certified": true,
+    "corner_sampling_is_not_containment_evidence": true,
+    "unresolved_or_budget_exhausted": "abstain",
+    "learned_calibration_claimed": false
+  },
+  "modalities": {"image_input": false, "image_output": false, "video_input": false, "video_output": false},
+  "authority": {
+    "state_validation_permitted": true,
+    "dynamics_execution_permitted": false,
+    "hardware_dispatch_permitted": false,
+    "safety_approval_permitted": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "schema_version": "worldmodel-round26/1.0",
+  "simulator": "../simulators/pybullet_planar_bridge.py",
+  "context_steps": 4,
+  "forecast_horizon": 8,
+  "duration_s": 0.1,
+  "source_episodes": {
+    "fit": 100,
+    "selection": 20,
+    "risk_reference": 30,
+    "calibration": 20,
+    "nominal_test": 30
+  },
+  "shift_test_episodes_per_regime": 30,
+  "seed": 260026,
+  "ridge_candidates": [0.000001, 0.0001, 0.01, 1.0, 100.0],
+  "alpha": 0.10,
+  "local_neighbors": 16,
+  "minimum_paired_effect_m": 0.00001,
+  "outputs": {
+    "checkpoint": "../checkpoints/round-26-mechanism-reasoning-v0_1.json",
+    "evidence": "../data/round-26-latent-mechanism-reasoning.json"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "schema": "worldmodel.action-conditioned-coupled-transition-query.v1",
+  "query_id": "round650-two-event-action-conditioned-transition",
+  "gate_2_evidence_identity": "2ee1016bbd6fe555177746b0465ec6f36a8d06fbd9fd85a88e70816e7bc83799",
+  "branch_ids": ["reverse", "hold", "forward"],
+  "event_schedule": "environment_impact_then_persistent_environment_plus_interbody_contact",
+  "environment_impact_law": {"restitution": 0.0, "friction_coefficient": 0.3},
+  "interbody_arrival_law": {"restitution": 0.0, "friction_coefficient": 0.4, "solve_with_active_environment_contact": true},
+  "contact_solver": "monolithic_circular_coulomb_maximum_dissipation",
+  "action_integration": "piecewise_constant_generalized_force",
+  "deformable_integrator": "backward_euler_linear_graph_elasticity",
+  "rigid_orientation_integrator": "spatial_angular_velocity_exponential_map",
+  "postevent_substep_s": 0.001,
+  "event_redetection_step_s": 0.00001,
+  "maximum_normal_complementarity_residual_n_m": 1e-8,
+  "maximum_coulomb_residual_n_s": 1e-8,
+  "maximum_sliding_alignment_residual": 1e-5,
+  "minimum_terminal_element_volume_m3": 0.02,
+  "maximum_orientation_norm_error": 1e-12,
+  "maximum_environment_penetration_m": 1e-10,
+  "maximum_preprojection_interbody_drift_m": 0.0003,
+  "authority": {"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

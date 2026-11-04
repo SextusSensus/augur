@@ -1,0 +1,117 @@
+{
+  "schema": "worldmodel.round678.protected-comparison-campaign.v1",
+  "round": 678,
+  "status": "frozen_infrastructure_only_before_training_collection_choices_or_outcome_open",
+  "purpose": "prospective four-system same-simulator scientific comparison without hardware or deployment credit",
+  "systems": [
+    "our_model",
+    "tdmpc2",
+    "task_specific_policy",
+    "persistence_or_analytic_controller"
+  ],
+  "prerequisite_artifacts": {
+    "comparison_preregistration": "specs/round678_four_way_comparison_preregistration.json",
+    "equal_information_contract": "specs/round678_equal_information_adapter_contract.json",
+    "task_utility_contract": "specs/round678_prospective_task_utility.json",
+    "training_campaign": "specs/round678_baseline_training_campaign.json",
+    "training_runner_seal": "specs/round678_executable_training_runner_seal.json"
+  },
+  "stage_order": [
+    "terminal_training_checkpoints_verified",
+    "fresh_source_reservation_committed",
+    "fresh_episode_inputs_collected_without_candidate_outcomes",
+    "ordered_candidates_materialized",
+    "all_four_system_choices_frozen",
+    "single_outcome_authorization_consumed",
+    "candidate_outcomes_opened_once",
+    "all_four_results_reported_and_independently_verified"
+  ],
+  "freshness": {
+    "new_round678_source_required": true,
+    "round676_episode_overlap_allowed": false,
+    "round676_opened_outcome_bytes_allowed": false,
+    "development_or_calibration_episode_allowed": false,
+    "source_revision_must_be_recorded": true,
+    "episode_seed_or_reset_identity_commitment_required": true,
+    "raw_source_hashes_required_before_choice_execution": true
+  },
+  "episode_contract": {
+    "tasks": ["PickCube-v1", "PushCube-v1", "PegInsertionSide-v1"],
+    "minimum_episodes_per_task": 30,
+    "candidate_count": 8,
+    "candidate_action_width": 8,
+    "candidate_order_shared_exactly": true,
+    "current_state_shape": [4, 31],
+    "node_feature_mask_shape": [4, 31],
+    "edge_index_shape": [2, 12],
+    "edge_features_shape": [12, 6],
+    "task_geometry_shape": [6],
+    "task_geometry_mask_shape": [6],
+    "previous_action_shape": [8],
+    "future_state_reward_success_hidden_until_choice_freeze": true
+  },
+  "choice_freeze": {
+    "one_row_per_system_episode": true,
+    "selected_candidate_or_abstention_required": true,
+    "candidate_score_commitment_required": true,
+    "provider_checkpoint_hash_required": true,
+    "request_hash_required": true,
+    "wall_time_model_calls_and_candidate_evaluations_required": true,
+    "all_four_systems_complete_before_outcome_authorization": true,
+    "postfreeze_choice_mutation_forbidden": true
+  },
+  "outcome_custody": {
+    "candidate_successor_states_held_separately": true,
+    "candidate_rewards_or_success_when_available_held_separately": true,
+    "custodian_must_not_select_models_or_choices": true,
+    "authorization_single_use": true,
+    "authorization_consumed_before_first_outcome_read": true,
+    "open_count": 0,
+    "retry_authorized": false,
+    "failed_run_preserved": true
+  },
+  "metrics": {
+    "primary": [
+      "action_selection_accuracy",
+      "mean_true_selected_action_advantage",
+      "wilson_95_percent_lower_bound",
+      "abstention_rate",
+      "invalid_output_rate",
+      "timeout_rate"
+    ],
+    "paired": [
+      "episode_level_accuracy_difference",
+      "episode_level_selected_advantage_difference"
+    ],
+    "resource": [
+      "trainable_parameter_count",
+      "optimizer_steps",
+      "examples_consumed",
+      "accelerator_time",
+      "peak_memory",
+      "inference_wall_time",
+      "model_calls_per_decision",
+      "candidate_state_evaluations_per_decision"
+    ],
+    "report_each_task_and_pooled": true,
+    "report_all_four_even_on_failure": true,
+    "single_aggregate_winner_score_forbidden": true
+  },
+  "claim_boundary": {
+    "positive_result_scope": "fresh prospective comparison in the pinned simulator revision, Panda embodiment, controller, and three declared tasks",
+    "hardware_competence_claim_allowed": false,
+    "unseen_task_or_embodiment_claim_allowed": false,
+    "safety_or_deployment_claim_allowed": false,
+    "external_robot_or_exact_controller_hil_still_required": true
+  },
+  "authority": {
+    "infrastructure_implementation_authorized": true,
+    "training_authorized": false,
+    "fresh_source_collection_authorized": false,
+    "choice_execution_authorized": false,
+    "protected_outcome_open_authorized": false,
+    "hardware_dispatch_authorized": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

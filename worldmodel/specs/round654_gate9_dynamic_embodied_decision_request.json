@@ -1,0 +1,24 @@
+{
+  "schema": "worldmodel.dynamic-embodied-decision-request.v1",
+  "request_id": "round654-bounded-changed-observation",
+  "round_654_gate8_evidence_identity": "8daba684c19c1a716ad9755c3f6c3582b3e791a6ce588a76bd4093d1b29e40cc",
+  "state_sequence": 102,
+  "previous_state_sequence": 101,
+  "observed_at_ns": 2000000000,
+  "decision_at_ns": 2040000000,
+  "uncertainty_axes": {
+    "rigid_center_x_offset_m": [-0.0000001, 0.0000001],
+    "rigid_center_y_offset_m": [-0.0000001, 0.0000001],
+    "rigid_center_z_offset_m": [-0.000000004, 0.000000004],
+    "rigid_normal_velocity_offset_m_s": [-0.0001, 0.0001],
+    "actuator_gain": [0.99, 1.01]
+  },
+  "horizon_steps": 3,
+  "step_duration_s": 0.01,
+  "kinetic_friction_deceleration_m_s2": 2.0,
+  "maximum_subdivision_depth": 12,
+  "maximum_cell_count_per_action": 4096,
+  "required_selection_margin": 0.01,
+  "modalities": {"image_input": false, "image_output": false, "video_input": false, "video_output": false},
+  "authority": {"state_validation_permitted": true, "dynamics_execution_permitted": false, "hardware_dispatch_permitted": false, "safety_approval_permitted": false, "deployment_approved": false, "physical_execution_authorized": false}
+}

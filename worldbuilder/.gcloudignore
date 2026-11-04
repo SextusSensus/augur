@@ -1,0 +1,13 @@
+.git/
+.github/
+.venv/
+vendor/
+outputs/
+models/
+assets/
+example/
+__pycache__/
+*.png
+*.jpg
+*.gif
+*.log

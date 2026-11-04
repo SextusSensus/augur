@@ -1,0 +1,24 @@
+{
+  "schema": "worldmodel.round633.body-conditioned-training-execution.v1",
+  "status": "frozen-before-implementation",
+  "round": 633,
+  "predecessors": {
+    "model_round": 631,
+    "data_round": 632,
+    "round632_seal_identity": "d7693c4fd27872342d4c53189574305e759ba6d6fd6b4753bf6decc9a67e1811"
+  },
+  "roles": ["train", "validation", "calibration", "test"],
+  "model_family": "body-conditioned-physics-graph-core",
+  "required_serialization": "safetensors",
+  "required_optimizer": "adamw",
+  "heldout_policy": {
+    "validation": "checkpoint-selection-metrics-only",
+    "calibration": "calibration-only-after-selection",
+    "test": "single-use-final-metrics-only"
+  },
+  "training_execution_forbidden": true,
+  "dataset_rows_consumed_for_training": 0,
+  "optimizer_steps": 0,
+  "physical_execution_authorized": false,
+  "seal_gates": 10
+}

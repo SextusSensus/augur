@@ -1,0 +1,14 @@
+{
+  "schema":"worldmodel.fresh-multibody-observation-reconciliation-query.v1",
+  "query_id":"round651-sequence-41-complete-state",
+  "round_650_seal_evidence_identity":"2477af9e31623db9db4056b87c02c1d68164ffafadf8788d2c28ba077c2161a4",
+  "base_transition":{"gate_3_evidence_identity":"5a5227f12c3c83f9449a311a22ce1d979b62c423f2b1aa16b1fafb310c0bc6c7","branch_id":"forward","state_sequence":40,"timestamp_s":12.49},
+  "fresh_observation":{"state_sequence":41,"timestamp_s":12.5,"evaluation_timestamp_s":12.51,"rigid_center_m":[0.461,0.460,0.250],"rigid_linear_velocity_m_s":[20.0,20.0,-40.0],"center_half_width_m":[0.00001,0.00001,0.00001],"linear_velocity_half_width_m_s":[0.01,0.01,0.01],"valid":true},
+  "reconciliation_policy":"observed_rigid_translation_and_velocity_with_explicit_transition_carry_forward",
+  "carried_channels":["deformable_position_m","deformable_velocity_m_s","rigid_angular_velocity_rad_s","rigid_orientation_quaternion_wxyz"],
+  "maximum_observation_age_s":0.02,
+  "minimum_element_volume_m3":0.16,
+  "maximum_orientation_norm_error":1e-12,
+  "modalities":{"image_input":false,"image_output":false,"video_input":false,"video_output":false},
+  "authority":{"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": "worldmodel-round85/1.0",
+  "round81_evidence": "../data/round-81-factorial-mechanism-dataset.json",
+  "round82_checkpoint": "../checkpoints/round-82-calibration-probe-v0_1.json",
+  "round84_evidence": "../data/round-84-factorized-latent-transition.json",
+  "round84_checkpoint": "../checkpoints/round-84-factorized-latent-transition-v0_1.json",
+  "duration_s": 0.20,
+  "maximum_robot_kinematic_error_m": 0.001,
+  "minimum_depth2_baseline_improvement": 0.05,
+  "minimum_depth2_persistence_improvement": 0.10,
+  "maximum_depth_aggregate_growth_ratio": 2.0,
+  "maximum_any_depth_baseline_degradation": 0.03,
+  "minimum_source_depth2_contact_balanced_accuracy": 0.65,
+  "minimum_unseen_depth2_contact_balanced_accuracy": 0.70,
+  "outputs": {"evidence": "../data/round-85-closed-post-probe-rollout.json"}
+}

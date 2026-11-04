@@ -1,0 +1,24 @@
+#ifndef WORLDMODEL_CANONICAL_EXACT_RECOMMENDATION_H
+#define WORLDMODEL_CANONICAL_EXACT_RECOMMENDATION_H
+#include "worldmodel_canonical_admissible_ranking.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_CANONICAL_EXACT_RECOMMENDATION_ABI_VERSION UINT32_C(72)
+#define WM_CANONICAL_EXACT_RECOMMENDATION_SCHEMA UINT32_C(1)
+#define WM_CANONICAL_KIND_ADMISSIBLE_RANKING UINT32_C(2)
+#define WM_CANONICAL_EXACT_RECOMMENDATION_BYTES UINT32_C(108)
+typedef struct wm_canonical_exact_recommendation_certificate {
+ uint32_t struct_size,abi_version,accepted,status,recommended,abstained,cost_unit;
+ uint32_t child_kind,child_logical_abi,child_canonical_abi,reserved0,reserved1;
+ uint64_t recommendation_evidence_hash,candidate_id,objective_id,action_space_id,provenance_hash;
+ double cost;uint64_t child_digest;
+} wm_canonical_exact_recommendation_certificate;
+WM_KIN_API uint32_t wm_encode_canonical_exact_recommendation(const wm_exact_recommendation_certificate*,unsigned char*,size_t,size_t*);
+WM_KIN_API uint32_t wm_decode_canonical_exact_recommendation(const unsigned char*,size_t,wm_canonical_exact_recommendation_certificate*);
+WM_KIN_API uint32_t wm_digest_canonical_exact_recommendation(const wm_exact_recommendation_certificate*,uint64_t*);
+WM_KIN_API uint32_t wm_resolve_canonical_exact_recommendation(const wm_canonical_exact_recommendation_certificate*,const wm_admissible_ranking_certificate*,wm_exact_recommendation_certificate*);
+#ifdef __cplusplus
+}
+#endif
+#endif

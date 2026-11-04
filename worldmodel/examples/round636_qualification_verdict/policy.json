@@ -1,0 +1,11 @@
+{
+  "schema":"worldmodel.external-qualification-verdict-policy.v1",
+  "owner":"model-external-evidence-auditor",
+  "allowed_verdicts":["reject","request_more_evidence","qualify_simulation_only","recommend_hardware_review"],
+  "precedence":["reject","request_more_evidence","qualify_simulation_only","recommend_hardware_review"],
+  "simulation_only_requires":["training_lineage","external_role_evidence","heldout_dynamics","calibration_support"],
+  "hardware_review_requires":["training_lineage","external_role_evidence","heldout_dynamics","calibration_support","paired_hardware_traces","independent_stop_braking"],
+  "deployment_authority_forbidden":true,
+  "actuation_authority_forbidden":true,
+  "self_asserted_promotion_forbidden":true
+}

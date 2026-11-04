@@ -1,0 +1,17 @@
+{
+  "schema_version": "worldmodel-round29/1.0",
+  "round28_config": "round28_context_mechanism_identification.json",
+  "round28_checkpoint": "../checkpoints/round-28-context-mechanism-v0_1.json",
+  "round28_evidence": "../data/round-28-context-mechanism-identification.json",
+  "leverage_quantile": 0.99,
+  "workspace_min_m": -2.0,
+  "workspace_max_m": 2.0,
+  "maximum_displacement_m": 1.0,
+  "maximum_speed_m_s": 2.0,
+  "catastrophic_error_m": 10.0,
+  "catastrophic_displacement_m": 10.0,
+  "catastrophic_speed_m_s": 10.0,
+  "outputs": {
+    "evidence": "../data/round-29-bounded-prediction.json"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "bounded_launch_delay_s": 2.0,
+  "deterministic_replay": {
+    "maximum_arm_joint_vector_difference_rad": 0.006,
+    "maximum_object_final_x_difference_m": 0.03,
+    "required_exact_semantics": ["task_names", "proposal_action_vectors", "contact_pair", "lineage_cycle_sets", "authority_false"]
+  },
+  "fixed_steps_s": {"nominal": 0.001, "half": 0.0005},
+  "half_step": {
+    "maximum_arm_joint_vector_difference_from_nominal_rad": 0.008,
+    "maximum_object_final_x_difference_from_nominal_m": 0.04,
+    "maximum_penetration_numerical_slack_m": 0.000005,
+    "minimum_strictly_improved_penetration_indicators": 1,
+    "required_successful_tasks": 2
+  },
+  "message_order_transformations": ["reverse", "sha256_sorted", "event_group_interleave"],
+  "required_executions": ["nominal_a", "nominal_b", "half_step", "delayed_launch"],
+  "schema": "worldmodel.round630.gate7-time-refinement-transform-contract.v1",
+  "status": "frozen-before-gate7-variant-execution",
+  "time_origin_offset_ns": 1000000000000000,
+  "time_origin_requirements": ["exact_duration_invariance", "exact_order_invariance", "exact_task_semantics"]
+}

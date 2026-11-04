@@ -1,0 +1,47 @@
+"""Focused logical ABI148 current-time persistence-qualified action verifier."""
+import ctypes as C,importlib.util,json,math,pathlib,subprocess
+R=pathlib.Path(__file__).resolve().parents[1];DLL=R/"build-round484/Release/worldmodel_action_filter.dll";MAX=32
+def load(n,f):
+ s=importlib.util.spec_from_file_location(n,R/"experiments"/f);m=importlib.util.module_from_spec(s);s.loader.exec_module(m);return m
+m483=load("r483_for_484","483_persistence_qualified_robust_action_context_join_harness.py");m462=load("r462_for_484","462_exact_current_time_freshness_harness.py");m476=m483.m476
+ActionJoin=m483.Cert;ActionJoinSummary=m483.Summary;Freshness=m462.Cert;FreshnessSummary=m462.Summary
+class Req(C.Structure):
+ _fields_=[(z,C.c_uint32)for z in("size","abi","proposal","revision","reserved0","reserved1","reserved2","reserved3")]+[(z,C.c_uint64)for z in("evidence","join_id","provenance","expected_action","expected_freshness")]+[("action",C.POINTER(ActionJoin)),("action_summary",C.POINTER(ActionJoinSummary)),("freshness",C.POINTER(Freshness)),("freshness_summary",C.POINTER(FreshnessSummary))]
+class Cert(C.Structure):
+ _fields_=[(z,C.c_uint32)for z in("size","abi","accepted","status","current","abstained","revision","reason","threshold","action_match","physical_match","clock_match","exact_age","mode","count","reserved0","authenticity","oscillator_truth","minimax","safety","reserved1")]+[(z,C.c_uint64)for z in("evidence","join_id","provenance","action_identity","action_join_id","reconstruction_id","freshness_identity","freshness_id","freshness_proposal_identity","observation_identity","observation_id","policy_identity","policy_id","candidate","action_context","live_state","embodiment","space","clock","live_time","current_tick","age_ticks","seconds_num","ticks_den","age_num","age_den","maximum_num","maximum_den")]+[("axes",C.c_uint64*MAX),("units",C.c_uint32*MAX),("values",C.c_double*MAX),("lowers",C.c_double*MAX),("uppers",C.c_double*MAX)]
+class Summary(C.Structure):
+ _fields_=[(z,C.c_uint32)for z in("size","abi","status","accepted","current","abstained","proposal","reason","threshold","action_match","physical_match","clock_match","exact_age","mode","count","authenticity","oscillator_truth","minimax","safety","controller","runtime","hardware","execution","policy","safety_authorized")]+[(z,C.c_uint64)for z in("join_id","action_join_id","freshness_id","candidate","embodiment","space","live_state","clock","live_time","current_tick","age_num","age_den")]
+def clone(x):return type(x).from_buffer_copy(bytes(x))
+def identity(lib,x):return m476.identity(lib,x)
+def matching_action(lib,parent):
+ a,sm,_,_,_=m483.action_fixture(lib);a=clone(a);sm=clone(sm);a.candidate=parent.candidate;a.context_identity=parent.context;a.embodiment=parent.embodiment;a.space=parent.space;a.live_state_identity=parent.live_state;a.mode=parent.mode;a.count=parent.count
+ for i in range(MAX):a.axes[i]=parent.axes[i];a.units[i]=parent.units[i];a.values[i]=parent.proposed[i];a.lowers[i]=parent.lower[i];a.uppers[i]=parent.upper[i]
+ sm.candidate=a.candidate;sm.embodiment=a.embodiment;sm.space=a.space;sm.live_state_identity=a.live_state_identity;sm.mode=a.mode;sm.count=a.count;return a,sm
+def source_join(lib,parent,threshold=2):
+ a,asm=matching_action(lib,parent);ctx,cs=m483.context_fixture(lib,parent.embodiment,parent.space);z=m483.invoke(lib,ctx,cs,a,asm,threshold);assert z[0]==0;return z[1],z[2]
+def invoke(lib,a,asm,f,fsm,mutate=None):
+ aa,ss,ff,fs=map(clone,(a,asm,f,fsm));q=Req(C.sizeof(Req),148,1,1,0,0,0,0,48401,48402,48403,identity(lib,aa),identity(lib,ff),C.pointer(aa),C.pointer(ss),C.pointer(ff),C.pointer(fs))
+ if mutate:mutate(q,aa,ss,ff,fs)
+ out,s=Cert(),Summary();C.memset(C.byref(out),0xA5,C.sizeof(out));C.memset(C.byref(s),0x5A,C.sizeof(s));before=bytes(out),bytes(s);rc=lib.wm_join_current_time_persistence_qualified_action(C.byref(q),C.byref(out),C.byref(s));return rc,out,s,before,q,aa,ss,ff,fs
+def rejected(x):return x[0]!=0 and bytes(x[1])==x[3][0] and bytes(x[2])==x[3][1]
+def unavailable(f,fs):
+ x,y=clone(f),clone(fs);x.status=3;x.current=0;x.abstained=1;x.candidate=x.mode=x.count=0
+ for z in (x.axes,x.units,x.proposed,x.previous,x.rates,x.lower,x.upper):
+  for i in range(MAX):z[i]=0
+ y.status=3;y.current=0;y.abstained=1;y.candidate=y.mode=y.count=0;return x,y
+def main():
+ lib=C.CDLL(str(DLL));lib.wm_join_current_time_persistence_qualified_action.restype=C.c_uint32;parent,_=m462.parents(lib);current=m462.call(lib,parent,m462.observation(parent,5),m462.policy());expired=m462.call(lib,parent,m462.observation(parent,6),m462.policy());action,action_summary=source_join(lib,parent);good=invoke(lib,action,action_summary,current[1],current[2]);c,s=good[1],good[2]
+ binding=good[0]==0 and c.status==c.current==1 and not c.abstained and c.action_match==c.physical_match==c.clock_match==c.exact_age==1 and c.action_identity==identity(lib,action) and c.freshness_identity==identity(lib,current[1])
+ exact=c.age_ticks==5 and c.seconds_num==1 and c.ticks_den==10 and c.age_num==1 and c.age_den==2 and c.maximum_num==1 and c.maximum_den==2 and c.live_time==parent.live_time and c.current_tick==parent.live_time+5
+ payload=c.candidate==action.candidate and c.mode==action.mode and c.count==action.count and list(c.axes)==list(action.axes) and list(c.units)==list(action.units) and list(c.values)==list(action.values) and list(c.lowers)==list(action.lowers) and list(c.uppers)==list(action.uppers)
+ upstream_action,upstream_summary=source_join(lib,parent,4);upstream=invoke(lib,upstream_action,upstream_summary,current[1],current[2]);upstream_ok=upstream[0]==0 and upstream[1].reason==1
+ clock_f=clone(current[1]);clock_s=clone(current[2]);clock_f.clock+=1;clock_s.clock=clock_f.clock;clock=invoke(lib,action,action_summary,clock_f,clock_s);clock_ok=clock[0]==0 and clock[1].reason==2 and not clock[1].clock_match
+ expiry=invoke(lib,action,action_summary,expired[1],expired[2]);expiry_ok=expiry[0]==0 and expiry[1].reason==3 and expiry[1].age_num==3 and expiry[1].age_den==5
+ uf,ufs=unavailable(current[1],current[2]);missing=invoke(lib,action,action_summary,uf,ufs);missing_ok=missing[0]==0 and missing[1].reason==4
+ bad=[invoke(lib,action,action_summary,current[1],current[2],lambda q,a,s,f,fs:setattr(q,"reserved0",1)),invoke(lib,action,action_summary,current[1],current[2],lambda q,a,s,f,fs:setattr(a,"candidate",a.candidate+1)),invoke(lib,action,action_summary,current[1],current[2],lambda q,a,s,f,fs:setattr(s,"candidate",s.candidate+1)),invoke(lib,action,action_summary,current[1],current[2],lambda q,a,s,f,fs:setattr(f,"candidate",f.candidate+1)),invoke(lib,action,action_summary,current[1],current[2],lambda q,a,s,f,fs:setattr(f,"age_num",f.age_num+1)),invoke(lib,action,action_summary,current[1],current[2],lambda q,a,s,f,fs:f.proposed.__setitem__(0,math.nan)),invoke(lib,action,action_summary,current[1],current[2],lambda q,a,s,f,fs:f.axes.__setitem__(f.count,99)),invoke(lib,action,action_summary,current[1],current[2],lambda q,a,s,f,fs:setattr(fs,"current_tick",fs.current_tick+1))];refusal=all(rejected(x)for x in bad)
+ q=good[4];shared=C.create_string_buffer(max(C.sizeof(Cert),C.sizeof(Summary)));before=bytes(shared);rc=lib.wm_join_current_time_persistence_qualified_action(C.byref(q),C.cast(shared,C.POINTER(Cert)),C.cast(shared,C.POINTER(Summary)));alias_ok=rc==7 and bytes(shared)==before
+ authority=not any((c.authenticity,c.oscillator_truth,c.minimax,c.safety,s.authenticity,s.oscillator_truth,s.minimax,s.safety,s.controller,s.runtime,s.hardware,s.execution,s.policy,s.safety_authorized))
+ deterministic=bytes(c)==bytes(invoke(lib,action,action_summary,current[1],current[2])[1]);metadata=json.loads((R/"build-round484/worldmodel-action-filter-metadata.json").read_text());suite=subprocess.run(["ctest","--test-dir",str(R/"build-round484"),"-C","Release","--output-on-failure"],capture_output=True,text=True);n=suite.stdout.count("   Passed")
+ gates={"action_join_and_exact_freshness_certificates_and_summaries_content_bound":binding,"exact_boundary_age_and_policy_preserved":exact,"current_typed_action_and_bounds_preserved":payload,"upstream_action_clock_expired_and_freshness_unavailable_abstain_distinctly":upstream_ok and clock_ok and expiry_ok and missing_ok,"crossed_candidate_altered_age_nonfinite_hidden_summary_reserved_and_alias_reject_atomically":refusal and alias_ok,"observation_authenticity_oscillator_truth_minimax_safety_controller_policy_runtime_hardware_execution_denied":authority,"deterministic_current_time_join":deterministic,"package_metadata_abi148":metadata.get("package_version")=="1.48.0" and metadata.get("current_time_persistence_qualified_action_join_abi_version")==148,"native_suite_151_of_151":suite.returncode==0 and n==151}
+ report={"round":484,"result":"PASS"if all(gates.values())else"FAIL","gates":gates,"exact_age":"1/2 second","maximum_age":"1/2 second","candidate_id":c.candidate,"clock_domain_id":c.clock,"abstention_reasons":["upstream_action","clock_mismatch","expired","freshness_unavailable"],"claim_boundary":"current under supplied exact clock observation and age policy only; observation authenticity, oscillator truth, minimax optimality, safety, and execution remain unproven and unauthorized","native_tests":f"{n}/151","execution_authorized":False,"project_complete":False};(R/"data/round-484-current-time-persistence-qualified-action-join.json").write_text(json.dumps(report,indent=2)+"\n");print(json.dumps(report,indent=2));return 0 if report["result"]=="PASS"else 1
+if __name__=="__main__":raise SystemExit(main())

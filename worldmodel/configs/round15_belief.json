@@ -1,0 +1,22 @@
+{
+  "config_version": "1.0",
+  "experiment_id": "round-15-learned-temporal-belief-v0.1",
+  "dataset_directory": "data/round-11-cross-embodiment-v0_2",
+  "checkpoint": "checkpoints/round-15-belief-ensemble-v0_1.json",
+  "ridge_candidates": [0.0, 0.000001, 0.0001, 0.01, 0.1, 1.0, 10.0],
+  "ensemble_members": 7,
+  "training_seed": 1501,
+  "test_corruption_seed": 1600,
+  "target_coverage": 0.9,
+  "test_regimes": ["clean-noise", "burst-missing", "delay-two", "conflict", "combined"],
+  "cautious_radius_m": 0.05,
+  "pass_thresholds": {
+    "maximum_learned_to_last_observation_rmse_ratio": 0.7,
+    "maximum_learned_to_analytical_rmse_ratio": 0.75,
+    "minimum_aggregate_coverage": 0.8,
+    "maximum_direction_error_ratio": 0.9,
+    "minimum_high_uncertainty_combined_samples": 90,
+    "minimum_regimes_beating_last_observation": 4,
+    "minimum_regimes_beating_analytical": 3
+  }
+}

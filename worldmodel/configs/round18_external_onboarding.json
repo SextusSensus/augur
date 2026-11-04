@@ -1,0 +1,41 @@
+{
+  "experiment_id": "round-18-external-csv-onboarding-v0.1",
+  "converter_protocol": "worldmodel-tabular-trajectory-mapping/1.0",
+  "source_fixture": "generated-from-round-11-for-format-testing",
+  "source_format": "csv",
+  "source_length_unit": "cm",
+  "source_velocity_unit": "cm/s",
+  "source_time_unit": "ms",
+  "canonical_length_unit": "m",
+  "canonical_velocity_unit": "m/s",
+  "canonical_time_unit": "s",
+  "required_provenance": [
+    "dataset_id",
+    "dataset_version",
+    "producer",
+    "license",
+    "source_sha256",
+    "mapping_sha256"
+  ],
+  "acceptance": {
+    "all_episodes_convert": true,
+    "semantic_position_tolerance_m": 1e-12,
+    "semantic_velocity_tolerance_m_s": 1e-12,
+    "deterministic_output": true,
+    "whole_episode_split_integrity": true,
+    "training_metric_tolerance": 1e-12,
+    "converted_training_accepted": true,
+    "required_refusals": [
+      "unknown_unit",
+      "missing_required_column",
+      "nonfinite_value",
+      "duplicate_step",
+      "broken_state_continuity",
+      "split_leakage",
+      "missing_license",
+      "source_checksum_mismatch",
+      "mapping_checksum_mismatch",
+      "unknown_mapping_field"
+    ]
+  }
+}

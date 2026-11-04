@@ -1,0 +1,19 @@
+{
+  "schema": "worldmodel.folded-nonlocal-closest-point-query.v1",
+  "query_id": "round647-folded-nonlocal-query",
+  "gate1_evidence_identity": "7f7e1512f421f23ee6d0aaf308d792b4a256a79da3b6d30b60617e883abf6133",
+  "gate1_receipt_id": "18f0f74979d9797ee3d6d07ba2064c09658a44e14dce68cf5e6db6ad347939e2",
+  "current_position_m": {
+    "n0": [0,0,0],
+    "n1": [1,0,0],
+    "n2": [0,1,0],
+    "n3": [0,0,1],
+    "n4": [0.4,0.4,0.4],
+    "n5": [0.8956858384137993,-0.14730561141497311,1.0637835064608223],
+    "n6": [-1.072800201294034,-0.4449684730016099,-1.062605485700384]
+  },
+  "required_pair": {"pair_id":"n0-terminal-face","vertex_node_id":"n0","face_node_ids":["n4","n5","n6"]},
+  "candidate_distance_m": 0.05,
+  "excluded_graph_distance_edges": 1,
+  "authority": {"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

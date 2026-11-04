@@ -1,0 +1,15 @@
+{
+  "schema":"worldmodel.round657.dimension-dag-validation-policy.v1",
+  "status":"frozen-before-execution",
+  "frozen_before_execution":true,
+  "round_657_gate1_evidence_identity":"903291097a986b03243bb4ffe21df2fa1d028c11aa503b8a1e728eb40bd2752b",
+  "round_657_gate1_receipt_id":"d2fd54b5745909da9eb007c8ae6f400ab75a1c4596b4e93d1933f53883299a7b",
+  "required_law_families":["kinematic","energy","constitutive","constraint","contact","actuation","observation"],
+  "expected_counts":{"quantity_count":8,"parameter_count":5,"law_count":7,"expression_node_count":30,"output_count":7,"unique_operator_count":7,"unique_node_kind_count":8},
+  "dimension_rules":{"add_subtract_minimum_maximum_clamp":"equal","multiply":"vector_add","divide":"vector_subtract","integer_power":"integer_scale","sqrt":"exact_integer_halving","exp_log":"dimensionless_input","dot":"vector_add_then_scalar","squared_norm":"integer_scale_two","time_derivative":"subtract_time_order"},
+  "frame_rules":{"scalar_frame":"null_unless_spatial_scalar_declared","vector_addition":"exact_match","dot":"exact_basis_match_then_null","scalar_times_vector":"retain_vector_frame","time_derivative":"retain_input_frame","piecewise":"all_branch_frames_equal","output":"must_equal_declared"},
+  "graph_rules":{"node_ids_unique_per_law":true,"all_references_resolved":true,"acyclic":true,"topological_order_deterministic":true,"all_nodes_reachable_from_outputs":true,"storage_order_invariant":true},
+  "resource_bounds":{"maximum_laws":256,"maximum_nodes_per_law":4096,"maximum_quantities":1024,"maximum_parameters":1024,"maximum_piecewise_branches":256,"maximum_derivative_order":2},
+  "failure_policy":{"unknown_symbol":"refuse","unknown_node":"refuse","duplicate_node":"refuse","cycle":"refuse","dimension_mismatch":"refuse","frame_mismatch":"refuse","component_mismatch":"refuse","invalid_power":"refuse","transcendental_dimensioned_input":"refuse","unreachable_node":"refuse","output_declaration_mismatch":"refuse","resource_budget_exhausted":"refuse","predecessor_mismatch":"refuse"},
+  "claim_policy":{"dimension_certificate_is_not_numeric_evaluation":true,"well_typed_law_is_not_physically_true":true,"well_typed_law_is_not_calibrated":true,"dag_validation_is_not_operator_emission":true}
+}

@@ -1,0 +1,12 @@
+{
+  "schema":"worldmodel.round658.heldout-intervention-validation-policy.v1",
+  "status":"frozen-before-execution",
+  "round":658,
+  "gate":7,
+  "smooth_validation":{"integration":"semi_implicit_euler_velocity","time_step_interval":[0.1,0.1],"observed_next_velocity_must_be_subset_of_prediction":true,"maximum_prediction_width":0.05},
+  "contact_validation":{"normal_impact":"observed_post_velocity_subset_of_restitution_prediction","tangential_slide":"observed_tangent_impulse_subset_of_friction_prediction","tangential_stick":"observed_tangent_impulse_below_friction_capacity","maximum_prediction_width":0.05},
+  "split_invariants":{"heldout_trajectory_ids_disjoint_from_calibration":true,"heldout_contact_event_ids_disjoint_from_identification":true,"heldout_content_bound_before_validation":true,"calibration_constraints_not_recomputed":true,"identified_intervals_not_updated_from_heldout":true,"all_cases_must_pass":true},
+  "comparison":{"declared_prior_baseline_required":true,"identified_prediction_width_not_greater_than_prior":true,"strict_aggregate_width_improvement_required":true},
+  "resource_bounds":{"maximum_smooth_cases":1000000,"maximum_contact_cases":1000000},
+  "mandatory_abstention":["stale_contact_identification_evidence","parameter_receipt_mismatch","heldout_content_mismatch","split_leakage","unknown_validation_case","dimension_mismatch","ambiguous_frame","invalid_interval","prediction_miss","prediction_too_wide","prior_baseline_not_improved","resource_budget_exhausted"]
+}

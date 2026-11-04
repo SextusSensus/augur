@@ -1,0 +1,1 @@
+{"schema":"worldmodel.trusted-external-training-run-signature.v1","algorithm":"Ed25519","key_id":"external-company-development-signing-key","key_owner":"external-company","signed_manifest_sha256":"","signature_base64":"","external_root_attestations_verified":0,"production_trusted":false}

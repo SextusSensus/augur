@@ -1,0 +1,51 @@
+{
+  "schema": "worldmodel.round637.gate10-packaging-regression-contract.v1",
+  "status": "frozen-before-execution",
+  "frozen_before_execution": true,
+  "round": 637,
+  "required_gate_evidence_identities": {
+    "round-637-evaluator-blind-challenge-evidence.json": "7aabe5fbe0f76f04e1e5b032e184097677ed8b69c1f3b4f4cd7cdfbfb8c4927d",
+    "round-637-blind-prediction-commitment-evidence.json": "f7dd6f33db5a08fafe782cce5aaa9a659a9e7d6537d65aa133722b7ee776e3fc",
+    "round-637-controlled-target-opening-evidence.json": "91734994c689aa7c45b37b7ecbe7c7cabfb89ffdc92c53dd0ae9da9b7f16b6b7",
+    "round-637-independent-blind-metrics-evidence.json": "31aaebef58993334da275f6f645e961d6bea58532b7ebcea71c691f60f832d10",
+    "round-637-calibration-test-lifecycle-evidence.json": "738031f2da239aade78fa6d7a762e37ffd545aef3ceec7bfc582719c9a2fcf85",
+    "round-637-physical-trial-schedule-evidence.json": "60f9aaa9757342a7b7afa14ce0a7dda2316f7c752c6b1b04f278181a84e24ace",
+    "round-637-recorder-provenance-evidence.json": "298ac9fe17c68f09a90666e1e53cb664c6832ef7b3bfa02915c9e6873cd46592",
+    "round-637-independent-evidence-verdict-evidence.json": "16b5d56d088015e47e183277a7876de80b28a5621855844047e4544299e8f526",
+    "round-637-independent-collection-workflow-evidence.json": "45f3856a0f29e3253d1ddd6f8cefdcb31ba8caf1f22043eccfc274ab8b73fc47"
+  },
+  "required_source_installed_files": [
+    "src/__init__.py",
+    "src/contracts.py",
+    "src/body_conditioned_evaluator_blind_challenge.py",
+    "src/body_conditioned_blind_prediction_commitment.py",
+    "src/body_conditioned_controlled_target_opening.py",
+    "src/body_conditioned_independent_blind_metrics.py",
+    "src/body_conditioned_calibration_test_lifecycle.py",
+    "src/body_conditioned_physical_trial_schedule.py",
+    "src/body_conditioned_recorder_provenance.py",
+    "src/body_conditioned_independent_evidence_verdict.py",
+    "src/body_conditioned_independent_collection_workflow.py"
+  ],
+  "required_installed_clis": [
+    "build_body_conditioned_evaluator_blind_challenge.py",
+    "build_body_conditioned_blind_prediction_commitment.py",
+    "build_body_conditioned_controlled_target_opening.py",
+    "build_body_conditioned_independent_blind_metrics.py",
+    "build_body_conditioned_calibration_test_lifecycle.py",
+    "build_body_conditioned_physical_trial_schedule.py",
+    "build_body_conditioned_recorder_provenance.py",
+    "build_body_conditioned_independent_evidence_verdict.py",
+    "build_body_conditioned_independent_collection_workflow.py"
+  ],
+  "required_predecessor": {
+    "file": "round-636-packaging-regression-seal-evidence.json",
+    "evidence_identity": "ad16d2fd390b06b7567de3e0da229665e8e716acfd0a505b320e7977654260ef"
+  },
+  "required_focused_gates": 9,
+  "required_focused_checks": 144,
+  "required_complete_registered_tests": 402,
+  "training_execution_forbidden": true,
+  "hardware_dispatch_forbidden": true,
+  "physical_execution_authorized": false
+}

@@ -1,0 +1,103 @@
+{
+  "schema": "worldmodel.round656.variable-scene-reasoning-contract.v1",
+  "status": "frozen-before-execution",
+  "frozen_before_execution": true,
+  "contract_id": "round656-schema-driven-variable-scene-physical-reasoning",
+  "round_655_seal_evidence_identity": "c1e894393575810bcfccded76fdfe1b7eb4271fdc678ebd25ff44b8a6f04d087",
+  "cardinality_bounds": {
+    "minimum_entities": 1,
+    "maximum_entities": 256,
+    "maximum_relation_queries": 4096,
+    "maximum_action_candidates": 1024
+  },
+  "entity_type_descriptor_fields": [
+    "type_id",
+    "geometry_model",
+    "state_quantities",
+    "physical_properties",
+    "capability_references",
+    "required_frames"
+  ],
+  "supported_geometry_models": [
+    "aabb",
+    "sphere",
+    "capsule",
+    "plane",
+    "articulated_chain"
+  ],
+  "quantity_invariants": {
+    "finite_closed_intervals": true,
+    "lower_not_greater_than_upper": true,
+    "si_dimension_vector_required": true,
+    "reference_frame_required": true,
+    "component_order_required_for_vectors": true,
+    "uncertainty_cannot_be_silently_dropped": true
+  },
+  "relation_operator_descriptor_fields": [
+    "operator_id",
+    "domain_types",
+    "geometry_prerequisites",
+    "uncertainty_rule",
+    "tolerance",
+    "truth_semantics"
+  ],
+  "supported_relation_operator_kernels": [
+    "surface_gap",
+    "projected_overlap",
+    "swept_clearance",
+    "metric_reach",
+    "ray_occlusion",
+    "attachment_state",
+    "counterfactual_dependency"
+  ],
+  "affordance_descriptor_fields": [
+    "affordance_id",
+    "actor_domain",
+    "target_domain",
+    "required_capabilities",
+    "predicate_conjunction",
+    "causal_effect_schema",
+    "constraint_families",
+    "failure_semantics"
+  ],
+  "composition_invariants": {
+    "entity_storage_permutation_invariant": true,
+    "relation_direction_explicit": true,
+    "predicate_dimensions_must_match": true,
+    "causal_effect_requires_matched_intervention": true,
+    "reachable_consequence_must_cover_every_active_entity": true,
+    "selection_requires_robust_dominance": true
+  },
+  "mandatory_abstention": [
+    "unknown_geometry",
+    "unsupported_operator",
+    "dimension_mismatch",
+    "ambiguous_frame",
+    "invalid_interval",
+    "unresolved_identity",
+    "incomplete_predicate_set",
+    "resource_budget_exhausted",
+    "stale_observation",
+    "insufficient_selection_margin"
+  ],
+  "claim_policy": {
+    "schema_driven_is_not_open_world_semantics": true,
+    "contract_materialization_is_not_scene_reasoning": true,
+    "held_out_composition_is_not_arbitrary_world_generalization": true,
+    "proposal_is_not_dispatch": true,
+    "repository_fixture_only": true
+  },
+  "modalities": {
+    "image_input": false,
+    "image_output": false,
+    "video_input": false,
+    "video_output": false
+  },
+  "authority": {
+    "proposal_only": true,
+    "dispatch_authorized": false,
+    "safety_approval_received": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

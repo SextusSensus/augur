@@ -1,0 +1,17 @@
+{
+  "schema": "worldmodel.dimensioned-physical-goal-cost-constraint-query.v1",
+  "query_id": "round650-contact-aware-rigid-placement-objective",
+  "gate_4_evidence_identity": "da03441d612cf3ae626965d9a9ecfd29a51db3733e430a14e5dcb78ea043e72b",
+  "goal": {
+    "target_rigid_center_m": [0.461, 0.460, 0.250],
+    "target_rigid_linear_velocity_m_s": [20.0, 20.0, -40.0],
+    "position_scale_m": 0.001,
+    "velocity_scale_m_s": 1.0
+  },
+  "cost_weights": {"position":1.0,"velocity":0.05,"control_effort":0.1,"contact_impulse":0.05,"deformation":0.05,"angular_speed":0.02,"stabilization_drift":0.02},
+  "cost_scales": {"contact_impulse_n_s":410.0,"deformation_rms_m":0.001,"angular_speed_rad_s":500.0,"stabilization_drift_m":0.0003},
+  "hard_constraints": {"minimum_element_volume_m3":0.16,"minimum_contact_gap_m":-1e-10,"maximum_rigid_linear_speed_m_s":50.0,"maximum_rigid_angular_speed_rad_s":500.0,"maximum_total_contact_impulse_n_s":410.0,"maximum_preprojection_interbody_drift_m":0.0003,"maximum_orientation_norm_error":1e-12},
+  "expected_feasible_branch_ids": ["reverse","hold","forward"],
+  "ranking_is_advisory_only": true,
+  "authority": {"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

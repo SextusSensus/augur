@@ -1,0 +1,21 @@
+{
+  "schema_version": "worldmodel-round53/1.0",
+  "round50_evidence": "../data/round-50-multitransition-substrate.json",
+  "round51_evidence": "../data/round-51-temporal-transition-model.json",
+  "round51_checkpoint": "../checkpoints/round-51-temporal-transition-v0_1.json",
+  "round52_evidence": "../data/round-52-teacher-forced-sequence-audit.json",
+  "roles": ["calibration", "interpolation_test"],
+  "support_quantile": 0.99,
+  "minimum_calibration_support_coverage": 0.80,
+  "minimum_interpolation_support_coverage": 0.60,
+  "maximum_final_teacher_forced_error_multiple": 4.0,
+  "minimum_contact_auroc": 0.85,
+  "minimum_contact_brier_improvement": 0.0,
+  "maximum_contact_ece": 0.20,
+  "maximum_predicted_displacement_m": 0.20,
+  "maximum_predicted_speed_m_s": 3.0,
+  "minimum_physical_envelope_fraction": 0.90,
+  "outputs": {
+    "evidence": "../data/round-53-object-state-recursive-rollout.json"
+  }
+}

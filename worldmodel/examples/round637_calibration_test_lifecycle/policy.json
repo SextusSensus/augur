@@ -1,0 +1,39 @@
+{
+  "schema": "worldmodel.calibration-test-lifecycle-policy.v1",
+  "evaluator_id": "round637-development-independent-evaluator",
+  "challenge_receipt": "5fe56b186273f9b0a2bdc1893ba45cca1caab1277617c88e57ee8cb9706e7e21",
+  "prediction_commitment_id": "52bcb3d0f37b09c9d3c8aba97f1f5d48c40a9bb700c9a556dc58482ccfd4f79a",
+  "target_opening_receipt": "5eba39da9368808442559b9dc868f44cedc86ea63785718221c00d43b22b222a",
+  "metric_report_id": "7c0462f865bcffba2dd2d4bb73a4a19c576e68677b18bc631d10604f7d271657",
+  "roles": {
+    "calibration": [
+      "arm-contact-001",
+      "mobile-free-motion-001"
+    ],
+    "test": [
+      "arm-free-motion-001",
+      "mobile-obstacle-001"
+    ]
+  },
+  "allowed_calibration_outputs": [
+    "state_error_quantile",
+    "event_brier_mean"
+  ],
+  "state_error_quantile_level": 0.90,
+  "test_open_limit": 1,
+  "mutations": {
+    "model_weights": false,
+    "checkpoint_selection": false,
+    "metric_thresholds": false,
+    "training_recipe": false,
+    "role_assignments_after_open": false,
+    "calibration_objects_from_test": false
+  },
+  "authority": {
+    "evaluation_only": true,
+    "training_permitted": false,
+    "hardware_dispatch_permitted": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

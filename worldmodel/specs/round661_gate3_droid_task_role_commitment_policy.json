@@ -1,0 +1,15 @@
+{
+  "schema":"worldmodel.round661.droid-task-role-commitment-policy.v1",
+  "status":"frozen-before-role-materialization",
+  "round":661,
+  "gate":3,
+  "gate2_evidence_identity":"cf5be1b260ba439430b698a334d90739adf2500c5608b6ef2ee80c6cbceda24f",
+  "assignment":{"unit":"exact_task_string","ranking":"ascending_sha256_then_utf8_task","salt":"worldmodel-round661-task-role-v1:","ordered_role_task_counts":{"target_train":27,"calibration":8,"heldout_task_test":8,"stress":4}},
+  "expected":{"tasks":47,"episodes":100,"frames":32212,"transitions":32112,"roles":{"target_train":{"tasks":27,"episodes":27,"frames":9858,"transitions":9831},"calibration":{"tasks":8,"episodes":8,"frames":2834,"transitions":2826},"heldout_task_test":{"tasks":8,"episodes":8,"frames":2517,"transitions":2509},"stress":{"tasks":4,"episodes":57,"frames":17003,"transitions":16946}}},
+  "input_record_fields":["episode_index","frame_index","task_index","state_t","action_t"],
+  "target_record_fields":["episode_index","frame_index","next_state"],
+  "commitment_encoding":"sha256(canonical_json(array_of_records_in_global_index_order))",
+  "target_access_policy":{"trusted_curator_may_hash_targets":true,"model_or_training_code_may_access_test_targets":false,"heldout_target_artifact_must_exist":false,"stress_target_artifact_must_exist":false,"test_open_count":0},
+  "required_invariants":{"task_groups_pairwise_disjoint":true,"episode_groups_pairwise_disjoint":true,"complete_task_episode_frame_transition_coverage":true,"terminal_rows_excluded_from_transition_commitments":true,"inputs_and_targets_committed_separately":true,"empty_instruction_task_confined_to_stress":true,"no_visual_processing":true},
+  "claim_boundary":{"split_only":true,"prediction_targets_materialized":false,"test_targets_opened":false,"inference_executed":false,"training_executed":false,"hardware_dispatch_performed":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

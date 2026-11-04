@@ -1,0 +1,27 @@
+{
+  "schema": "worldmodel.round678.round676-adapter-preflight.v1",
+  "round": 678,
+  "status": "frozen_before_one_local_read_only_adapter_preflight",
+  "provider_id": "our_model",
+  "custody": "build-round676-evaluation/evaluation-custody.json",
+  "members": ["ranked_primary_member_1", "ranked_primary_member_2", "ranked_primary_member_3"],
+  "checkpoint_selection": "existing custody-verified terminal checkpoints only",
+  "input_role": "development_train",
+  "input_artifact": "data/round676-development-train/structured-transitions.npz",
+  "input_row": 0,
+  "candidate_source": "first eight development_train actions used only as shape-distinct inference probes",
+  "device": "cpu",
+  "expected_member_count": 3,
+  "expected_candidate_count": 8,
+  "authorization": {
+    "load_frozen_terminal_checkpoints": true,
+    "development_train_inference": true,
+    "optimizer_creation": false,
+    "parameter_update": false,
+    "calibration_access": false,
+    "protected_access": false,
+    "hardware_dispatch": false,
+    "deployment_approved": false,
+    "physical_execution": false
+  }
+}

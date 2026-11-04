@@ -1,0 +1,22 @@
+{
+  "schema":"worldmodel.round665.panda-push-hybrid-experiment-policy.v1",
+  "status":"frozen-before-neural-training",
+  "round":665,
+  "gate":6,
+  "gate5_evidence_identity":"6af03b2b8ef554572dff1bf08307709e66f1f9baaffd966c550744d463f3ceec",
+  "train_artifact_sha256":"c180072e4c033417f262b0390d38695a2b71b6d19b6f6754cc92a6ab2efc9466",
+  "models":{
+    "hybrid_residual":{"input_dimension":16,"hidden_dimensions":[64,64],"activation":"ReLU","output_dynamic_dimension":9,"output_contact_logit_dimension":1,"continuous_prediction":"analytic_prior_dynamic_state plus denormalized learned residual","goal_prediction":"exact copy","seed":665701,"parameter_count":5898},
+    "learned_only":{"input_dimension":16,"hidden_dimensions":[64,64],"activation":"ReLU","output_dynamic_dimension":9,"output_contact_logit_dimension":1,"continuous_prediction":"denormalized direct next dynamic state","goal_prediction":"exact copy","seed":665702,"parameter_count":5898},
+    "state_only":{"input_dimension":13,"hidden_dimensions":[64,64],"activation":"ReLU","output_dynamic_dimension":9,"output_contact_logit_dimension":1,"continuous_prediction":"denormalized direct next dynamic state without action input","goal_prediction":"exact copy","seed":665703,"parameter_count":5706}
+  },
+  "training":{"device":"cpu","float_dtype":"float32","deterministic_algorithms":true,"optimizer":"Adam","learning_rate":0.001,"weight_decay":0.000001,"steps_per_model":1000,"total_optimizer_steps":3000,"batch_size":256,"sampling":"seeded uniform transition indices with replacement","continuous_loss":"mean squared error over nine normalized dynamic coordinates","contact_loss":"binary cross entropy with logits","contact_loss_weight":0.25,"checkpoint":"final step only","validation_selection":false,"early_stopping":false,"retry_count":0},
+  "normalization":{"input":"Gate 5 train-only input mean/std","hybrid_target":"Gate 5 train-only analytic residual mean/std, dynamic indices 0:9","direct_target":"train-only next dynamic state mean/std with 1e-8 floor","evaluation":"train-only next-state coordinate std with 1e-6 floor, separately derived for horizons 1, 5, and 10"},
+  "baselines":["analytic_prior","persistence","train_only_linear_residual","learned_only","state_only","action_permutation"],
+  "linear_residual_baseline":{"input":"normalized 13-D state plus normalized 3-D action plus scalar bias","target":"nine-dimensional analytic-prior residual in physical units","fit":"closed-form ridge least squares on training transitions only","ridge":0.000001,"contact_prediction":"current-contact persistence","goal_prediction":"exact copy","protected_role_access":false},
+  "rollout":{"horizons":[1,5,10],"autoregressive":true,"goal_copied_exactly":true,"contact_threshold":0.5,"actions_from_frozen_input_sequence":true,"no_simulator_calls":true},
+  "calibration":{"role":"calibration","opened_after_all_final_checkpoints_exist":true,"episode_score":"maximum normalized dynamic L2 error over all windows and horizons","coverage":0.9,"finite_sample_quantile":"ceil((n+1)*coverage) order statistic capped at n","checkpoint_selection_forbidden":true},
+  "evaluation":{"roles":["heldout","stress"],"open_once":true,"continuous_metric":"coordinate-normalized RMSE over nine dynamic coordinates","contact_metrics":["accuracy","balanced_accuracy"],"action_permutation":"fixed circular episode permutation by one over each role's action sequences","negative_transfer_reported":true},
+  "acceptance":{"hybrid_vs_analytic_one_step_rmse_ratio_max":0.95,"hybrid_vs_analytic_horizon5_rmse_ratio_max":0.95,"hybrid_vs_analytic_horizon10_rmse_ratio_max":0.95,"hybrid_vs_learned_only_one_step_rmse_ratio_max":0.99,"hybrid_vs_state_only_one_step_rmse_ratio_max":0.99,"permuted_vs_true_hybrid_one_step_rmse_ratio_min":1.01,"hybrid_contact_balanced_accuracy_minimum":0.80,"hybrid_stress_vs_analytic_one_step_rmse_ratio_max":1.0,"uncertainty_empirical_episode_coverage_minimum":0.85,"all_criteria_required":true},
+  "claim_boundary":{"proposal_only":true,"calibration_targets_opened":false,"heldout_targets_opened":false,"stress_targets_opened":false,"training_executed":false,"hardware_dispatch_performed":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

@@ -1,0 +1,14 @@
+{
+  "schema": "worldmodel.round636.external-training-hardware-evidence-qualification.v1",
+  "status": "frozen-before-implementation",
+  "round": 636,
+  "predecessor_round": 635,
+  "predecessor_evidence_identity": "e60ea4ced23b3f79dab504b2a5df20e39008c9d7937bdfdf092c9fd9f295e287",
+  "submission_owner": "external-company-evidence-domain",
+  "qualification_owner": "model-external-evidence-auditor",
+  "self_asserted_promotion_forbidden": true,
+  "repository_training_execution_forbidden": true,
+  "repository_hardware_dispatch_forbidden": true,
+  "physical_execution_authorized": false,
+  "seal_gates": 10
+}

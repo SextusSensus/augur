@@ -1,0 +1,7 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"worldmodel-private-evaluation-lineage/1.0",
+  "type":"object","additionalProperties":false,
+  "required":["schema_version","report_id","submission_id","candidate","opening_id","lineage_id"],
+  "properties":{"schema_version":{"const":"worldmodel-private-evaluation-lineage/1.0"},"report_id":{"type":"string","pattern":"^[0-9a-f]{16}$"},"submission_id":{"type":"string","pattern":"^[0-9a-f]{16}$"},"candidate":{"type":"object","additionalProperties":false,"required":["candidate_id","checkpoint_sha256"],"properties":{"candidate_id":{"type":"string","minLength":1},"checkpoint_sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"}}},"opening_id":{"type":"string","pattern":"^[0-9a-f]{16}$"},"lineage_id":{"type":"string","pattern":"^[0-9a-f]{16}$"}}
+}

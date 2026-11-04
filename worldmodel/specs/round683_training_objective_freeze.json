@@ -1,0 +1,29 @@
+{
+  "schema": "worldmodel.round683.training-objective-freeze.v1",
+  "round": 683,
+  "status": "frozen_after_feature_verification_before_training",
+  "feature_manifest_id": "064b4ebd2afe0a41b62f5f014bb8b4acfd4928cb305bd603f68d10e03f0c57d8",
+  "feature_verification_evidence_id": "bfa645746b9ae0357f1fa16f8f8e4bc647c2be1ed62c27038bd58830881a212d",
+  "architecture": "shared MLP 477-256-128-1 with LayerNorm and GELU",
+  "ensemble_seeds": [68301, 68302, 68303],
+  "optimizer": "AdamW",
+  "learning_rate": 0.0003,
+  "weight_decay": 0.0001,
+  "batch_states": 64,
+  "optimizer_steps_per_member": 3000,
+  "gradient_norm_ceiling": 1.0,
+  "loss": {
+    "huber_weight": 1.0,
+    "huber_delta_normalized_utility": 1.0,
+    "pairwise_logistic_weight": 0.5,
+    "pairwise_raw_utility_equivalence_band": 0.005,
+    "listwise_soft_cross_entropy_weight": 0.25,
+    "listwise_target_temperature_normalized_utility": 0.25
+  },
+  "utility_normalization": "per task on combined training-role states only",
+  "checkpoint_selection": "fixed terminal checkpoint only",
+  "calibration_or_development_test_access_during_training": 0,
+  "round682_data_access": 0,
+  "round684_acceptance_seed_access": 0,
+  "hardware_dispatch_count": 0
+}

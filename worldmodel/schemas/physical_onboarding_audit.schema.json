@@ -1,0 +1,5 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema","$id":"worldmodel-physical-onboarding-audit/1.0","type":"object","additionalProperties":false,
+ "required":["schema_version","authority_certificate_id","authority_certificate_sha256","assessments","summary","authority_decision","status","audit_id"],
+ "properties":{"schema_version":{"const":"worldmodel-physical-onboarding-audit/1.0"},"authority_certificate_id":{"type":"string","pattern":"^[0-9a-f]{16}$"},"authority_certificate_sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"},"assessments":{"type":"object","minProperties":4,"maxProperties":4},"summary":{"const":{"submitted":4,"preflight_acceptable":0,"rejected":4,"external_verification_required":4}},"authority_decision":{"type":"object"},"status":{"const":{"preflight_only":true,"authority_unchanged":true,"grant_capable":false,"physical_evaluation_authority_granted":false,"hardware_approved":false}},"audit_id":{"type":"string","pattern":"^[0-9a-f]{16}$"}}
+}

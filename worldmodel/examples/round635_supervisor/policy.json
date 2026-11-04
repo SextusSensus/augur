@@ -1,0 +1,11 @@
+{
+  "schema": "worldmodel.independent-supervisor-policy.v1",
+  "owner": "model-external-safety-supervisor",
+  "emergency_stop_priority": 3,
+  "protective_stop_priority": 2,
+  "veto_priority": 1,
+  "latch_protective_stop": true,
+  "require_independent_operator_reset": true,
+  "model_override_forbidden": true,
+  "unresolved_disposition": "veto_and_hold"
+}

@@ -1,0 +1,48 @@
+{
+  "schema": "worldmodel.platform-owned-evaluation-lifecycle.v1",
+  "lifecycle_id": "external-four-role-single-use-test-v1",
+  "lineage": {
+    "engine_report_id": "df3d6ac6ceed99753a5310acb80052f24e3b4fd4784b030622c8ba98b258cff7",
+    "initial_checkpoint_id": "374c9a20f6048a60ba3b70410aff96f9db712eadea8335b373fe073eebcb9f2d"
+  },
+  "roles": {
+    "train": "weight-updates-only",
+    "validation": "checkpoint-selection-only",
+    "calibration": "uncertainty-calibration-only-after-selection",
+    "test": "single-use-blind-final-evaluation-only"
+  },
+  "disjointness": {
+    "keys": ["causal_group_id", "episode_id", "environment_id", "session_id", "source_id"],
+    "all_role_pairs_required": true,
+    "whole_causal_groups_required": true,
+    "test_targets_hidden_until_commitment": true
+  },
+  "state_machine": {
+    "initial_state": "initialized",
+    "ordered_events": [
+      "start_training",
+      "finish_training",
+      "select_checkpoint",
+      "freeze_selected_checkpoint",
+      "fit_calibration",
+      "commit_blind_test_predictions",
+      "open_test_targets",
+      "consume_test_once"
+    ],
+    "terminal_state": "test_consumed",
+    "post_test_updates_forbidden": true,
+    "test_reuse_forbidden": true
+  },
+  "authority": {
+    "protocol_compile_only": true,
+    "external_data_required": true,
+    "test_targets_present": false,
+    "training_execution_permitted": false,
+    "optimizer_steps_permitted": false,
+    "checkpoint_writes_permitted": false,
+    "external_evaluation_performed": false,
+    "hardware_dispatch_permitted": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

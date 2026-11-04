@@ -1,0 +1,10 @@
+{
+  "schema_version": "worldmodel-round38/1.0",
+  "round34_config": "round34_velocity_substrate.json",
+  "round34_evidence": "../data/round-34-velocity-substrate.json",
+  "round32_evidence": "../data/round-32-partial-forecast.json",
+  "maximum_speed_m_s": 2.0,
+  "minimum_source_coverage": 0.95,
+  "minimum_interpolation_coverage": 0.80,
+  "outputs": {"evidence": "../data/round-38-authoritative-physics-velocity.json"}
+}

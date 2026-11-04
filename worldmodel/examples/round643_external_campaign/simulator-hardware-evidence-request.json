@@ -1,0 +1,41 @@
+{
+  "schema": "worldmodel.external-simulator-hardware-evidence-request.v1",
+  "gate7_evidence_identity": "cba51756a44aee166f88b50518b1737375f0d3da2617917cd2c2d3527d216dac",
+  "evaluation_request_receipt_id": "",
+  "request_id": "",
+  "requested_at_utc": "",
+  "campaign_owner": "",
+  "evaluator_owner": "",
+  "simulation_operator": "",
+  "hardware_operator": "",
+  "safety_approver": "",
+  "evidence_tracks": {
+    "simulation": {
+      "simulator_name": "",
+      "simulator_version": "",
+      "scenario_ids": [],
+      "deterministic_seeds": [],
+      "timestep_seconds": 0.0,
+      "required_artifacts": ["configuration", "input_state_action", "prediction", "observed_rollout", "metrics", "execution_log"]
+    },
+    "hardware": {
+      "robot_asset_ids": [],
+      "minimum_trials_per_scenario": 0,
+      "required_artifacts": ["robot_identity", "adapter_manifest", "sensor_calibration", "safety_supervisor", "emergency_stop_test", "input_state_action", "prediction", "observed_telemetry", "incident_log"]
+    }
+  },
+  "preconditions": {
+    "independent_learned_quality_evaluation_passed": false,
+    "simulator_execution_requires_separate_authorization": true,
+    "hardware_requires_learned_quality_pass": true,
+    "hardware_requires_safety_approval": true
+  },
+  "authority": {
+    "request_only": true,
+    "simulator_execution_authorized": false,
+    "hardware_dispatch_permitted": false,
+    "deployment_approved": false,
+    "actuation_authorized": false,
+    "physical_execution_authorized": false
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "schema":"worldmodel.round657.constraint-jacobian-policy.v1",
+  "status":"frozen-before-execution",
+  "round_657_gate4_evidence_identity":"12541cfc59cd630ac8f31409b726add8ad322f37f9f8d87d6c63799e437dc05b",
+  "round_657_gate4_receipt_id":"8b7cf688b96ac9a75a2bd24299f4d4dca203e568da53fe0d5cd56f29df0db567",
+  "inequality_semantics":{"canonical_form":"g(x)<=0","certified_admissible":"upper<=0","certified_inadmissible":"lower>0","otherwise":"unresolved"},
+  "equality_semantics":{"canonical_form":"abs(h(x))<=tolerance","certified_admissible":"interval_subset_of_tolerance_band","certified_inadmissible":"interval_disjoint_from_tolerance_band","otherwise":"unresolved"},
+  "required_dispositions":["certified_admissible","certified_inadmissible","unresolved"],
+  "jacobian_policy":{"same_expression_dag":true,"differentiate_with_respect_to_position":true,"interval_enclosure_required":true,"finite_difference_required":true,"maximum_absolute_error":0.000001},
+  "failure_policy":{"unknown_constraint_law":"refuse","nonscalar_constraint_output":"refuse","dimension_mismatch":"refuse","negative_tolerance":"refuse","unsupported_relation":"refuse","nonfinite_bound":"refuse","unsupported_nonsmooth_jacobian":"refuse","stale_predecessor":"refuse"},
+  "claim_policy":{"admissibility_is_conditional_on_declared_intervals":true,"unresolved_is_not_admissible":true,"constraint_certificate_is_not_safety_approval":true,"constraint_result_is_not_dispatch":true}
+}

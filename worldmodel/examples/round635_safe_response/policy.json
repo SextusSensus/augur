@@ -1,0 +1,12 @@
+{
+  "schema": "worldmodel.safe-response-policy.v1",
+  "owner": "model-external-safety-supervisor",
+  "veto_response": "hold_analysis",
+  "protective_stop_response": "protective_stop_analysis",
+  "emergency_stop_response": "emergency_stop_analysis",
+  "continue_response": "continue_analysis",
+  "require_explicit_hazards": true,
+  "require_independent_revalidation_before_resume": true,
+  "actuator_payload_forbidden": true,
+  "command_passthrough_forbidden": true
+}

@@ -1,0 +1,126 @@
+{
+  "schema": "worldmodel.round671.native-shared-representation.v1",
+  "round": 671,
+  "gate": 3,
+  "gate2_evidence_identity": "5d0a5788e3377d6f0e96a202c86e8fa9346ae500a752280ad5361059d6565c48",
+  "shared_layout": {
+    "state_capacity": 14,
+    "action_capacity": 14,
+    "input_capacity": 28,
+    "target_capacity": 14,
+    "padding_value": 0.0,
+    "descriptor_fields": ["valid", "channel", "quantity", "unit", "frame", "topology", "component", "body", "task"],
+    "masked_values_excluded_from_attention": true,
+    "masked_values_excluded_from_normalization": true,
+    "masked_targets_excluded_from_loss": true
+  },
+  "adapters": [
+    {
+      "adapter_id": "aloha-sim-native-motors",
+      "body": "aloha_sim_bimanual",
+      "state_order": ["left_waist","left_shoulder","left_elbow","left_forearm_roll","left_wrist_angle","left_wrist_rotate","left_gripper","right_waist","right_shoulder","right_elbow","right_forearm_roll","right_wrist_angle","right_wrist_rotate","right_gripper"],
+      "action_order": ["left_waist","left_shoulder","left_elbow","left_forearm_roll","left_wrist_angle","left_wrist_rotate","left_gripper","right_waist","right_shoulder","right_elbow","right_forearm_roll","right_wrist_angle","right_wrist_rotate","right_gripper"],
+      "state_valid_mask": [true,true,true,true,true,true,true,true,true,true,true,true,true,true],
+      "action_valid_mask": [true,true,true,true,true,true,true,true,true,true,true,true,true,true],
+      "state_groups": [
+        {"indices":[0,1,2,3,4,5,7,8,9,10,11,12],"quantity":"named_motor_state_native","unit":"publisher_native_unresolved","frame":"publisher_joint_frame_unresolved","topology":"linear_or_unresolved"},
+        {"indices":[6,13],"quantity":"gripper_state_native","unit":"publisher_native_unresolved","frame":"gripper_internal","topology":"linear_or_unresolved"}
+      ],
+      "action_groups": [
+        {"indices":[0,1,2,3,4,5,7,8,9,10,11,12],"quantity":"named_motor_action_native","unit":"publisher_native_unresolved","frame":"publisher_joint_frame_unresolved","topology":"linear_or_unresolved"},
+        {"indices":[6,13],"quantity":"gripper_action_native","unit":"publisher_native_unresolved","frame":"gripper_internal","topology":"linear_or_unresolved"}
+      ],
+      "target_state_indices": [0,1,2,3,4,5,6,7,8,9,10,11,12,13],
+      "response_delay_steps": 1,
+      "loss_transform": "native_next_minus_current"
+    },
+    {
+      "adapter_id": "droid-real-franka-cartesian",
+      "body": "franka_real_droid",
+      "state_order": ["eef_x","eef_y","eef_z","eef_euler_0","eef_euler_1","eef_euler_2","gripper_position"],
+      "action_order": ["linear_velocity_0","linear_velocity_1","linear_velocity_2","angular_velocity_0","angular_velocity_1","angular_velocity_2","one_minus_gripper_command"],
+      "state_valid_mask": [true,true,true,true,true,true,true],
+      "action_valid_mask": [true,true,true,true,true,true,true],
+      "state_groups": [
+        {"indices":[0,1,2],"quantity":"eef_position","unit":"metre","frame":"robot_base","topology":"linear"},
+        {"indices":[3,4,5],"quantity":"eef_euler_orientation_unresolved_order","unit":"radian","frame":"robot_base","topology":"wrapped_angle"},
+        {"indices":[6],"quantity":"observed_gripper_position","unit":"normalized_source_coordinate","frame":"gripper_internal","topology":"linear"}
+      ],
+      "action_groups": [
+        {"indices":[0,1,2],"quantity":"cartesian_linear_velocity_command_unresolved_scale","unit":"normalized_controller_command","frame":"robot_base","topology":"linear"},
+        {"indices":[3,4,5],"quantity":"cartesian_angular_velocity_command_unresolved_scale","unit":"normalized_controller_command","frame":"robot_base","topology":"linear"},
+        {"indices":[6],"quantity":"inverted_gripper_position_command","unit":"normalized_inverted_source_coordinate","frame":"gripper_internal","topology":"linear"}
+      ],
+      "target_state_indices": [0,1,2,3,4,5,6],
+      "response_delay_steps": 1,
+      "loss_transform": "linear_delta_with_wrapped_euler_delta"
+    },
+    {
+      "adapter_id": "xarm-real-absolute-pose",
+      "body": "xarm_real_manipulator",
+      "state_order": ["eef_x","eef_y","eef_z","yaw","pitch","roll","padding_zero","missing_gripper_state_padding_zero"],
+      "action_order": ["target_eef_x","target_eef_y","target_eef_z","target_yaw","target_pitch","target_roll","gripper_open_close_position"],
+      "state_valid_mask": [true,true,true,true,true,true,false,false],
+      "action_valid_mask": [true,true,true,true,true,true,true],
+      "state_groups": [
+        {"indices":[0,1,2],"quantity":"eef_position","unit":"publisher_native_unresolved","frame":"publisher_frame_unresolved","topology":"linear"},
+        {"indices":[3,4,5],"quantity":"eef_euler_orientation","unit":"radian","frame":"publisher_frame_unresolved","topology":"wrapped_angle"},
+        {"indices":[6,7],"quantity":"unavailable_padding","unit":"padding","frame":"padding","topology":"padding"}
+      ],
+      "action_groups": [
+        {"indices":[0,1,2],"quantity":"absolute_eef_position_target","unit":"publisher_native_unresolved","frame":"publisher_frame_unresolved","topology":"linear"},
+        {"indices":[3,4,5],"quantity":"absolute_eef_euler_target","unit":"radian","frame":"publisher_frame_unresolved","topology":"wrapped_angle"},
+        {"indices":[6],"quantity":"gripper_open_close_position_command","unit":"normalized_controller_command","frame":"gripper_internal","topology":"linear"}
+      ],
+      "target_state_indices": [0,1,2,3,4,5],
+      "response_delay_steps": 3,
+      "loss_transform": "three_step_linear_delta_with_wrapped_euler_delta"
+    },
+    {
+      "adapter_id": "panda-sim-contact-push",
+      "body": "panda_sim_manipulator",
+      "state_order": ["eef_x","eef_y","eef_z","cube_x","cube_y","cube_z","cube_vx","cube_vy","cube_vz","goal_x","goal_y","goal_z","contact_mode"],
+      "action_order": ["eef_delta_x","eef_delta_y","eef_delta_z"],
+      "state_valid_mask": [true,true,true,true,true,true,true,true,true,true,true,true,true],
+      "action_valid_mask": [true,true,true],
+      "state_groups": [
+        {"indices":[0,1,2,3,4,5,9,10,11],"quantity":"cartesian_position","unit":"metre","frame":"pybullet_world","topology":"linear"},
+        {"indices":[6,7,8],"quantity":"cartesian_linear_velocity","unit":"metre_per_second","frame":"pybullet_world","topology":"linear"},
+        {"indices":[12],"quantity":"binary_contact_mode","unit":"dimensionless_binary","frame":"contact_pair","topology":"discrete"}
+      ],
+      "action_groups": [
+        {"indices":[0,1,2],"quantity":"eef_cartesian_delta","unit":"metre_per_action_interval","frame":"pybullet_world","topology":"linear"}
+      ],
+      "target_state_indices": [0,1,2,3,4,5,6,7,8,9,10,11,12],
+      "response_delay_steps": 1,
+      "loss_transform": "continuous_delta_plus_discrete_contact_target"
+    }
+  ],
+  "task_bindings": [
+    {"task_id":"aloha-transfer-cube","adapter_id":"aloha-sim-native-motors","representation_mode":"trainable"},
+    {"task_id":"aloha-insertion","adapter_id":"aloha-sim-native-motors","representation_mode":"trainable"},
+    {"task_id":"xarm-pick-place","adapter_id":"xarm-real-absolute-pose","representation_mode":"trainable"},
+    {"task_id":"droid-instruction-conditioned","adapter_id":"droid-real-franka-cartesian","representation_mode":"conditional_trainable"},
+    {"task_id":"panda-contact-push","adapter_id":"panda-sim-contact-push","representation_mode":"trainable"},
+    {"task_id":"gazebo-arm-reach","adapter_id":null,"representation_mode":"benchmark_native_external"},
+    {"task_id":"gazebo-mobile-push","adapter_id":null,"representation_mode":"benchmark_native_external"}
+  ],
+  "invariants": {
+    "shared_shape_does_not_equate_coordinates": true,
+    "descriptor_conditioning_required": true,
+    "native_order_round_trip_exact": true,
+    "task_and_body_tokens_cannot_be_dropped": true,
+    "padding_cannot_enter_attention_normalization_or_loss": true,
+    "wrapped_angles_use_atan2_sin_cos_delta": true,
+    "discrete_contact_is_not_regressed_as_untyped_linear_value": true,
+    "unresolved_units_frames_scales_remain_unresolved": true
+  },
+  "training_allowed": false,
+  "targets_opened": false,
+  "normalization_fitted": false,
+  "visual_processing_allowed": false,
+  "hardware_dispatch_performed": false,
+  "deployment_approved": false,
+  "physical_execution_authorized": false,
+  "status": "frozen-before-adapter-materialization-or-training"
+}

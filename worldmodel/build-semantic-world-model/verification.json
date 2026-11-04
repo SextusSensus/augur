@@ -1,0 +1,19 @@
+{
+  "schema": "worldmodel.semantic-interface-verification.v1",
+  "status": "passed",
+  "checks_passed": 7,
+  "checks_total": 7,
+  "checks": {
+    "intent_validated": true,
+    "physical_action_unchanged": true,
+    "explanation_bound": true,
+    "two_language_calls": true,
+    "extra_fields_rejected": true,
+    "task_change_rejected": true,
+    "simulation_only": true
+  },
+  "language_model_action_authority": false,
+  "physical_model_action_authority": true,
+  "hardware_execution_enabled": false,
+  "evidence_id": "ed4e83b697847a61d2880060b7d0b5bbc01d6d2344902d82064576973bd6c3e4"
+}

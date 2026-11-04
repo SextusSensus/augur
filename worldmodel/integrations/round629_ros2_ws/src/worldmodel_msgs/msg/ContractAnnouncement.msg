@@ -1,0 +1,14 @@
+string protocol_identity
+string manifest_identity
+string selection_identity
+string embodiment_id
+string vendor_id
+string family
+string[] channels
+string[] dimensions
+float64[] lower_bounds
+float64[] upper_bounds
+int64 maximum_lifetime_ns
+bool reliable_required
+bool transient_local_required
+bool physical_execution_authorized

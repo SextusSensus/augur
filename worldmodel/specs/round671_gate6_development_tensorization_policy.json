@@ -1,0 +1,25 @@
+{
+  "schema":"worldmodel.round671.development-tensorization-policy.v1",
+  "round":671,
+  "gate":6,
+  "gate5_evidence_identity":"7953be24a398fc2e67683341fba0e0e042ab330de755c146bf02c093e8c967a9",
+  "sources":[
+    {"task_id":"aloha-transfer-cube","adapter_id":"aloha-sim-native-motors","input":"data/round-661-shared-typed-transition-tensors/aloha-source-train-input-values.npy","input_sha256":"12e1934dfda6cf7f99915b90b2db990f04feb327fa12e305de13f3401b041adb","target":"data/round-661-shared-typed-transition-tensors/aloha-source-train-target-residual.npy","target_sha256":"3053a5b9623a71a1e0e821401d8369f1295ce8f54c01c9e23cebec766c16e556","metadata":"data/round-661-shared-typed-transition-tensors/aloha-source-train-metadata.npy","metadata_sha256":"f5bad29681210c21fbc2a9c887e4ad04cf19498ccb2acb8ff7a78371e6d5fa03","example_count":13965},
+    {"task_id":"droid-instruction-conditioned","adapter_id":"droid-real-franka-cartesian","input":"data/round-661-shared-typed-transition-tensors/droid-target-train-input-values.npy","input_sha256":"a8c9d666ad82b60c995b2e7b5590e8d420706a9f3e577222485c324f94cd4135","target":"data/round-661-shared-typed-transition-tensors/droid-target-train-target-residual.npy","target_sha256":"6251f9268eca42276e3e636f4e572f1531d325a439ce06b265d43969937a6462","metadata":"data/round-661-shared-typed-transition-tensors/droid-target-train-metadata.npy","metadata_sha256":"54c9286ff324994d8b1e1a5b047c0fd51d1cbd12bc42ba26a980bff423b2e7c5","example_count":9831},
+    {"task_id":"panda-contact-push","adapter_id":"panda-sim-contact-push","transitions":"data/round665-panda-push-typed/train_transitions.npz","transitions_sha256":"c180072e4c033417f262b0390d38695a2b71b6d19b6f6754cc92a6ab2efc9466","example_count":12288}
+  ],
+  "expected_example_count":36084,
+  "analytic_prior":{"sha256":"2c3dba21923528ea12fbed19c7966221b73129dc02889773d4a29deee4424dc0","receipt_id":"810ffa6fec04395a9659f26ce655cea8b5fab8e03254b1dc2ad8efa846073bcf"},
+  "allowed_campaign_role":"development_train",
+  "forbidden_task_ids":["aloha-insertion","xarm-pick-place","gazebo-arm-reach","gazebo-mobile-push"],
+  "forbidden_role_names":["development_calibration","whole_task_holdout","whole_embodiment_holdout","within_domain_replay_test","stress"],
+  "output_directory":"data/round671-development-tensors",
+  "normalization_scope":"development_train_only",
+  "training_allowed":false,
+  "calibration_targets_opened":false,
+  "protected_targets_opened":false,
+  "hardware_dispatch_performed":false,
+  "deployment_approved":false,
+  "physical_execution_authorized":false,
+  "status":"frozen-before-development-tensorization"
+}

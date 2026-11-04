@@ -1,0 +1,19 @@
+{
+  "schema": "worldmodel.round652.gate1-multistep-physical-belief-rollout-contract.v1",
+  "status": "frozen-before-execution",
+  "frozen_before_execution": true,
+  "round": 652,
+  "gate": 1,
+  "required_predecessor": {
+    "file": "round-651-packaging-regression-seal-evidence.json",
+    "schema": "worldmodel.round651.packaging-regression-seal-evidence.v1",
+    "evidence_identity": "f841c8fff987ba6d4dee7504b922e289babd351839941de4c2d3a04888225d43"
+  },
+  "required_checks": 16,
+  "required_registered_test": 531,
+  "visual_processing_forbidden": true,
+  "training_execution_forbidden": true,
+  "hardware_dispatch_forbidden": true,
+  "deployment_approval_forbidden": true,
+  "physical_execution_authorized": false
+}

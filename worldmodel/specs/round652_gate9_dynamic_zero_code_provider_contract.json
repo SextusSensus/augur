@@ -1,0 +1,18 @@
+{
+  "schema": "worldmodel.round652.gate9-dynamic-zero-code-provider-contract.v1",
+  "status": "frozen-before-execution",
+  "frozen_before_execution": true,
+  "round": 652,
+  "gate": 9,
+  "required_gate_8_evidence_identity": "731a76bf044bf49d78435a6514fa13f54595b830607c6c4544520d1ad061c85d",
+  "required_checks": 16,
+  "required_registered_test": 539,
+  "dynamic_structured_observation_required": true,
+  "user_code_forbidden": true,
+  "network_access_forbidden": true,
+  "strict_abstention_must_block_execution": true,
+  "visual_processing_forbidden": true,
+  "training_execution_forbidden": true,
+  "hardware_dispatch_forbidden": true,
+  "physical_execution_authorized": false
+}

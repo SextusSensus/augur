@@ -1,0 +1,45 @@
+"""Focused logical ABI145 persistence-threshold sensitivity verifier."""
+import ctypes as C,importlib.util,json,pathlib,subprocess
+R=pathlib.Path(__file__).resolve().parents[1];DLL=R/"build-round481/Release/worldmodel_action_filter.dll";MS=16;MT=7
+def load(n,f):
+ s=importlib.util.spec_from_file_location(n,R/"experiments"/f);m=importlib.util.module_from_spec(s);s.loader.exec_module(m);return m
+m480=load("r480_for_481","480_declared_persistent_closure_gate_harness.py");m479=m480.m479;m478=m480.m478;m476=m480.m476
+TrajectoryCert=m479.Cert;TrajectorySummary=m479.Summary
+class Policy(C.Structure):
+ _fields_=[(z,C.c_uint32)for z in("size","abi","proposal","revision","minimum","maximum","require_no_reopening","reserved0")]+[(z,C.c_uint64)for z in("evidence","policy_id","provenance")]
+class Result(C.Structure):
+ _fields_=[("key",C.c_uint64)]+[(z,C.c_uint32)for z in("evaluated_count","passing_count","strictest_passing","change_count","observed_suffix","source_class","reserved0","reserved1")]+[("qualification",C.c_uint32*MT),("disposition",C.c_uint32*MT)]
+class Req(C.Structure):
+ _fields_=[(z,C.c_uint32)for z in("size","abi","proposal","revision","reserved0","reserved1","reserved2","reserved3")]+[(z,C.c_uint64)for z in("evidence","audit_id","provenance","expected_trajectory","expected_policy")]+[("trajectory",C.POINTER(TrajectoryCert)),("trajectory_summary",C.POINTER(TrajectorySummary)),("policy",C.POINTER(Policy))]
+class Cert(C.Structure):
+ _fields_=[(z,C.c_uint32)for z in("size","abi","accepted","status","complete","revision","cycle_count","stratum_count","evaluated_count","minimum","maximum","source_valid","summary_match","every_replayed","monotonicity","always_count","sensitive_count","never_count","collection_passing_count","collection_strictest","collection_change_count","optimality","convergence","permanent","causal","independence","representative","future_stability","adequacy","reserved0")]+[(z,C.c_uint64)for z in("evidence","audit_id","provenance","trajectory_identity","trajectory_audit_id","sensitivity_policy_identity","sensitivity_policy_id","source_policy_identity","source_policy_id")]+[("policy",Policy),("thresholds",C.c_uint32*MT),("collection_qualification",C.c_uint32*MT),("gate_identities",C.c_uint64*MT),("results",Result*MS)]
+class Summary(C.Structure):
+ _fields_=[(z,C.c_uint32)for z in("size","abi","status","accepted","complete","proposal","cycle_count","stratum_count","evaluated_count","minimum","maximum","always_count","sensitive_count","never_count","collection_passing_count","collection_strictest","collection_change_count","monotonicity","optimality","convergence","permanent","causal","independence","representative","future_stability","adequacy","collection","scheduling","data_write","controller","runtime","hardware","execution","policy_authorized","safety")]+[(z,C.c_uint64)for z in("audit_id","trajectory_audit_id","sensitivity_policy_id")]
+def clone(x):return type(x).from_buffer_copy(bytes(x))
+def identity(lib,x):return m476.identity(lib,x)
+def source(lib,gates):
+ x=m479.invoke(lib,gates);assert x[0]==0;return x[1],x[2]
+def invoke(lib,t,ts,lo=2,hi=4,mutate=None):
+ tt,ss=clone(t),clone(ts);p=Policy(C.sizeof(Policy),145,1,1,lo,hi,1,0,48101,48102,48103);q=Req(C.sizeof(Req),145,1,1,0,0,0,0,48111,48112,48113,identity(lib,tt),identity(lib,p),C.pointer(tt),C.pointer(ss),C.pointer(p))
+ if mutate:mutate(q,tt,ss,p)
+ out,s=Cert(),Summary();C.memset(C.byref(out),0xA5,C.sizeof(out));C.memset(C.byref(s),0x5A,C.sizeof(s));before=bytes(out),bytes(s);rc=lib.wm_audit_persistence_threshold_sensitivity(C.byref(q),C.byref(out),C.byref(s));return rc,out,s,before,q,tt,ss,p
+def rejected(x):return x[0]!=0 and bytes(x[1])==x[3][0] and bytes(x[2])==x[3][1]
+def main():
+ lib=C.CDLL(str(DLL));lib.wm_audit_persistence_threshold_sensitivity.restype=C.c_uint32;g0,_,_,audit,source_policy,benign,adverse=m478.fixtures(lib);full_audit=clone(audit)
+ for x in full_audit.strata[:full_audit.stratum_count]:
+  x.unique_environments=x.unique_sessions=2;x.unique_domains=x.unique_devices=4;x.coverage.marginal_numerator,x.coverage.marginal_denominator=4,5;x.coverage.simultaneous_numerator,x.coverage.simultaneous_denominator=1,2
+ gfull=m476.invoke(lib,full_audit,source_policy)[1];trajectory=source(lib,[g0,gfull,gfull,gfull]);good=invoke(lib,*trajectory);c,s=good[1],good[2]
+ binding=good[0]==0 and c.source_valid==c.summary_match==c.every_replayed==c.monotonicity==1 and c.trajectory_identity==identity(lib,trajectory[0]) and c.sensitivity_policy_identity==identity(lib,good[7]) and c.source_policy_identity==trajectory[0].policy_identity
+ matrix=c.evaluated_count==3 and list(c.thresholds[:3])==[2,3,4] and all(list(x.qualification[:3])==[1,1,0] and list(x.disposition[:3])==[0,0,2] and x.passing_count==2 and x.strictest_passing==3 and x.change_count==1 and x.observed_suffix==3 for x in c.results[:c.stratum_count])
+ collection=list(c.collection_qualification[:3])==[1,1,0] and c.collection_passing_count==2 and c.collection_strictest==3 and c.collection_change_count==1 and s.collection_passing_count==2 and s.collection_strictest==3
+ counts=c.stratum_count==2 and c.always_count==0 and c.sensitive_count==2 and c.never_count==0
+ always=invoke(lib,*trajectory,lo=2,hi=3);always_ok=always[0]==0 and always[1].always_count==2 and always[1].sensitive_count==always[1].never_count==0
+ never_source=source(lib,[g0,g0,g0,g0]);never=invoke(lib,*never_source);never_ok=never[0]==0 and never[1].never_count==2 and never[1].collection_passing_count==0
+ monotonic=all(all(x.qualification[j]>=x.qualification[j+1] for j in range(c.evaluated_count-1))for x in c.results[:c.stratum_count]) and all(c.collection_qualification[j]>=c.collection_qualification[j+1] for j in range(c.evaluated_count-1))
+ bad=[invoke(lib,*trajectory,mutate=lambda q,t,s,p:setattr(q,"reserved0",1)),invoke(lib,*trajectory,lo=1,hi=3),invoke(lib,*trajectory,lo=4,hi=3),invoke(lib,*trajectory,lo=2,hi=5),invoke(lib,*trajectory,mutate=lambda q,t,s,p:setattr(q,"expected_trajectory",q.expected_trajectory+1)),invoke(lib,*trajectory,mutate=lambda q,t,s,p:setattr(s,"cycle_count",s.cycle_count+1)),invoke(lib,*trajectory,mutate=lambda q,t,s,p:setattr(t.trajectories[0],"qualification_transition_count",99)),invoke(lib,*trajectory,mutate=lambda q,t,s,p:setattr(t.trajectories[t.stratum_count],"key",1)),invoke(lib,*trajectory,mutate=lambda q,t,s,p:setattr(p,"reserved0",1))];refusal=all(rejected(x)for x in bad)
+ q=good[4];shared=C.create_string_buffer(max(C.sizeof(Cert),C.sizeof(Summary)));before=bytes(shared);rc=lib.wm_audit_persistence_threshold_sensitivity(C.byref(q),C.cast(shared,C.POINTER(Cert)),C.cast(shared,C.POINTER(Summary)));alias_ok=rc==7 and bytes(shared)==before
+ authority=not any((c.optimality,c.convergence,c.permanent,c.causal,c.independence,c.representative,c.future_stability,c.adequacy,s.optimality,s.convergence,s.permanent,s.causal,s.independence,s.representative,s.future_stability,s.adequacy,s.collection,s.scheduling,s.data_write,s.controller,s.runtime,s.hardware,s.execution,s.policy_authorized,s.safety))
+ deterministic=bytes(c)==bytes(invoke(lib,*trajectory)[1]);metadata=json.loads((R/"build-round481/worldmodel-action-filter-metadata.json").read_text());suite=subprocess.run(["ctest","--test-dir",str(R/"build-round481"),"-C","Release","--output-on-failure"],capture_output=True,text=True);n=suite.stdout.count("   Passed")
+ gates={"trajectory_summary_and_sensitivity_policy_content_bound":binding,"complete_contiguous_threshold_matrix_replayed":matrix,"collection_sensitivity_and_strictest_pass_exact":collection,"threshold_sensitive_counts_exact":counts,"always_and_never_qualified_boundaries_exercised":always_ok and never_ok,"qualification_monotonicity_verified":monotonic,"invalid_range_changed_identity_summary_trace_hidden_regime_policy_reserved_and_alias_reject_atomically":refusal and alias_ok,"threshold_optimality_convergence_permanence_causality_independence_representativeness_future_stability_adequacy_collection_scheduling_write_controller_policy_runtime_hardware_safety_execution_denied":authority,"deterministic_sensitivity_audit":deterministic,"package_metadata_abi145":metadata.get("package_version")=="1.45.0" and metadata.get("persistence_threshold_sensitivity_audit_abi_version")==145,"native_suite_148_of_148":suite.returncode==0 and n==148}
+ report={"round":481,"result":"PASS"if all(gates.values())else"FAIL","gates":gates,"thresholds":[2,3,4],"per_regime_qualification":[1,1,0],"strictest_passing_threshold":3,"collection_qualification":[1,1,0],"claim_boundary":"finite-history threshold sensitivity only; threshold optimality, convergence, permanence, future stability, safety, and execution remain unproven and unauthorized","native_tests":f"{n}/148","execution_authorized":False,"project_complete":False};(R/"data/round-481-persistence-threshold-sensitivity-audit.json").write_text(json.dumps(report,indent=2)+"\n");print(json.dumps(report,indent=2));return 0 if report["result"]=="PASS"else 1
+if __name__=="__main__":raise SystemExit(main())

@@ -1,0 +1,33 @@
+{
+  "schema_version": "worldmodel-round63/1.0",
+  "simulator": "../simulators/pybullet_mechanism_bridge.py",
+  "round62_suite": "../checkpoints/round-62-objective-suite-v0_1.json",
+  "round62_evidence": "../data/round-62-decision-diversity-substrate.json",
+  "object_mass_kg": 0.22,
+  "object_side_m": 0.08,
+  "pusher_radius_m": 0.035,
+  "duration_s": 0.20,
+  "settle_duration_s": 0.20,
+  "maximum_speed_m_s": 1.50,
+  "calibration_friction": [0.10, 0.30, 0.55, 0.80, 1.10],
+  "interpolation_friction": [0.20, 0.65, 0.95],
+  "surface_gaps_m": [0.01, 0.03],
+  "lateral_offsets_m": [0.0, 0.018, -0.018],
+  "actions": {
+    "retract": [-0.40, 0.0],
+    "idle": [0.0, 0.0],
+    "cautious_push": [0.35, 0.0],
+    "steady_push": [0.75, 0.0],
+    "fast_push": [1.35, 0.0],
+    "left_arc": [0.85, 0.45],
+    "right_arc": [0.85, -0.45]
+  },
+  "minimum_distinct_actions": 3,
+  "maximum_dominant_action_fraction": 0.70,
+  "minimum_outcome_signatures_per_context": 3,
+  "minimum_unique_margin": 0.02,
+  "minimum_margin_fraction": 0.75,
+  "outputs": {
+    "evidence": "../data/round-63-richer-physical-decision-substrate.json"
+  }
+}

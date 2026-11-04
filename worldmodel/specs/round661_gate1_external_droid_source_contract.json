@@ -1,0 +1,20 @@
+{
+  "schema":"worldmodel.round661.external-droid-source-contract.v1",
+  "status":"frozen-before-round661-audit-split-inference-or-training",
+  "round":661,
+  "gate":1,
+  "predecessor":{"file":"round-660-packaging-regression-seal-evidence.json","evidence_identity":"0a97273f849d883b6b174f2b87e3ed48874480423a8f481c11a6ea4b480b4984"},
+  "dataset":{"id":"lerobot/droid_100","revision":"87301a2d2e99340e2010c9ef0f1d8e780b08aaf9","license":"mit","public":true,"gated":false,"source_family":"DROID","physical_platform":"Franka Panda 7-DoF robot arm","collection_domain":"offline real-robot manipulation","publisher_robot_type_field":"unknown"},
+  "primary_provenance":{"project":"https://droid-dataset.github.io/","dataset_documentation":"https://droid-dataset.github.io/droid/the-droid-dataset","paper":"https://arxiv.org/abs/2403.12945","platform_code":"https://github.com/droid-dataset/droid","conversion_documentation":"https://github.com/huggingface/lerobot/blob/main/docs/source/porting_datasets_v3.mdx"},
+  "required_files":[
+    {"path":"README.md","bytes":6541,"sha256":"153177e2fdbbab7f3bd77137b0411f29e591535c71c9c78adbe34d45a36ea3ab","kind":"dataset_card"},
+    {"path":"data/chunk-000/file-000.parquet","bytes":2696695,"sha256":"8ce5831e998d9e9b1d743fe42f91dbb654e4172069354de50aa0de874b3bebc8","kind":"structured_data"},
+    {"path":"meta/episodes/chunk-000/file-000.parquet","bytes":137686,"sha256":"a22cd872be7140555b7f8dfa6c34ff64642b0308d933c9aa658a89b69746fbbb","kind":"episode_metadata"},
+    {"path":"meta/info.json","bytes":3183,"sha256":"6718973f1f5a5ca76cfdfdddafc177da83636d1a38e50aedca37c090991d5d78","kind":"dataset_metadata"},
+    {"path":"meta/stats.json","bytes":8229,"sha256":"7664cee47785f38c67af4712de9bb86abbb169c1352e86c67dd7459a40b4ec77","kind":"publisher_statistics"},
+    {"path":"meta/tasks.parquet","bytes":3939,"sha256":"c4c787266cddb69cf90814ff6cfb9da7478176f6a219090a1502d6ffa908a9bf","kind":"task_metadata"}
+  ],
+  "expected":{"file_count":6,"total_bytes":2856273,"data_shard_count":1,"total_episodes":100,"total_frames":32212,"total_tasks":47,"fps":15,"state_dimension":7,"action_dimension":7,"video_stream_count_in_publisher_schema":3},
+  "semantic_qualification_required":{"gate":2,"minimum_fields":["state_component_meanings","action_component_meanings","state_frame","action_frame","angular_representation","gripper_convention","time_step_semantics"],"inference_from_repository_name_forbidden":true,"inference_from_numeric_range_alone_forbidden":true,"training_before_qualification_forbidden":true},
+  "forbidden":{"path_prefixes":["videos/"],"extensions":[".mp4",".avi",".mov",".mkv",".webm",".jpg",".jpeg",".png"],"visual_processing":true,"split_materialization":true,"target_opening":true,"inference":true,"training":true,"hardware_dispatch":true,"deployment":true,"physical_execution":true}
+}

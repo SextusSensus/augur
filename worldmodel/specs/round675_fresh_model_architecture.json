@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "round": 675,
+  "status": "frozen_before_fresh_campaign_initialization",
+  "tensorization_evidence_id": "0f4aef86a4682f478c5a33bcc11abb0e92afee89349c08329fedb3e9f6bcf82c",
+  "implementation": "src/structured_physical_world_model_v2.py",
+  "implementation_sha256": "d52ce3ff1f8d06519b27c87b8c340028f282ddf57b639a7feb34a153a1920d9f",
+  "architecture_id": "structured_physical_world_model_v2",
+  "configuration": {
+    "node_width": 31,
+    "action_width": 8,
+    "edge_width": 6,
+    "hidden_width": 128,
+    "message_layers": 4,
+    "node_types": 4,
+    "task_types": 3,
+    "body_types": 1,
+    "embedding_width": 16,
+    "dropout": 0.0
+  },
+  "parameter_inventory": {
+    "encoders": 48768,
+    "relational_core": 400384,
+    "prediction_heads": 49472,
+    "total": 498624
+  },
+  "inputs": ["typed masked node state", "complete directed relational edge features", "native robot action", "task identity", "body identity"],
+  "outputs": ["next-state mean", "state residual mean", "heteroscedastic log variance", "edge contact logits", "node validity logits"],
+  "invariants": [
+    "no visual encoder or pixel output",
+    "action enters the robot node before relational propagation",
+    "shared message functions operate on every directed physical relation",
+    "invalid padded features predict exactly zero residual",
+    "next-state prediction is residual around the observed current state",
+    "task and body identity enter through learned embeddings rather than native slot positions",
+    "uncertainty is predicted per valid state component",
+    "contact evidence is predicted per directed edge",
+    "canonical node ordering is explicit and is not claimed permutation invariant"
+  ],
+  "fresh_initialization_required": true,
+  "round673_weight_import_forbidden": true,
+  "normalization_fit_role": "development_train only",
+  "protected_access_forbidden": true,
+  "training_authorized": false,
+  "hardware_or_deployment_authority": false
+}

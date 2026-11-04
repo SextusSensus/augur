@@ -1,0 +1,18 @@
+{
+  "schema":"worldmodel.fresh-action-conditioned-event-response-query.v1",
+  "query_id":"round651-sequence-41-action-event-response",
+  "gate_4_evidence_identity":"b0b8a18b840527afbfe429d4a0ea76c35742513e6fa86c9aeec307770c7cf960",
+  "action_branches":[{"branch_id":"reverse","command_scale":-1.0},{"branch_id":"hold","command_scale":0.0},{"branch_id":"forward","command_scale":1.0}],
+  "event_horizon_s":0.01,
+  "response_evaluation_step_s":0.001,
+  "event_model":"fresh_local_quadratic_gap_under_effective_generalized_acceleration",
+  "environment_contact_law":{"restitution":0.0,"friction_coefficient":0.3},
+  "contact_solver":"active_environment_circular_coulomb_maximum_dissipation",
+  "expected_environment_classifications":{"reverse":"separating_from_contact","hold":"sustained_grazing_contact","forward":"immediate_active_contact"},
+  "expected_interbody_classification":"no_event_within_horizon",
+  "maximum_normal_complementarity_residual_n_m":1e-10,
+  "maximum_coulomb_residual_n_s":1e-10,
+  "maximum_sliding_alignment_residual":1e-5,
+  "maximum_nonactive_impulse_n_s":1e-15,
+  "authority":{"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

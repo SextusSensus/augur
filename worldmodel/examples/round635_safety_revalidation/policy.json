@@ -1,0 +1,13 @@
+{
+  "schema": "worldmodel.independent-state-revalidation-policy.v1",
+  "evaluation_timestamp_ns": 1002000001,
+  "maximum_state_age_ns": 100000000,
+  "require_exact_memory_head": true,
+  "require_same_robot": true,
+  "require_same_embodiment": true,
+  "require_same_environment": true,
+  "require_same_session": true,
+  "require_same_epoch": true,
+  "require_same_capability_manifest": true,
+  "changed_state_disposition": "mandatory_abstention"
+}

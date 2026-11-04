@@ -1,0 +1,37 @@
+{
+  "schema": "worldmodel.recursive-bounded-uncertainty-pruning-policy.v1",
+  "policy_id": "round652-five-axis-physical-corner-propagation",
+  "gate_5_evidence_identity": "596ed87d2a360e409deca3f6559a55c8117c314cfa9dc7b5ad5c0f85dcd1a605",
+  "corner_axes": {
+    "rigid_center_x_offset_m": [-0.0000002, 0.0000002],
+    "rigid_center_y_offset_m": [-0.0000002, 0.0000002],
+    "rigid_center_z_offset_m": [-0.000000005, 0.000000005],
+    "rigid_normal_velocity_offset_m_s": [-0.0002, 0.0002],
+    "actuator_gain": [0.98, 1.02]
+  },
+  "corner_policy": "exhaustive_cartesian_endpoints_with_constant_corner_identity_along_ancestry",
+  "fresh_observation_policy": "recenter_same_declared_measurement_corner_at_node_7",
+  "robust_feasibility": "every_declared_corner_must_satisfy_every_hard_constraint",
+  "pruning": "only_explicit_corner_hard_constraint_violations_then_all_descendants",
+  "hard_constraints": {
+    "maximum_environment_penetration_m": 0.00000001,
+    "minimum_interbody_gap_m": 0.0001,
+    "minimum_element_volume_m3": 0.1,
+    "maximum_orientation_norm_error": 0.000000000001,
+    "maximum_rigid_linear_speed_m_s": 48.9913
+  },
+  "modalities": {
+    "image_input": false,
+    "image_output": false,
+    "video_input": false,
+    "video_output": false
+  },
+  "authority": {
+    "state_validation_permitted": true,
+    "dynamics_execution_permitted": false,
+    "hardware_dispatch_permitted": false,
+    "safety_approval_permitted": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

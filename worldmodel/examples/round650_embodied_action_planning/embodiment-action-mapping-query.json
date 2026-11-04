@@ -1,0 +1,17 @@
+{
+  "schema": "worldmodel.canonical-to-embodiment-action-mapping-query.v1",
+  "query_id": "round650-two-embodiment-orthogonal-action-map",
+  "gate_7_evidence_identity": "c798e18fcd900341eaee73553beed5358a77059af7e9588f4c8e5dc34697a1a7",
+  "branch_scales": {"reverse": -1.0, "hold": 0.0, "forward": 1.0},
+  "selected_branch_id": "hold",
+  "profiles": [
+    {"embodiment_id":"canonical-si","device_frame":"canonical","vector_transform":[[1,0,0],[0,1,0],[0,0,1]]},
+    {"embodiment_id":"yaw90-mounted-si","device_frame":"mount-yaw-plus-90","vector_transform":[[0,1,0],[-1,0,0],[0,0,1]]}
+  ],
+  "mapping_policy": "same_proper_orthogonal_transform_per_dimensioned_three_vector",
+  "limit_policy": "preserve_euclidean_group_norm_limits",
+  "maximum_roundtrip_error": 1e-12,
+  "maximum_virtual_power_error_w": 1e-12,
+  "proposal_only": true,
+  "authority": {"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

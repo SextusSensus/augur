@@ -1,0 +1,11 @@
+{
+  "schema_version": "worldmodel-round30/1.0",
+  "round29_config": "round29_bounded_prediction.json",
+  "round29_evidence": "../data/round-29-bounded-prediction.json",
+  "minimum_source_improvement_fraction": 0.10,
+  "support_quantile": 0.99,
+  "support_scale_floor": 0.000000001,
+  "outputs": {
+    "evidence": "../data/round-30-quantity-authority.json"
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "schema": "worldmodel.round686.regret-sensitive-aggregation-preregistration.v1",
+  "round": 686,
+  "status": "frozen_before_collection_or_training",
+  "entry_evidence": {
+    "round685_report_id": "e3c2096912da05e6b1eb861e7b0cfa752cef8c3e74d06c38dd04615e2e648320",
+    "round685_verification_evidence_id": "30e6b296a2ded6da6ed50107b6d407d9dbf93dd959787dca3de4569a232e499c",
+    "epsilon_optimal_rate": 0.975177304964539,
+    "gates_passed": 8,
+    "gates_total": 10,
+    "remaining_failures": ["each_task_mean_advantage_nonnegative", "each_task_mean_regret_at_most_0.005"]
+  },
+  "collection": {
+    "policy": "frozen Round 685 calibrated relational set ranker",
+    "development_training_seed_base": 686000,
+    "tasks": ["PickCube-v1", "PushCube-v1", "PegInsertionSide-v1"],
+    "training_episodes_per_task": 24,
+    "macro_decisions_per_episode": 8,
+    "candidate_count": 8,
+    "control_ticks_per_candidate": 8,
+    "all_states_role": "train",
+    "decision_frozen_before_candidate_outcomes": true,
+    "all_candidates_labeled_by_causal_replay": true
+  },
+  "training": {
+    "architecture": "unchanged shared permutation-equivariant Round 685 set ranker",
+    "corpus": "existing 864 training states plus 576 new Round 686 on-policy training states",
+    "rejected_evaluation_states_forbidden": true,
+    "ensemble_seeds": [68601, 68602, 68603],
+    "optimizer_steps_per_member": 5000,
+    "batch_states": 64,
+    "optimizer": "AdamW",
+    "learning_rate": 0.0003,
+    "weight_decay": 0.0001,
+    "loss": {
+      "huber_weight": 0.5,
+      "pairwise_logistic_weight": 0.5,
+      "epsilon_optimal_set_cross_entropy_weight": 1.0,
+      "epsilon_optimal_band_raw_utility": 0.005,
+      "state_weight": "one plus utility range divided by per-task training utility scale, clipped to [1,10]"
+    },
+    "checkpoint_selection": "fixed terminal only"
+  },
+  "new_development": {
+    "seed_base": 687000,
+    "episodes_per_task": 12,
+    "open_only_after_training_and_calibration_freeze": true,
+    "same_round685_acceptance_gates": true
+  },
+  "firewall": {
+    "round682_data_forbidden": true,
+    "round683_development_test_forbidden": true,
+    "round685_development_data_forbidden": true,
+    "round684_acceptance_seeds_remain_unopened": true
+  },
+  "next_step": "collect and independently verify Round 686 training-only on-policy counterfactuals"
+}

@@ -1,0 +1,27 @@
+{
+  "schema_version": "worldmodel-round109/1.0",
+  "round108_evidence": "../data/round-108-cross-mechanism-controlled-states.json",
+  "round108_config": "round108_cross_mechanism_controlled_states.json",
+  "round107_evidence": "../data/round-107-sparse-mechanism-state-action.json",
+  "round99_config": "round99_same_depth_state_branching.json",
+  "round63_config": "round63_richer_physical_decision_substrate.json",
+  "round101_checkpoint": "../checkpoints/round-101-quantity-specific-terminal-heads-v0_1.json",
+  "surface_gaps_m": [0.0,0.01,0.03,0.06],
+  "lateral_offsets_m": [-0.03,0.0,0.03],
+  "branch_horizon": 4,
+  "basis": "contact_time",
+  "maximum_time_to_contact_s": 2.0,
+  "ridge_candidates": [10.0,100.0],
+  "absolute_consistency_weights": [0.1,1.0],
+  "minimum_state_ablation_degradation": 0.10,
+  "minimum_mechanism_ablation_degradation": 0.10,
+  "maximum_source_physical_error": 0.50,
+  "maximum_unseen_physical_error": 0.50,
+  "maximum_source_ranking_regret": 0.15,
+  "maximum_unseen_ranking_regret": 0.15,
+  "minimum_unseen_ranking_spearman": 0.40,
+  "outputs": {
+    "checkpoint": "../checkpoints/round-109-prephysics-state-intervention-v0_1.json",
+    "evidence": "../data/round-109-prephysics-state-intervention.json"
+  }
+}

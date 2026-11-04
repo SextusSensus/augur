@@ -1,0 +1,78 @@
+{
+  "schema": "worldmodel.failure-directed-revision-batch.v1",
+  "revision_objective_id": "ff32e2c6188ced87fa133ccf068a41e42d4d3043ce06132d99f64e6b37c4e0c4",
+  "dataset_id": "round639-development-training-fixture-v1",
+  "lifecycle_role": "development_training_fixture",
+  "units": {
+    "position": "m",
+    "orientation": "rad",
+    "linear_velocity": "m/s",
+    "angular_velocity": "rad/s",
+    "action": "normalized_command",
+    "time": "s"
+  },
+  "horizon_steps": [1, 4, 8],
+  "step_seconds": 0.1,
+  "state_components": ["position", "orientation", "linear_velocity", "angular_velocity", "contact_state", "constraint_state"],
+  "action_width": 3,
+  "causal_groups": [
+    {
+      "causal_group_id": "train-arm-contact-001",
+      "embodiment_id": "reference-arm-v1",
+      "regime": "contact",
+      "history": [[0.0, 0.0, 0.0, 0.0, 1.0, 0.0], [0.01, 0.0, 0.1, 0.0, 1.0, 0.0]],
+      "history_valid": [true, true],
+      "branches": [
+        {
+          "branch_id": "push-positive",
+          "intervention": "do(action_sequence=push_positive)",
+          "actions": [[0.4, 0.0, 0.0], [0.4, 0.0, 0.0], [0.3, 0.0, 0.0], [0.3, 0.0, 0.0], [0.2, 0.0, 0.0], [0.2, 0.0, 0.0], [0.1, 0.0, 0.0], [0.0, 0.0, 0.0]],
+          "action_valid": [true, true, true, true, true, true, true, true],
+          "targets": [[0.021, 0.0, 0.11, 0.0, 1.0, 0.0], [0.061, 0.0, 0.13, 0.0, 1.0, 0.0], [0.105, 0.0, 0.08, 0.0, 0.0, 0.0]],
+          "target_valid": [true, true, true]
+        },
+        {
+          "branch_id": "push-negative",
+          "intervention": "do(action_sequence=push_negative)",
+          "actions": [[-0.4, 0.0, 0.0], [-0.4, 0.0, 0.0], [-0.3, 0.0, 0.0], [-0.3, 0.0, 0.0], [-0.2, 0.0, 0.0], [-0.2, 0.0, 0.0], [-0.1, 0.0, 0.0], [0.0, 0.0, 0.0]],
+          "action_valid": [true, true, true, true, true, true, true, true],
+          "targets": [[-0.001, 0.0, -0.11, 0.0, 1.0, 0.0], [-0.041, 0.0, -0.13, 0.0, 1.0, 0.0], [-0.085, 0.0, -0.08, 0.0, 0.0, 0.0]],
+          "target_valid": [true, true, true]
+        }
+      ]
+    },
+    {
+      "causal_group_id": "train-mobile-obstacle-001",
+      "embodiment_id": "reference-mobile-v1",
+      "regime": "obstacle",
+      "history": [[0.0, 0.1, 0.0, 0.0, 0.0, 0.0], [0.02, 0.1, 0.2, 0.0, 0.0, 0.0]],
+      "history_valid": [true, true],
+      "branches": [
+        {
+          "branch_id": "steer-left",
+          "intervention": "do(action_sequence=steer_left)",
+          "actions": [[0.3, 0.2, 0.0], [0.3, 0.2, 0.0], [0.25, 0.15, 0.0], [0.25, 0.15, 0.0], [0.2, 0.1, 0.0], [0.15, 0.1, 0.0], [0.1, 0.05, 0.0], [0.0, 0.0, 0.0]],
+          "action_valid": [true, true, true, true, true, true, true, true],
+          "targets": [[0.041, 0.102, 0.21, 0.02, 0.0, 0.0], [0.105, 0.118, 0.22, 0.08, 0.0, 0.0], [0.18, 0.16, 0.14, 0.12, 0.0, 0.0]],
+          "target_valid": [true, true, true]
+        },
+        {
+          "branch_id": "steer-right",
+          "intervention": "do(action_sequence=steer_right)",
+          "actions": [[0.3, -0.2, 0.0], [0.3, -0.2, 0.0], [0.25, -0.15, 0.0], [0.25, -0.15, 0.0], [0.2, -0.1, 0.0], [0.15, -0.1, 0.0], [0.1, -0.05, 0.0], [0.0, 0.0, 0.0]],
+          "action_valid": [true, true, true, true, true, true, true, true],
+          "targets": [[0.041, 0.098, 0.21, -0.02, 0.0, 0.0], [0.105, 0.082, 0.22, -0.08, 0.0, 0.0], [0.18, 0.04, 0.14, -0.12, 0.0, 0.0]],
+          "target_valid": [true, true, true]
+        }
+      ]
+    }
+  ],
+  "authority": {
+    "development_fixture_only": true,
+    "round638_evaluation_data_permitted": false,
+    "training_executed": false,
+    "hardware_dispatch_permitted": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

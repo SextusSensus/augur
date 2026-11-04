@@ -1,0 +1,15 @@
+{
+  "schema": "worldmodel.external-shadow-auditor-approval.v1",
+  "auditor_id": "REPLACE_WITH_TRUSTED_AUDITOR_ID",
+  "key_id": "REPLACE_WITH_REGISTERED_KEY_ID",
+  "intake_receipt_id": "REPLACE_WITH_64_HEX_SHA256",
+  "submission_manifest_sha256": "REPLACE_WITH_64_HEX_SHA256",
+  "input_batches_sha256": "REPLACE_WITH_64_HEX_SHA256",
+  "outcome_commitment_sha256": "REPLACE_WITH_64_HEX_SHA256",
+  "approved_source_mode": "REPLACE_WITH_hardware_in_the_loop_OR_live_robot",
+  "robot_id": "REPLACE_WITH_ROBOT_ID",
+  "controller_id": "REPLACE_WITH_CONTROLLER_ID",
+  "qualification_status": "approved",
+  "checked_at_utc": "REPLACE_WITH_ISO_8601_UTC",
+  "signature_base64": "REPLACE_WITH_ED25519_SIGNATURE_BASE64"
+}

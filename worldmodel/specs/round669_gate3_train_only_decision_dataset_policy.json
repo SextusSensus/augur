@@ -1,0 +1,84 @@
+{
+  "schema": "worldmodel.round669.train-only-decision-dataset-policy.v1",
+  "round": 669,
+  "gate": 3,
+  "gate2_evidence_identity": "a9f080ec988c167a77ba1bdb879691f890d4ccbf3587119f317ea4b4fa9cdad3",
+  "role": "development_training_only",
+  "scene_population": {
+    "seed_start": 669300,
+    "scene_count": 192,
+    "friction_regimes": {"low": 0.18, "nominal": 0.55, "high": 0.92},
+    "scenes_per_regime": 64,
+    "episode_grouped_fold_count": 5,
+    "fold_assignment": "within-regime scene index modulo five"
+  },
+  "history_probe": {
+    "steps": 4,
+    "control_substeps_per_step": 15,
+    "features_per_step": ["robot joint position", "robot joint velocity", "end-effector position", "cube position", "cube linear velocity", "contact flag", "contact normal force", "command"],
+    "latent_parameter_excluded_from_model_input": true,
+    "history_is_observed_before_candidate_branching": true
+    ,"probe_action_displacement_metres": [0.018, 0.0015, 0.0]
+    ,"lateral_sign_alternates": true
+  },
+  "candidate_branches": {
+    "candidate_count": 16,
+    "horizon_steps": 80,
+    "physics_substeps_per_action": 12,
+    "same_saved_state_for_every_candidate": true,
+    "generator": "qualified Round 668 directional, pulse, reverse, dogleg, lateral, hold family",
+    "outcome_count": 3072
+  },
+  "supervision": {
+    "per_candidate_targets": ["terminal cube position", "terminal goal distance", "success", "constraint violation", "regret to scene oracle"],
+    "success_goal_distance_metres": 0.04,
+    "pairwise_preference_margin_metres": 0.005,
+    "all_unambiguous_pairs_materialized": true,
+    "oracle_candidate_index_materialized": true
+  },
+  "constraints": {
+    "cube_x_bounds_metres": [0.35, 0.95],
+    "cube_y_bounds_metres": [-0.35, 0.35],
+    "cube_z_bounds_metres": [0.0, 0.12]
+  },
+  "train_only_cross_validation": {
+    "models": ["history-conditioned candidate value", "state-only candidate value", "rollout-distance selector", "analytic selector", "random selector"],
+    "history_lengths": [0, 4],
+    "proper_losses": ["Gaussian terminal-distance NLL", "binary success log loss", "binary constraint log loss"],
+    "ranking_loss": "pairwise logistic preference",
+    "primary_utility": "negative terminal goal distance minus constraint penalty",
+    "constraint_penalty_metres": 1.0,
+    "requirements": {
+      "history_value_mean_distance_ratio_vs_analytic_max": 0.98,
+      "history_value_success_rate_minimum_advantage": 0.02,
+      "history_value_regret_ratio_vs_state_only_max": 0.90,
+      "history_context_balanced_accuracy_min": 0.80,
+      "history_context_advantage_over_state_only_min": 0.30,
+      "constraint_violation_maximum_excess_vs_analytic": 0.0
+    },
+    "all_requirements_conjunctive": true
+  },
+  "determinism": {
+    "fixed_seeds": true,
+    "fixed_candidate_order": true,
+    "canonical_npz": true,
+    "byte_identical_full_replay_required": true
+  },
+  "failure_action": "redesign using development-training-only scenes; do not assign protected roles",
+  "protection": {
+    "round668_targets_or_outcomes_reused": false,
+    "protected_roles_assigned": false,
+    "protected_targets_materialized": false,
+    "protected_outcomes_materialized": false
+  },
+  "claim_boundary": {
+    "learned_claim_authorized": false,
+    "hardware_dispatch_performed": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  },
+  "development_attempt_history": [
+    "Attempt 1 was preserved after an executor state-slice defect produced zero candidate actions and the 0.012 m probe stopped short of contact; no protected role existed."
+  ],
+  "status": "refrozen_after_train_only_attempt1_failure_before_attempt2"
+}

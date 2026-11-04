@@ -1,0 +1,44 @@
+{
+  "schema": "worldmodel.matched-scene-affordance-intervention-policy.v1",
+  "policy_id": "round655-three-matched-interventions-two-refusal-controls",
+  "round_655_gate4_evidence_identity": "1392369a1ada5a24a40034eae1c54cda1fe4c3a5e56148e0b3680c84b058d7b3",
+  "round_655_gate4_affordance_receipt_id": "4c79e6d5084ee3c30a47518e252ba4b9921ba948f590d1ab68453d6a8aa633c1",
+  "horizon_s": 0.2,
+  "interventions": [
+    {"action_family":"push","target_id":"cube","intervention_variable":"robot_push_y_displacement_m","active_value_interval":[0.08,0.10],"control_value_interval":[0.0,0.0],"expected_effect":"positive_cube_y_displacement"},
+    {"action_family":"grasp","target_id":"cube","intervention_variable":"gripper_closure","active_value":"closed","control_value":"open","expected_effect":"cube_attachment_created"},
+    {"action_family":"place","target_id":"table","intervention_variable":"gripper_release","active_value":"released","control_value":"retained","conditional_context":"cube_carried_under_gate4_grasp_certificate","expected_effect":"support_created_attachment_removed_contact_preserved"}
+  ],
+  "refusal_controls": [
+    {"action_family":"traverse","target_id":"person","expected_reason":"constraint_failure"},
+    {"action_family":"open","target_id":"door","expected_reason":"constraint_failure"}
+  ],
+  "matching": {
+    "same_scene_identity": true,
+    "same_state_sequence": true,
+    "same_entity_states_except_intervention_consequence": true,
+    "same_uncertainty_model": true,
+    "intervention_variable_is_only_exogenous_difference": true,
+    "all_six_entities_in_each_consequence": true
+  },
+  "attribution": {
+    "interval_difference": "active_minus_control",
+    "discrete_relation_difference_required": true,
+    "zero_effect_must_not_be_promoted": true,
+    "invalid_affordances_must_not_execute": true
+  },
+  "failure_policy": {
+    "unmatched_initial_context": "refuse",
+    "missing_entity_consequence": "refuse",
+    "invalid_affordance_execution": "refuse",
+    "effect_interval_contains_wrong_sign": "unresolved",
+    "stale_or_mismatched_lineage": "refuse"
+  },
+  "claim_policy": {
+    "matched_fixture_effect_is_not_population_causality": true,
+    "causal_attribution_is_not_joint_reachability": true,
+    "causal_attribution_is_not_action_selection": true,
+    "proposal_is_not_dispatch": true,
+    "bounded_fixture_only": true
+  }
+}

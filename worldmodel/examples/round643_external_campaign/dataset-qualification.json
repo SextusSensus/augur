@@ -1,0 +1,35 @@
+{
+  "schema": "worldmodel.external-dataset-qualification.v1",
+  "gate1_evidence_identity": "e600d386d38594b0c02a0efa9024bec09b1d51affa33caddbf14c75a8ea8860a",
+  "campaign_readiness_receipt_id": "",
+  "dataset": {
+    "path": "",
+    "sha256": "",
+    "bytes": 0
+  },
+  "provenance": {
+    "provider": "",
+    "source_id": "",
+    "collection_method": "",
+    "collected_start_utc": "",
+    "collected_end_utc": "",
+    "license_identifier": "",
+    "license_evidence_path": "",
+    "license_evidence_sha256": "",
+    "consent_or_legal_basis": ""
+  },
+  "semantics": {
+    "coordinate_frame_id": "",
+    "frame_convention": "right-handed",
+    "timebase": "monotonic",
+    "timestamp_unit": "s",
+    "action_semantics": "normalized_command",
+    "embodiment_manifest_path": "",
+    "embodiment_manifest_sha256": ""
+  },
+  "custody": {
+    "training_owner": "",
+    "independent_evaluation_owner": "",
+    "blind_test_custodian": ""
+  }
+}

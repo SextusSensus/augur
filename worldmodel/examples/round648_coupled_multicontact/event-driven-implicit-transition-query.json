@@ -1,0 +1,15 @@
+{
+  "schema":"worldmodel.event-driven-implicit-multicontact-transition-query.v1",
+  "query_id":"round648-tie-event-implicit-transition",
+  "gate5_evidence_identity":"6009c12ba1047616a41ef2343cf6348591cafd3e7f63906877edba2920398d6b",
+  "gate5_receipt_id":"385efa1ea000a1d6f2682293a8dc02e7b0e4f99614b239316dd30ba4828d0b38",
+  "event_mode":"exact_tie_probe",
+  "elastic_model":"consistent_mass_graph_elastic_backward_euler",
+  "edge_stiffness_n_m":1000000.0,
+  "implicit_substep_count":128,
+  "persistent_constraints":{"environment":"sticking_frame_velocity","self":"sliding_normal_velocity"},
+  "maximum_constraint_residual_m_s":1e-12,
+  "maximum_self_gap_drift_m":0.0001,
+  "minimum_element_volume_m3":0.01,
+  "authority":{"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

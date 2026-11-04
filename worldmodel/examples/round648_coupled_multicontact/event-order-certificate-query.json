@@ -1,0 +1,14 @@
+{
+  "schema": "worldmodel.multicontact-event-order-certificate-query.v1",
+  "query_id": "round648-two-contact-event-order",
+  "gate1_evidence_identity": "051557b114229b50339de806063d720ab2e141a0c03c32295f361b0c88f00c62",
+  "gate1_receipt_id": "02396f3c386898527c072a99013061352bc15032495b1bbe36574734534f4de1",
+  "bracket_half_width_fraction": 1e-12,
+  "maximum_bracket_width_s": 3e-14,
+  "minimum_strict_order_separation_s": 0.0005,
+  "event_time_tie_tolerance_s": 1e-12,
+  "required_event_order": ["environment:n3--moving-plane","self:n0--n4-n5-n6"],
+  "tie_probe_input_order": ["self:n0--n4-n5-n6","environment:n3--moving-plane"],
+  "tie_policy": "contact_id_lexicographic_within_time_tolerance",
+  "authority": {"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

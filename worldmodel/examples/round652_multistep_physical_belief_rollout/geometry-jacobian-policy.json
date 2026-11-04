@@ -1,0 +1,40 @@
+{
+  "schema": "worldmodel.multistep-geometry-jacobian-policy.v1",
+  "policy_id": "round652-two-contact-relinearization-at-all-belief-nodes",
+  "gate_2_evidence_identity": "7d527ee96b0012b78e4eddf3dee601184de745faf30882227177b0f25c685063",
+  "interbody_contact": {
+    "contact_id": "interbody:sphere--chain-face",
+    "deformable_face_node_ids": ["n1", "n2", "n3"],
+    "rigid_radius_m": 0.1,
+    "allowed_closest_features": ["face", "edge_01"],
+    "minimum_signed_gap_m": 0.001
+  },
+  "environment_contact": {
+    "contact_id": "environment:sphere--moving-ceiling",
+    "normal": [0.0, 0.0, -1.0],
+    "plane_offset_at_root_m": -0.27,
+    "plane_offset_velocity_m_s": 40.0,
+    "maximum_absolute_signed_gap_m": 1e-12
+  },
+  "jacobian": {
+    "shape": [6, 27],
+    "required_rank": 6,
+    "maximum_velocity_closure_error_m_s": 1e-10,
+    "maximum_frame_orthonormality_error": 1e-12,
+    "maximum_frame_determinant_error": 1e-12
+  },
+  "modalities": {
+    "image_input": false,
+    "image_output": false,
+    "video_input": false,
+    "video_output": false
+  },
+  "authority": {
+    "state_validation_permitted": true,
+    "dynamics_execution_permitted": false,
+    "hardware_dispatch_permitted": false,
+    "safety_approval_permitted": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

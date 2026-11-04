@@ -1,0 +1,14 @@
+{
+  "schema":"worldmodel.round665.panda-push-analytic-prior-policy.v1",
+  "status":"frozen-before-identification",
+  "round":665,
+  "gate":5,
+  "gate4_evidence_identity":"28dd792dfc3a26bcf26efd99f00c97177ad38b6b2c073a275e06b8734b57dd58",
+  "training_artifact_sha256":"c180072e4c033417f262b0390d38695a2b71b6d19b6f6754cc92a6ab2efc9466",
+  "time_step_seconds":0.05,
+  "equations":{"eef_next":"eef + diagonal_action_gain * action","cube_position_next":"cube_position + dt * cube_linear_velocity","cube_velocity_next":"diagonal_velocity_retention * cube_linear_velocity","goal_next":"goal","contact_next":"current_contact"},
+  "identification":{"action_gain":"per-axis bounded least squares through origin on train transitions","action_gain_bounds":[0.0,1.5],"velocity_retention":"per-axis bounded least squares through origin on train transitions","velocity_retention_bounds":[-0.25,1.25],"epsilon":1e-12,"no_bias":true,"no_cross_axis_terms":true,"no_protected_role_access":true},
+  "normalization":{"continuous_input":"train mean and population standard deviation with 1e-8 floor","action_input":"train mean and population standard deviation with 1e-8 floor","residual_target":"train mean and population standard deviation with 1e-8 floor","contact_target":"binary without continuous normalization"},
+  "reported_metrics":["continuous_rmse","eef_position_rmse","cube_position_rmse","cube_velocity_rmse","goal_invariance_rmse","contact_accuracy","residual_target_scale"],
+  "claim_boundary":{"analytic_prior_is_baseline_and_hybrid_component":true,"calibration_targets_opened":false,"heldout_targets_opened":false,"stress_targets_opened":false,"neural_training_executed":false,"hardware_dispatch_performed":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

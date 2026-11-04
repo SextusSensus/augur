@@ -1,0 +1,20 @@
+{
+  "schema":"worldmodel.round656.variable-scene-reachable-constraint-policy.v1",
+  "status":"frozen-before-execution",
+  "frozen_before_execution":true,
+  "round_656_gate6_receipt_id":"68e5794ef2e8e98275f987b8ad8d93b146b031c954e28bf7794a4a8fb15144ae",
+  "scene_id":"heldout-crowded-aisle-402",
+  "time_grid_s":[0.0,0.25,0.5],
+  "eligible_affordances":["pass-person-c","observe-door-d"],
+  "excluded_affordances":{"lift-parcel-d":"unavailable","place-parcel-d":"unresolved","support-parcel-d":"unavailable"},
+  "motion_hypotheses":{"pass-person-c":[{"mode_id":"person-lower-vx","person_c_vx_m_s":0.0},{"mode_id":"person-mid-vx","person_c_vx_m_s":0.05},{"mode_id":"person-upper-vx","person_c_vx_m_s":0.1}],"observe-door-d":[{"mode_id":"observation-hold"}]},
+  "action_models":{"pass-person-c":{"base_d_vx_interval_m_s":[0.15,0.25],"effect":"base_progresses_with_clearance_preserved"},"observe-door-d":{"base_d_vx_interval_m_s":[0.0,0.0],"effect":"door_belief_refined_without_physical_mutation"}},
+  "constraint_families":["entity_completeness","finite_interval","collision_clearance","capability","effect_semantics"],
+  "forbidden_collision_pairs":[["base-d","person-c"],["base-d","bollard-d"]],
+  "geometry":{"required_clearance_m":0.05,"capsule_xy_radius_fields":{"base-d":"radius_m","person-c":"radius_m","bollard-d":"radius_m"}},
+  "universality":{"all_branches":true,"all_time_slices":true,"all_tube_hulls":true,"unresolved_is_failure":true},
+  "expected_counts":{"reachable_action_count":2,"excluded_action_count":3,"branch_count":4,"time_slice_count":12,"tube_count":8,"domain_count":20,"family_verdict_count":100,"pass_count":100,"fail_count":0,"unresolved_count":0},
+  "resource_bounds":{"maximum_entities":256,"maximum_actions":1024,"maximum_branches":64,"maximum_domains":4096},
+  "failure_policy":{"predecessor_mismatch":"refuse","scene_mismatch":"refuse","affordance_disposition_mismatch":"refuse","missing_entity":"refuse","nonfinite_interval":"fail","inverted_interval":"fail","collision_clearance":"fail","capability_mismatch":"fail","effect_mismatch":"fail","resource_budget_exhausted":"refuse"},
+  "claim_policy":{"bounded_rollout_is_not_learned_prediction":true,"constraint_pass_is_not_independent_safety_approval":true,"constraint_pass_is_not_action_selection":true,"constraint_pass_is_not_dispatch":true,"repository_fixture_only":true}
+}

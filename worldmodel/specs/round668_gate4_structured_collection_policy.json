@@ -1,0 +1,19 @@
+{
+  "schema":"worldmodel.round668.structured-collection-policy.v1",
+  "status":"frozen-before_campaign_collection",
+  "round":668,
+  "gate":4,
+  "gate3_evidence_identity":"d061738954aa183c336815d04df3220479f2f77fbb4beb3d0c0b728d53b016cf",
+  "seed_role_commitment_id":"935f64a6ba99bb871b7eb56fc957c8f3764b13587cc54ee9841cfd080ec9c146",
+  "steps_per_episode":80,
+  "segments":{
+    "train":{"base_seed":668100,"episodes":256,"roles":["train"],"policy":{"approach_steps":12,"behind_cube_offset_metres":0.09,"approach_clearance_metres":0.035,"push_overshoot_metres":0.04,"exploration_noise_std_metres":0.0012,"exploration_noise_clip_metres":0.0025,"action_component_clip_metres":0.007,"lateral_friction_range":[0.35,0.9],"goal_forward_range_metres":[0.10,0.16],"goal_lateral_range_metres":[-0.05,0.05]}},
+    "protected_nominal":{"base_seed":668356,"episodes":256,"roles":["calibration","prediction_heldout","decision_heldout"],"policy":{"approach_steps":12,"behind_cube_offset_metres":0.09,"approach_clearance_metres":0.035,"push_overshoot_metres":0.04,"exploration_noise_std_metres":0.0008,"exploration_noise_clip_metres":0.0015,"action_component_clip_metres":0.006,"lateral_friction_range":[0.6,0.6],"goal_forward_range_metres":[0.10,0.16],"goal_lateral_range_metres":[-0.05,0.05]}},
+    "stress":{"base_seed":668612,"episodes":64,"roles":["stress"],"policy":{"approach_steps":10,"behind_cube_offset_metres":0.10,"approach_clearance_metres":0.038,"push_overshoot_metres":0.055,"exploration_noise_std_metres":0.0018,"exploration_noise_clip_metres":0.0035,"action_component_clip_metres":0.008,"lateral_friction_range":[0.1,0.25],"goal_forward_range_metres":[0.14,0.20],"goal_lateral_range_metres":[-0.08,0.08]}}
+  },
+  "arrays":{"state":{"shape":[576,81,13],"dtype":"float64"},"action":{"shape":[576,80,3],"dtype":"float64"},"reward":{"shape":[576,80],"dtype":"float64"},"done":{"shape":[576,80],"dtype":"bool"},"seed":{"shape":[576],"dtype":"int64"},"initial_cube":{"shape":[576,3],"dtype":"float64"},"goal":{"shape":[576,3],"dtype":"float64"}},
+  "quality_thresholds":{"minimum_contact_episode_fraction":0.70,"minimum_moved_episode_fraction":0.60,"moved_cube_distance_metres":0.03,"minimum_median_cube_displacement_metres":0.04,"maximum_initial_cube_position_error_metres":0.0005,"terminal_count":576},
+  "determinism":{"byte_identical_recollection_required":true,"canonical_npz_entry_order":["state.npy","action.npy","reward.npy","done.npy","seed.npy","initial_cube.npy","goal.npy"],"zip_timestamp":"1980-01-01T00:00:00","compression":"deflate level 9"},
+  "protection":{"training_role_exposable_after_collection":true,"calibration_targets_opened":false,"prediction_heldout_targets_opened":false,"decision_heldout_targets_opened":false,"stress_targets_opened":false,"role_changes_forbidden":true},
+  "claim_boundary":{"structured_nonvisual_only":true,"rendering_performed":false,"training_executed":false,"inference_executed":false,"learned_claim_authorized":false,"hardware_dispatch_performed":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

@@ -1,0 +1,41 @@
+{
+  "schema": "worldmodel.canonical-revision-trajectory-tensorizer.v1",
+  "tensorizer_id": "canonical-revision-trajectory-tensorizer-v1",
+  "lineage": {
+    "builtin_architecture_id": "d07f83122f12518a95616e5dac4b18f97fc7ba6c43fe2e0cdb4ec38de40f7476",
+    "revision_batch_id": "3f66fb96f222260f00423a54bf85eba7815854ce30336f90734308616c8ec583"
+  },
+  "layout": {
+    "group_axis": "causal_group",
+    "branch_axis": "intervention_branch",
+    "history_axis": "history_step",
+    "action_axis": "action_step",
+    "horizon_axis": "prediction_horizon",
+    "state_axis": "state_component",
+    "event_axis": "event_component",
+    "action_component_axis": "action_component",
+    "padding": "right-zero-with-explicit-mask",
+    "dtype": "float64-reference"
+  },
+  "semantics": {
+    "state_components": ["position", "orientation", "linear_velocity", "angular_velocity"],
+    "event_components": ["contact_state", "constraint_state"],
+    "action_width": 3,
+    "horizons": [1, 4, 8],
+    "body_indexing": "sorted-unique-embodiment-id",
+    "causal_pairing": "same-group-two-distinct-interventions",
+    "finite_values_required": true,
+    "si_state_units_required": true
+  },
+  "authority": {
+    "platform_owned": true,
+    "user_loader_code_required": false,
+    "compile_only": true,
+    "training_execution_permitted": false,
+    "optimizer_steps_permitted": false,
+    "checkpoint_writes_permitted": false,
+    "hardware_dispatch_permitted": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

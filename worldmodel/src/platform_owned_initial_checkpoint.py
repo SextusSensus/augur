@@ -1,0 +1,50 @@
+"""Atomic initialized SafeTensors checkpoint and exact zero-step resume."""
+from __future__ import annotations
+import hashlib,json,re,shutil,tempfile
+from pathlib import Path
+from typing import Any,Mapping
+import torch
+from safetensors.torch import load as safe_load,save as safe_save
+from .body_conditioned_causal_episode_manifest import canonical
+from .builtin_physical_recurrent_model import BuiltinPhysicalRecurrentModel,member_seed,parameter_digest
+from .contracts import ContractValidationError
+
+FIELDS={"schema","checkpoint_policy_id","lineage","serialization","resume","authority"};ZERO="0"*64
+SERIALIZATION={"model":"safetensors","optimizer":"json-empty-state-at-step-zero","scheduler":"json-step-zero","sampler":"json-cursor-zero","rng":"json-derived-seeds","executable_payloads_forbidden":True,"atomic_commit":"temporary-directory-then-rename"}
+RESUME={"exact_parameter_digest_required":True,"exact_optimizer_state_required":True,"exact_scheduler_state_required":True,"exact_sampler_cursor_required":True,"exact_rng_lineage_required":True,"rollback_rejected":True,"parent_lineage_required":True}
+AUTHORITY={"initialized_only":True,"training_execution_permitted":False,"backward_permitted":False,"optimizer_steps_permitted":False,"checkpoint_sequence":0,"hardware_dispatch_permitted":False,"deployment_approved":False,"physical_execution_authorized":False}
+RUNTIME={"dtype":"float64","device":"cpu","job_seed":640003,"residual_component_scales":[0.01,0.02,0.05,0.05],"aleatoric_log_scale_bounds":[-9.0,3.0],"event_logits_clamp":20.0,"deterministic_algorithms":True}
+def reject(c:bool,m:str)->None:
+    if c:raise ContractValidationError(m)
+def load(path:Path)->dict[str,Any]:
+    try:v=json.loads(path.read_text())
+    except (OSError,json.JSONDecodeError) as exc:raise ContractValidationError("checkpoint input is unreadable") from exc
+    reject(not isinstance(v,dict),"checkpoint input root differs");return v
+def sha(path:Path)->str:return hashlib.sha256(path.read_bytes()).hexdigest()
+def validate_checkpoint(raw:Mapping[str,Any],architecture:Mapping[str,Any],tensors:Mapping[str,Any],forward:Mapping[str,Any],engine:Mapping[str,Any])->dict[str,Any]:
+    reject(not isinstance(raw,Mapping) or set(raw)!=FIELDS or raw.get("schema")!="worldmodel.platform-owned-initial-checkpoint.v1" or raw.get("checkpoint_policy_id")!="atomic-safe-resume-v1","checkpoint fields differ");expected={"builtin_architecture_id":architecture.get("builtin_architecture_id"),"canonical_tensor_bundle_id":tensors.get("canonical_tensor_bundle_id"),"forward_report_id":forward.get("forward_report_id"),"engine_report_id":engine.get("engine_report_id")};reject(raw.get("lineage")!=expected,"checkpoint lineage differs");reject(raw.get("serialization")!=SERIALIZATION or raw.get("resume")!=RESUME or raw.get("authority")!=AUTHORITY,"checkpoint contract differs");reject(any(v.get("actual_training_executed") is not False for v in (architecture,tensors,forward,engine)),"checkpoint upstream state differs");return dict(raw)
+def expected_states(architecture:Mapping[str,Any],tensors:Mapping[str,Any],engine:Mapping[str,Any])->dict[str,dict[str,Any]]:
+    optimizer={"schema":"worldmodel.platform-owned-adamw-state.v1","optimizer":"AdamW","step":0,"state":{},"parameter_count":539698,"hyperparameters":{"learning_rate":0.0003,"betas":[0.9,0.999],"epsilon":1e-8,"weight_decay":0.0001,"gradient_clip_norm":1.0}}
+    scheduler={"schema":"worldmodel.platform-owned-scheduler-state.v1","step":0,"warmup_steps":1000,"minimum_learning_rate_ratio":0.05,"total_steps":None,"total_steps_unresolved_until_job":True}
+    sampler_seed=hashlib.sha256((tensors["canonical_tensor_bundle_id"]+":sampler:0").encode()).hexdigest();sampler={"schema":"worldmodel.platform-owned-sampler-state.v1","epoch":0,"next_microbatch":0,"gradient_accumulation_position":0,"permutation_seed":sampler_seed,"rows_consumed":0}
+    members=int(architecture["dimensions"]["ensemble_members"]);rng={"schema":"worldmodel.platform-owned-rng-state.v1","job_seed":640003,"shared_seed":640003,"member_seeds":[member_seed(640003,index) for index in range(members)],"derivation":"sha256-job-seed-and-member-index","torch_rng_draws_after_initialization":0}
+    return {"optimizer.json":optimizer,"scheduler.json":scheduler,"sampler.json":sampler,"rng.json":rng}
+def build_initial_checkpoint(source:Path,architecture_path:Path,tensors_path:Path,forward_path:Path,engine_path:Path,output:Path)->dict[str,Any]:
+    raw,architecture,tensors,forward,engine=load(source),load(architecture_path),load(tensors_path),load(forward_path),load(engine_path);validate_checkpoint(raw,architecture,tensors,forward,engine);model=BuiltinPhysicalRecurrentModel(architecture,RUNTIME);state={name:value.detach().cpu().contiguous() for name,value in model.state_dict().items() if name!="residual_scales"};model_bytes=safe_save(state);state_files=expected_states(architecture,tensors,engine);payload_hashes={"model.safetensors":hashlib.sha256(model_bytes).hexdigest(),**{name:hashlib.sha256(canonical(value)).hexdigest() for name,value in state_files.items()}}
+    scientific={"schema":"worldmodel.platform-owned-checkpoint-metadata.v1","checkpoint_sequence":0,"parent_checkpoint_id":ZERO,"checkpoint_policy_id":raw["checkpoint_policy_id"],**raw["lineage"],"parameter_digest":parameter_digest(model),"payload_sha256":payload_hashes,"state":{"optimizer_step":0,"scheduler_step":0,"epoch":0,"next_microbatch":0,"rows_consumed":0,"backward_calls":0},"authority":{"initialized_only":True,"training_executed":False,"optimizer_steps":0,"checkpoint_training_writes":0,"hardware_dispatch_performed":False,"deployment_approved":False,"physical_execution_authorized":False}};scientific["checkpoint_id"]=hashlib.sha256(canonical(scientific)).hexdigest();output.parent.mkdir(parents=True,exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=output.parent,prefix=output.name+".tmp-") as directory:
+        temp=Path(directory);(temp/"model.safetensors").write_bytes(model_bytes)
+        for name,value in state_files.items():(temp/name).write_bytes(canonical(value))
+        (temp/"checkpoint.json").write_bytes(canonical(scientific));files={p.name:sha(p) for p in temp.iterdir()};manifest={"schema":"worldmodel.platform-owned-initial-checkpoint-package.v1","checkpoint_id":scientific["checkpoint_id"],"files":files};(temp/"artifact_manifest.json").write_bytes(canonical(manifest));
+        if output.exists():shutil.rmtree(output)
+        shutil.copytree(temp,output)
+    return inspect_checkpoint(output,source,architecture_path,tensors_path,forward_path,engine_path)
+def inspect_checkpoint(package:Path,source:Path,architecture_path:Path,tensors_path:Path,forward_path:Path,engine_path:Path)->dict[str,Any]:
+    raw,architecture,tensors,forward,engine=load(source),load(architecture_path),load(tensors_path),load(forward_path),load(engine_path);validate_checkpoint(raw,architecture,tensors,forward,engine);metadata=load(package/"checkpoint.json");manifest=load(package/"artifact_manifest.json");required={"model.safetensors","optimizer.json","scheduler.json","sampler.json","rng.json","checkpoint.json"};files={p.name:sha(p) for p in package.iterdir() if p.is_file() and p.name!="artifact_manifest.json"};reject(set(files)!=required or manifest!={"schema":"worldmodel.platform-owned-initial-checkpoint-package.v1","checkpoint_id":metadata.get("checkpoint_id"),"files":files},"checkpoint manifest differs");scientific={k:v for k,v in metadata.items() if k!="checkpoint_id"};reject(metadata.get("checkpoint_id")!=hashlib.sha256(canonical(scientific)).hexdigest(),"checkpoint identity differs");reject(metadata.get("checkpoint_sequence")!=0 or metadata.get("parent_checkpoint_id")!=ZERO or metadata.get("state")!={"optimizer_step":0,"scheduler_step":0,"epoch":0,"next_microbatch":0,"rows_consumed":0,"backward_calls":0},"checkpoint state differs");expected=expected_states(architecture,tensors,engine)
+    for name,value in expected.items():reject(load(package/name)!=value,"checkpoint "+name+" differs")
+    try:saved=safe_load((package/"model.safetensors").read_bytes())
+    except Exception as exc:raise ContractValidationError("checkpoint model is unreadable") from exc
+    reject(any(not torch.isfinite(value).all() for value in saved.values()),"checkpoint model is nonfinite");model=BuiltinPhysicalRecurrentModel(architecture,RUNTIME);missing,unexpected=model.load_state_dict(saved,strict=False);reject(bool(missing) or bool(unexpected),"checkpoint model keys differ");reject(parameter_digest(model)!=metadata.get("parameter_digest"),"checkpoint restore digest differs");reject(metadata.get("payload_sha256")!={name:files[name] for name in ["model.safetensors","optimizer.json","scheduler.json","sampler.json","rng.json"]},"checkpoint payload lineage differs");return {"checkpoint_id":metadata["checkpoint_id"],"parameter_digest":metadata["parameter_digest"],"checkpoint_sequence":0,"parent_checkpoint_id":ZERO,"state":metadata["state"],"resume_exact":True,"atomic_commit":True,"training_executed":False,"optimizer_steps":0,"checkpoint_training_writes":0}
+def resume_checkpoint(package:Path,source:Path,architecture_path:Path,tensors_path:Path,forward_path:Path,engine_path:Path,expected_checkpoint_id:str,minimum_sequence:int,expected_parent_id:str)->dict[str,Any]:
+    checkpoint=inspect_checkpoint(package,source,architecture_path,tensors_path,forward_path,engine_path);reject(not re.fullmatch(r"[0-9a-f]{64}",expected_checkpoint_id or "") or checkpoint["checkpoint_id"]!=expected_checkpoint_id,"resume checkpoint identity differs");reject(isinstance(minimum_sequence,bool) or not isinstance(minimum_sequence,int) or minimum_sequence<0 or checkpoint["checkpoint_sequence"]<minimum_sequence,"resume rollback detected");reject(not re.fullmatch(r"[0-9a-f]{64}",expected_parent_id or "") or checkpoint["parent_checkpoint_id"]!=expected_parent_id,"resume parent differs");return {**checkpoint,"resume_verified":True}
+__all__=["build_initial_checkpoint","expected_states","inspect_checkpoint","resume_checkpoint","validate_checkpoint"]

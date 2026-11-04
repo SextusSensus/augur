@@ -1,0 +1,15 @@
+{
+  "schema": "worldmodel.round652.gate2-belief-reconciliation-contract.v1",
+  "status": "frozen-before-execution",
+  "frozen_before_execution": true,
+  "round": 652,
+  "gate": 2,
+  "required_gate_1_evidence_identity": "1b9a083f1be5c3059dd6620d133b85530f2f199cfa54de02e06341c7e8961b32",
+  "required_checks": 16,
+  "required_registered_test": 532,
+  "visual_processing_forbidden": true,
+  "training_execution_forbidden": true,
+  "hardware_dispatch_forbidden": true,
+  "deployment_approval_forbidden": true,
+  "physical_execution_authorized": false
+}

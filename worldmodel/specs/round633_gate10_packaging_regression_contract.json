@@ -1,0 +1,39 @@
+{
+  "schema": "worldmodel.round633.gate10-packaging-regression-contract.v1",
+  "status": "frozen-before-execution",
+  "frozen_before_execution": true,
+  "round": 633,
+  "required_gate_evidence_identities": {
+    "round-633-training-recipe-evidence.json": "00befa3fa0fe0edc746cf17a2404a4ee9ecfca53e8672cdf5bda9e2fed2b8af1",
+    "round-633-execution-bundle-evidence.json": "3c67dfa6a53bb11b66056df7fc0759ada3c2ad5f79b7d25e913e66658461f6f3",
+    "round-633-train-only-normalization-evidence.json": "731672f8902c4a8940b057dc9fbc63156c1867b1733d4042028af66120ea5a1e",
+    "round-633-deterministic-sampler-evidence.json": "bf92a5a502ff3f603dc967b201c656fe22ee4f717b0696398b533d5d48d9ac7f",
+    "round-633-optimizer-scheduler-state-evidence.json": "79ab1647ac76517a63db11eaef6a86e78dd12570b284ed7ae3c2823d0a038f43",
+    "round-633-atomic-resume-checkpoint-evidence.json": "74e9b8faae800032577becb52e52c62a95f16c56299181e90575eb3402714775",
+    "round-633-validation-selection-boundary-evidence.json": "c5b8587a60df60afbc9b0b8aa401b73983bf478f0c92716930bbddf9b1da1965",
+    "round-633-calibration-final-test-lifecycle-evidence.json": "48f28e5a1287b03a7dd9f5ac6cc22388126e1a89de8a2c3eb71d7e23b3143b4b",
+    "round-633-export-preparation-evidence.json": "06808f83955adeda55da4f5713131b8e60a6b972aa0127f5bc976223a04fd2ea"
+  },
+  "required_source_installed_files": [
+    "src/__init__.py", "src/contracts.py", "src/body_conditioned_physics_core.py",
+    "src/body_conditioned_physics_graph.py", "src/body_conditioned_supervised_loss.py",
+    "src/body_conditioned_training_recipe.py", "src/body_conditioned_execution_bundle.py",
+    "src/body_conditioned_train_normalization.py", "src/body_conditioned_deterministic_sampler.py",
+    "src/body_conditioned_optimizer_state.py", "src/body_conditioned_resume_checkpoint.py",
+    "src/body_conditioned_validation_selection.py", "src/body_conditioned_evaluation_lifecycle.py",
+    "src/body_conditioned_export_preparation.py"
+  ],
+  "required_installed_clis": [
+    "compile_body_conditioned_training_recipe.py", "build_body_conditioned_execution_bundle.py",
+    "build_body_conditioned_train_normalization.py", "build_body_conditioned_sampler_plan.py",
+    "build_body_conditioned_optimizer_state.py", "build_body_conditioned_resume_checkpoint.py",
+    "build_body_conditioned_validation_selection.py", "build_body_conditioned_evaluation_lifecycle.py",
+    "build_body_conditioned_export_preparation.py"
+  ],
+  "required_predecessor": {"file": "round-632-packaging-regression-seal-evidence.json", "evidence_identity": "d7693c4fd27872342d4c53189574305e759ba6d6fd6b4753bf6decc9a67e1811"},
+  "required_focused_gates": 9,
+  "required_focused_checks": 136,
+  "required_complete_registered_tests": 393,
+  "training_execution_forbidden": true,
+  "physical_execution_authorized": false
+}

@@ -1,0 +1,46 @@
+#ifndef WORLDMODEL_HYBRID_MODE_RESET_H
+#define WORLDMODEL_HYBRID_MODE_RESET_H
+#include "worldmodel_nonlinear_residual_tube.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_HYBRID_MODE_RESET_ABI_VERSION UINT32_C(64)
+#define WM_HYBRID_RESET_VALID UINT32_C(1)
+#define WM_HYBRID_RESET_ABSTAINED UINT32_C(2)
+typedef struct wm_hybrid_reset_axis {
+ uint32_t struct_size,abi_version,reserved0,reserved1;uint64_t channel_id;
+ double guard_position_radius,guard_rate_radius,guard_force_radius;
+ double reset_lower[WM_MAX_ACTION_INTENT_AXES],reset_upper[WM_MAX_ACTION_INTENT_AXES];
+ double position_reset_residual,rate_reset_residual,force_reset_residual;
+} wm_hybrid_reset_axis;
+typedef struct wm_hybrid_mode_reset_request {
+ uint32_t struct_size,abi_version,proposal_only,reset_revision;
+ uint64_t transition_evidence_hash,transition_id,reset_model_id,reset_provenance_hash,event_sample_id,clock_domain_id,event_time;
+ uint64_t embodiment_id,state_sample_id,source_mode_id,target_mode_id;
+ const wm_nonlinear_residual_tube_request* source_request;const wm_nonlinear_residual_tube_request* target_request;
+} wm_hybrid_mode_reset_request;
+typedef struct wm_hybrid_mode_reset_inputs {
+ uint32_t struct_size,abi_version;
+ const wm_nonlinear_residual_tube_inputs* source_inputs;const wm_nonlinear_residual_tube_certificate* source_certificate;
+ const wm_nonlinear_residual_tube_inputs* target_inputs;const wm_nonlinear_residual_tube_certificate* target_certificate;
+ const wm_hybrid_reset_axis* reset_axes;uint32_t axis_count,reserved0;
+} wm_hybrid_mode_reset_inputs;
+typedef struct wm_hybrid_mode_reset_certificate {
+ uint32_t struct_size,abi_version,accepted,status,valid,abstained,dimension,reset_revision;
+ uint64_t transition_evidence_hash,transition_id,reset_model_id,reset_provenance_hash,event_sample_id,clock_domain_id,event_time,embodiment_id,state_sample_id,source_mode_id,target_mode_id,candidate_id,action_space_id;
+ uint64_t channel_ids[WM_MAX_ACTION_INTENT_AXES];
+ double guard_position_radius[WM_MAX_ACTION_INTENT_AXES],guard_rate_radius[WM_MAX_ACTION_INTENT_AXES],guard_force_radius[WM_MAX_ACTION_INTENT_AXES];
+ double reset_lower[WM_MAX_ACTION_INTENT_AXES][WM_MAX_ACTION_INTENT_AXES],reset_upper[WM_MAX_ACTION_INTENT_AXES][WM_MAX_ACTION_INTENT_AXES];
+ double position_reset_residual[WM_MAX_ACTION_INTENT_AXES],rate_reset_residual[WM_MAX_ACTION_INTENT_AXES],force_reset_residual[WM_MAX_ACTION_INTENT_AXES];
+ double reset_position_radius[WM_MAX_ACTION_INTENT_AXES],reset_rate_radius[WM_MAX_ACTION_INTENT_AXES],reset_force_radius[WM_MAX_ACTION_INTENT_AXES];
+ wm_nonlinear_residual_tube_certificate source,target;
+} wm_hybrid_mode_reset_certificate;
+typedef struct wm_hybrid_mode_reset_summary {
+ uint32_t struct_size,abi_version,status,accepted,valid,abstained,proposal_only,runtime_active,hardware_approved,execution_authorized,dimension,reset_revision;
+ uint64_t transition_evidence_hash,transition_id,event_sample_id,clock_domain_id,event_time,source_mode_id,target_mode_id,candidate_id,action_space_id;
+} wm_hybrid_mode_reset_summary;
+WM_KIN_API uint32_t wm_validate_hybrid_mode_reset(const wm_hybrid_mode_reset_request*,const wm_hybrid_mode_reset_inputs*,wm_hybrid_mode_reset_certificate*,wm_hybrid_mode_reset_summary*);
+#ifdef __cplusplus
+}
+#endif
+#endif

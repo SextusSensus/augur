@@ -1,0 +1,27 @@
+{
+  "schema": "worldmodel.dynamic-continuous-reachability-request.v1",
+  "request_id": "round653-default-bounded-request",
+  "gate_8_evidence_identity": "6e7bb6d047319cd144ab9cec2d767bc3c4c9033d2a435670c56740994127ca74",
+  "uncertainty_axes": {
+    "rigid_center_x_offset_m": [-0.0000002, 0.0000002],
+    "rigid_center_y_offset_m": [-0.0000002, 0.0000002],
+    "rigid_center_z_offset_m": [-0.000000005, 0.000000005],
+    "rigid_normal_velocity_offset_m_s": [-0.0002, 0.0002],
+    "actuator_gain": [0.98, 1.02]
+  },
+  "horizon_steps": 3,
+  "step_duration_s": 0.01,
+  "kinetic_friction_deceleration_m_s2": 2.0,
+  "maximum_subdivision_depth": 12,
+  "maximum_cell_count": 4096,
+  "terminal_constraints": {
+    "absolute_contact_gap_max_m": 1e-12,
+    "stick_absolute_velocity_max_m_s": 1e-12,
+    "slide_velocity_lower_m_s": 0.35,
+    "slide_velocity_upper_m_s": 0.5,
+    "absolute_slip_distance_max_m": 0.02,
+    "kinetic_energy_min_j": 0.0
+  },
+  "modalities": {"image_input": false, "image_output": false, "video_input": false, "video_output": false},
+  "authority": {"state_validation_permitted": true, "dynamics_execution_permitted": false, "hardware_dispatch_permitted": false, "safety_approval_permitted": false, "deployment_approved": false, "physical_execution_authorized": false}
+}

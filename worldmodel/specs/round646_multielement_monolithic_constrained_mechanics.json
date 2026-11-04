@@ -1,0 +1,25 @@
+{
+  "schema": "worldmodel.round646.multielement-monolithic-constrained-mechanics.v1",
+  "status": "frozen-before-gate-1-execution",
+  "frozen_before_execution": true,
+  "round": 646,
+  "predecessor_round": 645,
+  "predecessor_seal": "80e3472f2a768cb374fa6c96c156b93e8f6ce6e55c3425c547514a9c07ec510d",
+  "gates": [
+    "dimensioned_conforming_tetrahedral_mesh_contract",
+    "global_mass_force_tangent_assembly",
+    "interface_continuity_patch_test",
+    "global_equilibrium_rigid_modes_sparse_operator",
+    "monolithic_equality_unilateral_contact_solve",
+    "surface_contact_friction_quadrature",
+    "self_contact_topology_exclusion",
+    "uncertainty_conservation_convergence",
+    "unified_mesh_transition_provider_zero_code_journey",
+    "packaging_regression_round_seal"
+  ],
+  "required_checks_per_gate": 16,
+  "visual_generation_required": false,
+  "training_required_for_round": false,
+  "physical_execution_authorized": false,
+  "deployment_approved": false
+}

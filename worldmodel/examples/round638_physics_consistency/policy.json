@@ -1,0 +1,13 @@
+{
+  "schema":"worldmodel.trajectory-physics-consistency-policy.v1",
+  "evaluator_id":"round638-development-independent-evaluator",
+  "benchmark_manifest_identity":"167e6900f9b2db535d4ea2aa1935132fc8ee03f6297493ce9f813b82ce40f5ed",
+  "trajectory_commitment_id":"cf6d93b5770aef83c9bbb879c11cb7158c196ee38593fa1b5e995683f7aafa3a",
+  "trajectory_opening_receipt":"45c5779a9ce05de991c36d6254295eb69efcd6c6dcedb2280effe78c5d52a0f4",
+  "physics_context_sha256":"63d4d15845687d276cf3c66029b0ad5ef784a523d1b825881115b5fb53d0763a",
+  "integration_rule":"trapezoidal_velocity",
+  "kinetic_energy_rule":"half_m_v_squared_plus_half_I_omega_squared",
+  "event_decision_threshold":0.5,
+  "thresholds":{"maximum_position_integration_residual":0.10,"maximum_orientation_integration_residual":0.10,"maximum_positive_energy_balance_residual_j":1e-9,"maximum_contact_state_disagreement_rate":0.0,"maximum_constraint_state_disagreement_rate":0.0,"maximum_state_limit_violation_rate":0.0},
+  "authority":{"evaluation_only":true,"context_updates_permitted":false,"threshold_updates_permitted":false,"prediction_replacement_permitted":false,"training_permitted":false,"external_evaluation_claimed":false,"hardware_dispatch_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

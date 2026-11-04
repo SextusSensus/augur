@@ -1,0 +1,16 @@
+{
+  "schema": "worldmodel.global-tetrahedral-assembly-request.v1",
+  "request_id": "round646-two-element-rest-operator",
+  "gate1_evidence_identity": "a90cfabb3bd41d8f0c63f3787225d076243e3790f02f32b14a853d0ce2545022",
+  "mesh_contract_receipt_id": "1a84a118d9e313fff406a599f325959f3b90b5c5c06f51636ed077c041aa579a",
+  "current_positions_m": {
+    "n0": [0.0, 0.0, 0.0],
+    "n1": [1.0, 0.0, 0.0],
+    "n2": [0.0, 1.0, 0.0],
+    "n3": [0.0, 0.0, 1.0],
+    "n4": [1.0, 1.0, 1.0]
+  },
+  "mass_models": ["lumped", "consistent"],
+  "constitutive_model": "compressible_isotropic_neo_hookean",
+  "authority": {"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

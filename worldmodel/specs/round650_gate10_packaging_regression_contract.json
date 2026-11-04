@@ -1,0 +1,34 @@
+{
+  "schema": "worldmodel.round650.packaging-regression-contract.v1",
+  "status": "frozen-before-execution",
+  "frozen_before_execution": true,
+  "required_gate_evidence_identities": {
+    "round-650-multibody-actuator-action-injection-evidence.json":"62a70837ec80ca03d1860997c8d1a51d94ab8df33333c3f082560744b251a813",
+    "round-650-action-conditioned-multibody-event-timing-evidence.json":"2ee1016bbd6fe555177746b0465ec6f36a8d06fbd9fd85a88e70816e7bc83799",
+    "round-650-action-conditioned-coupled-transition-evidence.json":"5a5227f12c3c83f9449a311a22ce1d979b62c423f2b1aa16b1fafb310c0bc6c7",
+    "round-650-matched-action-causal-effect-attribution-evidence.json":"da03441d612cf3ae626965d9a9ecfd29a51db3733e430a14e5dcb78ea043e72b",
+    "round-650-physical-goal-cost-constraint-evaluation-evidence.json":"04c1fc2200192f9249f28b89c06519d6687e68bf324fe5d304246f4e466cf911",
+    "round-650-robust-physical-action-minimax-evidence.json":"439142fd34e786a5970a440bd5ecbb29d38060125aa10d6d276178177bd21ac6",
+    "round-650-fresh-state-receding-horizon-evidence.json":"c798e18fcd900341eaee73553beed5358a77059af7e9588f4c8e5dc34697a1a7",
+    "round-650-canonical-embodiment-action-mapping-evidence.json":"c9a1c456dcaaeb7e2aaa28be37ae837c8876807ad08f55e6ce0f127926ce9bde",
+    "round-650-unified-state-to-action-provider-evidence.json":"3066e176bd7700a32b50ad8326ba8fed571683933fc9bd31827e4cba925510ce"
+  },
+  "required_source_installed_files": [
+    "src/multibody_actuator_action_injection.py","src/action_conditioned_multibody_event_timing.py","src/action_conditioned_coupled_transition.py","src/matched_action_causal_effect_attribution.py","src/physical_goal_cost_constraint_evaluation.py","src/robust_physical_action_minimax.py","src/fresh_state_receding_horizon.py","src/canonical_embodiment_action_mapping.py","src/unified_state_to_action_provider.py"
+  ],
+  "required_installed_clis": [
+    "build_multibody_actuator_action.py","build_action_conditioned_multibody_events.py","build_action_conditioned_coupled_transition.py","build_matched_action_causal_effects.py","build_physical_goal_evaluation.py","build_robust_physical_minimax.py","build_fresh_state_replan.py","build_embodiment_action_mapping.py","run_unified_state_to_action.py"
+  ],
+  "required_installed_templates": [
+    "actuator-action.json","action-conditioned-event-query.json","action-conditioned-coupled-transition-query.json","causal-effect-attribution-query.json","physical-goal-cost-constraint-query.json","robust-minimax-selection-query.json","fresh-state-replanning-query.json","embodiment-action-mapping-query.json","unified-state-to-action-request.json"
+  ],
+  "required_predecessor": {"file":"round-649-packaging-regression-seal-evidence.json","evidence_identity":"cf7849760ae120331058801b133162cc7789c96737355c8f8f75e9d1646a0068"},
+  "preseal_registered_tests": 519,
+  "sealed_registered_tests": 520,
+  "focused_checks": 144,
+  "visual_processing_forbidden": true,
+  "training_execution_forbidden": true,
+  "hardware_dispatch_forbidden": true,
+  "deployment_approval_forbidden": true,
+  "physical_execution_authorized": false
+}

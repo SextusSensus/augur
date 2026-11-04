@@ -1,0 +1,25 @@
+{
+  "schema": "worldmodel.multidepth-reachable-set-policy.v1",
+  "policy_id": "round653-three-step-coupled-contact-terminal-bounds",
+  "gate_7_evidence_identity": "0b4a4c9ab55d7038b13b13abe23d5a364e1f88c626df37e36ad7f87018315eb1",
+  "horizon_steps": 3,
+  "step_duration_s": 0.01,
+  "effective_tangential_mass_kg": 1.2,
+  "initial_tangential_velocity_per_gain_m_s": 0.44,
+  "kinetic_friction_deceleration_m_s2": 2.0,
+  "stick_transition": "instantaneous_zero_tangential_velocity_then_persistent_contact",
+  "slide_transition": "constant_deceleration_without_stop_over_frozen_horizon",
+  "contact_gap_m": 0.0,
+  "terminal_constraints": {
+    "absolute_contact_gap_max_m": 1e-12,
+    "stick_absolute_velocity_max_m_s": 1e-12,
+    "slide_velocity_lower_m_s": 0.35,
+    "slide_velocity_upper_m_s": 0.5,
+    "absolute_slip_distance_max_m": 0.02,
+    "kinetic_energy_min_j": 0.0
+  },
+  "branch_policy": "one_path_per_gate7_leaf_admissible_mode",
+  "unresolved_or_missing_path": "abstain",
+  "modalities": {"image_input": false, "image_output": false, "video_input": false, "video_output": false},
+  "authority": {"state_validation_permitted": true, "dynamics_execution_permitted": false, "hardware_dispatch_permitted": false, "safety_approval_permitted": false, "deployment_approved": false, "physical_execution_authorized": false}
+}

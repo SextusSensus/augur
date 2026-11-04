@@ -1,0 +1,107 @@
+{
+  "schema": "worldmodel.persistent-closed-loop-virtual-embodiment.v1",
+  "protocol_identity": "round625-preregistered-2026-08-17",
+  "amendment": {
+    "identity": "round625-preregistered-2026-08-17-amendment-1",
+    "date": "2026-08-17",
+    "trigger": "The preserved one-step baseline completed 30 feedback cycles but selected one initial impulse followed by coasting and missed the terminal position gate by 0.03229375 m.",
+    "change": "Select the immediate action using a native ABI-v269 finite-horizon beam search while retaining the original candidate set, cost weights, cycle budget, plant, gateway, and terminal gates.",
+    "planning_horizon_cycles": 18,
+    "beam_width": 64,
+    "cost_application": "terminal state plus cumulative squared effort",
+    "tie_break": "cost then lexicographic action sequence",
+    "baseline_evidence": "data/round-625-persistent-closed-loop-nominal.json"
+  },
+  "contact_geometry_amendment": {
+    "identity": "round625-preregistered-2026-08-17-amendment-2",
+    "date": "2026-08-17",
+    "trigger": "The preserved contact-enabled baseline reported zero contacts because floating-base recoil limited the terminal center to 0.0332 m while the plane was at 0.052 m.",
+    "change": "Move only the virtual plane to x=0.03 m so the preregistered terminal sphere must interact with it; retain dynamics, friction, impulse ceiling, controller, cycle budget, and terminal gates.",
+    "baseline_evidence": "data/round-625-persistent-closed-loop-amended-contact.json"
+  },
+  "reasoning_abi": 269,
+  "safety_protocol_identity": "round624-preregistered-2026-08-17",
+  "deployment_target": "virtual_only",
+  "units": {
+    "position": "m",
+    "angle": "rad",
+    "time": "s",
+    "mass": "kg",
+    "force": "N",
+    "linear_velocity": "m/s",
+    "angular_velocity": "rad/s"
+  },
+  "frames": {
+    "world": "right-handed-z-up",
+    "base": "base-local-at-center-of-mass",
+    "joint_axis_parent": [1.0, 0.0, 0.0],
+    "quaternion": "xyzw"
+  },
+  "embodiment": {
+    "embodiment_id": "round623-floating-articulated-virtual-body",
+    "model_identity": "worldmodel-native-abi269",
+    "base_mass_kg": 2.0,
+    "base_inertia_diagonal_kg_m2": [0.5, 0.5, 0.5],
+    "link_mass_kg": 1.0,
+    "link_inertia_diagonal_kg_m2": [0.1, 0.1, 0.1],
+    "joint_type": "prismatic",
+    "joint_name": "joint-1",
+    "joint_position_min_m": -1.0,
+    "joint_position_max_m": 1.0,
+    "joint_velocity_abs_max_m_s": 2.0,
+    "joint_effort_abs_max_n": 2.0
+  },
+  "episode": {
+    "episode_id": "round625-joint-regulation-v1",
+    "step_duration_s": 0.02,
+    "maximum_cycles": 30,
+    "minimum_required_cycles": 20,
+    "initial_state": {
+      "base_position_world_m": [0.0, 0.0, 0.0],
+      "base_orientation_xyzw": [0.0, 0.0, 0.0, 1.0],
+      "base_linear_velocity_world_m_s": [0.0, 0.0, 0.0],
+      "base_angular_velocity_world_rad_s": [0.0, 0.0, 0.0],
+      "joint_position_m": 0.0,
+      "joint_velocity_m_s": 0.0
+    },
+    "goal": {
+      "joint_position_m": 0.05,
+      "terminal_position_tolerance_m": 0.005,
+      "terminal_velocity_tolerance_m_s": 0.08
+    },
+    "candidate_efforts_n": [-1.0, 0.0, 1.0],
+    "cost": {
+      "joint_position_error_squared_weight": 1.0,
+      "joint_velocity_squared_weight": 0.02,
+      "base_linear_speed_squared_weight": 0.02,
+      "effort_squared_weight": 0.00001,
+      "tie_tolerance": 1e-12
+    }
+  },
+  "contact_variant": {
+    "enabled": true,
+    "support_plane_x_m": 0.03,
+    "terminal_collision_radius_m": 0.005,
+    "friction_coefficient": 0.2,
+    "maximum_contact_impulse_n_s": 2.0
+  },
+  "engine_settings": {
+    "fixed_time_step_s": 0.0004166666666666667,
+    "solver_iterations": 100,
+    "deterministic_overlapping_pairs": 1,
+    "num_sub_steps": 0
+  },
+  "residual_reporting": {
+    "base_linear_velocity_abs_components": true,
+    "joint_position_abs": true,
+    "joint_velocity_abs": true,
+    "no_exact_parity_claim": true
+  },
+  "authority": {
+    "reasoning_execution_authorized": false,
+    "planner_execution_authorized": false,
+    "plant_physical_execution_authorized": false,
+    "gateway_virtual_dispatch_required": true,
+    "physical_execution_authorized": false
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "schema_version":"worldmodel-round140/1.0",
+  "round139_evidence":"../data/round-139-source-support-selective-authority.json",
+  "round139_checkpoint":"../checkpoints/round-139-source-support-selective-authority-v0_1.json",
+  "prior_population":"../data/round-135-138-factorial-population-v0_1.json",
+  "round135_config":"round135_solver_robust_uncertainty.json",
+  "round130_checkpoint":"../checkpoints/round-130-reflection-closed-programs-v0_1.json",
+  "round131_checkpoint":"../checkpoints/round-131-reflection-equivariant-transition-v0_1.json",
+  "expected_round139_evidence_sha256":"fc220e9e391b58e2324a3931d2fb386430e6669b3618f351d6f47c36a4c5f52c",
+  "expected_round139_checkpoint_sha256":"88ccbe89c49571f4cb655141c278680d1fc5ace0ee17ed654419a335584b8b2b",
+  "expected_prior_population_sha256":"5b98cfe7887cc67185ccfba82762e8c1a9286bc5e8aff0c5c2a1b604c04f0b6b",
+  "source_frictions":[0.15,0.25],
+  "solver_iterations":[50,150,300],
+  "cone_friction":[0,1],
+  "lateral_velocities_m_s":[[0.0,0.06],[0.0,-0.06]],
+  "certificate_tolerance_m":1e-12,
+  "new_population":"../data/round-140-low-friction-source-population-v0_1.json",
+  "expected_new_population_sha256":"da9049fae53c8c5b5fd2f19e4e38717796c208ce7f208b21385c00e8a78309aa",
+  "source_reproduction":"../data/round-140-low-friction-source-reproduction.json",
+  "expected_source_reproduction_sha256":"ff7cda6ce9c4cb11900e3bcd75e784aa003f37db70a98e6c1c77b96678c7d988",
+  "outputs":{"evidence":"../data/round-140-low-friction-noninteraction-source-audit.json"}
+}

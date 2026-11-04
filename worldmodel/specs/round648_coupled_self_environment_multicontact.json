@@ -1,0 +1,39 @@
+{
+  "schema": "worldmodel.round648.coupled-self-environment-multicontact-plan.v1",
+  "status": "frozen-before-gate-1",
+  "frozen_before_execution": true,
+  "date": "2026-08-20",
+  "round": 648,
+  "entry_overall_completion_percent": 94.40,
+  "actual_training_percent": 2,
+  "predecessor": {"file":"round-647-packaging-regression-seal-evidence.json","evidence_identity":"8589fb44fd76127dbc6be747c71e0a1597b894415694cf2ced34a5aab6192da5"},
+  "purpose": "Construct and solve coupled contact creation for one nonlocal self-contact and one environmental-plane contact on the same deformable body.",
+  "gates": [
+    "dimensioned_two_contact_shared_body_scenario_contract",
+    "earliest_event_order_and_tie_policy",
+    "stacked_contact_frames_jacobians_rank_covariance_power",
+    "coupled_delassus_off_diagonal_interaction",
+    "monolithic_two_normal_two_coulomb_active_set_solve",
+    "event_driven_implicit_elastic_multicontact_transition",
+    "contact_creation_persistence_release_no_zeno_audit",
+    "multicontact_uncertainty_active_set_refinement_convergence",
+    "unified_zero_code_nonvisual_multicontact_provider",
+    "packaging_complete_regression_predecessor_seal"
+  ],
+  "required_invariants": [
+    "explicit_si_geometry_topology_plane_motion_time",
+    "positive_tetrahedral_orientation",
+    "nonlocal_self_contact_topology_exclusion",
+    "shared_body_distinct_contact_manifolds",
+    "earliest_event_brackets_and_deterministic_ties",
+    "stacked_relative_velocity_jacobian",
+    "nonzero_off_diagonal_delassus_coupling",
+    "simultaneous_equalities_normals_friction_impulses",
+    "contact_creation_persistence_release_no_zeno",
+    "momentum_energy_complementarity_convergence_certificates",
+    "fail_closed_nonconvergence_inversion_ambiguity_authority"
+  ],
+  "modalities": {"structured_state":true,"image":false,"video":false},
+  "authority": {"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false},
+  "claim_boundary": "analytical repository fixture only; no learned, calibrated, real-time, simulator, hardware, safety, deployment, or physical-execution claim"
+}

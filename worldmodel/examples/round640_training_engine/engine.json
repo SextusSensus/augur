@@ -1,0 +1,55 @@
+{
+  "schema": "worldmodel.platform-owned-training-engine.v1",
+  "engine_id": "failure-directed-adamw-engine-v1",
+  "lineage": {
+    "builtin_architecture_id": "d07f83122f12518a95616e5dac4b18f97fc7ba6c43fe2e0cdb4ec38de40f7476",
+    "canonical_tensor_bundle_id": "47648dd33d5897b50899bef16a2c8e764f7a5010e4641f4429f87e0790d03d13",
+    "forward_report_id": "e39d833c25dab3fa6a63a8fa4caba45f87395e3e8293dbf2588025135b880c9b",
+    "revision_objective_id": "ff32e2c6188ced87fa133ccf068a41e42d4d3043ce06132d99f64e6b37c4e0c4"
+  },
+  "optimizer": {
+    "name": "adamw",
+    "learning_rate": 0.0003,
+    "betas": [0.9, 0.999],
+    "epsilon": 1e-08,
+    "weight_decay": 0.0001,
+    "gradient_clip_norm": 1.0
+  },
+  "scheduler": {
+    "name": "linear-warmup-cosine-decay",
+    "warmup_steps": 1000,
+    "minimum_learning_rate_ratio": 0.05,
+    "total_steps_source": "training-job-configuration"
+  },
+  "gradient_projection": {
+    "algorithm": "cyclic-halfspace-projection",
+    "sweeps": 64,
+    "epsilon": 1e-18,
+    "protected_terms": [
+      "state_huber",
+      "relative_drift_hinge",
+      "uncertainty_sharpness_hinge",
+      "counterfactual_effect_mse"
+    ],
+    "require_nonnegative_projected_dot": true
+  },
+  "execution": {
+    "nonfinite_policy": "reject-batch-before-step",
+    "masked_reduction": "causal-group-then-batch-mean",
+    "automatic_mixed_precision": false,
+    "deterministic_algorithms": true,
+    "checkpoint_after_optimizer_step": true
+  },
+  "authority": {
+    "platform_owned": true,
+    "user_loss_code_required": false,
+    "user_optimizer_code_required": false,
+    "gradient_probe_permitted": true,
+    "optimizer_steps_permitted": false,
+    "checkpoint_writes_permitted": false,
+    "training_execution_permitted": false,
+    "hardware_dispatch_permitted": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

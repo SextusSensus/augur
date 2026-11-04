@@ -1,0 +1,80 @@
+#ifndef WORLDMODEL_DEPENDENCE_CLUSTER_REMEDIATION_MANIFEST_H
+#define WORLDMODEL_DEPENDENCE_CLUSTER_REMEDIATION_MANIFEST_H
+#include "worldmodel_cross_cycle_dependence_cluster_audit.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_DEPENDENCE_CLUSTER_REMEDIATION_MANIFEST_ABI_VERSION UINT32_C(178)
+#define WM_CLUSTER_REMEDIATION_COMPLETE UINT32_C(1)
+#define WM_CLUSTER_REMEDIATION_ABSTAINED UINT32_C(2)
+#define WM_CLUSTER_REMEDIATION_ABSTAIN_UPSTREAM_UNAVAILABLE UINT32_C(1)
+#define WM_CLUSTER_REMEDIATION_ABSTAIN_CAPACITY UINT32_C(2)
+typedef struct wm_dependence_cluster_remediation_request {
+ uint32_t struct_size,abi_version,proposal_only,derivation_revision;
+ uint32_t certificate_stratum_capacity,certificate_exclusion_capacity,reserved0,reserved1;
+ uint64_t derivation_evidence_hash,derivation_id,derivation_provenance_hash;
+ uint64_t expected_cluster_certificate_identity,expected_cluster_summary_identity;
+ uint64_t expected_cluster_manifest_identity,expected_cluster_policy_identity;
+ uint64_t expected_cluster_policy_semantics_identity;
+ const wm_cross_cycle_dependence_cluster_certificate* cluster_certificate;
+ const wm_cross_cycle_dependence_cluster_summary* cluster_summary;
+ const wm_presealed_dependence_cluster_manifest* cluster_manifest;
+ const wm_presealed_dependence_cluster_policy* cluster_policy;
+} wm_dependence_cluster_remediation_request;
+typedef struct wm_dependence_cluster_axis_remediation {
+ uint32_t observed_distinct,minimum_distinct,distinct_cluster_deficit;
+ uint32_t observed_maximum_multiplicity,maximum_allowed_multiplicity;
+ uint32_t excess_membership_count,exclusion_count,add_only_repair_possible;
+} wm_dependence_cluster_axis_remediation;
+typedef struct wm_dependence_cluster_stratum_remediation {
+ uint32_t canonical_index,novelty_mask,failed_axis_mask;
+ uint32_t new_cluster_lower_bound,unique_exclusion_unit_count;
+ uint32_t requires_collection,requires_exclusion_or_replacement,remediation_required;
+ uint32_t reserved0,reserved1;
+ wm_dependence_cluster_axis_remediation axes[WM_DEPENDENCE_CLUSTER_AXIS_COUNT];
+} wm_dependence_cluster_stratum_remediation;
+typedef struct wm_dependence_cluster_exclusion_record {
+ uint32_t canonical_index,source_unit_index,stratum_index,novelty_mask;
+ uint32_t exclusion_axis_mask,reserved0,reserved1,reserved2;
+ uint64_t unit_identity;
+} wm_dependence_cluster_exclusion_record;
+typedef struct wm_dependence_cluster_remediation_certificate {
+ uint32_t struct_size,abi_version,accepted,status,complete,abstained;
+ uint32_t derivation_revision,abstention_reason,stratum_count,evaluated_stratum_count;
+ uint32_t source_unit_count,exclusion_record_count,remediation_stratum_count;
+ uint32_t collection_required_stratum_count,replacement_required_stratum_count;
+ uint32_t overlapping_exclusion_record_count,exact_cluster_reconstruction;
+ uint32_t exact_deficit_arithmetic,canonical_exclusions,add_only_limit_exposed;
+ uint32_t joint_plan_optimality_proven,statistical_independence_proven;
+ uint32_t causal_sufficiency_proven,training_causality_proven,future_persistence_proven;
+ uint32_t arbitrary_environment_generalization_proven,general_robotics_competence_proven;
+ uint32_t safety_proven,controller_authorized,runtime_active,hardware_approved;
+ uint32_t execution_authorized,policy_authorized,safety_authorized,reserved0,reserved1;
+ uint64_t derivation_evidence_hash,derivation_id,derivation_provenance_hash;
+ uint64_t cluster_certificate_identity,cluster_audit_id;
+ uint64_t cluster_manifest_identity,cluster_manifest_id;
+ uint64_t cluster_policy_identity,cluster_policy_id,sealing_identity;
+ wm_dependence_cluster_stratum_remediation strata[WM_MAX_NOVELTY_STRATA];
+ wm_dependence_cluster_exclusion_record exclusions[WM_MAX_CROSS_CYCLE_EVIDENCE_UNITS];
+} wm_dependence_cluster_remediation_certificate;
+typedef struct wm_dependence_cluster_remediation_summary {
+ uint32_t struct_size,abi_version,status,accepted,complete,abstained,proposal_only;
+ uint32_t abstention_reason,stratum_count,evaluated_stratum_count,source_unit_count;
+ uint32_t exclusion_record_count,remediation_stratum_count;
+ uint32_t collection_required_stratum_count,replacement_required_stratum_count;
+ uint32_t overlapping_exclusion_record_count,exact_cluster_reconstruction;
+ uint32_t exact_deficit_arithmetic,canonical_exclusions,add_only_limit_exposed;
+ uint32_t joint_plan_optimality_proven,statistical_independence_proven;
+ uint32_t causal_sufficiency_proven,training_causality_proven,future_persistence_proven;
+ uint32_t arbitrary_environment_generalization_proven,general_robotics_competence_proven;
+ uint32_t safety_proven,execution_authorized;
+ uint64_t derivation_id,cluster_audit_id,cluster_manifest_id,cluster_policy_id;
+} wm_dependence_cluster_remediation_summary;
+WM_KIN_API uint32_t wm_derive_dependence_cluster_remediation_manifest(
+ const wm_dependence_cluster_remediation_request*,
+ wm_dependence_cluster_remediation_certificate*,
+ wm_dependence_cluster_remediation_summary*);
+#ifdef __cplusplus
+}
+#endif
+#endif

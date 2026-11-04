@@ -1,0 +1,62 @@
+{
+  "schema": "worldmodel.round669.history-conditioned-decision-learning.v1",
+  "round": 669,
+  "gate": 1,
+  "predecessor_seal": "19ef34b64365964180ad756278e8f62954f70ea974725a9557986e1831c5d174",
+  "preserved_round668_result": {
+    "prediction_criteria": [10, 17],
+    "decision_criteria": [1, 6],
+    "vector_success_rate": 0.0,
+    "analytic_success_rate": 0.6041666666666666,
+    "stress_trajectory_coverage": 0.296875,
+    "same_campaign_retry_forbidden": true
+  },
+  "causal_diagnosis": [
+    "one-step and short-horizon prediction quality did not imply correct 80-step candidate ranking",
+    "instantaneous structured state omitted the latent friction regime, making the protected shift partially unidentifiable",
+    "ensemble dispersion was not calibrated as epistemic uncertainty under the latent physical shift",
+    "coordinate-wise residual gating did not protect planning-level action selection"
+  ],
+  "hypotheses": [
+    "recent action-conditioned transition history identifies latent physical context better than an instantaneous-state ablation",
+    "training directly on train-only candidate outcomes and pairwise preferences improves decision ranking over rollout-distance ranking",
+    "a calibrated planning-level trust gate safely delegates between learned ranking, analytic fallback, and abstention"
+  ],
+  "nonvisual_contract": {
+    "history_inputs": ["typed state sequence", "typed action sequence", "contact sequence", "timestamps", "observation masks"],
+    "decision_inputs": ["current state", "latent-context belief", "goal", "candidate action sequence", "embodiment limits"],
+    "outputs": ["latent-context distribution", "terminal outcome distribution", "success probability", "constraint probability", "oracle-regret distribution", "learned eligibility", "analytic fallback or abstention"],
+    "excluded_modalities": ["image", "video", "rendered 3D world"]
+  },
+  "train_only_requirements": {
+    "history_lengths": [0, 4, 8, 16],
+    "latent_regimes": ["low friction", "nominal friction", "high friction"],
+    "candidate_outcomes_are_train_role_only": true,
+    "episode_grouped_cross_validation": true,
+    "state_only_context_ablation_required": true,
+    "rollout_distance_selector_baseline_required": true,
+    "analytic_selector_baseline_required": true,
+    "random_selector_baseline_required": true,
+    "constraint_noninferiority_required": true,
+    "failure_action": "redesign with train-only roles only; do not assign protected roles"
+  },
+  "model_components": {
+    "context_encoder": "masked recurrent probabilistic encoder over recent state-action-contact transitions",
+    "candidate_value_model": "probabilistic terminal-distance success constraint and regret heads",
+    "ranking_loss": "pairwise logistic preference loss plus proper outcome scoring",
+    "planning_gate": "calibrated epistemic and risk thresholds selecting learned ranker, analytic fallback, or abstention"
+  },
+  "fresh_future_roles": ["context_calibration", "nominal_decision_heldout", "latent_shift_decision_heldout", "stress"],
+  "leakage_policy": {
+    "round668_opened_targets_forbidden": true,
+    "round668_opened_outcomes_forbidden": true,
+    "protected_roles_unassigned_at_gate1": true,
+    "protected_outcomes_absent_at_gate1": true,
+    "no_retry_after_opening": true
+  },
+  "claim_boundary": {
+    "passing_claim": "history-conditioned learned simulated decision selection for the pinned task and embodiment",
+    "not_claimed": ["general environmental understanding", "cross-robot generalization", "real-hardware control", "independent safety approval", "deployment approval", "physical execution authority"]
+  },
+  "status": "causal_diagnosis_and_hypotheses_frozen"
+}

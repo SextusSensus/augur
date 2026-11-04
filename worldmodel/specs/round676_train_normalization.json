@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "round": 676,
+  "status": "frozen_before_normalization_fit",
+  "tensorization_id": "e1fe3223daab5f1a2b3497cca98bc30897bc4f441fb6eea019554fd6e71f44b3",
+  "tensorization_evidence_id": "7afb15b72209981ec1ca4a5102dba59408464a7e5581e4e40b24f0b2b13190c6",
+  "fit_role": "development_train",
+  "fit_arrays": {
+    "state": "state only",
+    "edge_features": "edge_features only",
+    "action": "action only",
+    "delta": "next_state minus state from development_train only"
+  },
+  "estimator": "population mean and population standard deviation in float64 accumulation",
+  "scale_floor": 1e-6,
+  "degenerate_scale": 1.0,
+  "quaternion_component_indices": [3, 4, 5, 6],
+  "quaternion_input_policy": "mean zero and scale one; unit-sphere topology is handled by the physical loss",
+  "invalid_feature_policy": "mean zero and scale one",
+  "output_dtype": "float32 after float64 statistics are committed",
+  "protected_roles_forbidden": ["development_calibration", "within_domain_test", "stress_test", "decision_test"],
+  "negative_candidate_fit_forbidden_until_normalization_committed": true,
+  "normalization_refit_after_candidate_construction_or_training_forbidden": true,
+  "training_authorized": false
+}

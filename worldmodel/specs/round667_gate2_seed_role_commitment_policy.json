@@ -1,0 +1,22 @@
+{
+  "schema":"worldmodel.round667.seed-role-commitment-policy.v1",
+  "status":"frozen-before_round667_simulator_calls",
+  "round":667,
+  "gate":2,
+  "gate1_evidence_identity":"5eb31e8f26b6191680b1cef8a94f1d653211981f5b0a08746dab2dd4a7bbd38f",
+  "fresh_campaign_receipt_id":"118ca789a96cc7fb46e1ec7fab2304d63c4e630c6046362a8ed76a17d0518b37",
+  "seed_namespace":{"first":667000,"last":667399,"count":400},
+  "roles":{
+    "train":{"first":667000,"last":667191,"count":192,"protected":false},
+    "calibration":{"first":667192,"last":667239,"count":48,"protected":true},
+    "prediction_heldout":{"first":667240,"last":667303,"count":64,"protected":true},
+    "decision_heldout":{"first":667304,"last":667367,"count":64,"protected":true},
+    "stress":{"first":667368,"last":667399,"count":32,"protected":true}
+  },
+  "assignment":"contiguous_precommitted_seed_ranges",
+  "all_seeds_unique":true,
+  "all_seeds_covered_exactly_once":true,
+  "role_changes_after_collection_forbidden":true,
+  "protected_target_materialization":"commit content hashes during collection but expose inputs and commitments only until the authorized opening gate",
+  "claim_boundary":{"simulator_calls_performed":false,"data_collected":false,"protected_targets_materialized":false,"protected_targets_opened":false,"training_executed":false,"learned_claim_authorized":false,"hardware_dispatch_performed":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

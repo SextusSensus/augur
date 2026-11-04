@@ -1,0 +1,11 @@
+{
+  "schema": "worldmodel.revision-loss-predictions.v1",
+  "revision_batch_id": "3f66fb96f222260f00423a54bf85eba7815854ce30336f90734308616c8ec583",
+  "predictions": [
+    {"causal_group_id":"train-arm-contact-001","branch_id":"push-positive","state":[[0.022,0.0005,0.112,0.0],[0.065,0.001,0.137,0.0],[0.118,0.003,0.094,0.001]],"contact_logit":[3.0,2.5,-1.2],"constraint_logit":[-3.0,-2.8,-2.2],"log_scale":[[-4.5,-4.5,-4.0,-4.0],[-4.0,-4.0,-3.7,-3.7],[-3.4,-3.4,-3.2,-3.2]],"uncertainty":[0.03,0.08,0.22]},
+    {"causal_group_id":"train-arm-contact-001","branch_id":"push-negative","state":[[-0.002,-0.0005,-0.112,0.0],[-0.045,-0.001,-0.137,0.0],[-0.098,-0.003,-0.094,-0.001]],"contact_logit":[2.8,2.4,-1.0],"constraint_logit":[-3.1,-2.9,-2.1],"log_scale":[[-4.5,-4.5,-4.0,-4.0],[-4.0,-4.0,-3.7,-3.7],[-3.4,-3.4,-3.2,-3.2]],"uncertainty":[0.028,0.078,0.218]},
+    {"causal_group_id":"train-mobile-obstacle-001","branch_id":"steer-left","state":[[0.043,0.103,0.213,0.021],[0.111,0.122,0.229,0.084],[0.198,0.17,0.158,0.129]],"contact_logit":[-2.8,-2.6,-2.2],"constraint_logit":[-3.0,-2.7,-1.8],"log_scale":[[-4.4,-4.4,-4.0,-4.0],[-3.9,-3.9,-3.6,-3.6],[-3.2,-3.2,-3.0,-3.0]],"uncertainty":[0.035,0.095,0.24]},
+    {"causal_group_id":"train-mobile-obstacle-001","branch_id":"steer-right","state":[[0.039,0.097,0.207,-0.021],[0.099,0.078,0.211,-0.084],[0.162,0.03,0.122,-0.129]],"contact_logit":[-2.9,-2.5,-2.1],"constraint_logit":[-3.0,-2.6,-1.7],"log_scale":[[-4.4,-4.4,-4.0,-4.0],[-3.9,-3.9,-3.6,-3.6],[-3.2,-3.2,-3.0,-3.0]],"uncertainty":[0.034,0.094,0.238]}
+  ],
+  "authority": {"reference_loss_only":true,"optimizer_step_permitted":false,"checkpoint_update_permitted":false,"external_improvement_claimed":false,"hardware_dispatch_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

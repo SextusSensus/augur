@@ -1,0 +1,7 @@
+{
+  "schema_version":"worldmodel-analytic-training-provider/1.0",
+  "provider":{"id":"planar-kinematic-baseline","version":"1.0.0","kind":"closed-form-state-transition"},
+  "interface":{"state_dimension":4,"action_dimension":2,"control_mode":"cartesian_velocity","frame":"world","length_unit":"m","velocity_unit":"m/s","control_dt_s":1.0},
+  "operator":{"equation":"f_analytic(s,a)=[s0+a0*dt,s1+a1*dt,s2,s3]","output":"analytic_next_state","contact_baseline_logit":-6.0},
+  "authority":{"trained":false,"evaluated":false,"simulation_eligible":false,"hardware_approved":false,"execution_authorized":false}
+}

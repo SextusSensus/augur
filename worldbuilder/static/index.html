@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#050505">
+  <title>Aetheria — Panorama Studio</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="nav glass">
+    <a class="brand" href="#top">Aetheria</a>
+    <nav><a href="#studio" class="active">Create</a><a href="#viewer">360 Viewer</a><a href="#splat-viewer">Worlds</a><a href="/model">Objects</a></nav>
+    <span class="system"><i></i> Aetheria Engine · Ready</span>
+  </header>
+  <main id="top">
+    <section class="hero" id="studio">
+      <p class="eyebrow">360 PANORAMA STUDIO</p>
+      <h1>Imagine beyond<br>the frame.</h1>
+      <p class="intro">Describe a place. Aetheria creates one detailed, seamless 360° environment ready to explore.</p>
+      <form id="form" class="composer glass">
+        <label for="prompt" class="sr-only">Describe your panorama</label>
+        <textarea id="prompt" maxlength="2000" required placeholder="Describe the place you want to enter…">A serene modern living room at blue hour, floor-to-ceiling windows overlooking a detailed city skyline, cream bouclé seating, walnut and travertine furniture, warm architectural lighting, coherent interior layout.</textarea>
+        <div id="prompt-guidance" class="prompt-guidance"><span>Scene Director</span><p>Automatically adds spatial logic, object construction, material microdetail, photographic lighting, and spherical continuity.</p><button id="preview-prompt" type="button" class="quiet">Preview direction</button></div>
+        <div class="composer-footer">
+          <div class="seed-wrap"><span>Seed</span><input id="seed" type="number" min="0" value="0" aria-label="Seed"></div>
+          <div class="seed-wrap"><span>Detail</span><select id="detail-mode" aria-label="Detail restoration"><option value="tangent" selected>8K perspective</option><option value="native">Native only</option><option value="standard">8K standard</option></select></div>
+          <div class="output-spec"><span>Aetheria Spatial Engine</span><span>High fidelity · On demand</span></div>
+          <button id="generate"><span>Generate panorama</span><b>↗</b></button>
+        </div>
+      </form>
+      <section id="directed-preview" class="progress-card glass" hidden><div class="progress-copy"><div><small>ENHANCED GENERATION BRIEF</small><span id="directed-label"></span></div></div><p id="directed-text"></p></section>
+      <section id="progress" class="progress-card glass" hidden>
+        <div class="progress-copy"><div><small>GENERATION</small><span id="status">Connecting to the GPU</span></div><strong id="percent">0%</strong></div>
+        <div class="track"><i id="bar"></i></div>
+        <button id="cancel" class="quiet">Cancel generation</button>
+      </section>
+    </section>
+    <section id="viewer" class="viewer-section" hidden>
+      <div class="section-head"><div><p class="eyebrow">YOUR PANORAMA</p><h2>Look in every direction.</h2></div><div class="result-actions"><button id="build-world" class="pill">Refine into 3D world</button><button id="reset-view" class="pill">Reset view</button><a id="open-original" class="pill" target="_blank">Open native</a><a id="open" class="pill" target="_blank">Open 8K</a></div></div>
+      <section id="world-progress" class="progress-card glass" hidden><div class="progress-copy"><div><small>SPATIAL WORLD BUILD</small><span id="world-status">Preparing panorama</span></div><strong id="world-percent">0%</strong></div><div class="track"><i id="world-bar"></i></div></section>
+      <div class="viewer-shell glass">
+        <canvas id="pano-canvas" aria-label="Interactive 360 panorama viewer"></canvas>
+        <div id="viewer-loading">Preparing 360° view…</div>
+        <div class="viewer-hud"><span>Drag to look</span><span>Scroll to zoom</span><span id="result-meta">2:1 equirectangular</span></div>
+      </div>
+      <details class="flat-preview"><summary>Inspect the equirectangular source image</summary><img id="image" alt="Generated 2:1 equirectangular panorama"></details>
+    </section>
+    <section id="splat-viewer" class="viewer-section splat-section">
+      <div class="section-head"><div><p class="eyebrow">AETHERIA SPATIAL WORLD</p><h2>Step inside the world.</h2><p class="section-copy">Aetheria interprets the approved panorama as one coherent spatial environment, preserving its composition in every direction.</p></div><div class="result-actions"><button id="splat-save-camera" class="pill">Save start</button><button id="splat-reset-camera" class="pill">Reset camera</button><button id="splat-fullscreen" class="pill">Fullscreen</button></div></div>
+      <div class="splat-loader glass">
+        <label class="splat-url"><span>Scene URL</span><input id="splat-url" type="url" placeholder="/outputs/world.ksplat or https://…/scene.ply"></label>
+        <button id="splat-load-url" class="load-splat">Load scene</button>
+        <label class="file-button">Choose file<input id="splat-file" type="file" accept=".ply,.splat,.ksplat"></label>
+        <label class="fov-control"><span>Field of view</span><input id="splat-fov" type="range" min="55" max="110" value="82"><output id="splat-fov-value">82°</output></label>
+      </div>
+      <div id="splat-shell" class="viewer-shell splat-shell glass" tabindex="0" aria-label="Navigable spatial world viewer">
+        <div id="splat-stage"></div>
+        <div class="world-topbar"><button id="splat-exit" class="world-pill" hidden>← Studio</button><div class="world-title"><small>LIVE WORLD</small><strong id="splat-world-name">Untitled environment</strong></div><div class="world-stats"><span id="splat-render-state">Viewer ready</span><i></i></div></div>
+        <div id="splat-empty"><strong>World viewer ready</strong><span>Load a spatial scene to begin.</span></div>
+        <div id="splat-progress" class="splat-progress" hidden><div><span id="splat-status">Preparing scene</span><b id="splat-percent">0%</b></div><i><em id="splat-bar"></em></i></div>
+        <div class="splat-hud world-controls"><button id="mode-orbit" class="mode active">Orbit</button><button id="mode-walk" class="mode">Walk</button><span>WASD · Move</span><span>Shift · Faster</span><span id="splat-position">X 0.0 · Y 1.6 · Z 3.0</span><button id="enter-world" class="enter-world">Enter world</button></div>
+        <div id="splat-boundary-warning" class="boundary-warning" hidden>Movement boundary reached</div>
+      </div>
+      <div class="splat-settings"><span>Movement bounds</span><label>X <input id="bound-x" type="number" min="1" max="100" value="8"></label><label>Y <input id="bound-y" type="number" min="1" max="100" value="4"></label><label>Z <input id="bound-z" type="number" min="1" max="100" value="8"></label><small>Bounds are measured from the saved starting camera.</small></div>
+    </section>
+  </main>
+  <footer><span>Aetheria Spatial Systems</span></footer>
+  <script type="module" src="/static/app.js?v=20260814-linked-viewers"></script>
+  <script type="module" src="/static/splat-viewer.js?v=20260814-linked-viewers"></script>
+</body>
+</html>

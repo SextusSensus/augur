@@ -1,0 +1,32 @@
+{
+  "schema": "worldmodel.round735.belief-alignment-diagnostic-preregistration.v1",
+  "round": 735,
+  "status": "frozen_before_post_opening_diagnostic",
+  "purpose": "Determine why transition-error Bayesian belief reduces entropy without transferring to action ordering.",
+  "inputs": {
+    "opened_roles": ["round734 selection", "round734 calibration"],
+    "new_targets": false,
+    "new_outer_data": false,
+    "round684_acceptance_seeds": false
+  },
+  "diagnostics": [
+    "per-step prior versus posterior executed-action successor error",
+    "posterior entropy and effective hypothesis count by episode step",
+    "posterior-weighted selected-action regret by entropy quartile",
+    "oracle member-mode identity stability across adjacent steps",
+    "agreement between minimum transition-error hypothesis and best-action hypothesis"
+  ],
+  "interpretation": {
+    "predictive_but_not_decisional": "posterior successor error improves while best-action agreement remains low",
+    "hypotheses_not_identifiable": "posterior successor error does not improve or oracle identity is unstable",
+    "belief_is_decision_relevant": "best-action agreement and low-entropy regret both improve"
+  },
+  "authority": {
+    "diagnostic_only": true,
+    "model_selection_forbidden": true,
+    "percentage_credit": 0,
+    "new_outer_collection_permission": "denied",
+    "fresh_closed_loop_permission": "denied",
+    "hardware_dispatch_count": 0
+  }
+}

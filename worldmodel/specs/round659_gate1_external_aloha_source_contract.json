@@ -1,0 +1,30 @@
+{
+  "schema":"worldmodel.round659.external-aloha-source-contract.v1",
+  "status":"frozen-before-split-or-training",
+  "round":659,
+  "gate":1,
+  "predecessor_seal_identity":"ea099195af14bbab682969a4a149fb78eecab8b59803e7b9e779bfa72fd51a40",
+  "source":{
+    "dataset_id":"lerobot/aloha_sim_transfer_cube_scripted",
+    "revision":"c5467ba9059e4c65f27775ced212076980a173fb",
+    "repository_url":"https://huggingface.co/datasets/lerobot/aloha_sim_transfer_cube_scripted",
+    "license":"apache-2.0",
+    "public":true,
+    "gated":false,
+    "robot_type":"aloha",
+    "task":"Pick up the cube with the right arm and transfer it to the left arm.",
+    "total_episodes":50,
+    "total_frames":20000,
+    "fps":50
+  },
+  "required_files":{
+    "data/chunk-000/file-000.parquet":{"bytes":2622109,"sha256":"4c74dc47dd06f33105116031d9024abaa1080847dbff99629be01a2d6367e441"},
+    "meta/episodes/chunk-000/file-000.parquet":{"bytes":79575,"sha256":"96acb6fdda23b08b1ee91ab2d54a6f0916ff53756830ab4e4dea908d2962ff74"},
+    "meta/info.json":{"bytes":3559,"sha256":"18de12c3529c1d6dcde6fe191891a5c34e4bc8168a22a7bb007c05e4014b6ea7"},
+    "meta/stats.json":{"bytes":6958,"sha256":"38ad17be27075c1df8dc18e86d46f9d68b792bfeb3d03fa8a620d4771df9a161"},
+    "meta/tasks.parquet":{"bytes":2387,"sha256":"445df3eac001a962f7b3ae0954047937040d3a3b8fe0118246df8e511d48a6b5"},
+    "README.md":{"bytes":4048,"sha256":"ad6cc40616baf590d095830cf0351d92dd5c8b9c7879e743a55588df19e577ff"}
+  },
+  "nonvisual_policy":{"allowed_tabular_features":["observation.state","action","episode_index","frame_index","timestamp","next.done","index","task_index"],"forbidden_download_prefixes":["videos/"],"visual_processing_performed":false},
+  "claim_boundary":{"coordinate_semantics":"publisher-native joint/gripper coordinates","si_units_declared":false,"object_state_available_nonvisually":false,"force_or_contact_available":false,"real_robot_data":false,"external_simulated_robotics_data":true,"training_authorized_at_gate1":false,"hardware_dispatch_authorized":false,"physical_execution_authorized":false}
+}

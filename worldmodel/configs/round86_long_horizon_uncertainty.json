@@ -1,0 +1,33 @@
+{
+  "schema_version": "worldmodel-round86/1.0",
+  "round63_config": "round63_richer_physical_decision_substrate.json",
+  "round81_evidence": "../data/round-81-factorial-mechanism-dataset.json",
+  "round82_checkpoint": "../checkpoints/round-82-calibration-probe-v0_1.json",
+  "round84_evidence": "../data/round-84-factorized-latent-transition.json",
+  "round84_checkpoint": "../checkpoints/round-84-factorized-latent-transition-v0_1.json",
+  "simulator": "../simulators/pybullet_mechanism_bridge.py",
+  "horizon": 10,
+  "sequences": {
+    "cautious_sustain": ["cautious_push","cautious_push","cautious_push","cautious_push","cautious_push","idle","idle","idle","idle","idle"],
+    "steady_sustain": ["steady_push","steady_push","steady_push","steady_push","idle","idle","idle","idle","idle","idle"],
+    "fast_pulses": ["fast_push","idle","retract","fast_push","idle","retract","fast_push","idle","retract","idle"],
+    "retract_constant": ["retract","retract","retract","retract","retract","retract","retract","retract","retract","retract"],
+    "idle_constant": ["idle","idle","idle","idle","idle","idle","idle","idle","idle","idle"],
+    "left_sweep": ["left_arc","left_arc","left_arc","retract","idle","retract","idle","right_arc","idle","retract"],
+    "right_sweep": ["right_arc","right_arc","right_arc","retract","idle","retract","idle","left_arc","idle","retract"],
+    "alternating_arcs": ["left_arc","right_arc","left_arc","right_arc","left_arc","right_arc","left_arc","right_arc","left_arc","right_arc"],
+    "push_retract": ["steady_push","retract","steady_push","retract","steady_push","retract","steady_push","retract","steady_push","retract"],
+    "speed_ramp": ["cautious_push","steady_push","fast_push","steady_push","cautious_push","idle","retract","idle","cautious_push","steady_push"],
+    "contact_search": ["left_arc","cautious_push","right_arc","steady_push","idle","left_arc","fast_push","retract","right_arc","idle"],
+    "mixed_control": ["fast_push","idle","retract","left_arc","steady_push","right_arc","cautious_push","idle","steady_push","retract"]
+  },
+  "uncertainty_quantile": 0.90,
+  "support_quantile": 0.99,
+  "minimum_nominal_retention": 0.70,
+  "minimum_external_interval_coverage": 0.80,
+  "minimum_horizon10_baseline_improvement": 0.03,
+  "minimum_horizon10_persistence_improvement": 0.10,
+  "maximum_horizon10_growth_ratio": 5.0,
+  "minimum_external_horizon10_contact_balanced_accuracy": 0.65,
+  "outputs": {"evidence": "../data/round-86-long-horizon-uncertainty.json"}
+}

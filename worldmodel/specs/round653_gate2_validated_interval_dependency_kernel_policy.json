@@ -1,0 +1,12 @@
+{
+  "schema": "worldmodel.validated-interval-dependency-kernel-policy.v1",
+  "policy_id": "round653-outward-rounded-named-affine-kernel",
+  "gate_1_evidence_identity": "fe992f84423ab503419096ebe56cf3b4c0fef0bd55959309e2be34eb8a970c47",
+  "rounding": "binary64_nextafter_outward_each_bound",
+  "representation": "named_affine_linear_part_plus_interval_remainder",
+  "required_operations": ["add", "subtract", "multiply", "square", "reciprocal", "divide", "sqrt", "hull", "intersect", "split_symbol"],
+  "domain_policy": {"nonfinite_input": "refuse", "division_by_zero_interval": "refuse", "sqrt_negative_interval": "refuse"},
+  "dependency_policy": {"same_symbol_cancellation_preserved": true, "symbols_sorted_canonically": true, "split_reuses_symbol_identity": true},
+  "modalities": {"image_input": false, "image_output": false, "video_input": false, "video_output": false},
+  "authority": {"state_validation_permitted": true, "dynamics_execution_permitted": false, "hardware_dispatch_permitted": false, "safety_approval_permitted": false, "deployment_approved": false, "physical_execution_authorized": false}
+}

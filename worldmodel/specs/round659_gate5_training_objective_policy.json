@@ -1,0 +1,20 @@
+{
+  "schema":"worldmodel.round659.training-objective-policy.v1",
+  "status":"frozen-before-neural-training",
+  "round":659,
+  "gate":5,
+  "gate4_evidence_identity":"50a16820bb28ce9e35598cd6a30ebfa08c16628e146ce55971c2cd78f4bce4fa",
+  "causal_tensorization_receipt_id":"d10c790e1f5fb05b03f4c3280b9c539f259271c54c35712435edbe4a622b3a9a",
+  "model":{"family":"residual_mlp","single_model_output":true,"input_dimension":42,"hidden_dimensions":[128,128],"activation":"silu","output_dimension":14,"parameter_count":23822,"predicts":"state_t_plus_1_minus_state_t"},
+  "matched_action_ablation":{"family":"residual_mlp","input_features":"state_t[14]","hidden_dimensions":[128,128],"activation":"silu","output_dimension":14},
+  "normalization":{"source_role":"train","input":"per_coordinate_mean_std","target":"per_coordinate_mean_std","standard_deviation_floor":0.000001,"test_statistics_forbidden":true},
+  "optimizer":{"name":"adamw","learning_rate":0.001,"weight_decay":0.000001,"batch_size":256,"epochs":60,"gradient_norm_clip":1.0,"loss":"mean_squared_error_normalized_residual"},
+  "seeds":[65901,65902,65903],
+  "selection":{"metric":"calibration_native_rmse","direction":"minimize","roles_allowed":["train","calibration"],"test_role_forbidden":true,"return_single_best_seed":true},
+  "baselines":["persistence","direct_command","train_only_per_coordinate_servo_gain","matched_state_only_residual_mlp"],
+  "calibration_acceptance":{"finite_all_metrics":true,"maximum_rmse_fraction_of_persistence":0.8,"maximum_rmse_fraction_of_servo_gain":0.98,"maximum_seed_rmse_coefficient_of_variation":0.15},
+  "blind_test_acceptance":{"maximum_rmse_fraction_of_persistence":0.8,"maximum_rmse_fraction_of_servo_gain":0.98,"maximum_rmse_fraction_of_action_ablated":0.95,"required_rollout_horizons":[1,5,10,25],"horizon10_maximum_rmse_fraction_of_persistence":0.95,"joint_subgroups":["left_arm","left_gripper","right_arm","right_gripper"]},
+  "uncertainty":{"calibration_role_only":true,"method":"absolute_residual_split_conformal_per_coordinate","miscoverage_alpha":0.1,"simultaneous_correction":"bonferroni_14","test_coverage_computed_only_at_gate8":true},
+  "resource_bounds":{"maximum_parameters":25000,"maximum_epochs":60,"maximum_optimizer_steps_per_model":3600,"maximum_models":6,"maximum_checkpoint_bytes":2000000,"cpu_training_allowed":true},
+  "claim_boundary":{"external_simulated_joint_dynamics_only":true,"object_dynamics_not_learned":true,"real_robot_quality_not_claimed":true,"test_targets_remain_unopened":true,"hardware_dispatch_authorized":false,"physical_execution_authorized":false}
+}

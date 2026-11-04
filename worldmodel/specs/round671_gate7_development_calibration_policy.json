@@ -1,0 +1,25 @@
+{
+  "schema":"worldmodel.round671.development-calibration-policy.v1",
+  "round":671,
+  "gate":7,
+  "training_evidence_identity":"26d17254deeb28afa009645d1b05099faab81614b4356eda1004bd2756c28644",
+  "training_certificate_sha256":"bd0c17ee7999fd596ba09da5773e11556a17e9d31bf097c113e2fb2f2eab57aa",
+  "calibration_role":{"name":"development_calibration","episode_count":63,"example_count":8691,"open_count":1},
+  "sources":[
+    {"task_id":"aloha-transfer-cube","data":"data/external-cache/lerobot-aloha-transfer-cube-scripted-c5467ba/data/chunk-000/file-000.parquet","data_sha256":"4c74dc47dd06f33105116031d9024abaa1080847dbff99629be01a2d6367e441","roles":"data/round-659-external-aloha-episode-split-certificate.json","roles_sha256":"436d6dd173bf64fe33e44a8f13e0428d42125953f9a1f58d6eea2910e90e5c23","source_role":"calibration","episode_count":7,"example_count":2793,"reconstructed_target_npy_sha256":"fc9f16b1827671c61a1bfff403a82dde094b9e872228837957e371199a250604"},
+    {"task_id":"droid-instruction-conditioned","data":"data/external-cache/lerobot-droid-100-87301a2/data/chunk-000/file-000.parquet","data_sha256":"8ce5831e998d9e9b1d743fe42f91dbb654e4172069354de50aa0de874b3bebc8","episodes":"data/external-cache/lerobot-droid-100-87301a2/meta/episodes/chunk-000/file-000.parquet","episodes_sha256":"a22cd872be7140555b7f8dfa6c34ff64642b0308d933c9aa658a89b69746fbbb","roles":"data/round-661-droid-task-role-commitment.json","roles_sha256":"e4fab90ca530baa27861a69ee5e6aba04ef356c2eb932ffdae8ee8b6cf44eaf1","source_role":"calibration","episode_count":8,"example_count":2826,"target_commitment_sha256":"1e8ae4a6ef593d2de704d4d1f42e9d3b3716ab842a8cfb0ffdcb526573b8f7b2"},
+    {"task_id":"panda-contact-push","data":"data/round-665-panda-push-trajectories.npz","data_sha256":"4dca483f44a54bb46c93e9c3ff2ed14ab6876ea905915fe573c0c0027bad7c8c","roles":"data/round-665-panda-push-episode-role-commitment.json","roles_sha256":"1afabea80c348215cde4c484e588ceb4ed66e757a9126dcb19fdc926a0e14502","source_role":"calibration","episode_count":48,"example_count":3072,"historical_target_commitment":"77cdc7b4953ad15961b6b8025a48f54bac2b6f01a32e0893d5c994238d817444","historical_commitment_horizons":[1,5,10]}
+  ],
+  "conformal":{"miscoverage_alpha":0.2,"episode_score":"maximum continuous valid-coordinate absolute ensemble-mean residual error divided by frozen train target scale","rank":"min(n,ceil((n+1)*(1-alpha)))","separate_per_task":true},
+  "fallback":{"epistemic_episode_statistic":"maximum continuous valid-coordinate ensemble standard deviation divided by frozen train target scale","quantile":0.9,"rank":"min(n,ceil((n+1)*quantile))","separate_per_task":true,"contact_probability_threshold":0.5},
+  "calibration_is_not_model_selection":true,
+  "checkpoint_or_weight_change_forbidden":true,
+  "raw_calibration_target_artifact_forbidden":true,
+  "whole_task_holdout_opening_allowed":false,
+  "whole_embodiment_holdout_opening_allowed":false,
+  "replay_or_stress_opening_allowed":false,
+  "hardware_dispatch_performed":false,
+  "deployment_approved":false,
+  "physical_execution_authorized":false,
+  "status":"frozen-before-round671-calibration-open"
+}

@@ -1,0 +1,14 @@
+{
+  "schema": "worldmodel.hil-candidate-execution-request.v1",
+  "request_id": "REPLACE_WITH_REQUEST_ID",
+  "hil_branch_qualification_receipt_id": "REPLACE_WITH_64_HEX_SHA256",
+  "protected_role_commitment_id": "REPLACE_WITH_64_HEX_SHA256",
+  "candidate_schedule_sha256": "REPLACE_WITH_64_HEX_SHA256",
+  "scene_count": 256,
+  "candidate_count": 16,
+  "horizon_steps": 80,
+  "outcome_count": 4096,
+  "outcome_custodian_id": "REPLACE_WITH_CUSTODIAN_ID",
+  "repository_outcomes_visible": false,
+  "authority": {"hil_only": true, "real_robot_execution": false, "hardware_dispatch_approved": false, "deployment_approved": false, "physical_execution_authorized": false}
+}

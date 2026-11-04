@@ -1,0 +1,43 @@
+{
+  "schema": "worldmodel.round725.multidomain-contact-generalization-preregistration.v1",
+  "round": 725,
+  "status": "frozen_before_collection",
+  "hypothesis": "Peg tail variation across Round721 and Round724 is seed-domain shift; multi-domain on-policy contact data with leave-one-domain-out training will expose and reduce that shift before closed-loop release.",
+  "collection": {
+    "task": "PegInsertionSide-v1",
+    "trajectory_policy": "frozen Round721 expanded-contact planner",
+    "domains": [
+      {"domain_id": 0, "seed_base": 725000, "episodes": 24},
+      {"domain_id": 1, "seed_base": 725100, "episodes": 24},
+      {"domain_id": 2, "seed_base": 725200, "episodes": 24}
+    ],
+    "macro_decisions_per_episode": 8,
+    "candidate_actions_per_state": 8,
+    "control_ticks_per_candidate": 8,
+    "role": "train",
+    "total_state_count": 576,
+    "total_candidate_outcome_count": 4608,
+    "exact_causal_replay_required": true
+  },
+  "training": {
+    "architecture": "unchanged observed-only Round719 contact residual set ranker",
+    "member_count": 3,
+    "member_i_training_data": "existing verified 864 Peg states plus the two new domains other than i",
+    "member_i_validation_data": "new domain i only",
+    "optimizer_steps_per_member": 4000,
+    "fixed_terminal_checkpoints": true,
+    "numeric_hyperparameters": "unchanged Round721"
+  },
+  "leave_domain_out_release": {
+    "per_domain_epsilon_optimal_rate_minimum": 0.95,
+    "per_domain_mean_selected_oracle_regret_maximum": 0.005,
+    "all_three_domains_required": true,
+    "fresh_closed_loop_forbidden_until_pass": true
+  },
+  "firewall": {
+    "round721_through_round724_development_records_used_for_training": false,
+    "round684_acceptance_seeds_unopened": true,
+    "hardware_dispatch_count": 0,
+    "image_video_or_3d_generation_used": false
+  }
+}

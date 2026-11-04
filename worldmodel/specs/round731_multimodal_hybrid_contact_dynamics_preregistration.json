@@ -1,0 +1,55 @@
+{
+  "schema": "worldmodel.round731.multimodal-hybrid-contact-dynamics-preregistration.v1",
+  "round": 731,
+  "status": "frozen_before_training",
+  "hypothesis": "Rare Peg failures are caused by averaging mutually exclusive hybrid contact futures. A latent-mode structured dynamics model trained with best-of-mode successor likelihood and tail-stratified decision loss will retain alternative contact futures and improve action coverage.",
+  "development_data": {
+    "fit_blocks": [0, 1, 2],
+    "selection_block": 3,
+    "calibration_block": 4,
+    "source_manifest_id": "4e2a94f0b86731856f9c8ee442f6b2e312892e179e847e34869a111051f8997e",
+    "round729_outer_blocks_forbidden": [5, 6],
+    "round730_outer_blocks_forbidden": [0, 1]
+  },
+  "architecture": {
+    "causal_history_encoder": "GRU width 128",
+    "candidate_conditioned_hidden_width": 192,
+    "latent_contact_modes": 3,
+    "per_mode_output": "124-dimensional structured successor residual",
+    "mode_probability_output": true,
+    "direct_policy_head": false
+  },
+  "training": {
+    "member_count": 3,
+    "seeds": [73101, 73102, 73103],
+    "optimizer_steps_per_member": 8000,
+    "objective": [
+      "minimum-over-modes masked normalized successor smooth-L1",
+      "mode probability negative log likelihood for winning mode",
+      "expected physical utility consistency",
+      "worst-decile pairwise ranking loss within each batch"
+    ],
+    "objective_weights": {"best_mode_dynamics": 1.0, "mode_nll": 0.25, "expected_utility": 1.0, "worst_decile_ranking": 1.0},
+    "state_sampling_weight": "1 plus four times training-normalized candidate utility span, clipped at 10",
+    "fixed_terminal_checkpoints": true
+  },
+  "development_gates_before_new_outer": {
+    "action_union_definition": "union of actions selected by each of three latent modes from each of three independently initialized members",
+    "selection_member_action_union_epsilon_optimal_rate_minimum": 0.97,
+    "selection_oracle_member_action_mean_regret_maximum": 0.01,
+    "calibration_member_action_union_epsilon_optimal_rate_minimum": 0.97,
+    "calibration_oracle_member_action_mean_regret_maximum": 0.01,
+    "new_outer_collection_forbidden_until_all_pass_and_independently_verified": true
+  },
+  "future_outer_release": {
+    "per_block_epsilon_optimal_rate_minimum": 0.95,
+    "per_block_mean_selected_oracle_regret_maximum": 0.005,
+    "fresh_closed_loop_forbidden_until_pass": true
+  },
+  "firewall": {
+    "all_previously_opened_outer_blocks_used_for_training_selection_or_calibration": false,
+    "round684_acceptance_seeds_unopened": true,
+    "visual_image_video_or_3d_processing": false,
+    "hardware_dispatch_count": 0
+  }
+}

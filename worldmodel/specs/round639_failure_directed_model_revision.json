@@ -1,0 +1,27 @@
+{
+  "schema": "worldmodel.round639.failure-directed-model-revision-spec.v1",
+  "round": 639,
+  "status": "frozen-before-implementation",
+  "date": "2026-08-18",
+  "predecessor_round": 638,
+  "scientific_question": "Can failed long-horizon and uncertainty evidence be compiled into a fixed differentiable revision objective without post-test threshold changes or repository training?",
+  "gates": [
+    "failure_bound_revision_objective",
+    "trajectory_batch_contract",
+    "differentiable_loss_reference",
+    "horizon_drift_regularization",
+    "proper_uncertainty_objective",
+    "selective_risk_ranking",
+    "counterfactual_effect_preservation",
+    "training_backend_adapter",
+    "no_code_revision_workflow",
+    "packaging_and_regression"
+  ],
+  "authority": {
+    "repository_training_execution": false,
+    "repository_hardware_dispatch": false,
+    "physical_execution_authorized": false,
+    "deployment_approved": false
+  },
+  "score_policy": "No score for objective or trainer infrastructure; authentic external training and blind evaluation are required."
+}

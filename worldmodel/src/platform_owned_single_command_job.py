@@ -1,0 +1,33 @@
+"""Compile one no-code job and stop honestly when external data is absent."""
+from __future__ import annotations
+import hashlib,json,shutil,tempfile
+from pathlib import Path
+from typing import Any,Mapping
+from .body_conditioned_causal_episode_manifest import canonical
+from .contracts import ContractValidationError
+FIELDS={"schema","job_id","lineage","user_inputs","stages","execution","authority"}
+STAGES=["validate_external_dataset","canonicalize_and_split_roles","tensorize_trajectories","initialize_or_resume_checkpoint","train_with_platform_engine","select_calibrate_and_blind_test","export_nonexecutable_model_package"]
+USER_INPUTS={"dataset_uri":"external://required","mapping_profile":"canonical-physical-trajectory-v1","compute_device":"auto","output_directory":"training-output","maximum_optimizer_steps":100000,"microbatch_size":32,"gradient_accumulation_steps":4,"job_seed":640003}
+EXECUTION={"entrypoint":"run_platform_owned_training_job.py --job job.json","repository_mode":"compile-and-preflight-only","external_user_must_authorize_training":True,"missing_external_dataset_policy":"stop-with-actionable-status","source_edits_required":False,"user_callbacks_required":0,"network_access_required_by_core":False}
+AUTHORITY={"job_compile_only":True,"external_dataset_attached":False,"training_execution_permitted":False,"optimizer_steps_permitted":False,"checkpoint_writes_permitted":False,"external_evaluation_performed":False,"hardware_dispatch_permitted":False,"deployment_approved":False,"physical_execution_authorized":False}
+def reject(c:bool,m:str)->None:
+    if c:raise ContractValidationError(m)
+def load(path:Path)->dict[str,Any]:
+    try:v=json.loads(path.read_text())
+    except (OSError,json.JSONDecodeError) as exc:raise ContractValidationError("single-command job input is unreadable") from exc
+    reject(not isinstance(v,dict),"single-command job root differs");return v
+def sha(path:Path)->str:return hashlib.sha256(path.read_bytes()).hexdigest()
+def validate_job(raw:Mapping[str,Any],components:Mapping[str,Mapping[str,Any]])->dict[str,Any]:
+    reject(not isinstance(raw,Mapping) or set(raw)!=FIELDS or raw.get("schema")!="worldmodel.platform-owned-single-command-training-job.v1" or raw.get("job_id")!="external-user-physical-recurrent-training-v1","single-command job fields differ");expected={"builtin_architecture_id":components["architecture"].get("builtin_architecture_id"),"canonical_tensor_bundle_id":components["tensors"].get("canonical_tensor_bundle_id"),"engine_report_id":components["engine"].get("engine_report_id"),"initial_checkpoint_id":components["checkpoint"].get("checkpoint_id"),"compiled_lifecycle_id":components["lifecycle"].get("compiled_lifecycle_id"),"compute_report_id":components["compute"].get("compute_report_id")};reject(raw.get("lineage")!=expected,"single-command job lineage differs");reject(raw.get("user_inputs")!=USER_INPUTS or raw.get("stages")!=STAGES or raw.get("execution")!=EXECUTION or raw.get("authority")!=AUTHORITY,"single-command job contract differs");reject(any(value.get("actual_training_executed") is not False for name,value in components.items() if name!="checkpoint") or components["checkpoint"].get("authority",{}).get("training_executed") is not False,"single-command job upstream state differs");output=str(raw["user_inputs"]["output_directory"]);reject(Path(output).is_absolute() or ".." in Path(output).parts,"single-command output path differs");return dict(raw)
+def compile_job(raw:Mapping[str,Any],components:Mapping[str,Mapping[str,Any]],component_hashes:Mapping[str,str])->dict[str,Any]:
+    job=validate_job(raw,components);compiled={**job,"schema":"worldmodel.compiled-platform-owned-single-command-training-job.v1","component_sha256":dict(component_hashes),"resolved_stages":[{"index":index,"name":name,"owner":"platform","status":"not-started"} for index,name in enumerate(STAGES)],"preflight":{"status":"blocked_missing_external_dataset","blocking_field":"user_inputs.dataset_uri","current_value":"external://required","required_action":"attach a supported external dataset and explicitly authorize external training","code_changes_required":False},"user_code_files_required":0,"user_callbacks_required":0,"training_calls":0,"optimizer_steps":0,"checkpoint_writes":0,"external_evaluation_performed":False,"actual_training_executed":False,"hardware_dispatch_performed":False,"deployment_approved":False,"physical_execution_authorized":False};compiled["compiled_job_id"]=hashlib.sha256(canonical(compiled)).hexdigest();return compiled
+def build_job(source:Path,component_paths:Mapping[str,Path],output:Path)->dict[str,Any]:
+    components={name:load(path) for name,path in component_paths.items()};hashes={name:sha(path) for name,path in component_paths.items()};compiled=compile_job(load(source),components,hashes);output.parent.mkdir(parents=True,exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=output.parent,prefix=output.name+".tmp-") as directory:
+        temp=Path(directory);(temp/"job_source.json").write_bytes(canonical(load(source)));(temp/"compiled_job.json").write_bytes(canonical(compiled));(temp/"RUN.txt").write_text("python run_platform_owned_training_job.py --job job_source.json\n",encoding="utf-8");files={p.name:sha(p) for p in temp.iterdir()};manifest={"schema":"worldmodel.platform-owned-single-command-training-job-package.v1","compiled_job_id":compiled["compiled_job_id"],"files":files};(temp/"artifact_manifest.json").write_bytes(canonical(manifest));
+        if output.exists():shutil.rmtree(output)
+        shutil.copytree(temp,output)
+    return inspect_job(output,source,component_paths)
+def inspect_job(package:Path,source:Path,component_paths:Mapping[str,Path])->dict[str,Any]:
+    manifest,job=load(package/"artifact_manifest.json"),load(package/"compiled_job.json");files={p.name:sha(p) for p in package.iterdir() if p.is_file() and p.name!="artifact_manifest.json"};reject(manifest!={"schema":"worldmodel.platform-owned-single-command-training-job-package.v1","compiled_job_id":job.get("compiled_job_id"),"files":files} or set(files)!={"job_source.json","compiled_job.json","RUN.txt"},"single-command job package differs");components={name:load(path) for name,path in component_paths.items()};expected=compile_job(load(source),components,{name:sha(path) for name,path in component_paths.items()});reject(job!=expected or load(package/"job_source.json")!=load(source) or (package/"RUN.txt").read_text()!="python run_platform_owned_training_job.py --job job_source.json\n","single-command job identity differs");return {"package":manifest,"job":job}
+__all__=["build_job","compile_job","inspect_job","validate_job"]

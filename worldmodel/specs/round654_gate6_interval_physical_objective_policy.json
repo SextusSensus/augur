@@ -1,0 +1,35 @@
+{
+  "schema": "worldmodel.interval-physical-objective-policy.v1",
+  "policy_id": "round654-five-term-reachable-path-objectives",
+  "round_654_gate5_evidence_identity": "66eb26079b0060ac0e15fc1ac33f97d635d4836af4d41c9ab02b4ac90b0fd107",
+  "round_654_gate5_constraint_receipt_id": "d78dbe20cfff3eead4232135f99b625748e8eb959d22a37111b2f348e2c4993f",
+  "round_654_gate3_reachable_sets_receipt_id": "d1aac5d6a5431664b952ee1a60c5a8fc03fb8c305d968192059beb120d9b6ca1",
+  "round_654_gate2_intervention_receipt_id": "477d24d87fa120c5acc52fa536048fad2437d89e997e45411af34ec62bbe94a8",
+  "objective_terms": {
+    "task_error": {"weight": 0.4, "target_terminal_tangential_velocity_m_s": 0.4, "normalization_scale_m_s": 0.4, "clip": [0.0, 1.0]},
+    "effort": {"weight": 0.2, "normalization_action_delta": 0.02, "clip": [0.0, 1.0]},
+    "contact_risk": {"weight": 0.2, "stick": 0.1, "slide_contact_0": 0.4},
+    "uncertainty_width": {"weight": 0.15, "normalization_terminal_velocity_width_m_s": 0.05, "clip": [0.0, 1.0]},
+    "information_gain_credit": {"weight": -0.05, "boundary_both_modes": 1.0, "single_mode": 0.0}
+  },
+  "normalization": {
+    "all_terms_dimensionless": true,
+    "sum_absolute_weights": 1.0,
+    "outward_interval_arithmetic": true
+  },
+  "aggregation": {
+    "one_record_per_reachable_path": true,
+    "action_objective_is_hull_of_path_cost_intervals": true,
+    "robust_value_is_action_hull_upper_bound": true,
+    "only_gate5_eligible_actions_evaluated": true
+  },
+  "failure_policy": {
+    "missing_path_or_term": "abstain",
+    "nonfinite_or_out_of_range_term": "refuse"
+  },
+  "claim_policy": {
+    "objective_evaluation_is_not_action_selection": true,
+    "proposal_is_not_dispatch": true,
+    "bounded_fixture_only": true
+  }
+}

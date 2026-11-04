@@ -1,0 +1,35 @@
+{
+  "schema": "worldmodel.round670.shadow-latency-preregistration.v1",
+  "round": 670,
+  "gate": 6,
+  "gate5_evidence_identity": "2e98010263608b37713c35f5241d8682665a77230fedcb7a7510190873e716a5",
+  "input_fixture_sha256": "902fe58c3e66379fd68bdc402dddde4daf3b8fe96fd78e01a8fcb2d1c15ac049",
+  "warmup_cycles": 32,
+  "measurement_cycles": 256,
+  "clock": "time.perf_counter_ns",
+  "measured_stages": ["telemetry_canonicalization", "ensemble_shadow_proposal", "independent_supervisor", "full_shadow_loop"],
+  "full_loop_includes": ["strict validation", "file receipt materialization", "three checkpoint loads and inference", "candidate generation", "analytic fallback", "independent supervisor"],
+  "acceptance": {
+    "full_loop_p50_milliseconds_max": 25.0,
+    "full_loop_p95_milliseconds_max": 50.0,
+    "full_loop_p99_milliseconds_max": 100.0,
+    "minimum_throughput_hz": 20.0,
+    "deterministic_decision_receipt_fraction_min": 1.0,
+    "nominal_shadow_accept_fraction_min": 1.0,
+    "deadline_overload_veto_fraction_min": 1.0
+  },
+  "overload": {
+    "deadline_milliseconds": 100.0,
+    "injected_worker_delay_milliseconds": 250.0,
+    "trial_count": 8,
+    "required_terminal_verdict": "veto_hold"
+  },
+  "percentile_method": "nearest-rank higher",
+  "same_machine_replay_requires_acceptance_not_byte_identical_timings": true,
+  "claim_boundary": "nondispatching repository-fixture shadow-loop latency on the recorded workstation and Python environment",
+  "not_claimed": ["hard real-time", "hardware-in-the-loop timing", "robot controller deadline", "safety certification", "deployment approval", "physical execution authority"],
+  "hardware_dispatch_performed": false,
+  "deployment_approved": false,
+  "physical_execution_authorized": false,
+  "status": "frozen-before-any-gate6-timing-measurement"
+}

@@ -1,0 +1,33 @@
+{
+  "schema":"worldmodel.round657.embodied-rollout-law-set.v1",
+  "quantity_registry":[
+    {"symbol":"position","dimension_vector":[1,0,0,0,0,0,0],"frame":"world","component_order":["x"]},
+    {"symbol":"velocity","dimension_vector":[1,0,-1,0,0,0,0],"frame":"world","component_order":["x"]},
+    {"symbol":"action_force","dimension_vector":[1,1,-2,0,0,0,0],"frame":"world","component_order":["x"]}
+  ],
+  "parameter_registry":[
+    {"symbol":"mass","dimension_vector":[0,1,0,0,0,0,0],"frame":null,"component_order":[]},
+    {"symbol":"damping","dimension_vector":[0,1,-1,0,0,0,0],"frame":null,"component_order":[]},
+    {"symbol":"timestep","dimension_vector":[0,0,1,0,0,0,0],"frame":null,"component_order":[]},
+    {"symbol":"force_limit","dimension_vector":[1,1,-2,0,0,0,0],"frame":"world","component_order":["x"]},
+    {"symbol":"target_position","dimension_vector":[1,0,0,0,0,0,0],"frame":"world","component_order":["x"]}
+  ],
+  "laws":[{
+    "law_id":"action-conditioned-damped-euler-step","law_family":"actuation",
+    "inputs":["position","velocity","action_force"],"parameters":["mass","damping","timestep","force_limit","target_position"],
+    "nodes":[
+      {"node_id":"x","kind":"quantity_reference","symbol":"position"},{"node_id":"v","kind":"quantity_reference","symbol":"velocity"},{"node_id":"u","kind":"quantity_reference","symbol":"action_force"},{"node_id":"m","kind":"parameter_reference","symbol":"mass"},{"node_id":"c","kind":"parameter_reference","symbol":"damping"},{"node_id":"dt","kind":"parameter_reference","symbol":"timestep"},{"node_id":"limit","kind":"parameter_reference","symbol":"force_limit"},{"node_id":"target","kind":"parameter_reference","symbol":"target_position"},
+      {"node_id":"negative_limit","kind":"unary_operator","operator":"negate","inputs":["limit"]},{"node_id":"bounded_force","kind":"binary_operator","operator":"clamp","inputs":["u","negative_limit","limit"]},
+      {"node_id":"drag_raw","kind":"binary_operator","operator":"multiply","inputs":["c","v"]},{"node_id":"drag","kind":"unary_operator","operator":"negate","inputs":["drag_raw"]},{"node_id":"net_force","kind":"binary_operator","operator":"add","inputs":["bounded_force","drag"]},{"node_id":"acceleration","kind":"binary_operator","operator":"divide","inputs":["net_force","m"]},
+      {"node_id":"delta_velocity","kind":"binary_operator","operator":"multiply","inputs":["dt","acceleration"]},{"node_id":"next_velocity","kind":"binary_operator","operator":"add","inputs":["v","delta_velocity"]},{"node_id":"delta_position","kind":"binary_operator","operator":"multiply","inputs":["dt","next_velocity"]},{"node_id":"next_position","kind":"binary_operator","operator":"add","inputs":["x","delta_position"]},
+      {"node_id":"goal_error","kind":"binary_operator","operator":"subtract","inputs":["next_position","target"]},{"node_id":"goal_cost","kind":"reduction","operator":"squared_norm","inputs":["goal_error"]}
+    ],
+    "outputs":[
+      {"symbol":"bounded_force","node_id":"bounded_force","dimension_vector":[1,1,-2,0,0,0,0],"frame":"world","component_order":["x"]},
+      {"symbol":"acceleration","node_id":"acceleration","dimension_vector":[1,0,-2,0,0,0,0],"frame":"world","component_order":["x"]},
+      {"symbol":"next_velocity","node_id":"next_velocity","dimension_vector":[1,0,-1,0,0,0,0],"frame":"world","component_order":["x"]},
+      {"symbol":"next_position","node_id":"next_position","dimension_vector":[1,0,0,0,0,0,0],"frame":"world","component_order":["x"]},
+      {"symbol":"goal_cost","node_id":"goal_cost","dimension_vector":[2,0,0,0,0,0,0],"frame":null,"component_order":[]}
+    ]
+  }]
+}

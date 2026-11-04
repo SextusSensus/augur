@@ -1,0 +1,24 @@
+{
+  "schema_version": "worldmodel-round52/1.0",
+  "round50_evidence": "../data/round-50-multitransition-substrate.json",
+  "round51_evidence": "../data/round-51-temporal-transition-model.json",
+  "round51_checkpoint": "../checkpoints/round-51-temporal-transition-v0_1.json",
+  "roles": ["calibration", "interpolation_test"],
+  "minimum_slice_examples": 5,
+  "minimum_position_improvement": 0.20,
+  "minimum_velocity_improvement": 0.10,
+  "minimum_full_contact_auroc": 0.90,
+  "minimum_index_contact_auroc": 0.80,
+  "minimum_full_brier_improvement": 0.20,
+  "maximum_full_ece": 0.15,
+  "maximum_index_ece": 0.20,
+  "position_error_envelope_m": 0.04,
+  "velocity_error_envelope_m_s": 0.75,
+  "maximum_predicted_displacement_m": 0.20,
+  "maximum_predicted_velocity_m_s": 3.0,
+  "minimum_role_joint_success": 0.90,
+  "minimum_index_joint_success": 0.80,
+  "outputs": {
+    "evidence": "../data/round-52-teacher-forced-sequence-audit.json"
+  }
+}

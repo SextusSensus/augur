@@ -1,0 +1,33 @@
+{
+  "schema":"worldmodel.round656.heldout-variable-scenes.v1",
+  "scenes":[
+    {
+      "scene_id":"heldout-loading-bay-401","state_sequence":401,"source_time_ns":3010000000,"reference_frame":"world",
+      "entities":[
+        {"entity_id":"arm-c","type_id":"arm","position":[[0,0],[0,0],[0,0]],"velocity":[[0,0],[0,0],[0,0]],"mass_kg":[40,44],"link_half_extents_m":[[0.22,0.05,0.05],[0.16,0.04,0.04]]},
+        {"entity_id":"parcel-c","type_id":"parcel","position":[[0.68,0.72],[0.08,0.12],[0.54,0.56]],"velocity":[[0,0],[0,0],[0,0]],"mass_kg":[1.4,1.6],"friction_interval":[0.35,0.55],"half_extent_m":[0.06,0.05,0.05]},
+        {"entity_id":"bench-c","type_id":"bench","position":[[0.7,0.7],[0.1,0.1],[0.5,0.5]],"friction_interval":[0.5,0.7],"normal":[0,0,1],"half_extent_m":[0.7,0.45,0]},
+        {"entity_id":"base-c","type_id":"mobile_base","position":[[-0.52,-0.48],[-0.02,0.02],[0.5,0.5]],"velocity":[[0.1,0.2],[0,0],[0,0]],"mass_kg":[42,46],"radius_m":0.26,"half_length_m":0.25},
+        {"entity_id":"bollard-c","type_id":"bollard","position":[[1.18,1.22],[-0.42,-0.38],[0.45,0.45]],"mass_kg":[90,110],"radius_m":0.2},
+        {"entity_id":"door-c","type_id":"door","position":[[2.18,2.22],[-0.02,0.02],[1,1]],"joint_position":[[0.1,0.15]],"mass_kg":[25,29],"joint_limits_rad":[0,1.57],"half_extent_m":[0.45,0.04,1]}
+      ]
+    },
+    {
+      "scene_id":"heldout-crowded-aisle-402","state_sequence":402,"source_time_ns":3020000000,"reference_frame":"world",
+      "entities":[
+        {"entity_id":"base-d","type_id":"mobile_base","position":[[0,0.04],[-0.02,0.02],[0.5,0.5]],"velocity":[[0.15,0.25],[0,0],[0,0]],"mass_kg":[38,43],"radius_m":0.25,"half_length_m":0.25},
+        {"entity_id":"base-e","type_id":"mobile_base","position":[[3,3.04],[0.98,1.02],[0.5,0.5]],"velocity":[[-0.2,-0.1],[0,0],[0,0]],"mass_kg":[45,50],"radius_m":0.28,"half_length_m":0.25},
+        {"entity_id":"person-c","type_id":"person","position":[[0.98,1.02],[0.18,0.22],[0.9,0.9]],"velocity":[[0,0.1],[-0.02,0.02],[0,0]],"mass_kg":[58,82],"radius_m":0.24,"half_length_m":0.65},
+        {"entity_id":"person-d","type_id":"person","position":[[1.48,1.52],[0.68,0.72],[0.9,0.9]],"velocity":[[-0.05,0.05],[-0.02,0.02],[0,0]],"mass_kg":[60,88],"radius_m":0.25,"half_length_m":0.65},
+        {"entity_id":"person-e","type_id":"person","position":[[2.18,2.22],[0.28,0.32],[0.9,0.9]],"velocity":[[-0.1,0],[-0.02,0.02],[0,0]],"mass_kg":[55,85],"radius_m":0.25,"half_length_m":0.65},
+        {"entity_id":"bollard-d","type_id":"bollard","position":[[0.78,0.82],[0.78,0.82],[0.45,0.45]],"mass_kg":[80,120],"radius_m":0.18},
+        {"entity_id":"bollard-e","type_id":"bollard","position":[[2.38,2.42],[0.58,0.62],[0.45,0.45]],"mass_kg":[80,120],"radius_m":0.18},
+        {"entity_id":"parcel-d","type_id":"parcel","position":[[0.48,0.52],[1.08,1.12],[0.1,0.1]],"velocity":[[0,0],[0,0],[0,0]],"mass_kg":[1.8,2.1],"friction_interval":[0.3,0.5],"half_extent_m":[0.09,0.08,0.1]},
+        {"entity_id":"parcel-e","type_id":"parcel","position":[[2.58,2.62],[-0.12,-0.08],[0.12,0.12]],"velocity":[[0,0],[0,0],[0,0]],"mass_kg":[2.2,2.6],"friction_interval":[0.35,0.55],"half_extent_m":[0.11,0.09,0.12]},
+        {"entity_id":"bench-d","type_id":"bench","position":[[1.5,1.5],[1.2,1.2],[0.5,0.5]],"friction_interval":[0.5,0.7],"normal":[0,0,1],"half_extent_m":[0.8,0.45,0]},
+        {"entity_id":"door-d","type_id":"door","position":[[3.48,3.52],[0.38,0.42],[1,1]],"joint_position":[[0.3,0.35]],"mass_kg":[25,30],"joint_limits_rad":[0,1.57],"half_extent_m":[0.45,0.04,1]},
+        {"entity_id":"arm-d","type_id":"arm","position":[[1.18,1.22],[1.38,1.42],[0,0]],"velocity":[[0,0],[0,0],[0,0]],"mass_kg":[39,45],"link_half_extents_m":[[0.2,0.05,0.05],[0.18,0.04,0.04]]}
+      ]
+    }
+  ]
+}

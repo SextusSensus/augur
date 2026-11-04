@@ -1,0 +1,17 @@
+{
+  "schema":"worldmodel.round656.robust-goal-embodiment-selection-policy.v1",
+  "status":"frozen-before-execution",
+  "frozen_before_execution":true,
+  "round_656_gate7_evidence_identity":"bd0e0a9622361c89ebc7c794866e714c5344cd666a9dff833b56b2e4f01854f2",
+  "round_656_gate7_receipt_id":"90e1f797a203fa2e511205cf0c941bdf4ae1a712b1583c7a135a5e18c15c625c",
+  "goal_contexts":[{"goal_id":"advance-through-aisle","desired_effect":"base_progresses","expected_selection":"pass-person-c"},{"goal_id":"resolve-door-state","desired_effect":"door_belief_refined","expected_selection":"observe-door-d"}],
+  "embodiment_profiles":[{"embodiment_id":"warehouse-mobile-manipulator","kind":"physical_robot","supported_affordances":["pass-person-c","observe-door-d"],"effort_intervals":{"pass-person-c":[0.30,0.50],"observe-door-d":[0.05,0.10]}},{"embodiment_id":"virtual-experience-agent","kind":"virtual_embodiment","supported_affordances":["pass-person-c","observe-door-d"],"effort_intervals":{"pass-person-c":[0.10,0.20],"observe-door-d":[0.02,0.05]}}],
+  "objective_weights":{"goal_loss":0.65,"risk_loss":0.15,"uncertainty_loss":0.10,"effort_loss":0.10},
+  "normalization":{"clearance_reference_m":0.05,"terminal_width_reference_m":5.0,"effort_reference":1.0,"maximum_term":1.0},
+  "selection":{"method":"minimize_cross-branch-cross-embodiment_worst_case_interval_score","robust_dominance_margin":0.05,"tie_or_overlap":"abstain"},
+  "eligibility":{"all_universal_constraints_must_pass":true,"affordance_must_be_supported_by_every_embodiment":true,"all_retained_branches_must_be_scored":true,"excluded_affordances_never_ranked":true},
+  "expected_counts":{"goal_count":2,"embodiment_count":2,"candidate_count_per_goal":2,"scenario_score_count":8,"selection_count":2,"abstention_count":0},
+  "failure_policy":{"predecessor_mismatch":"refuse","missing_goal":"refuse","missing_embodiment":"refuse","unsupported_affordance":"exclude","missing_branch":"refuse","failed_constraint":"exclude","nonfinite_objective":"refuse","score_overlap":"abstain","insufficient_margin":"abstain","resource_budget_exhausted":"refuse"},
+  "resource_bounds":{"maximum_goals":128,"maximum_embodiments":128,"maximum_candidates":1024,"maximum_scenario_scores":65536},
+  "claim_policy":{"selection_is_advisory_not_proposal":true,"selection_is_not_policy_training":true,"selection_is_not_independent_safety_approval":true,"selection_is_not_dispatch":true,"bounded_fixture_only":true}
+}

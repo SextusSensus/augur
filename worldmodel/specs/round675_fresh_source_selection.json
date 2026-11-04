@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "round": 675,
+  "status": "frozen_before_source_download_or_value_access",
+  "frozen_at_utc": "2026-08-22T00:00:00Z",
+  "predecessor_failure_evidence_id": "716edeec52eeb4d56fc05de17acfe91950da6b80273e0cfe42e28597c2553466",
+  "source": {
+    "name": "ManiSkill",
+    "release": "v3.0.1",
+    "git_commit": "a4a4f9272ad64b1564035874b605ceb687b63ed8",
+    "repository": "https://github.com/haosulab/ManiSkill",
+    "dataset_repository": "https://huggingface.co/datasets/haosulab/ManiSkill_Demonstrations",
+    "dataset_commit": "d674485bbffdd533914e52d272fdda34c0515608",
+    "license": "Apache-2.0 for rigid-body environments; asset-specific terms remain binding",
+    "download_mechanism": "direct immutable resolve URL at dataset_commit; the packaged downloader is not used because it resolves mutable main",
+    "raw_representation": [
+      "trajectory HDF5 with episode groups",
+      "actions[T,A] in native float32",
+      "env_states[T+1,D] in native source dtype",
+      "terminated[T] and truncated[T]",
+      "trajectory JSON metadata with reset kwargs and episode metadata"
+    ],
+    "visual_inputs_forbidden": true
+  },
+  "official_sources": [
+    "https://github.com/haosulab/ManiSkill/tree/v3.0.1",
+    "https://maniskill.readthedocs.io/en/latest/user_guide/datasets/demos.html",
+    "https://maniskill.readthedocs.io/en/latest/user_guide/datasets/replay.html",
+    "https://maniskill.readthedocs.io/en/latest/api/mani_skill/utils/download_demo/index.html",
+    "https://maniskill.readthedocs.io/en/latest/tasks/table_top_gripper/index.html",
+    "https://huggingface.co/datasets/haosulab/ManiSkill_Demonstrations/tree/d674485bbffdd533914e52d272fdda34c0515608"
+  ],
+  "tasks": [
+    {
+      "env_id": "PickCube-v1",
+      "regime": "grasp_lift_and_goal_conditioned_transport",
+      "required_eligible_episodes": 40
+    },
+    {
+      "env_id": "PushCube-v1",
+      "regime": "sustained_contact_planar_transport",
+      "required_eligible_episodes": 40
+    },
+    {
+      "env_id": "PegInsertionSide-v1",
+      "regime": "tight_clearance_contact_rich_insertion",
+      "required_eligible_episodes": 40
+    }
+  ],
+  "eligibility": {
+    "episode_identifier": "source task env_id plus native episode_id",
+    "required_fields": ["actions", "env_states", "terminated", "truncated"],
+    "minimum_transitions": 2,
+    "all_required_arrays_finite": true,
+    "require_t_plus_one_states": true,
+    "forbid_observation_pixels": true,
+    "forbid_reward_success_fail_for_role_assignment": true,
+    "forbid_rounds_671_through_674_roles": true,
+    "reject_source_if_any_task_has_fewer_than_required_eligible_episodes": true
+  },
+  "role_assignment": {
+    "algorithm": "sha256_rank_v1",
+    "salt": "worldmodel-round675-maniskill-v3.0.1-fresh-role-freeze",
+    "ranking_key": "sha256(salt || 0x00 || env_id || 0x00 || native_episode_id_utf8)",
+    "tie_break": "native_episode_id_utf8 ascending",
+    "per_task_rank_ranges": {
+      "development_train": [0, 19],
+      "development_calibration": [20, 24],
+      "within_domain_test": [25, 29],
+      "stress_test": [30, 34],
+      "decision_test": [35, 39]
+    },
+    "unused_eligible_episodes": "quarantined and unavailable to Round 675",
+    "cross_role_overlap_allowed": false,
+    "assignment_may_use_targets_or_outcomes": false
+  },
+  "custody": {
+    "before_download_required": true,
+    "artifact_sha256_recorded_immediately_after_download": true,
+    "native_dtype_hashed_before_cast": true,
+    "working_tensor_cast_occurs_only_after_commitment_match": true,
+    "calibration_and_test_values_closed_during_training": true,
+    "round673_checkpoints_initialization_forbidden": true,
+    "round673_checkpoints_diagnostic_baseline_only": true,
+    "single_use_calibration": true,
+    "zero_retry": true
+  },
+  "immutable_download_url_template": "https://huggingface.co/datasets/haosulab/ManiSkill_Demonstrations/resolve/d674485bbffdd533914e52d272fdda34c0515608/demos/{ENV_ID}.zip?download=true"
+}

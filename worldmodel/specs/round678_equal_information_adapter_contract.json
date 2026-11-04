@@ -1,0 +1,103 @@
+{
+  "schema": "worldmodel.round678.equal-information-adapter-contract.v1",
+  "round": 678,
+  "status": "frozen_before_adapter_implementation_training_or_protected_collection",
+  "primary_track": {
+    "name": "prospective_equal_candidate_ranking",
+    "decision_horizon_steps": 1,
+    "candidate_count": 8,
+    "candidate_action_width": 8,
+    "candidate_order_identical_for_all_systems": true,
+    "one_selection_or_abstention_required": true
+  },
+  "common_information": {
+    "current_state_shape": [4, 31],
+    "node_order": ["robot", "manipulated_object", "target_or_fixture", "workspace"],
+    "node_feature_mask_shape": [4, 31],
+    "edge_features_shape": [12, 6],
+    "edge_index_shape": [2, 12],
+    "task_identity_count": 3,
+    "embodiment_identity_count": 1,
+    "previous_action_shape": [8],
+    "candidate_actions_shape": [8, 8],
+    "task_geometry_shape": [6],
+    "task_geometry_mask_shape": [6],
+    "task_geometry_source": "current episode reset metadata or calibrated physical scene estimate supplied identically to all providers",
+    "visual_input": false,
+    "language_input": false,
+    "observed_next_state_input": false,
+    "reward_or_success_input_at_decision_time": false,
+    "protected_outcome_input": false
+  },
+  "prospective_requirement": {
+    "round676_retrospective_residual_score_is_not_a_deployable_decision_rule": true,
+    "candidate_scores_must_be_computable_before_the_selected_action_executes": true,
+    "future_observation_use_is_forbidden": true,
+    "known_round676_protected_outcomes_are_forbidden": true
+  },
+  "common_task_utility": {
+    "fit_or_tune_roles": ["development_train", "development_calibration"],
+    "protected_tuning_forbidden": true,
+    "inputs": ["predicted_or_analytic_successor_structured_state", "current_structured_state", "task_identity", "current_episode_task_geometry"],
+    "terms": [
+      "manipulated_object_to_target_or_fixture_position_progress",
+      "task-relevant rigid-transform geometry with sign-invariant quaternions",
+      "static_target_and_workspace_drift_penalty",
+      "joint_action_limit_and_nonfinite_penalty"
+    ],
+    "weights_and_task_masks_must_be_frozen_before_protected_collection": true,
+    "success_or_reward_labels_are_not_required": true
+  },
+  "providers": {
+    "our_model": {
+      "artifact": "frozen Round 676 accepted three-member ranked ensemble",
+      "method": "predict one successor state per candidate per member, apply common task utility, average member utility",
+      "trainable_in_round678": false
+    },
+    "tdmpc2": {
+      "artifact": "fresh state-observation adapter at pinned upstream commit e9f59321933cbc8e11a002b842adc7d4ffae8ff1",
+      "method": "encode the identical flattened masked structured state and score every supplied candidate with the learned latent reward/value path",
+      "public_pretrained_checkpoint_forbidden": true,
+      "training_targets": "development-only transitions plus the frozen common task utility; no protected outcomes",
+      "native_planning_reserved_for_secondary_track": true
+    },
+    "task_specific_policy": {
+      "artifact": "three fresh task-specific structured-state behavior-cloning policies",
+      "method": "predict one native action and rank supplied candidates by normalized distance to that action",
+      "training_data": "same development_train demonstrations, separated by task",
+      "round676_task_specialist_dynamics_may_not_be_mislabeled_as_policy": true
+    },
+    "persistence_or_analytic_controller": {
+      "artifact": "frozen nonlearned controller",
+      "method": "rank by frozen analytic task progress where fully specified; otherwise rank by normalized distance to previous action, with zero action only at episode start",
+      "fitted_parameters": false,
+      "fallback_must_be_reported": true
+    }
+  },
+  "output_contract": {
+    "candidate_scores_shape": [8],
+    "selected_candidate_index": "integer 0 through 7 or null on abstention",
+    "higher_score_is_better": true,
+    "abstention_reason_required_when_null": true,
+    "nonfinite_or_wrong_shape": "invalid output and abstention",
+    "wall_time_and_model_call_counts_required": true
+  },
+  "budget_accounting": {
+    "primary_candidate_state_evaluations": 8,
+    "same_candidate_set": true,
+    "parameter_count_reported_not_forced_equal": true,
+    "optimizer_steps_examples_accelerator_time_peak_memory_and_inference_time_reported": true,
+    "secondary_native_compute_reported_separately": true
+  },
+  "authority": {
+    "contract_audit_authorized": true,
+    "adapter_implementation_authorized": false,
+    "optimizer_creation_authorized": false,
+    "training_authorized": false,
+    "protected_collection_authorized": false,
+    "protected_open_authorized": false,
+    "hardware_dispatch_authorized": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

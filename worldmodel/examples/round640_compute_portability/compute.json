@@ -1,0 +1,41 @@
+{
+  "schema": "worldmodel.platform-owned-compute-portability.v1",
+  "compute_policy_id": "deterministic-capability-routed-compute-v1",
+  "lineage": {
+    "forward_report_id": "e39d833c25dab3fa6a63a8fa4caba45f87395e3e8293dbf2588025135b880c9b",
+    "compiled_lifecycle_id": "89bd5f68d2137a215d81bf06f4cc27be16c195e15d724798005e133cc96b02ec"
+  },
+  "devices": {
+    "cpu": {
+      "supported": true,
+      "required_dtype": "float64",
+      "deterministic_required": true,
+      "reference_verification_required": true
+    },
+    "cuda": {
+      "supported_if_available": true,
+      "required_dtype": "float64",
+      "deterministic_required": true,
+      "runtime_preflight_required": true,
+      "current_execution_required": false
+    }
+  },
+  "routing": {
+    "default": "cpu",
+    "auto_policy": "verified-device-only",
+    "unavailable_device": "reject",
+    "unverified_device": "reject",
+    "distributed_training": "not-yet-supported"
+  },
+  "authority": {
+    "read_only_capability_probe_permitted": true,
+    "cpu_forward_verification_permitted": true,
+    "accelerator_execution_permitted": false,
+    "training_execution_permitted": false,
+    "optimizer_steps_permitted": false,
+    "checkpoint_writes_permitted": false,
+    "hardware_dispatch_permitted": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

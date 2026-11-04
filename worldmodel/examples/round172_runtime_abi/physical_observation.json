@@ -1,0 +1,1 @@
+{"confidence":1.0,"contact_occurred":false,"environment_kind":"physical","frame":"world","missing_fields":[],"normal_impulse_n_s":0.0,"object_position_m":[0.0,0.0],"object_velocity_m_s":[0.0,0.0],"observation_id":"round172-physical-001","robot_position_m":[-0.2,0.0],"timestamp_s":0.0,"units":{"impulse":"N*s","position":"m","time":"s","velocity":"m/s"}}

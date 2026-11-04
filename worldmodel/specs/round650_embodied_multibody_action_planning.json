@@ -1,0 +1,24 @@
+{
+  "schema": "worldmodel.round650.embodied-multibody-action-planning.v1",
+  "status": "frozen-before-execution",
+  "round": 650,
+  "predecessor_evidence_identity": "cf7849760ae120331058801b133162cc7789c96737355c8f8f75e9d1646a0068",
+  "gates": [
+    "dimensioned_actuator_action_injection",
+    "action_conditioned_geometry_and_event_timing",
+    "action_conditioned_coupled_transition",
+    "causal_branches_and_effect_attribution",
+    "goal_cost_and_constraint_evaluation",
+    "uncertainty_robust_minimax_selection",
+    "receding_horizon_fresh_state_feedback",
+    "embodiment_mapping_and_limit_preservation",
+    "unified_zero_code_state_to_action_provider",
+    "packaging_and_complete_regression_seal"
+  ],
+  "checks_per_scientific_gate": 16,
+  "visual_processing_forbidden": true,
+  "training_execution_forbidden": true,
+  "hardware_dispatch_forbidden": true,
+  "deployment_approval_forbidden": true,
+  "physical_execution_authorized": false
+}

@@ -1,0 +1,27 @@
+{
+  "schema": "worldmodel.external-abstract-action-registry-source.v1",
+  "registry_id": "round635-planar-abstract-actions",
+  "registry_owner": "independent-company-safety-domain",
+  "capability_manifest_sha256": "adba4ece728de594e2e5bb28cf0129f5f9606b24deaf71d1827b7ce56f554652",
+  "action_semantics": "body-frame-planar-acceleration-proposal",
+  "units": "m/s^2",
+  "model_channel_indices": [0, 1],
+  "required_capability": "planar-base-acceleration-proposal",
+  "entries": [
+    {"candidate_id": "northwest", "values": [-0.4, 0.4]},
+    {"candidate_id": "north", "values": [0.0, 0.4]},
+    {"candidate_id": "northeast", "values": [0.4, 0.4]},
+    {"candidate_id": "west", "values": [-0.4, 0.0]},
+    {"candidate_id": "east", "values": [0.4, 0.0]},
+    {"candidate_id": "southwest", "values": [-0.4, -0.4]},
+    {"candidate_id": "south", "values": [0.0, -0.4]},
+    {"candidate_id": "southeast", "values": [0.4, -0.4]}
+  ],
+  "authority": {
+    "abstract_actions_only": true,
+    "model_authored": false,
+    "actuator_commands": false,
+    "dispatch_authorized": false,
+    "physical_execution_authorized": false
+  }
+}

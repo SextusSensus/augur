@@ -1,0 +1,23 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+import torch
+
+from src.round680_decision_head import canonical_id, sha256
+from src.round739_bounded_retention_adapter import BoundedRetentionAdapter
+from train_round719_contact_residual_ranker import parameter_hash
+
+
+def main() -> None:
+    root = Path(__file__).resolve().parent; build = root / "build-round739-bounded-retention"; report = json.loads((build / "training-result.json").read_text()); stored_id = report.pop("result_id"); parent = json.loads((root / "build-round736-factorized-belief-value/training-result.json").read_text()); parent_verification = json.loads((root / "build-round736-factorized-belief-value/training-verification.json").read_text()); fit_path = root / "data/round736-factorized-fit-tensors/fit.npz"; checkpoints = terminal = True; hashes = []
+    for member, (run, seed) in enumerate(zip(report["runs"], (73901, 73902, 73903))):
+        path = root / run["checkpoint_path"]; payload = torch.load(path, map_location="cpu", weights_only=False); model = BoundedRetentionAdapter(); model.load_state_dict(payload["model_state_dict"], strict=True); checkpoints &= run["member"] == member and run["seed"] == seed and run["optimizer_steps"] == 5000 and run["checkpoint_sha256"] == sha256(path) and run["zero_initialization_verified"] is True and parameter_hash(model) == run["parameter_hash"]; terminal &= run["terminal_metrics"]["step"] == 5000 and all(np.isfinite(value) for key, value in run["terminal_metrics"].items() if key != "step") and all(torch.isfinite(value).all() for value in model.state_dict().values()); hashes.append(run["parameter_hash"])
+    torch.manual_seed(739); model = BoundedRetentionAdapter(); features = torch.randn(4, 8, 26); confident = torch.zeros(4, dtype=torch.bool); uncertain = torch.ones(4, dtype=torch.bool); initial_zero = torch.equal(model(features, uncertain), torch.zeros(4, 8)); permutation = torch.tensor([3, 0, 7, 1, 6, 2, 5, 4]); first = model(features, uncertain); second = model(features[:, permutation], uncertain); equivariant = torch.equal(second, first[:, permutation]); confident_exact = torch.equal(model(features, confident), torch.zeros(4, 8)); bounded = bool(torch.max(torch.abs(model(features, uncertain))) <= .25)
+    checks = {"schema_status": report.get("schema") == "worldmodel.round739.bounded-retention-adapter-training-result.v1" and report.get("status") == "terminal_training_complete_pending_independent_verification", "result_identity": stored_id == canonical_id(report), "parent_bound": report.get("parent_training_result_id") == parent.get("result_id") and report.get("parent_training_verification_evidence_id") == parent_verification.get("evidence_id") and parent_verification.get("status") == "passed", "fit_bound": report.get("fit_artifact_sha256") == sha256(fit_path), "preregistration": report.get("preregistration_sha256") == sha256(root / "specs/round739_bounded_retention_adapter_preregistration.json"), "architecture": report.get("parameter_count_per_member") == sum(value.numel() for value in BoundedRetentionAdapter().parameters()) == 6081 and report.get("maximum_absolute_correction") == .25, "run_inventory": report.get("member_count") == 3 and report.get("total_optimizer_steps") == 15000, "checkpoints": checkpoints, "terminal_and_finite": terminal, "distinct_members": len(set(hashes)) == 3, "zero_initial_identity": initial_zero, "candidate_permutation_equivariance": equivariant, "confident_parent_exact_routing": confident_exact, "correction_bound": bounded, "fit_only_firewall": report.get("accessed_role_files") == ["round736 fit.npz"] and report.get("evaluation_roles_opened") is False and report.get("outer_collected") is False, "zero_retry": report.get("retry_count") == 0, "acceptance_hardware_firewall": report.get("round684_seeds_opened") is False and report.get("hardware_dispatch_count") == 0}; checks = {key: bool(value) for key, value in checks.items()}; evidence = {"schema": "worldmodel.round739.adapter-training-verification.v1", "round": 739, "status": "passed" if all(checks.values()) else "failed", "checks_passed": sum(checks.values()), "checks_total": len(checks), "checks": checks, "training_result_id": stored_id, "fresh_selection_materialization_authorized": all(checks.values()), "calibration_status": "sealed", "outer_status": "uncollected", "round684_seeds_opened": False}; evidence["evidence_id"] = canonical_id(evidence); (build / "training-verification.json").write_text(json.dumps(evidence, indent=2) + "\n"); print(json.dumps(evidence, indent=2))
+    if not all(checks.values()): raise SystemExit(1)
+
+
+if __name__ == "__main__": main()

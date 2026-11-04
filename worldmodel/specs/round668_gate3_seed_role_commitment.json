@@ -1,0 +1,16 @@
+{
+  "schema":"worldmodel.round668.seed-role-commitment-policy.v1",
+  "round":668,
+  "gate2_evidence_identity":"017457471738f77d2904a7bde9fc67ffd405625829df060a98af1cda0d3d4dc9",
+  "development_feasibility_seeds":{"first":668000,"last":668063,"count":64,"excluded_from_campaign":true},
+  "campaign_namespace":{"first":668100,"last":668675,"count":576},
+  "roles":{
+    "train":{"first":668100,"last":668355,"count":256,"protected":false},
+    "calibration":{"first":668356,"last":668419,"count":64,"protected":true},
+    "prediction_heldout":{"first":668420,"last":668515,"count":96,"protected":true},
+    "decision_heldout":{"first":668516,"last":668611,"count":96,"protected":true},
+    "stress":{"first":668612,"last":668675,"count":64,"protected":true}
+  },
+  "assignment_method":"contiguous_precommitted_ranges_after_train_only_feasibility",
+  "role_changes_after_first_campaign_simulator_call_forbidden":true
+}

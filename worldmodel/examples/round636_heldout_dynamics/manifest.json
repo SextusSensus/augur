@@ -1,0 +1,44 @@
+{
+  "schema": "worldmodel.external-heldout-dynamics-source.v1",
+  "role": "test",
+  "prediction_artifacts": {
+    "one_step": "present_fixture",
+    "counterfactual": "missing",
+    "long_horizon": "missing"
+  },
+  "metric_families": {
+    "state": [
+      "position_rmse_m",
+      "orientation_geodesic_mean_rad",
+      "linear_velocity_rmse_m_per_s",
+      "angular_velocity_rmse_rad_per_s"
+    ],
+    "event": ["body_contact_accuracy", "contact_mode_accuracy"],
+    "constraint": ["constraint_violation_binary_accuracy", "feasibility_binary_accuracy"],
+    "counterfactual": ["branch_state_delta_rmse", "causal_event_accuracy"],
+    "long_horizon": ["terminal_state_rmse", "event_time_mae_s", "rollout_survival_fraction"]
+  },
+  "acceptance_thresholds": {
+    "position_rmse_m_max": 0.05,
+    "orientation_geodesic_mean_rad_max": 0.1,
+    "linear_velocity_rmse_m_per_s_max": 0.1,
+    "angular_velocity_rmse_rad_per_s_max": 0.2,
+    "body_contact_accuracy_min": 0.9,
+    "contact_mode_accuracy_min": 0.9,
+    "constraint_violation_binary_accuracy_min": 0.95,
+    "feasibility_binary_accuracy_min": 0.95,
+    "branch_state_delta_rmse_max": 0.1,
+    "causal_event_accuracy_min": 0.9,
+    "terminal_state_rmse_max": 0.2,
+    "event_time_mae_s_max": 0.1,
+    "rollout_survival_fraction_min": 0.95
+  },
+  "policy": {
+    "targets_hidden_from_submitter": true,
+    "raw_targets_returned": false,
+    "raw_predictions_returned": false,
+    "aggregate_only_claims_accepted": false,
+    "test_may_update_weights": false,
+    "test_may_select_checkpoint": false
+  }
+}

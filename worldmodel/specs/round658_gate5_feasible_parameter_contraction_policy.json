@@ -1,0 +1,15 @@
+{
+  "schema":"worldmodel.round658.feasible-parameter-contraction-policy.v1",
+  "status":"frozen-before-execution",
+  "round":658,
+  "gate":5,
+  "parameter_order":["mass","damping","stiffness"],
+  "contractor":"outward_interval_gauss_seidel",
+  "constraint_semantics":"exists_coefficients_and_force_within_each_declared_interval",
+  "iteration":{"maximum_sweeps":256,"endpoint_change_tolerance":1e-12,"canonical_constraint_order":"transition_id","canonical_parameter_order":"policy_order"},
+  "contraction_invariants":{"prior_box_contains_output_box":true,"every_update_intersects_prior_state":true,"division_skipped_when_coefficient_contains_zero":true,"empty_intersection_fails_closed":true,"known_probe_checked_against_every_constraint":true,"output_box_is_outer_enclosure_not_all-points-feasible":true,"contraction_witnesses_bind_constraints":true,"storage_order_invariant":true},
+  "parameter_dimensions":{"mass":[0,1,0,0,0,0,0],"damping":[0,1,-1,0,0,0,0],"stiffness":[0,1,-2,0,0,0,0]},
+  "parameter_domains":{"mass":"strictly_positive","damping":"nonnegative","stiffness":"nonnegative"},
+  "resource_bounds":{"maximum_constraints":1000000,"maximum_parameters":1024,"maximum_witnesses":1000000},
+  "mandatory_abstention":["stale_identifiability_evidence","identifiability_receipt_mismatch","full_rank_not_certified","parameter_order_mismatch","dimension_mismatch","invalid_prior_interval","nonfinite_contraction","empty_feasible_set","probe_infeasible","iteration_budget_exhausted","resource_budget_exhausted","unsupported_constraint_semantics"]
+}

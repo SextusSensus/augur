@@ -1,0 +1,15 @@
+{
+  "schema": "worldmodel.round652.gate5-recursive-action-contact-transition-contract.v1",
+  "status": "frozen-before-execution",
+  "frozen_before_execution": true,
+  "round": 652,
+  "gate": 5,
+  "required_gate_4_evidence_identity": "d445a4c1f5456df7b67c59ee6dfbae121eee5187598d9140d60a7731d34698fa",
+  "required_checks": 16,
+  "required_registered_test": 535,
+  "visual_processing_forbidden": true,
+  "training_execution_forbidden": true,
+  "hardware_dispatch_forbidden": true,
+  "deployment_approval_forbidden": true,
+  "physical_execution_authorized": false
+}

@@ -1,0 +1,14 @@
+{
+  "schema": "worldmodel.round717.contact-sensitive-horizon-preregistration.v1",
+  "round": 717,
+  "status": "frozen_before_closed_loop_seed_access",
+  "hypothesis": "Contact-discontinuous insertion should use reliable one-step physical ranking, while smoother Pick and Push tasks can benefit from unanimous depth-two near-tie refinement.",
+  "task_horizon_rule": {"PegInsertionSide-v1": "maximum Round695 one-step score", "PickCube-v1": "Round716 consensus-anchored depth-two rule", "PushCube-v1": "Round716 consensus-anchored depth-two rule"},
+  "new_numeric_coefficient": false,
+  "campaign": {"seed_base": 717000, "episodes_per_task": 12, "macro_decisions_per_episode": 8, "permutation_tolerance": 0.000001},
+  "acceptance_gates": "unchanged ten G4 gates; all required",
+  "round716_records_used_for_training_or_numeric_tuning": false,
+  "round684_seeds_opened": false,
+  "hardware_dispatch_count": 0,
+  "image_video_or_3d_generation_used": false
+}

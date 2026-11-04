@@ -1,0 +1,12 @@
+{
+  "schema": "worldmodel.multibody-continuous-event-order-query.v1",
+  "query_id": "round649-two-edge-continuous-event-order",
+  "gate_2_evidence_identity": "b4c4256d89d0e574d1a73dfef22b4d031cafcaf115d417f1bef871d925f7133d",
+  "event_solver": "feature_persistent_affine_signed_gap_root",
+  "maximum_event_bracket_width_s": 2e-12,
+  "minimum_strict_event_separation_s": 0.002,
+  "event_time_tie_tolerance_s": 1e-12,
+  "tie_policy": "contact_id_lexicographic_within_time_tolerance",
+  "expected_event_order": ["environment:sphere--moving-ceiling", "interbody:sphere--chain-face"],
+  "authority": {"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

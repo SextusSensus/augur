@@ -1,0 +1,20 @@
+{
+  "schema": "worldmodel.body-conditioned-environment-graph-adapter-config.v1",
+  "protocol_identity": "round634-structured-environment-reasoning-bridge",
+  "forecast_duration_s": 0.02,
+  "body_types": {"robot-base": 1, "robot-link": 2, "object": 3, "surface": 4, "person": 5, "agent": 6, "environment-anchor": 7},
+  "relation_type": 1,
+  "joint_types": {"fixed": 0, "revolute": 1, "prismatic": 2, "continuous": 3, "spherical": 4},
+  "geometry_registry": {
+    "robot-base": {"summary_m": [0.5, 0.4, 0.3, 0.0], "provenance_sha256": "ecda0db50c481ac705a2967c86b865856a8d9accd3f5f312348bd59cb315d622"},
+    "object-1": {"summary_m": [0.1, 0.1, 0.1, 0.0], "provenance_sha256": "83f931180ba76c1ed6c2863db2ec4658d4b027290b98f95b1ba121541bcab22d"}
+  },
+  "joint_registry": {
+    "base-object-fixture": {"axis": [1.0, 0.0, 0.0], "lower": 0.0, "upper": 0.0, "velocity_limit": 0.001, "effort_limit": 0.001, "provenance_sha256": "049e42eb83cb6b4c7222bf3142c06e1cf88ec18736de7e9642aa6c12ddc4dbdd"}
+  },
+  "contact_registry": {
+    "object-support": {"gap_m": 0.0, "friction": 0.5, "provenance_sha256": "8cfe05cc1252632ee89e724e01b2a10f8ed7a3f9b5d196498b1436a8aec25aa0"}
+  },
+  "goal_tolerance": [0.01, 0.01, 0.01],
+  "capacity": {"bodies": 16, "relations": 64, "joints": 32, "contacts": 32, "action_channels": 32}
+}

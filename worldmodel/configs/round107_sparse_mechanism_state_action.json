@@ -1,0 +1,27 @@
+{
+  "schema_version": "worldmodel-round107/1.0",
+  "round106_evidence": "../data/round-106-nonlinear-contact-geometry.json",
+  "round106_config": "round106_nonlinear_contact_geometry.json",
+  "round105_evidence": "../data/round-105-probe-task-episode-isolation.json",
+  "round105_config": "round105_probe_task_episode_isolation.json",
+  "round101_checkpoint": "../checkpoints/round-101-quantity-specific-terminal-heads-v0_1.json",
+  "sealed_dataset": "../data/round-105-reset-isolated-rows-v0_1.json",
+  "sealed_dataset_content_sha256": "2ef5c703eca4ba3fbc5d018f9009a6afaa585987bee883428162ed4d99452bd3",
+  "sealed_dataset_file_sha256": "4b34565b0ce2aaffc2b6c7535b75b139f14bbc7e41e61258789b08ae760d268e",
+  "interaction_sets": ["closure", "contact", "contact_time"],
+  "base_ridge_candidates": [10.0,100.0],
+  "three_way_ridge_candidates": [100.0,1000.0],
+  "absolute_consistency_weight": 1.0,
+  "maximum_time_to_contact_s": 2.0,
+  "minimum_state_ablation_degradation": 0.10,
+  "minimum_mechanism_ablation_degradation": 0.10,
+  "maximum_source_physical_error": 0.50,
+  "maximum_unseen_physical_error": 0.50,
+  "maximum_source_ranking_regret": 0.15,
+  "maximum_unseen_ranking_regret": 0.15,
+  "minimum_unseen_ranking_spearman": 0.40,
+  "outputs": {
+    "checkpoint": "../checkpoints/round-107-sparse-mechanism-state-action-v0_1.json",
+    "evidence": "../data/round-107-sparse-mechanism-state-action.json"
+  }
+}

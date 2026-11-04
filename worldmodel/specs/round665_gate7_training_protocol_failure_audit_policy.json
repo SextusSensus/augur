@@ -1,0 +1,12 @@
+{
+  "schema":"worldmodel.round665.training-protocol-failure-audit-policy.v1",
+  "status":"frozen-after-incident-before-failure-audit",
+  "round":665,
+  "gate":7,
+  "gate6_evidence_identity":"f521293fd89bb3994711b02b0fb2aeb0f2d89129d45435f015da78b8bac42d26",
+  "invalid_execution":{"trainer_source_sha256":"e64c1336ab97cb0a537776ce92020f03022379a90195e65fcb2a4deea7eab260","result_sha256":"c61d030c4ff5d8e4b51b18bd4c82dcf420146600c927da67117966a5e4544945","hybrid_checkpoint_sha256":"0ba52526e6ef49e938700008f599c29feb3ae157bfedc6e1eef904c5c4e8186a","learned_only_checkpoint_sha256":"6b194139b1bec24e568e04c6142ecab22612e8d066b8e056a6371f4e74a5183c","state_only_checkpoint_sha256":"aec22d83529a61015a47ba6f2ed91aae0ace3970a2dfd30f2d3b01b2408c374d","linear_residual_sha256":"78377d0697fc6fca398097c328246fced54052c385123154a5f127c45cbffc2b"},
+  "root_cause":{"invalid_suite_reproduction_path":"specs/round665_gate7_invalid_optimizer_suite.py.txt","invalid_suite_reproduction_sha256":"72c0188d1b0d01b0213fdce31b9917a12c705cb4926a0a93634514c6e7a1bad2","language_semantics":"semicolon-separated optimizer operations belonged to the single-line if suite","effect":"optimizer zero_grad, backward, and step executed only when first was None","actual_optimizer_steps_per_model":1,"actual_total_optimizer_steps":3,"preregistered_total_optimizer_steps":3000,"reported_total_optimizer_steps_in_invalid_result":3000},
+  "contamination":{"calibration_targets_opened":true,"calibration_target_commitment":"77cdc7b4953ad15961b6b8025a48f54bac2b6f01a32e0893d5c994238d817444","heldout_targets_opened":false,"stress_targets_opened":false,"same_campaign_retry_authorized":false},
+  "correction":{"corrected_trainer_source_sha256":"02a7ab587a9084f251bb296eac568e5f958c896583df8344f5fd64e62e25feee","corrected_training_executed":false,"requires_fresh_campaign":true},
+  "verdict":{"gate7_passed":false,"round_continuation_authorized":false,"model_claim_authorized":false,"provider_packaging_authorized":false,"hardware_dispatch_performed":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

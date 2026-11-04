@@ -1,0 +1,67 @@
+{
+  "schema": "worldmodel.round668.feasible-robust-decision-campaign.v1",
+  "round": 668,
+  "gate": 1,
+  "predecessor_seal": "cb199cf25ceeaf6b856848fce8087694aeba7c887901c335103cee07b915528c",
+  "problem_statement": "Establish a learned nonvisual physical model whose calibrated predictions improve outcome-blind action selection on a feasible, discriminative, fresh protected decision population.",
+  "round667_findings_preserved": {
+    "prediction_criteria_passed": 8,
+    "prediction_criteria_total": 12,
+    "decision_criteria_passed": 3,
+    "decision_criteria_total": 5,
+    "all_selector_success_rates_zero": true,
+    "random_choice_best_realized_distance": true,
+    "same_campaign_retry_forbidden": true
+  },
+  "hypotheses": [
+    "A learned vector gate conditioned on state, action, contact regime, and rollout horizon can retain the analytic prior under shift while applying coordinate-specific residual corrections where supported.",
+    "An explicitly trained heteroscedastic ensemble with split-conformal trajectory calibration can rank prediction risk better than analytic-disagreement proxy uncertainty.",
+    "A decision benchmark qualified for feasibility and outcome spread on training-only scenes can distinguish model-based action selection from random choice on a fresh protected population."
+  ],
+  "nonvisual_contract": {
+    "inputs": ["typed entity state", "robot joint and pose state", "contact state", "goal", "candidate action sequence", "timestamp and horizon"],
+    "outputs": ["state distribution rollout", "contact probability", "epistemic uncertainty", "aleatoric uncertainty", "constraint risk", "candidate cost distribution", "selection or abstention"],
+    "excluded_modalities": ["image", "video", "rendered 3D world"]
+  },
+  "train_only_feasibility_gate": {
+    "must_precede_protected_seed_assignment": true,
+    "scene_source": "new training-role simulator scenes only",
+    "minimum_scene_count": 64,
+    "minimum_candidates_per_scene": 16,
+    "candidate_horizon_steps": [20, 40, 80],
+    "required_oracle_success_rate": 0.5,
+    "required_scenes_with_success_and_failure_candidates_fraction": 0.75,
+    "required_median_best_worst_goal_distance_gap_m": 0.08,
+    "required_median_oracle_random_regret_m": 0.03,
+    "failure_action": "redesign candidates or horizon using training-only scenes; do not assign or generate protected roles"
+  },
+  "model_family": {
+    "primary": "analytic prior plus bounded coordinate-wise learned residual gate",
+    "required_ablations": ["ungated residual hybrid", "scalar-gated hybrid", "learned-only", "state-only", "analytic prior", "persistence"],
+    "uncertainty": "minimum three independently initialized heteroscedastic members with trajectory-level split conformal calibration",
+    "stress_training": "training-role domain randomization with a separately defined fresh protected stress distribution"
+  },
+  "protected_roles_after_feasibility": {
+    "train": 256,
+    "calibration": 64,
+    "prediction_heldout": 96,
+    "decision_heldout": 96,
+    "stress": 64,
+    "disjoint": true,
+    "targets_closed_until_authorized_evaluation": true
+  },
+  "mandatory_acceptance_families": [
+    "nominal multihorizon prediction versus every required baseline",
+    "protected stress prediction and calibrated coverage",
+    "uncertainty ranking, useful retention, and error separation",
+    "action-intervention dependence",
+    "realized decision success, distance, and oracle regret versus learned-only, analytic, persistence, and random",
+    "constraint compliance and explicit abstention"
+  ],
+  "claim_boundary": {
+    "passing_claim": "accepted learned simulated physical prediction and decision selection for the pinned task and embodiment only",
+    "not_claimed": ["general environmental understanding", "cross-robot generalization", "real-hardware control", "independent safety approval", "deployment approval", "physical execution authority"]
+  },
+  "no_retry_policy": "Once a protected target or decision outcome is opened, thresholds, candidates, models, and selectors cannot be changed within the campaign.",
+  "status": "hypothesis_and_feasibility_requirements_frozen"
+}

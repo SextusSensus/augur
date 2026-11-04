@@ -1,0 +1,58 @@
+#ifndef WORLDMODEL_CONTINUOUS_ACTUATOR_DERATING_H
+#define WORLDMODEL_CONTINUOUS_ACTUATOR_DERATING_H
+#include "worldmodel_dynamic_envelope_coupling.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_CONTINUOUS_ACTUATOR_DERATING_ABI_VERSION UINT32_C(60)
+#define WM_CONTINUOUS_ACTUATOR_VALID UINT32_C(1)
+#define WM_CONTINUOUS_ACTUATOR_ABSTAINED UINT32_C(2)
+#define WM_ACTUATOR_ALL_DERATING_PRESENT UINT32_C(15)
+typedef struct wm_continuous_actuator_record {
+ uint32_t struct_size,abi_version,force_unit,presence_mask;
+ uint64_t channel_id,actuator_id;
+ double motor_constant_lower,motor_constant_upper;
+ double continuous_current_lower,continuous_current_upper;
+ double transmission_lower,transmission_upper,efficiency_lower,efficiency_upper;
+ double supply_voltage_lower,supply_voltage_upper,back_emf_abs_lower,back_emf_abs_upper;
+ double resistance_lower,resistance_upper,thermal_factor_lower,thermal_factor_upper;
+} wm_continuous_actuator_record;
+typedef struct wm_continuous_actuator_derating_request {
+ uint32_t struct_size,abi_version,proposal_only,actuator_revision;
+ uint64_t actuator_evidence_hash,actuator_model_id,actuator_provenance_hash;
+ uint64_t electrical_thermal_sample_id,embodiment_id,state_sample_id;
+ const wm_dynamic_envelope_coupling_request* dynamics_request;
+} wm_continuous_actuator_derating_request;
+typedef struct wm_continuous_actuator_derating_inputs {
+ uint32_t struct_size,abi_version;
+ const wm_dynamic_envelope_coupling_inputs* dynamics_inputs;
+ const wm_dynamic_envelope_coupling_certificate* dynamics_certificate;
+ const wm_continuous_actuator_record* actuators;
+ uint32_t actuator_count,reserved0;
+} wm_continuous_actuator_derating_inputs;
+typedef struct wm_continuous_actuator_derating_certificate {
+ uint32_t struct_size,abi_version,accepted,status,valid,abstained,dimension,actuator_revision;
+ uint64_t actuator_evidence_hash,actuator_model_id,actuator_provenance_hash,electrical_thermal_sample_id,embodiment_id,state_sample_id,candidate_id,action_space_id;
+ uint64_t channel_ids[WM_MAX_ACTION_INTENT_AXES],actuator_ids[WM_MAX_ACTION_INTENT_AXES];
+ double motor_constant_lower[WM_MAX_ACTION_INTENT_AXES],motor_constant_upper[WM_MAX_ACTION_INTENT_AXES];
+ double continuous_current_lower[WM_MAX_ACTION_INTENT_AXES],continuous_current_upper[WM_MAX_ACTION_INTENT_AXES];
+ double transmission_lower[WM_MAX_ACTION_INTENT_AXES],transmission_upper[WM_MAX_ACTION_INTENT_AXES];
+ double efficiency_lower[WM_MAX_ACTION_INTENT_AXES],efficiency_upper[WM_MAX_ACTION_INTENT_AXES];
+ double supply_voltage_lower[WM_MAX_ACTION_INTENT_AXES],supply_voltage_upper[WM_MAX_ACTION_INTENT_AXES];
+ double back_emf_abs_lower[WM_MAX_ACTION_INTENT_AXES],back_emf_abs_upper[WM_MAX_ACTION_INTENT_AXES];
+ double resistance_lower[WM_MAX_ACTION_INTENT_AXES],resistance_upper[WM_MAX_ACTION_INTENT_AXES];
+ double thermal_factor_lower[WM_MAX_ACTION_INTENT_AXES],thermal_factor_upper[WM_MAX_ACTION_INTENT_AXES];
+ double demand_lower[WM_MAX_ACTION_INTENT_AXES],demand_upper[WM_MAX_ACTION_INTENT_AXES];
+ double current_capacity[WM_MAX_ACTION_INTENT_AXES],derated_force_capacity[WM_MAX_ACTION_INTENT_AXES];
+ wm_dynamic_envelope_coupling_certificate dynamics;
+} wm_continuous_actuator_derating_certificate;
+typedef struct wm_continuous_actuator_derating_summary {
+ uint32_t struct_size,abi_version,status,accepted,valid,abstained,proposal_only;
+ uint32_t runtime_active,hardware_approved,execution_authorized,dimension,actuator_revision;
+ uint64_t actuator_evidence_hash,actuator_model_id,actuator_provenance_hash,electrical_thermal_sample_id,embodiment_id,state_sample_id,candidate_id,action_space_id;
+} wm_continuous_actuator_derating_summary;
+WM_KIN_API uint32_t wm_validate_continuous_actuator_derating(const wm_continuous_actuator_derating_request*,const wm_continuous_actuator_derating_inputs*,wm_continuous_actuator_derating_certificate*,wm_continuous_actuator_derating_summary*);
+#ifdef __cplusplus
+}
+#endif
+#endif

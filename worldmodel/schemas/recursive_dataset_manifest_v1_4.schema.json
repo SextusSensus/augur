@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "worldmodel-recursive-dataset-manifest/1.4",
+  "title": "Causally Split Continuous Physical Dataset Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "record_schema", "trajectory_contract", "split_contract", "dataset", "contract", "required_fields", "roles", "coverage", "artifacts"],
+  "properties": {
+    "schema_version": {"const": "worldmodel-recursive-dataset-manifest/1.4"},
+    "record_schema": {"const": "worldmodel-canonical-grouped-physical-transition/1.0"},
+    "trajectory_contract": {
+      "type": "object", "additionalProperties": false,
+      "required": ["depth_start", "depth_end", "ordering", "continuity", "invariant_fields"],
+      "properties": {
+        "depth_start": {"const": 1}, "depth_end": {"const": 9}, "ordering": {"const": "strict-contiguous"},
+        "continuity": {"const": "exact-post-to-next-pre"}, "invariant_fields": {"const": ["role", "mechanism_fingerprint"]}
+      }
+    },
+    "split_contract": {
+      "type": "object", "additionalProperties": false,
+      "required": ["group_field", "group_isolation", "initial_state_signature", "trajectory_digest", "prohibited_cross_role"],
+      "properties": {
+        "group_field": {"const": "causal_group_id"}, "group_isolation": {"const": "exclusive-role"},
+        "initial_state_signature": {"const": "sha256-canonical-pre-state-mechanism"},
+        "trajectory_digest": {"const": "sha256-identity-free-canonical-program"},
+        "prohibited_cross_role": {"const": ["causal_group_id", "initial_state_signature", "trajectory_digest"]}
+      }
+    },
+    "dataset": {"type": "object"}, "contract": {"type": "object"},
+    "required_fields": {"type": "array", "minItems": 11, "maxItems": 11, "uniqueItems": true},
+    "roles": {"type": "object"}, "coverage": {"type": "object"},
+    "artifacts": {
+      "type": "array", "minItems": 2,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["role", "path", "sha256"],
+        "properties": {
+          "role": {"enum": ["fit_observational", "fit_on_policy", "calibration", "test"]},
+          "path": {"type": "string", "minLength": 1}, "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "schema":"worldmodel.round666.fresh-panda-campaign-reset-contract.v1",
+  "status":"frozen-before-fresh-heldout-collection",
+  "round":666,
+  "gate":1,
+  "predecessor":{"round":665,"evidence_identity":"c496a737311f9eb9d0afb99c918f2ad2772fc0a99bb36904ce4e37557c8d9b4c","verdict":"training_campaign_invalid_calibration_contaminated_round_stopped"},
+  "corrected_trainer":{"path":"src/panda_push_hybrid_training.py","sha256":"02a7ab587a9084f251bb296eac568e5f958c896583df8344f5fd64e62e25feee","executed":false,"required_runtime_optimizer_step_counter":true},
+  "retained_source":{"dataset_sha256":"4dca483f44a54bb46c93e9c3ff2ed14ab6876ea905915fe573c0c0027bad7c8c","train_role_id_sha256":"d9c23c67e75f44d14c9dba56b66190b5ac05c86f13b550ddf56fbc1b860cb13e","fresh_calibration_from_unopened_heldout_id_sha256":"cfde4bb4183f9d70b0aecb9a6c9d16e886a497a33e7f51a9757e7adb1b147c8d","stress_role_id_sha256":"fcce9f710029ab08f995423a254afe9ba9b04accca9d06a466e595143f0b9147"},
+  "excluded_contaminated_role":{"episode_count":48,"role_id_sha256":"e199108168f3d47e97645e9959cc4d3208d5574f4f48e9cb534432ecc00d4bcb","target_commitment":"77cdc7b4953ad15961b6b8025a48f54bac2b6f01a32e0893d5c994238d817444","may_not_be_used":true},
+  "fresh_heldout_collection":{"episodes":48,"base_seed":666000,"last_seed":666047,"simulator_contract_sha256":"d344091e062685f313e695f6f92f921a8fc22753cb30520f4c1e653f327eba0f","collection_controller":"Round 665 corrected safe-pose IK and collision-isolated settling","targets_opened":false},
+  "new_role_counts":{"train":192,"calibration":48,"heldout":48,"stress":32},
+  "frozen_experiment_policy_sha256":"5a99ac106715cfa4abea1315b55094032bef570496fc96adbbf5b5a86e22788e",
+  "claim_boundary":{"calibration_targets_opened":false,"heldout_targets_opened":false,"stress_targets_opened":false,"corrected_training_executed":false,"hardware_dispatch_performed":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

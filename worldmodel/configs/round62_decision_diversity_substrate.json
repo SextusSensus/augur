@@ -1,0 +1,24 @@
+{
+  "schema_version": "worldmodel-round62/1.0",
+  "round50_evidence": "../data/round-50-multitransition-substrate.json",
+  "round56_evidence": "../data/round-56-counterfactual-action-ranking.json",
+  "round61_evidence": "../data/round-61-dimensioned-task-objective.json",
+  "impulse_scale_n_s": 0.20,
+  "action_speed_scale_m_s": 1.50,
+  "regimes": {
+    "progress_first": {"progress_scale_m": 0.02, "contact_weight": 0.10, "impulse_weight": 0.10, "action_weight": 0.05},
+    "contact_averse": {"progress_scale_m": 0.02, "contact_weight": 2.00, "impulse_weight": 0.50, "action_weight": 0.05},
+    "impulse_averse": {"progress_scale_m": 0.02, "contact_weight": 0.25, "impulse_weight": 2.00, "action_weight": 0.05},
+    "effort_averse": {"progress_scale_m": 0.02, "contact_weight": 0.10, "impulse_weight": 0.10, "action_weight": 0.75},
+    "gentle_progress": {"progress_scale_m": 0.02, "contact_weight": 0.50, "impulse_weight": 0.75, "action_weight": 0.25},
+    "hold_position": {"progress_scale_m": 1.00, "contact_weight": 1.00, "impulse_weight": 1.00, "action_weight": 0.50}
+  },
+  "minimum_distinct_actions": 3,
+  "maximum_dominant_action_fraction": 0.70,
+  "minimum_unique_margin": 0.02,
+  "minimum_margin_fraction": 0.75,
+  "outputs": {
+    "suite": "../checkpoints/round-62-objective-suite-v0_1.json",
+    "evidence": "../data/round-62-decision-diversity-substrate.json"
+  }
+}

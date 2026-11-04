@@ -1,0 +1,23 @@
+#ifndef WORLDMODEL_COUPLED_IMPACT_H
+#define WORLDMODEL_COUPLED_IMPACT_H
+#include "worldmodel_contact_mode.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_COUPLED_IMPACT_ABI_VERSION UINT32_C(17)
+#define WM_MAX_IMPACT_BODIES UINT32_C(16)
+#define WM_MAX_COUPLED_CONTACTS UINT32_C(8)
+#define WM_MAX_CONTACT_COORDINATES UINT32_C(24)
+typedef enum wm_coupled_solver_status {WM_COUPLED_SOLVER_CONVERGED=0,WM_COUPLED_SOLVER_ITERATION_LIMIT=1,WM_COUPLED_SOLVER_DEGENERATE=2} wm_coupled_solver_status;
+typedef struct wm_impact_body {uint32_t struct_size,abi_version;uint64_t body_id;double body_to_world[16],mass_kg,inertia_com_body_kg_m2[9],linear_velocity_world_m_s[3],angular_velocity_body_rad_s[3];uint32_t body_frame,world_frame,position_unit,velocity_unit;} wm_impact_body;
+typedef struct wm_coupled_contact {uint32_t struct_size,abi_version;uint64_t contact_id,body_a_id,body_b_id;double point_world_m[3],contact_to_world[9],restitution,friction_coefficient;uint32_t contact_frame,world_frame,position_unit,velocity_unit;} wm_coupled_contact;
+typedef struct wm_coupled_impact_policy {uint32_t struct_size,abi_version,proposal_only,maximum_iterations;double solver_tolerance,physics_tolerance,minimum_pivot;} wm_coupled_impact_policy;
+typedef struct wm_coupled_contact_result {uint32_t struct_size,abi_version;uint64_t contact_id,body_a_id,body_b_id;double pre_velocity_contact_m_s[3],impulse_contact_n_s[3],post_velocity_contact_m_s[3],cone_violation,normal_violation,complementarity_residual;uint32_t mode,reserved0;} wm_coupled_contact_result;
+typedef struct wm_coupled_body_result {uint32_t struct_size,abi_version;uint64_t body_id;double linear_velocity_world_m_s[3],angular_velocity_body_rad_s[3],linear_impulse_world_n_s[3],angular_impulse_body_n_m_s[3];} wm_coupled_body_result;
+typedef struct wm_coupled_impact_summary {uint32_t struct_size,abi_version,status,solver_status,body_count,contact_count,iterations,proposal_only,runtime_active,hardware_approved,execution_authorized,reserved0;double projected_gradient_norm,maximum_physics_residual,kinetic_energy_before_j,kinetic_energy_after_j,energy_change_j,mobility[WM_MAX_CONTACT_COORDINATES*WM_MAX_CONTACT_COORDINATES];} wm_coupled_impact_summary;
+WM_KIN_API uint32_t wm_evaluate_coupled_impact(const wm_coupled_impact_policy*policy,const wm_impact_body*bodies,uint32_t body_count,const wm_coupled_contact*contacts,uint32_t contact_count,wm_coupled_contact_result*contact_results,uint32_t contact_capacity,wm_coupled_body_result*body_results,uint32_t body_capacity,wm_coupled_impact_summary*summary);
+WM_KIN_API uint32_t wm_seed_contact_modes_from_coupled_impact(const wm_coupled_contact_result*coupled_results,uint32_t contact_count,const wm_coupled_impact_summary*coupled_summary,wm_contact_mode_result*mode_results,uint32_t mode_capacity);
+#ifdef __cplusplus
+}
+#endif
+#endif

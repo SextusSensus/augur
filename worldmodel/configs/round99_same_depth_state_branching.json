@@ -1,0 +1,31 @@
+{
+  "schema_version": "worldmodel-round99/1.0",
+  "round98_evidence": "../data/round-98-matched-state-branching.json",
+  "round94_checkpoint": "../checkpoints/round-94-authority-constrained-ranker-v0_1.json",
+  "round86_config": "round86_long_horizon_uncertainty.json",
+  "round81_evidence": "../data/round-81-factorial-mechanism-dataset.json",
+  "round63_config": "round63_richer_physical_decision_substrate.json",
+  "simulator": "../simulators/pybullet_mechanism_bridge.py",
+  "anchor_histories": {
+    "idle_four": ["idle", "idle", "idle", "idle"],
+    "steady_four": ["steady_push", "steady_push", "steady_push", "steady_push"],
+    "arcs_four": ["left_arc", "right_arc", "left_arc", "right_arc"],
+    "push_retract_four": ["steady_push", "retract", "steady_push", "retract"]
+  },
+  "branch_horizon": 4,
+  "ridge_candidates": [0.01, 0.1, 1.0, 10.0, 100.0],
+  "goals_relative_m": [[0.25,0.0],[0.20,0.10],[0.20,-0.10],[0.0,0.0]],
+  "position_scale_m": 0.25,
+  "velocity_scale_m_s": 1.0,
+  "velocity_weight": 0.10,
+  "impulse_scale_n_s": 1.0,
+  "impulse_weight": 0.02,
+  "maximum_source_physical_error": 0.50,
+  "maximum_unseen_physical_error": 0.50,
+  "minimum_state_ablation_degradation": 0.10,
+  "minimum_mechanism_ablation_degradation": 0.10,
+  "maximum_source_ranking_regret": 0.15,
+  "maximum_unseen_ranking_regret": 0.15,
+  "minimum_unseen_ranking_spearman": 0.40,
+  "outputs": {"checkpoint": "../checkpoints/round-99-same-depth-state-terminal-outcome-v0_1.json", "evidence": "../data/round-99-same-depth-state-branching.json"}
+}

@@ -1,0 +1,8 @@
+[
+  {
+    "origin": ["http://localhost:3000", "https://spatial-forge-xl.promiseemmanuel-offi.chatgpt.site"],
+    "method": ["GET", "HEAD"],
+    "responseHeader": ["Content-Type", "Content-Length", "Content-Range", "Accept-Ranges"],
+    "maxAgeSeconds": 3600
+  }
+]

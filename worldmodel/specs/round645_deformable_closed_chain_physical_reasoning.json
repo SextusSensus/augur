@@ -1,0 +1,25 @@
+{
+  "schema": "worldmodel.round645.deformable-closed-chain-physical-reasoning.v1",
+  "status": "frozen-before-gate-1-execution",
+  "frozen_before_execution": true,
+  "round": 645,
+  "predecessor_round": 644,
+  "predecessor_seal": "a3e8963503fad6f4ce5aa1bf3158dadfd1b5764db63e96f05bf5a30aaf0ccf38",
+  "gates": [
+    "dimensioned_tetrahedral_state_material_contract",
+    "objective_deformation_gradient_polar_decomposition",
+    "hyperelastic_energy_stress_material_law",
+    "element_internal_force_consistent_tangent",
+    "energy_stable_implicit_deformable_integration",
+    "deformable_unilateral_contact_friction",
+    "holonomic_closed_chain_constraint_jacobian",
+    "coupled_constrained_uncertainty_conservation",
+    "unified_transition_provider_zero_code_journey",
+    "packaging_regression_round_seal"
+  ],
+  "required_checks_per_gate": 16,
+  "visual_generation_required": false,
+  "training_required_for_round": false,
+  "physical_execution_authorized": false,
+  "deployment_approved": false
+}

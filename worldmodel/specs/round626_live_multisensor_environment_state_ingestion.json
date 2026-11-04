@@ -1,0 +1,73 @@
+{
+  "schema": "worldmodel.live-multisensor-environment-state-ingestion.v1",
+  "protocol_identity": "round626-preregistered-2026-08-17",
+  "deployment_target": "virtual_only",
+  "clock": {
+    "domain": "monotonic_seconds",
+    "output_period_s": 0.02,
+    "maximum_source_age_s": 0.03,
+    "maximum_cross_channel_skew_s": 0.025,
+    "maximum_future_lead_s": 0.002,
+    "maximum_clock_offset_abs_s": 0.02,
+    "maximum_clock_drift_abs_s_per_s": 0.0005
+  },
+  "frames": {
+    "world": "right-handed-z-up",
+    "base": "base-local-at-center-of-mass",
+    "joint_axis_parent": [1.0, 0.0, 0.0],
+    "quaternion": "xyzw",
+    "covariance_vec3_order": ["xx", "xy", "xz", "yy", "yz", "zz"]
+  },
+  "rates_hz": {
+    "encoder": 100,
+    "imu": 200,
+    "contact": 50,
+    "proximity_object": 25
+  },
+  "limits": {
+    "maximum_frame_bytes": 32768,
+    "maximum_objects": 16,
+    "maximum_occlusion_age_s": 0.08,
+    "joint_position_abs_m": 1.0,
+    "joint_velocity_abs_m_s": 2.0,
+    "joint_effort_abs_n": 2.0,
+    "base_linear_speed_abs_m_s": 2.0,
+    "base_angular_speed_abs_rad_s": 4.0,
+    "contact_impulse_abs_n_s": 2.0,
+    "friction_min": 0.0,
+    "friction_max": 2.0,
+    "object_position_abs_m": 10.0,
+    "object_velocity_abs_m_s": 5.0,
+    "object_extent_min_m": 0.001,
+    "object_extent_max_m": 2.0
+  },
+  "fusion": {
+    "base_position_world_m": "configured fixed virtual anchor [0,0,0]",
+    "encoder": "constant-velocity propagation",
+    "imu": "constant-twist propagation with normalized quaternion",
+    "contact": "zero-order hold",
+    "proximity_object": "constant-velocity propagation through bounded occlusion",
+    "missing_safety_critical_channel": "abstain",
+    "contradictory_identity_or_frame": "abstain",
+    "partial_mutation": false
+  },
+  "coverage": {
+    "deterministic_standardized_residual_radius": 3.0,
+    "claim": "frozen virtual population only; not empirical calibration"
+  },
+  "reasoning_bridge": {
+    "round625_protocol_identity": "round625-preregistered-2026-08-17",
+    "joint_goal_m": 0.05,
+    "planning_horizon_cycles": 18,
+    "beam_width": 64,
+    "minimum_object_clearance_m": 0.10,
+    "active_contact_policy": "abstain_hold"
+  },
+  "authority": {
+    "sensor_execution_authorized": false,
+    "fusion_execution_authorized": false,
+    "reasoning_execution_authorized": false,
+    "physical_execution_authorized": false,
+    "gateway_hold_on_unresolved": true
+  }
+}

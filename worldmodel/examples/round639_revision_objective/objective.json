@@ -1,0 +1,50 @@
+{
+  "schema": "worldmodel.failure-directed-revision-objective.v1",
+  "predecessor": {
+    "round": 638,
+    "seal_evidence_identity": "7ab0d2a524a6a546cfabc5811949dfba2c3ee63bc4cf949fb8202e9a07c68317",
+    "verdict_evidence_identity": "8125e2aad3d702064009e200cbdcc0d5322883ff678f225ba9e333f2bef5f8bb",
+    "long_horizon_evidence_identity": "682445ca77c059941c9fa0d28afede0f6c5c4ce6b6d63bfd51fb327ac5e90234",
+    "uncertainty_evidence_identity": "f67ca30445946f9850b609b3a174f163a0cb3a125b4d4d233178ad34fac382fb",
+    "counterfactual_evidence_identity": "65d0797d8438de9e4a0ebca1237059fa8a88f5f9d510c34378b2335f3a9a4a7b"
+  },
+  "required_failures": [
+    "long_horizon_drift",
+    "h8_obstacle_uncertainty_sharpness",
+    "h1_uncertainty_selective_risk"
+  ],
+  "horizons": [1, 4, 8],
+  "state_weights": [1.0, 1.0, 0.5, 0.5],
+  "horizon_weights": [0.25, 0.35, 0.4],
+  "loss_terms": {
+    "state_huber": {"weight": 1.0, "delta": 0.01},
+    "event_binary_cross_entropy": {"weight": 0.2, "probability_epsilon": 1e-06},
+    "heteroscedastic_gaussian_nll": {"weight": 0.25, "minimum_scale": 0.0001},
+    "relative_drift_hinge": {"weight": 0.4, "maximum_ratios": {"1:4": 3.0, "1:8": 4.0}},
+    "uncertainty_sharpness_hinge": {"weight": 0.15, "maximum_radius_by_horizon": {"1": 0.08, "4": 0.14, "8": 0.2}},
+    "selective_risk_pairwise_hinge": {"weight": 0.25, "margin": 0.001, "minimum_error_separation": 1e-06},
+    "counterfactual_effect_mse": {"weight": 0.3}
+  },
+  "constraints": {
+    "proper_score_required": true,
+    "sharpness_without_coverage_forbidden": true,
+    "all_required_horizons_must_be_present": true,
+    "counterfactual_pairs_must_remain_complete": true,
+    "post_test_objective_updates_permitted": false
+  },
+  "optimization": {
+    "reduction": "causal_group_then_batch_mean",
+    "gradient_clip_norm": 1.0,
+    "nonfinite_policy": "reject_batch",
+    "backend": "user_supplied"
+  },
+  "authority": {
+    "compile_only": true,
+    "training_permitted_in_repository": false,
+    "threshold_updates_permitted": false,
+    "external_improvement_claimed": false,
+    "hardware_dispatch_permitted": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

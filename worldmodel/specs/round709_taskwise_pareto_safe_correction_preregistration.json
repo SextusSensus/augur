@@ -1,0 +1,30 @@
+{
+  "schema": "worldmodel.round709.taskwise-pareto-safe-correction-preregistration.v1",
+  "round": 709,
+  "status": "frozen_before_training",
+  "hypothesis": "A correction selector trained and selected on out-of-fold training predictions with task-wise Pareto constraints can retain useful multistep residuals while falling back to recursive dynamics in unsupported regimes.",
+  "allowed_inputs": [
+    "round702 aggregated training-only targets",
+    "round705 fold-excluded out-of-fold predictions",
+    "task identity and geometry",
+    "state, action pair, masks, predicted residual magnitude, and ensemble disagreement"
+  ],
+  "forbidden_inputs": [
+    "round703 evaluation records",
+    "round705 evaluation records",
+    "round707 evaluation records",
+    "round684 protected acceptance records"
+  ],
+  "selection_rule": {
+    "source": "training-only fold-held-out predictions",
+    "required_per_task_metrics": ["masked terminal-state MAE", "absolute terminal-utility error", "actor quaternion geodesic error"],
+    "minimum_improvements_per_task": 2,
+    "overall_strict_improvement_all_three": true,
+    "recursive_fallback_required": true,
+    "evaluation_tuning_forbidden": true
+  },
+  "next_evaluation": "a new disjoint sequence campaign with seeds frozen only after training verification",
+  "round708_authorization": "only after all fresh five-gate checks pass",
+  "round684_seeds_opened": false,
+  "hardware_dispatch_count": 0
+}

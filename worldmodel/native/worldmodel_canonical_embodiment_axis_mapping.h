@@ -1,0 +1,29 @@
+#ifndef WORLDMODEL_CANONICAL_EMBODIMENT_AXIS_MAPPING_H
+#define WORLDMODEL_CANONICAL_EMBODIMENT_AXIS_MAPPING_H
+#include "worldmodel_canonical_typed_action_intent.h"
+#include "worldmodel_embodiment_axis_mapping.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_CANONICAL_EMBODIMENT_AXIS_MAPPING_ABI_VERSION UINT32_C(76)
+#define WM_CANONICAL_EMBODIMENT_AXIS_MAPPING_SCHEMA UINT32_C(1)
+#define WM_CANONICAL_KIND_TYPED_ACTION_INTENT UINT32_C(6)
+#define WM_CANONICAL_EMBODIMENT_AXIS_MAPPING_BASE_BYTES UINT32_C(120)
+#define WM_MAX_CANONICAL_EMBODIMENT_AXIS_MAPPING_BYTES UINT32_C(1272)
+typedef struct wm_canonical_embodiment_axis_mapping_certificate {
+ uint32_t struct_size,abi_version,accepted,status,valid,abstained,dimension,interface_revision;
+ uint32_t child_kind,child_logical_abi,child_canonical_abi,reserved0;
+ uint64_t mapping_evidence_hash,manifest_id,manifest_provenance_hash,embodiment_id,schema_id;
+ uint64_t candidate_id,action_space_id,child_digest;
+ uint64_t channel_ids[WM_MAX_ACTION_INTENT_AXES];uint32_t axis_units[WM_MAX_ACTION_INTENT_AXES];
+ double values[WM_MAX_ACTION_INTENT_AXES],lower_limits[WM_MAX_ACTION_INTENT_AXES],upper_limits[WM_MAX_ACTION_INTENT_AXES];
+} wm_canonical_embodiment_axis_mapping_certificate;
+WM_KIN_API uint32_t wm_canonical_embodiment_axis_mapping_size(const wm_embodiment_axis_mapping_certificate*,size_t*);
+WM_KIN_API uint32_t wm_encode_canonical_embodiment_axis_mapping(const wm_embodiment_axis_mapping_certificate*,unsigned char*,size_t,size_t*);
+WM_KIN_API uint32_t wm_decode_canonical_embodiment_axis_mapping(const unsigned char*,size_t,wm_canonical_embodiment_axis_mapping_certificate*);
+WM_KIN_API uint32_t wm_digest_canonical_embodiment_axis_mapping(const wm_embodiment_axis_mapping_certificate*,uint64_t*);
+WM_KIN_API uint32_t wm_resolve_canonical_embodiment_axis_mapping(const wm_canonical_embodiment_axis_mapping_certificate*,const wm_typed_action_intent_certificate*,wm_embodiment_axis_mapping_certificate*);
+#ifdef __cplusplus
+}
+#endif
+#endif

@@ -1,0 +1,89 @@
+#ifndef WORLDMODEL_PRESEALED_NOVELTY_STRATIFIED_REPLICATION_AUDIT_H
+#define WORLDMODEL_PRESEALED_NOVELTY_STRATIFIED_REPLICATION_AUDIT_H
+#include "worldmodel_presealed_out_of_design_generalization_challenge.h"
+#include "worldmodel_exact_binomial_acceptance_boundary_planning.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_PRESEALED_NOVELTY_STRATIFIED_REPLICATION_AUDIT_ABI_VERSION UINT32_C(167)
+#define WM_MAX_NOVELTY_STRATA UINT32_C(7)
+#define WM_NOVELTY_STRATIFIED_PLAN_ROLE UINT32_C(1)
+#define WM_NOVELTY_STRATIFIED_AUDIT_COMPLETE UINT32_C(1)
+#define WM_NOVELTY_STRATIFIED_AUDIT_ABSTAINED UINT32_C(2)
+#define WM_NOVELTY_STRATIFIED_ABSTAIN_CHALLENGE_UNAVAILABLE UINT32_C(1)
+#define WM_NOVELTY_STRATIFIED_ABSTAIN_CAPACITY UINT32_C(2)
+
+typedef struct wm_presealed_novelty_stratum_plan_row {
+  uint32_t canonical_index;
+  uint32_t novelty_mask;
+  uint32_t minimum_replication_count;
+  uint32_t reserved0;
+  uint64_t expected_boundary_plan_identity;
+  uint64_t expected_boundary_certificate_identity;
+  uint64_t expected_boundary_summary_identity;
+} wm_presealed_novelty_stratum_plan_row;
+typedef struct wm_presealed_novelty_stratified_replication_plan {
+  uint32_t struct_size,abi_version,proposal_only,plan_revision;
+  uint32_t role,stratum_count,reserved0,reserved1;
+  uint64_t plan_evidence_hash,plan_id,plan_provenance_hash,sealing_identity;
+  uint64_t family_delta_numerator,family_delta_denominator;
+  wm_presealed_novelty_stratum_plan_row strata[WM_MAX_NOVELTY_STRATA];
+} wm_presealed_novelty_stratified_replication_plan;
+typedef struct wm_exact_novelty_stratum_boundary_binding {
+  const wm_presealed_acceptance_boundary_plan* plan;
+  const wm_exact_acceptance_boundary_planning_certificate* certificate;
+  const wm_exact_acceptance_boundary_planning_summary* summary;
+} wm_exact_novelty_stratum_boundary_binding;
+typedef struct wm_presealed_novelty_stratified_replication_audit_request {
+  uint32_t struct_size,abi_version,proposal_only,audit_revision;
+  uint32_t binding_count,certificate_stratum_capacity,reserved0,reserved1;
+  uint64_t audit_evidence_hash,audit_id,audit_provenance_hash;
+  uint64_t expected_challenge_certificate_identity,expected_challenge_summary_identity;
+  uint64_t expected_plan_identity;
+  const wm_presealed_out_of_design_generalization_challenge_certificate* challenge_certificate;
+  const wm_presealed_out_of_design_generalization_challenge_summary* challenge_summary;
+  const wm_presealed_novelty_stratified_replication_plan* plan;
+  const wm_exact_novelty_stratum_boundary_binding* bindings;
+} wm_presealed_novelty_stratified_replication_audit_request;
+typedef struct wm_novelty_stratum_replication_result {
+  uint32_t canonical_index,novelty_mask,minimum_replication_count,observed_count;
+  uint32_t positive_count,negative_count,minimum_positive_boundary,attained;
+  uint64_t boundary_plan_id,floor_numerator,floor_denominator;
+  uint64_t delta_numerator,delta_denominator;
+} wm_novelty_stratum_replication_result;
+typedef struct wm_presealed_novelty_stratified_replication_audit_certificate {
+  uint32_t struct_size,abi_version,accepted,status,complete,abstained;
+  uint32_t audit_revision,abstention_reason,stratum_count,evaluated_stratum_count;
+  uint32_t attained_stratum_count,failed_stratum_count,every_endpoint_stratified;
+  uint32_t replication_requirements_met,exact_integer_boundaries_bound;
+  uint32_t family_error_budget_valid,family_attained,valid_positive_family,valid_negative_family;
+  uint32_t bernoulli_sampling_proven,independence_proven,identically_distributed_proven;
+  uint32_t novelty_population_representativeness_proven,arbitrary_environment_generalization_proven;
+  uint32_t general_robotics_competence_proven,safety_proven,controller_authorized,runtime_active;
+  uint32_t hardware_approved,execution_authorized,policy_authorized,safety_authorized;
+  uint32_t reserved0,reserved1;
+  uint64_t audit_evidence_hash,audit_id,audit_provenance_hash;
+  uint64_t challenge_certificate_identity,challenge_id,plan_identity,plan_id,sealing_identity;
+  uint64_t family_delta_numerator,family_delta_denominator;
+  uint32_t failure_indices[WM_MAX_NOVELTY_STRATA];
+  wm_novelty_stratum_replication_result results[WM_MAX_NOVELTY_STRATA];
+} wm_presealed_novelty_stratified_replication_audit_certificate;
+typedef struct wm_presealed_novelty_stratified_replication_audit_summary {
+  uint32_t struct_size,abi_version,status,accepted,complete,abstained,proposal_only;
+  uint32_t abstention_reason,stratum_count,evaluated_stratum_count,attained_stratum_count;
+  uint32_t failed_stratum_count,every_endpoint_stratified,replication_requirements_met;
+  uint32_t exact_integer_boundaries_bound,family_error_budget_valid,family_attained;
+  uint32_t valid_positive_family,valid_negative_family,bernoulli_sampling_proven;
+  uint32_t independence_proven,identically_distributed_proven;
+  uint32_t novelty_population_representativeness_proven,arbitrary_environment_generalization_proven;
+  uint32_t general_robotics_competence_proven,safety_proven,execution_authorized;
+  uint64_t audit_id,challenge_id,plan_id,family_delta_numerator,family_delta_denominator;
+} wm_presealed_novelty_stratified_replication_audit_summary;
+WM_KIN_API uint32_t wm_audit_presealed_novelty_stratified_replication(
+ const wm_presealed_novelty_stratified_replication_audit_request*,
+ wm_presealed_novelty_stratified_replication_audit_certificate*,
+ wm_presealed_novelty_stratified_replication_audit_summary*);
+#ifdef __cplusplus
+}
+#endif
+#endif

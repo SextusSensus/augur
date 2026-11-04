@@ -1,0 +1,19 @@
+{
+  "schema_version": "worldmodel-round110/1.0",
+  "round109_evidence": "../data/round-109-prephysics-state-intervention.json",
+  "round109_config": "round109_prephysics_state_intervention.json",
+  "round101_checkpoint": "../checkpoints/round-101-quantity-specific-terminal-heads-v0_1.json",
+  "ridge_candidates": [10.0,100.0],
+  "absolute_consistency_weights": [0.1,1.0],
+  "minimum_state_ablation_degradation": 0.10,
+  "minimum_mechanism_ablation_degradation": 0.10,
+  "maximum_source_physical_error": 0.50,
+  "maximum_unseen_physical_error": 0.50,
+  "maximum_source_ranking_regret": 0.15,
+  "maximum_unseen_ranking_regret": 0.15,
+  "minimum_unseen_ranking_spearman": 0.40,
+  "outputs": {
+    "checkpoint": "../checkpoints/round-110-whole-system-ablation-v0_1.json",
+    "evidence": "../data/round-110-whole-system-ablation.json"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "schema": "worldmodel.round705.selective-evaluation-metric-freeze.v1",
+  "round": 705,
+  "status": "frozen_before_disjoint_collection",
+  "collection": {"seed_base": 705500, "episodes_per_task": 12, "sequence_count": 252, "training_use_forbidden": true},
+  "baseline": "recursive Round695 terminal prediction",
+  "candidate": "Round705 out-of-fold-trained selective shrinkage over Round702 correction",
+  "metrics": ["masked terminal-state MAE", "absolute terminal prospective-utility error", "actor quaternion geodesic error"],
+  "acceptance": {"overall_strict_improvement_all_three": true, "each_task_improves_at_least_two_of_three": true, "finite": true, "all_five_gates_required": true},
+  "firewall": {"all_prior_evaluations_forbidden": true, "round684_seeds_unopened": true, "hardware_dispatch_count": 0}
+}

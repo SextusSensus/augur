@@ -1,0 +1,34 @@
+{
+  "schema": "worldmodel.external-execution-authorization.v1",
+  "gate4_evidence_identity": "baa8449357881485794b79a22f87cdf9cd8145aaaf1f05b95335ba13afe1bd1f",
+  "compute_envelope_id": "",
+  "blind_reservation_receipt_id": "",
+  "authorization_id": "",
+  "campaign_owner": "",
+  "independent_evaluation_owner": "",
+  "job": {
+    "path": "",
+    "sha256": "",
+    "bytes": 0
+  },
+  "authorized_at_utc": "",
+  "expires_at_utc": "",
+  "limits": {
+    "maximum_optimizer_steps": 0,
+    "microbatch_size": 0,
+    "gradient_accumulation_steps": 0,
+    "compute_device": "cpu"
+  },
+  "permissions": {
+    "permit_optimizer_steps": false,
+    "permit_checkpoint_writes": false,
+    "permit_blind_prediction_submission": false,
+    "permit_target_access": false
+  },
+  "authority": {
+    "network_access_permitted": false,
+    "hardware_dispatch_permitted": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "schema": "worldmodel.coupled-constraint-uncertainty.v1",
+  "attachment_node_id": "n1",
+  "node_mass_scale_interval": [0.9, 1.1],
+  "joint_inertia_kg_m2_intervals": [[0.8, 1.2], [0.6, 1.0], [0.8, 1.2], [0.6, 1.0]],
+  "maximum_schur_condition_number": 1000000.0,
+  "constraint_tolerance_m_s": 1e-9,
+  "authority": {
+    "state_validation_permitted": true,
+    "dynamics_execution_permitted": false,
+    "hardware_dispatch_permitted": false,
+    "safety_approval_permitted": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

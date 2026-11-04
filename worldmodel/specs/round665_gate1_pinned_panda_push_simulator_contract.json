@@ -1,0 +1,20 @@
+{
+  "schema":"worldmodel.round665.pinned-panda-push-simulator-contract.v1",
+  "status":"frozen-before-collection",
+  "round":665,
+  "gate":1,
+  "predecessor":{"round":664,"gate":2,"evidence_identity":"6187055153e7f54659cc30c10860d1c99e09ad517f78f6a72715ccc1c2cc95b1","verdict":"semantic_lineage_insufficient_training_blocked"},
+  "runtime":{"package":"pybullet","version":"3.2.7","api_version":202010061,"binary_bytes":5309952,"binary_sha256":"7e2a76cc29aed26eff2d1b7e560eecd4452f610ceb7c396a3684c6cfe0859ce2","connection_mode":"DIRECT","deterministic_overlapping_pairs":1},
+  "assets":[
+    {"path":"franka_panda/panda.urdf","bytes":11263,"sha256":"9c27cf846302e26a1d3a44ccfd4dd2dbba89cccc9f17b96b6bd1f8bceedd1ff0"},
+    {"path":"plane.urdf","bytes":684,"sha256":"0854ed06ba0b15079ba05396b4138f366dc784d670583d96230f3b5a4105bae2"},
+    {"path":"cube_small.urdf","bytes":732,"sha256":"67cdb8697ea1478d83b5910d690f207ca9dc19604733ed336fd3c675a2b5da65"}
+  ],
+  "physics":{"gravity_m_s2":[0.0,0.0,-9.81],"fixed_time_step_seconds":0.004166666666666667,"substeps_per_action":12,"action_period_seconds":0.05,"nominal_rate_hz":20,"solver_iterations":100},
+  "robot":{"type":"Franka Emika Panda","fixed_base":true,"controlled_joint_indices":[0,1,2,3,4,5,6],"finger_joint_indices":[9,10],"end_effector_link_index":11,"fixed_end_effector_quaternion_xyzw":[1.0,0.0,0.0,0.0],"inverse_kinematics_seed_joint_positions_radians":[0.0,-0.3,0.0,-2.2,0.0,2.0,0.8],"joint_position_control_max_forces_newtons":[87.0,87.0,87.0,87.0,12.0,12.0,12.0],"finger_target_radians":0.0,"finger_max_force_newtons":20.0},
+  "action":{"dimension":3,"order":["eef_delta_x","eef_delta_y","eef_delta_z"],"meaning":"desired Cartesian end-effector displacement over one action interval","frame":"PyBullet world frame","unit":"metre per action interval","component_clip_metres":0.006,"controller":"inverse kinematics seeded from the safe Panda pose followed by joint position control for 12 fixed simulation steps"},
+  "state":{"dimension":13,"order":["eef_x","eef_y","eef_z","cube_x","cube_y","cube_z","cube_vx","cube_vy","cube_vz","goal_x","goal_y","goal_z","robot_cube_contact"],"frame":"PyBullet world frame","position_unit":"metre","linear_velocity_unit":"metre per second","contact_encoding":"0.0 no robot-cube contact; 1.0 one or more contact points"},
+  "episode":{"steps":64,"reset_settle_steps":120,"reset_collision_isolation":"robot-cube collision pairs disabled only during settling, then re-enabled before state 0","policy":"seeded scripted approach-then-push with bounded exploration","cube_initial_x_range_metres":[0.52,0.58],"cube_initial_y_range_metres":[-0.08,0.08],"goal_offset_x_range_metres":[0.10,0.16],"goal_offset_y_range_metres":[-0.05,0.05]},
+  "collection":{"episodes":320,"base_seed":665000,"format":"compressed NumPy arrays plus canonical JSON manifest","visual_observations":false,"rendering":false},
+  "claim_boundary":{"virtual_simulator_only":true,"structured_nonvisual_only":true,"hardware_evidence":false,"split_materialized":false,"targets_materialized":false,"training_executed":false,"hardware_dispatch_performed":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

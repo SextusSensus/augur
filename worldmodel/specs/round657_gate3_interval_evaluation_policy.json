@@ -1,0 +1,13 @@
+{
+  "schema":"worldmodel.round657.interval-evaluation-policy.v1",
+  "status":"frozen-before-execution",
+  "round_657_gate2_evidence_identity":"efaae2e266d6f45d8503636d354a7b3e056fbe45bbb94fa3debd55fe7bdcfab1",
+  "round_657_gate2_receipt_id":"022bb8f84baaefb92e4a5bdac7dbd8ef7ca0a846e98fd78a3f7b32ba008bf1b2",
+  "arithmetic":"binary64_interval",
+  "rounding":"nextafter_outward_after_each_primitive",
+  "required_domain_certificates":["finite_ordered_inputs","nonzero_divisor","nonnegative_sqrt_argument","positive_log_argument","finite_exp_range","integer_power_defined","piecewise_branch_coverage","clamp_bounds_ordered"],
+  "piecewise_semantics":{"false_value":0,"true_value":1,"uncertain_boolean_interval":[0,1],"uncertain_branch_result":"closed_interval_hull"},
+  "resource_bounds":{"maximum_scalar_intervals":16384,"maximum_components_per_value":64,"maximum_certificate_bytes":2097152},
+  "required_domain_probes":{"division_crossing_zero":"refuse","sqrt_crossing_negative":"refuse","log_touching_zero":"refuse","exp_overflow":"refuse","zero_negative_power":"refuse","unordered_clamp":"refuse","nonfinite_endpoint":"refuse","missing_derivative_binding":"refuse"},
+  "claim_policy":{"interval_enclosure_is_not_physical_truth":true,"domain_certificate_is_not_calibration":true,"fixture_evaluation_is_not_rollout":true,"evaluation_is_not_operator_emission":true}
+}

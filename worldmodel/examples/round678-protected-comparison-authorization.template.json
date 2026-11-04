@@ -1,0 +1,17 @@
+{
+  "schema": "worldmodel.round678.protected-comparison-authorization.v1",
+  "round": 678,
+  "authorized": false,
+  "single_use": true,
+  "campaign_sha256": "REPLACE_AFTER_FINAL_EVALUATOR_SEAL",
+  "evaluator_sha256": "REPLACE_WITH_SEALED_EVALUATOR_SHA256",
+  "evaluation_core_sha256": "REPLACE_WITH_SEALED_EVALUATION_CORE_SHA256",
+  "independent_verifier_sha256": "REPLACE_WITH_SEALED_INDEPENDENT_VERIFIER_SHA256",
+  "input_custody_id": "REPLACE_AFTER_FRESH_INPUT_CUSTODY_VERIFICATION",
+  "choice_freeze_id": "REPLACE_AFTER_ALL_FOUR_CHOICES_ARE_FROZEN",
+  "outcome_custody_id": "REPLACE_WITH_INDEPENDENT_CUSTODY_COMMITMENT",
+  "maximum_outcome_open_count": 1,
+  "retry_authorized": false,
+  "authorized_by": "REQUIRES_INDEPENDENT_OPERATOR",
+  "authorization_nonce": "REQUIRES_UNIQUE_NONCE"
+}

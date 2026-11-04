@@ -1,0 +1,48 @@
+"""Focused logical ABI137 evidence-bound regime stratification verifier."""
+import ctypes as C, importlib.util, json, pathlib, subprocess
+R=pathlib.Path(__file__).resolve().parents[1];DLL=R/"build-round473/Release/worldmodel_action_filter.dll";MA=32;STRATA=16
+def load(n,f):
+ s=importlib.util.spec_from_file_location(n,R/"experiments"/f);m=importlib.util.module_from_spec(s);s.loader.exec_module(m);return m
+m472=load("r472_for_473","472_evidence_bound_physical_regime_descriptor_harness.py");m471=m472.smod
+Pooled=m471.Pooled;Final=m471.Final;Timing=m471.Timing;Key=m471.Key;Stratum=m471.Stratum;Evidence=m472.Cert;Receipt=m472.Receipt
+class Req(C.Structure):
+ _fields_=[(z,C.c_uint32)for z in("size","abi","proposal","revision","count","reserved0","reserved1","reserved2")]+[(z,C.c_uint64)for z in("evidence","analysis_id","provenance","expected_pooled")]+[("expected_audits",C.c_uint64*MA),("expected_timings",C.c_uint64*MA),("expected_evidence",C.c_uint64*MA),("pooled",C.POINTER(Pooled)),("audits",C.POINTER(Final)),("timings",C.POINTER(Timing)),("evidence_descriptors",C.POINTER(Evidence))]
+class Cert(C.Structure):
+ _fields_=[(z,C.c_uint32)for z in("size","abi","accepted","status","complete","revision","count","stratum_count","continuous_count","discrete_count","pooled_match","shared_lineage","bijection","evidence_keys_used","agreement_count","disagreement_count","source_truth","environment_complete","representative","exchangeability","confidence","future_coverage","shift_robustness","causal","model_adequacy","reserved")]+[(z,C.c_uint64)for z in("evidence","analysis_id","provenance","pooled_identity","pooled_id","calibration_identity","collection_identity","fitting_partition","calibration_partition","final_partition","embodiment","space","clock","seconds_numerator","ticks_denominator","horizon_numerator","horizon_denominator","worst_index","worst_key_identity")]+[("strata",Stratum*STRATA)]
+class Summary(C.Structure):
+ _fields_=[(z,C.c_uint32)for z in("size","abi","status","accepted","complete","proposal","count","stratum_count","agreement_count","disagreement_count","source_truth","environment_complete","representative","exchangeability","confidence","future_coverage","shift_robustness","causal","model_adequacy","controller","runtime","hardware","execution","policy","safety")]+[(z,C.c_uint64)for z in("analysis_id","pooled_id","calibration_identity","worst_index","worst_key_identity")]
+def identity(lib,x):return m471.identity(lib,x)
+def clone(x):return type(x).from_buffer_copy(bytes(x))
+def bind(lib,a,t,d,k):
+ common=[identity(lib,a),a.observation_identity,a.embodiment,a.clock,a.observation_tick,a.final_partition];base=[C.sizeof(Receipt),136,1,1]
+ rs=[Receipt(*base,1,0,1,0,1,k.contact_mode,0,0,47301,47311+a.observation_identity,47321,*common,0,0,0,0),Receipt(*base,2,1,2,1,1,0,0,0,47302,47312+a.observation_identity,47322,*common,47331,47332,k.friction_lower,k.friction_upper),Receipt(*base,3,2,4,0,1,0,0,0,47303,47313+a.observation_identity,47323,*common,0,0,k.payload_lower,k.payload_upper),Receipt(*base,4,3,3,0,1,0,0,0,47304,47314+a.observation_identity,47324,*common,0,0,k.disturbance_lower,k.disturbance_upper)]
+ z=m472.invoke(lib,a,t,d,rs);assert z[0]==0;return z[1]
+def fixtures(lib):
+ pooled,items,des,benign,adverse=m471.fixtures(lib);ev=[]
+ for (a,t),d in zip(items,des):ev.append(bind(lib,a,t,d,adverse if a.contained_count==5 else benign))
+ ev[1].declared_key_identity+=99
+ return pooled,items,ev,benign,adverse
+def invoke(lib,pooled,items,ev,mutate=None):
+ aa=(Final*len(items))(*(x[0]for x in items));tt=(Timing*len(items))(*(x[1]for x in items));ee=(Evidence*len(ev))(*ev);q=Req();q.size,q.abi,q.proposal,q.revision,q.count=C.sizeof(Req),137,1,1,len(items);q.evidence,q.analysis_id,q.provenance,q.expected_pooled=47341,47342,47343,identity(lib,pooled)
+ for i in range(len(items)):q.expected_audits[i]=identity(lib,aa[i]);q.expected_timings[i]=identity(lib,tt[i]);q.expected_evidence[i]=identity(lib,ee[i])
+ q.pooled,q.audits,q.timings,q.evidence_descriptors=C.pointer(pooled),aa,tt,ee
+ if mutate:mutate(q,aa,tt,ee)
+ out,s=Cert(),Summary();C.memset(C.byref(out),0xA5,C.sizeof(out));C.memset(C.byref(s),0x5A,C.sizeof(s));before=bytes(out),bytes(s);rc=lib.wm_analyze_evidence_bound_regime_stratified_coverage(C.byref(q),C.byref(out),C.byref(s));return rc,out,s,before
+def rejected(z):return z[0]!=0 and bytes(z[1])==z[3][0] and bytes(z[2])==z[3][1]
+def main():
+ lib=C.CDLL(str(DLL));lib.wm_analyze_evidence_bound_regime_stratified_coverage.restype=C.c_uint32;pooled,items,ev,benign,adverse=fixtures(lib);good=invoke(lib,pooled,items,ev);c,s=good[1],good[2];bk,ak=identity(lib,benign),identity(lib,adverse);bykey={x.key_identity:x for x in c.strata[:c.stratum_count]}
+ strata=good[0]==0 and c.stratum_count==2 and set(bykey)=={bk,ak} and (bykey[bk].observations,bykey[bk].contained_count,bykey[bk].simultaneous_count)==(2,29,1) and (bykey[ak].observations,bykey[ak].contained_count,bykey[ak].simultaneous_count)==(1,5,0)
+ fractions=(bykey[bk].marginal_numerator,bykey[bk].marginal_denominator,bykey[bk].simultaneous_numerator,bykey[bk].simultaneous_denominator)==(29,34,1,2) and (bykey[ak].marginal_numerator,bykey[ak].marginal_denominator,bykey[ak].simultaneous_numerator,bykey[ak].simultaneous_denominator)==(5,17,0,1)
+ binding=c.bijection==c.evidence_keys_used==1 and c.agreement_count==2 and c.disagreement_count==1 and c.worst_key_identity==ak
+ lineage=c.pooled_match==c.shared_lineage==1 and c.pooled_identity==identity(lib,pooled) and (c.fitting_partition,c.calibration_partition,c.final_partition)==(46605,46606,46807)
+ bad=[invoke(lib,pooled,items,ev,lambda q,a,t,e:setattr(q,"reserved0",1)),invoke(lib,pooled,items,ev,lambda q,a,t,e:setattr(q,"expected_pooled",q.expected_pooled+1)),invoke(lib,pooled,items,ev,lambda q,a,t,e:q.expected_audits.__setitem__(0,q.expected_audits[0]+1)),invoke(lib,pooled,items,ev,lambda q,a,t,e:q.expected_timings.__setitem__(0,q.expected_timings[0]+1)),invoke(lib,pooled,items,ev,lambda q,a,t,e:q.expected_evidence.__setitem__(0,q.expected_evidence[0]+1)),invoke(lib,pooled,items,ev,lambda q,a,t,e:q.expected_evidence.__setitem__(q.count,1))]
+ for field,value in (("accepted",0),("receipt_count",3),("evidence_present",0),("sensor_truth",1),("observation_identity",ev[0].observation_identity+1),("clock",ev[0].clock+1),("final_partition",ev[0].final_partition+1),("evidence_key_identity",ev[0].evidence_key_identity+1),("reserved",1)):
+  zz=[clone(x)for x in ev];setattr(zz[0],field,value);bad.append(invoke(lib,pooled,items,zz))
+ dup=[clone(x)for x in ev];dup[1].audit_identity=dup[0].audit_identity;bad.append(invoke(lib,pooled,items,dup));refusal=all(rejected(x)for x in bad)
+ aa=(Final*3)(*(x[0]for x in items));tt=(Timing*3)(*(x[1]for x in items));ee=(Evidence*3)(*ev);q=Req();q.size,q.abi,q.proposal,q.revision,q.count=C.sizeof(Req),137,1,1,3;q.evidence,q.analysis_id,q.provenance,q.expected_pooled=1,2,3,identity(lib,pooled)
+ for i in range(3):q.expected_audits[i]=identity(lib,aa[i]);q.expected_timings[i]=identity(lib,tt[i]);q.expected_evidence[i]=identity(lib,ee[i])
+ q.pooled,q.audits,q.timings,q.evidence_descriptors=C.pointer(pooled),aa,tt,ee;shared=C.create_string_buffer(max(C.sizeof(Cert),C.sizeof(Summary)));before=bytes(shared);rc=lib.wm_analyze_evidence_bound_regime_stratified_coverage(C.byref(q),C.cast(shared,C.POINTER(Cert)),C.cast(shared,C.POINTER(Summary)));alias_ok=rc==7 and bytes(shared)==before
+ authority=not any((s.source_truth,s.environment_complete,s.representative,s.exchangeability,s.confidence,s.future_coverage,s.shift_robustness,s.causal,s.model_adequacy,s.controller,s.runtime,s.hardware,s.execution,s.policy,s.safety));deterministic=bytes(c)==bytes(invoke(lib,pooled,items,ev)[1]);metadata=json.loads((R/"build-round473/worldmodel-action-filter-metadata.json").read_text());suite=subprocess.run(["ctest","--test-dir",str(R/"build-round473"),"-C","Release","--output-on-failure"],capture_output=True,text=True);n=suite.stdout.count("   Passed")
+ gates={"evidence_derived_keys_form_two_exact_strata":strata,"per_stratum_marginal_and_simultaneous_fractions_exact":fractions,"bijection_worst_stratum_and_declaration_disagreement_visible":binding,"pooled_partition_body_space_clock_scale_horizon_lineage_preserved":bool(lineage),"crossed_missing_duplicate_malformed_truth_reserved_and_alias_inputs_reject_atomically":refusal and alias_ok,"source_truth_environment_completeness_representativeness_exchangeability_confidence_future_shift_causality_adequacy_controller_policy_runtime_hardware_safety_execution_denied":authority,"deterministic_analysis":deterministic,"package_metadata_abi137":metadata.get("package_version")=="1.37.0"and metadata.get("evidence_bound_regime_stratified_coverage_abi_version")==137,"native_suite_140_of_140":suite.returncode==0 and n==140}
+ report={"round":473,"result":"PASS"if all(gates.values())else"FAIL","gates":gates,"strata":2,"declaration_agreement":2,"declaration_disagreement":1,"benign":{"observations":2,"marginal":"29/34","simultaneous":"1/2"},"adverse":{"observations":1,"marginal":"5/17","simultaneous":"0/1","worst":True},"refusal_codes":[x[0]for x in bad],"claim_boundary":"coverage is stratified by supplied evidence-bound keys; evidence truth, environmental completeness, representativeness, causality, future coverage, safety, and execution remain unproven","native_tests":f"{n}/140","execution_authorized":False,"project_complete":False};(R/"data/round-473-evidence-bound-regime-stratified-coverage.json").write_text(json.dumps(report,indent=2)+"\n");print(json.dumps(report,indent=2));return 0 if report["result"]=="PASS"else 1
+if __name__=="__main__":raise SystemExit(main())

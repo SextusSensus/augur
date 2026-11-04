@@ -1,0 +1,24 @@
+{
+  "schema": "worldmodel.smooth-separated-taylor-flow-policy.v1",
+  "policy_id": "round653-rigid-sphere-separated-polynomial-control",
+  "gate_2_evidence_identity": "cb4fdbb5847339e3c73a30f5086ede01f96b2436b4f3e82006c0edb0b859c13d",
+  "step_duration_s": 0.001,
+  "nominal_state": {"center_m": [0.501003, 0.499998, 0.5], "linear_velocity_m_s": [2.0, 1.0, -1.0]},
+  "rigid_body": {"mass_kg": 2.0, "radius_m": 0.1},
+  "constant_world_force_n": [10.0, -5.0, 3.0],
+  "uncertainty_axes": {
+    "rigid_center_x_offset_m": [-0.0000002, 0.0000002],
+    "rigid_center_y_offset_m": [-0.0000002, 0.0000002],
+    "rigid_center_z_offset_m": [-0.000000005, 0.000000005],
+    "rigid_normal_velocity_offset_m_s": [-0.0002, 0.0002],
+    "actuator_gain": [0.98, 1.02]
+  },
+  "normal_velocity_direction": [0.0, 0.0, -1.0],
+  "separation_guards": [
+    {"guard_id": "environment-plane", "unit_normal": [0.0, 0.0, -1.0], "plane_offset_m": -1.0, "minimum_gap_m": 0.3},
+    {"guard_id": "interbody-control-plane", "unit_normal": [0.5773502691896258, 0.5773502691896258, 0.5773502691896258], "plane_offset_m": 0.0, "minimum_gap_m": 0.7}
+  ],
+  "flow": "constant_force_second_order_position_first_order_velocity_exact_polynomial",
+  "modalities": {"image_input": false, "image_output": false, "video_input": false, "video_output": false},
+  "authority": {"state_validation_permitted": true, "dynamics_execution_permitted": false, "hardware_dispatch_permitted": false, "safety_approval_permitted": false, "deployment_approved": false, "physical_execution_authorized": false}
+}

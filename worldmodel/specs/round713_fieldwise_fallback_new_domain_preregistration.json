@@ -1,0 +1,15 @@
+{
+  "schema": "worldmodel.round713.fieldwise-fallback-new-domain-preregistration.v1",
+  "round": 713,
+  "status": "frozen_before_new_validation_collection",
+  "hypothesis": "Separate non-quaternion and quaternion safety decisions can retain state and utility gains while exactly falling back on unsupported orientation corrections.",
+  "development_domains": [0, 1, 2, 3, 4, 5],
+  "new_validation_domains": [6, 7, 8],
+  "new_validation_data": {"episodes_per_task_per_domain": 12, "action_pairs_per_initial_state": 64, "training_and_threshold_selection_forbidden": true},
+  "architecture": {"structured_feature_width": 49, "correction_strengths": "four nodes by two fields", "acceptance_heads": ["non-quaternion", "quaternion"], "hard_fallback_threshold": 0.5, "fallback_is_exact_recursive": true},
+  "training": {"domains": [0, 1, 2, 3, 4, 5], "losses": ["state Huber", "quaternion geodesic", "task utility Huber", "field safety BCE"], "evaluation_records_forbidden": true},
+  "validation_acceptance": {"all_three_overall_metrics_strictly_improve": true, "each_task_improves_at_least_two_of_three": true, "all_three_new_domains_must_pass": true},
+  "forbidden_inputs": ["round703 evaluation", "round705 evaluation", "round707 evaluation", "round709 evaluation", "round684 protected acceptance"],
+  "round684_seeds_opened": false,
+  "hardware_dispatch_count": 0
+}

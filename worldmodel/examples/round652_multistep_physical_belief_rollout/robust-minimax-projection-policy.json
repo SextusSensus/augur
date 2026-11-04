@@ -1,0 +1,35 @@
+{
+  "schema": "worldmodel.multistep-robust-minimax-projection-policy.v1",
+  "policy_id": "round652-complete-policy-minimax-then-first-action",
+  "gate_7_evidence_identity": "ab76fd77ad236b93d61d6acf4cb707e3e057050fa3fdc8cfe7bc57a7a1dd61bb",
+  "decision_uncertainty": {
+    "position_weight": [0.95, 1.05],
+    "velocity_weight": [0.08, 0.12],
+    "control_effort_weight": [0.015, 0.025],
+    "contact_impulse_weight": [0.015, 0.025],
+    "clearance_shortfall_weight": [0.015, 0.025]
+  },
+  "corner_policy": "exhaustive_cartesian_endpoints",
+  "selection_policy": "minimum_worst_case_cost_over_complete_retained_policies",
+  "minimum_selection_margin": 0.015,
+  "maximum_selected_worst_case_cost": 0.1,
+  "strict_abstention_minimum_margin": 0.05,
+  "expected_selected_leaf_node_index": 26,
+  "expected_projected_first_action": "hold",
+  "strict_abstention_blocks_execution": true,
+  "selection_advisory_only": true,
+  "modalities": {
+    "image_input": false,
+    "image_output": false,
+    "video_input": false,
+    "video_output": false
+  },
+  "authority": {
+    "state_validation_permitted": true,
+    "dynamics_execution_permitted": false,
+    "hardware_dispatch_permitted": false,
+    "safety_approval_permitted": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

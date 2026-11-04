@@ -1,0 +1,31 @@
+{
+  "schema": "worldmodel.independent-blind-metric-policy.v1",
+  "evaluator_id": "round637-development-independent-evaluator",
+  "challenge_receipt": "5fe56b186273f9b0a2bdc1893ba45cca1caab1277617c88e57ee8cb9706e7e21",
+  "prediction_commitment_id": "52bcb3d0f37b09c9d3c8aba97f1f5d48c40a9bb700c9a556dc58482ccfd4f79a",
+  "target_opening_receipt": "5eba39da9368808442559b9dc868f44cedc86ea63785718221c00d43b22b222a",
+  "required_metric_families": [
+    "state",
+    "event",
+    "constraint",
+    "counterfactual",
+    "long_horizon"
+  ],
+  "thresholds": {
+    "maximum_position_rmse": 0.02,
+    "maximum_velocity_rmse": 0.05,
+    "maximum_orientation_rmse": 0.01,
+    "maximum_event_brier": 0.10,
+    "maximum_constraint_violation_rate": 0.05
+  },
+  "missing_family_disposition": "additional_evidence_required",
+  "fixture_qualification_permitted": false,
+  "authority": {
+    "evaluation_only": true,
+    "training_permitted": false,
+    "prediction_replacement_permitted": false,
+    "hardware_dispatch_permitted": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

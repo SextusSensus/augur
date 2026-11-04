@@ -1,0 +1,29 @@
+{
+  "schema": "worldmodel.six-type-structured-scene-observation-pair.v1",
+  "environment_id": "lab-a",
+  "session_id": "session-655",
+  "previous": {
+    "state_sequence": 200,
+    "time_ns": 1000000000,
+    "entities": [
+      {"id":"robot","type":"robot_body","position_intervals_m":[[-0.001,0.001],[-0.001,0.001],[0.499,0.501]],"velocity_intervals_m_s":[[0,0],[0,0],[0,0]],"orientation_xyzw":[0,0,0,1],"half_extent_m":[0.25,0.20,0.50],"physical":{"mass_kg":40,"friction_interval":[0.6,0.8]},"capability_receipt":"robot-cap-655"},
+      {"id":"cube","type":"rigid_object","position_intervals_m":[[0.599,0.601],[-0.001,0.001],[0.549,0.551]],"velocity_intervals_m_s":[[0,0],[0,0],[0,0]],"orientation_xyzw":[0,0,0,1],"half_extent_m":[0.05,0.05,0.05],"physical":{"mass_kg":1.2,"friction_interval":[0.3,0.5]}},
+      {"id":"table","type":"support_surface","position_intervals_m":[[0.599,0.601],[-0.001,0.001],[0.249,0.251]],"velocity_intervals_m_s":[[0,0],[0,0],[0,0]],"orientation_xyzw":[0,0,0,1],"half_extent_m":[0.6,0.4,0.25],"physical":{"mass_kg":100,"friction_interval":[0.5,0.7]}},
+      {"id":"barrier","type":"obstacle","position_intervals_m":[[0.899,0.901],[-0.101,-0.099],[0.499,0.501]],"velocity_intervals_m_s":[[0,0],[0,0],[0,0]],"orientation_xyzw":[0,0,0,1],"half_extent_m":[0.05,0.35,0.50],"physical":{"mass_kg":200,"friction_interval":[0.5,0.8]}},
+      {"id":"door","type":"articulated_fixture","position_intervals_m":[[1.199,1.201],[0.399,0.401],[1.0,1.002]],"velocity_intervals_m_s":[[0,0],[0,0],[0,0]],"orientation_xyzw":[0,0,0,1],"half_extent_m":[0.45,0.04,1.0],"physical":{"mass_kg":25,"friction_interval":[0.1,0.2]},"articulation":{"joint_type":"revolute","axis_world":[0,0,1],"position_interval_rad":[0,0.02],"limit_interval_rad":[0,1.57]}},
+      {"id":"person","type":"agent","position_intervals_m":[[1.999,2.001],[-0.001,0.001],[0.899,0.901]],"velocity_intervals_m_s":[[0.09,0.11],[-0.01,0.01],[0,0]],"orientation_xyzw":[0,0,0,1],"half_extent_m":[0.25,0.25,0.9],"physical":{"mass_kg":70,"friction_interval":[0.4,0.8]}}
+    ]
+  },
+  "fresh": {
+    "state_sequence": 201,
+    "time_ns": 1020000000,
+    "observations": [
+      {"id":"robot","type":"robot_body","position_intervals_m":[[0.009,0.011],[-0.001,0.001],[0.499,0.501]],"velocity_intervals_m_s":[[0.49,0.51],[0,0],[0,0]],"orientation_xyzw":[0,0,0,1],"half_extent_m":[0.25,0.20,0.50],"physical":{"mass_kg":40,"friction_interval":[0.6,0.8]},"capability_receipt":"robot-cap-655","provenance":{"provider_id":"structured-sim","observation_receipt":"obs-robot-201","calibration_receipt":"cal-655","source_frame":"world","source_time_ns":1020000000}},
+      {"id":"cube","type":"rigid_object","position_intervals_m":[[0.609,0.611],[-0.001,0.001],[0.549,0.551]],"velocity_intervals_m_s":[[0.49,0.51],[0,0],[0,0]],"orientation_xyzw":[0,0,0,1],"half_extent_m":[0.05,0.05,0.05],"physical":{"mass_kg":1.2,"friction_interval":[0.3,0.5]},"provenance":{"provider_id":"structured-sim","observation_receipt":"obs-cube-201","calibration_receipt":"cal-655","source_frame":"world","source_time_ns":1020000000}},
+      {"id":"table","type":"support_surface","position_intervals_m":[[0.599,0.601],[-0.001,0.001],[0.249,0.251]],"velocity_intervals_m_s":[[0,0],[0,0],[0,0]],"orientation_xyzw":[0,0,0,1],"half_extent_m":[0.6,0.4,0.25],"physical":{"mass_kg":100,"friction_interval":[0.5,0.7]},"provenance":{"provider_id":"structured-sim","observation_receipt":"obs-table-201","calibration_receipt":"cal-655","source_frame":"world","source_time_ns":1020000000}},
+      {"id":"barrier","type":"obstacle","position_intervals_m":[[0.899,0.901],[-0.101,-0.099],[0.499,0.501]],"velocity_intervals_m_s":[[0,0],[0,0],[0,0]],"orientation_xyzw":[0,0,0,1],"half_extent_m":[0.05,0.35,0.50],"physical":{"mass_kg":200,"friction_interval":[0.5,0.8]},"provenance":{"provider_id":"structured-sim","observation_receipt":"obs-barrier-201","calibration_receipt":"cal-655","source_frame":"world","source_time_ns":1020000000}},
+      {"id":"door","type":"articulated_fixture","position_intervals_m":[[1.199,1.201],[0.399,0.401],[1.0,1.002]],"velocity_intervals_m_s":[[0,0],[0,0],[0,0]],"orientation_xyzw":[0,0,0,1],"half_extent_m":[0.45,0.04,1.0],"physical":{"mass_kg":25,"friction_interval":[0.1,0.2]},"articulation":{"joint_type":"revolute","axis_world":[0,0,1],"position_interval_rad":[0.01,0.03],"limit_interval_rad":[0,1.57]},"provenance":{"provider_id":"structured-sim","observation_receipt":"obs-door-201","calibration_receipt":"cal-655","source_frame":"world","source_time_ns":1020000000}}
+    ],
+    "missingness": [{"id":"person","status":"occluded","reason":"behind_barrier"}]
+  }
+}

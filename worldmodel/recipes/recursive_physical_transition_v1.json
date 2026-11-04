@@ -1,0 +1,35 @@
+{
+  "recipe_schema_version": "worldmodel-recursive-training-recipe/1.0",
+  "id": "recursive-physical-transition",
+  "version": "1.0.0",
+  "mode": "source-on-policy-repair",
+  "core_model_family": "regime-aware equivariant physical transition",
+  "inputs": {
+    "observational_role": "round145-fit-only",
+    "on_policy_role": "round149-source-fit-model-visited-only",
+    "calibration_role": "round145-calibration-only"
+  },
+  "objectives": [
+    "displacement_vector_m",
+    "object_velocity_vector_m_s",
+    "contact_occurrence",
+    "conditional_normal_impulse_n_s"
+  ],
+  "constraints": [
+    "reflection-equivariant representation",
+    "certified geometric noninteraction",
+    "finite dimensioned state and action",
+    "separate occurrence and conditional impulse heads"
+  ],
+  "intervention_weight_candidates": [0.25, 0.5, 1.0, 2.0],
+  "selection_role": "source-fit grouped cross-validation only",
+  "calibration": "unchanged disjoint Round 145 calibration anchors after selection",
+  "export_format": "safe JSON checkpoint plus evidence package",
+  "unsupported": [
+    "pixels or video",
+    "opened Round 147 or Round 148 targets",
+    "future reserved mechanisms",
+    "automatic simulation eligibility",
+    "hardware approval"
+  ]
+}

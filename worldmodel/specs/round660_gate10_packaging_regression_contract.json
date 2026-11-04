@@ -1,0 +1,25 @@
+{
+  "schema":"worldmodel.round660.packaging-regression-contract.v1",
+  "status":"frozen-before-execution",
+  "frozen_before_execution":true,
+  "focused_checks":144,
+  "preseal_registered_tests":619,
+  "sealed_registered_tests":620,
+  "required_gate_evidence_identities":{
+    "round-660-external-insertion-source-evidence.json":"fd93eee88594539391607293078cc102621a8f8367ea687ada4d6d48986a3ee0",
+    "round-660-external-insertion-trajectory-audit-evidence.json":"f9bba06338a946a3847b3330c87e184368f6b5ddb116f54def3d7815fc454531",
+    "round-660-external-insertion-role-commitment-evidence.json":"354143d828d59bd01361ec28777ac5d9c3845ca15c0587629c5ffd0925d47dc1",
+    "round-660-external-insertion-tensorization-evidence.json":"22681391e9b699e200620300a0283c83a26346078db00861c383dce9039f57bb",
+    "round-660-cross-task-evaluation-preregistration-evidence.json":"03b565ed740926f313f8e18e734313ccec5c2fe67991fec835d865d7a24953fc",
+    "round-660-episode-block-conformal-calibration-evidence.json":"f76cb49ed14a8a29cfead62f26613b464b6c553a0e9f14c610d2749192a5cb02",
+    "round-660-cross-task-zero-shot-evaluation-evidence.json":"4bc1fc443f7f40d4a0bfd0dae4ef14503b59ee5be6a42d0054c0963977142414",
+    "round-660-conditional-adaptation-evaluation-evidence.json":"dcf506f5f1024a435c433dd17c36093e359159be4b3c7afd9a33b089ed99e433",
+    "round-660-adapted-aloha-insertion-provider-evidence.json":"deb299c64bd25f9049b159adc88b19ca902360bac990dc7fa18278e5987d36ca"
+  },
+  "required_source_installed_files":["src/external_aloha_insertion_source.py","src/external_aloha_insertion_trajectory_audit.py","src/external_aloha_insertion_role_commitment.py","src/external_aloha_insertion_tensorization.py","src/cross_task_evaluation_preregistration.py","src/cross_task_episode_conformal_calibration.py","src/cross_task_zero_shot_evaluation.py","src/cross_task_conditional_adaptation.py","src/adapted_aloha_insertion_provider.py"],
+  "required_installed_clis":["verify_external_aloha_insertion_source.py","audit_external_aloha_insertion_trajectories.py","materialize_external_aloha_insertion_roles.py","tensorize_external_aloha_insertion_roles.py","compile_cross_task_evaluation_preregistration.py","calibrate_cross_task_episode_conformal.py","evaluate_cross_task_zero_shot.py","run_cross_task_conditional_adaptation.py","build_adapted_aloha_insertion_package.py","run_adapted_aloha_insertion_provider.py"],
+  "required_installed_templates":["round660_gate1_external_insertion_source_contract.json","round660_gate2_insertion_trajectory_audit_policy.json","round660_gate3_cross_task_role_commitment_policy.json","round660_gate4_cross_task_tensorization_policy.json","round660_gate5_cross_task_evaluation_adaptation_policy.json","round660_gate9_task_scoped_provider_package_policy.json"],
+  "required_installed_examples":["provider-request.json","package/model.safetensors","package/normalization.json","package/uncertainty.json","package/interface.json","package/scope.json","package/evaluation-summary.json","package/manifest.json"],
+  "required_predecessor":{"file":"round-659-packaging-regression-seal-evidence.json","evidence_identity":"d1224b831d8f1b8aa617314ef26bad013c51f260f061e62998bbb2b579ac010e"},
+  "score_revision":{"actual_training_validation_completion":75,"weighted_completion_percent":96.59,"public_shorthand_percent":97}
+}

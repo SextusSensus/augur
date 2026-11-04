@@ -1,0 +1,18 @@
+{
+  "schema_version":"worldmodel-round135/1.0",
+  "round134_evidence":"../data/round-134-solver-ensemble-symmetry.json",
+  "round131_checkpoint":"../checkpoints/round-131-reflection-equivariant-transition-v0_1.json",
+  "round130_checkpoint":"../checkpoints/round-130-reflection-closed-programs-v0_1.json",
+  "round109_config":"round109_prephysics_state_intervention.json",
+  "round63_config":"round63_richer_physical_decision_substrate.json",
+  "adapter":"../simulators/pybullet_solver_dynamic_bridge.py",
+  "expected_round134_evidence_sha256":"e11363e01f28ef4ab3368d403ad6512ef0c50b36a0c13395a229174ce9759d2f",
+  "expected_round131_checkpoint_sha256":"f907705f349b5b7c46ffe21bd7adf38d604360c95a27849af49e4c78bb13d695",
+  "solver_iterations":[50,150,300],
+  "cone_friction":[0,1],
+  "lateral_velocities_m_s":[[0.0,0.06],[0.0,-0.06]],
+  "target_coverage":0.90,
+  "minimum_worst_solver_transfer_coverage":0.85,
+  "maximum_radii":[2.0,2.0,3.0,3.0,5.0],
+  "outputs":{"checkpoint":"../checkpoints/round-135-solver-robust-uncertainty-v0_1.json","evidence":"../data/round-135-solver-robust-uncertainty.json"}
+}

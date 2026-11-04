@@ -1,0 +1,21 @@
+{
+  "schema": "worldmodel.round678.executable-training-runner-seal.v1",
+  "round": 678,
+  "status": "resealed_with_full_metric_trace_after_stable_zero_step_preflight_before_authorization_or_training",
+  "campaign_sha256": "9bab948986b5a8682f4cd6e1a79db5455dc4427b7820282c4d97c5d644e9514e",
+  "runner_sha256": "14e20a17821337d8299b8a3df791ba5d24dd70b121e764d1f3feec23014f8ea5",
+  "loss_and_sampler_sha256": "20cb6f5a0551ae4f638f5158acc04f39364a77ea76bc7d91636e47fc7669b4a1",
+  "tdmpc2_adapter_sha256": "a7093225b2f3b8b9b4c1e69c411a969b53ed4515bded93747be4f9cbc4dddd93",
+  "task_policy_adapter_sha256": "0b98fa8dcca08123b9dc5d42daab5c47c4a8fd5019cc0b41b69380df29b92715",
+  "runner_preflight_evidence_id": "2d20cbde453cbea97b33370ef8792dd08ea15f0071ae185ee8835b050da52135",
+  "runner_preflight_repeat_count": 2,
+  "runner_preflight_evidence_stable": true,
+  "run_ids": ["tdmpc2_primary_seed_678401", "policy_pick_seed_678501", "policy_push_seed_678502", "policy_insertion_seed_678503"],
+  "authorization_required_before_optimizer_creation": true,
+  "complete_step_metric_trace_required": true,
+  "authorization_template_authorized": false,
+  "training_authorized": false,
+  "hardware_dispatch_authorized": false,
+  "deployment_approved": false,
+  "physical_execution_authorized": false
+}

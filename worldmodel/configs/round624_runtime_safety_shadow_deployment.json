@@ -1,0 +1,71 @@
+{
+  "schema_version": "worldmodel.runtime-safety-config.v2",
+  "protocol_version": "worldmodel.runtime-safety.v2",
+  "protocol_identity": "round624-preregistered-2026-08-17",
+  "gateway_id": "round624-independent-gateway",
+  "controller_id": "round624-pybullet-virtual-controller",
+  "embodiment_id": "round623-floating-articulated-virtual-body",
+  "model_identity": "worldmodel-native-abi269",
+  "world_frame_id": "world-rh-z-up",
+  "deployment_target": "virtual_only",
+  "predecessor": {
+    "round": 623,
+    "evidence_sha256": "9c0462e1735fbfe0e876391e69c334287fdf35bbff03ef338de6735c4b2c78c9"
+  },
+  "modes": ["shadow", "virtual_active"],
+  "command_families": ["hold", "joint_effort"],
+  "timing": {
+    "control_period_s": 0.01,
+    "maximum_sensor_age_s": 0.03,
+    "maximum_proposal_age_s": 0.02,
+    "maximum_ack_age_s": 0.03,
+    "maximum_outcome_age_s": 0.04,
+    "maximum_future_skew_s": 0.002,
+    "maximum_gateway_cycle_s": 0.025,
+    "reasoner_timeout_s": 0.02,
+    "plant_timeout_s": 0.03,
+    "maximum_frame_bytes": 32768
+  },
+  "state_envelope": {
+    "joint_names": ["joint-1", "joint-2"],
+    "joint_position_min": [-1.0, -1.0],
+    "joint_position_max": [1.0, 1.0],
+    "joint_velocity_abs_max": [2.0, 2.0],
+    "joint_effort_abs_max": [4.0, 4.0],
+    "base_linear_speed_max_m_s": 2.0,
+    "base_angular_speed_max_rad_s": 3.0,
+    "workspace_min_m": [-2.0, -2.0, -0.5],
+    "workspace_max_m": [2.0, 2.0, 2.0],
+    "contact_impulse_max_n_s": 2.0,
+    "friction_coefficient_min": 0.0,
+    "friction_coefficient_max": 1.5,
+    "absolute_work_max_j": 2.0,
+    "kinetic_energy_max_j": 5.0,
+    "uncertainty_radius_max": 0.05
+  },
+  "action_envelope": {
+    "joint_effort_abs_max": [2.0, 2.0],
+    "maximum_command_work_j": 0.5,
+    "hold_effort": [0.0, 0.0]
+  },
+  "reset": {
+    "authority_id": "round624-reset-authority",
+    "minimum_safe_frames": 3,
+    "maximum_reset_age_s": 0.02,
+    "physical_execution_authorized": false
+  },
+  "audit": {
+    "hash": "sha256",
+    "canonicalization": "rfc8785-compatible-json-sort-keys-no-nonfinite",
+    "genesis_previous_hash": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "authority": {
+    "reasoner_may_dispatch": false,
+    "reasoner_may_acknowledge": false,
+    "reasoner_may_reset": false,
+    "gateway_may_control_physical_hardware": false,
+    "gateway_may_dispatch_virtual_allowlisted_commands": true,
+    "safety_rated": false,
+    "analysis_only": true
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "schema": "worldmodel.round736.selection-implementation-commitment.v1",
+  "round": 736,
+  "status": "frozen_after_training_verification_before_selection_materialization",
+  "training_verification_evidence_id": "c95b55e88f3825f8e99b9858a691113552ecc02b20a2394c742ff330fcef4f9e",
+  "member_score": "denormalized expected_utility output",
+  "aggregations_in_fixed_order": {
+    "mean": "arithmetic mean across three member scores",
+    "median": "coordinatewise median across three member scores",
+    "lower_confidence_bound": "arithmetic mean minus one population standard deviation across three member scores"
+  },
+  "selection_criterion": "maximize epsilon-optimal rate, then minimize mean selected oracle regret, then fixed preregistered aggregation order",
+  "epsilon_optimal_tolerance": 0.01,
+  "calibration_opened": false,
+  "outer_collected": false,
+  "round684_seeds_opened": false,
+  "hardware_dispatch_count": 0
+}

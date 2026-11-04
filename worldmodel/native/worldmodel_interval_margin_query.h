@@ -1,0 +1,22 @@
+#ifndef WORLDMODEL_INTERVAL_MARGIN_QUERY_H
+#define WORLDMODEL_INTERVAL_MARGIN_QUERY_H
+#include "worldmodel_interval_materialization.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_INTERVAL_MARGIN_QUERY_ABI_VERSION UINT32_C(48)
+#define WM_MARGIN_DEFINITELY_SATISFIED UINT32_C(1)
+#define WM_MARGIN_DEFINITELY_VIOLATED UINT32_C(2)
+#define WM_MARGIN_INDETERMINATE UINT32_C(3)
+#define WM_MARGIN_NO_QUERY UINT32_C(4)
+typedef struct wm_interval_margin_query {uint32_t struct_size,abi_version,coordinate_index,expected_unit;uint64_t state_id;double required_lower_bound;} wm_interval_margin_query;
+typedef struct wm_interval_margin_query_request {uint32_t struct_size,abi_version,proposal_only,reserved0;uint64_t query_evidence_hash;const wm_interval_materialization_request*interval_request;} wm_interval_margin_query_request;
+typedef struct wm_interval_margin_query_inputs {uint32_t struct_size,abi_version;const wm_interval_materialization_inputs*interval_inputs;const wm_interval_materialization_certificate*interval_certificate;const wm_interval_margin_query*queries;uint32_t query_count,reserved0;} wm_interval_margin_query_inputs;
+typedef struct wm_interval_margin_result {uint32_t struct_size,abi_version,outcome,source_status;uint32_t semantic_loss,coordinate_index,coordinate_unit,reserved0;uint64_t state_id,partition_id,sensor_id,contact_id,provenance_hash;double lower,upper,required_lower_bound;} wm_interval_margin_result;
+typedef struct wm_interval_margin_query_certificate {uint32_t struct_size,abi_version,accepted,result_count;uint32_t satisfied_count,violated_count,indeterminate_count,no_query_count;uint64_t query_evidence_hash,limiting_state_id;wm_interval_margin_result results[WM_MAX_TAYLOR_TIME_CELLS];wm_interval_materialization_certificate intervals;} wm_interval_margin_query_certificate;
+typedef struct wm_interval_margin_query_summary {uint32_t struct_size,abi_version,status,accepted,result_count,satisfied_count,violated_count,indeterminate_count,no_query_count,proposal_only,runtime_active,hardware_approved,execution_authorized,reserved0;uint64_t query_evidence_hash,limiting_state_id;} wm_interval_margin_query_summary;
+WM_KIN_API uint32_t wm_query_interval_margins(const wm_interval_margin_query_request*,const wm_interval_margin_query_inputs*,wm_interval_margin_query_certificate*,wm_compliant_contact_input*,uint32_t,wm_interval_margin_query_summary*);
+#ifdef __cplusplus
+}
+#endif
+#endif

@@ -1,0 +1,51 @@
+from __future__ import annotations
+import hashlib,json,math
+from pathlib import Path
+from typing import Any
+import numpy as np
+from src.multistep_belief_reconciliation import compile_multistep_belief_reconciliation
+from src.nonlocal_tetrahedral_chain_contract import AUTHORITY,canonical
+from src.recursive_action_contact_transition import compile_recursive_action_contact_transitions
+from src.recursive_bounded_uncertainty_pruning import compile_recursive_bounded_uncertainty_pruning
+GATE6_IDENTITY="29944f09119fa86aa674b6e5e5f48c367fec6ff7c578906fa2bae43e04789911";GATE6_RECEIPT="7ef47a22313713e0179c8acffbb22ee55485e13ea6e315296d738e02c2957e90"
+class MultidepthCausalPathCostError(ValueError):pass
+def _load(p:Path)->dict[str,Any]:
+ v=json.loads(p.read_text())
+ if not isinstance(v,dict):raise MultidepthCausalPathCostError("JSON root differs")
+ return v
+def _verified(p:Path)->dict[str,Any]:
+ v=_load(p);u=dict(v);stored=u.pop("evidence_identity",None)
+ if v.get("schema")!="worldmodel.round652.recursive-bounded-uncertainty-pruning-evidence.v1" or v.get("round")!=652 or v.get("gate")!=6 or v.get("status")!="pass" or v.get("checks_passed")!=16 or stored!=GATE6_IDENTITY or stored!=hashlib.sha256(canonical(u)).hexdigest() or v.get("recursive_bounded_uncertainty_receipt_id")!=GATE6_RECEIPT or v.get("physical_execution_authorized") is not False:raise MultidepthCausalPathCostError("Gate 6 evidence differs")
+ return v
+def _array(row:dict[str,Any],name:str)->np.ndarray:
+ if name in row["complete_child_state"]:return np.asarray(row["complete_child_state"][name],float).reshape(-1)
+ if name=="environment_contact_impulse_n_s":return np.asarray(row["environment_contact_impulse_frame_n_s"],float)
+ if name=="terminal_environment_gap_m":return np.asarray([row[name]],float)
+ raise MultidepthCausalPathCostError("causal channel differs")
+def compile_multidepth_causal_path_cost(seal:Path,g1:Path,g2:Path,g3:Path,g4:Path,g5:Path,g6:Path,rollout:Path,belief_input:Path,geometry_policy:Path,operator_policy:Path,transition_policy:Path,uncertainty_policy:Path,cost_policy:Path,mesh:Path,scene:Path,s649:Path,action:Path,require_reference_replay:bool=True)->dict[str,Any]:
+ _verified(g6);unc=compile_recursive_bounded_uncertainty_pruning(seal,g1,g2,g3,g4,g5,rollout,belief_input,geometry_policy,operator_policy,transition_policy,uncertainty_policy,mesh,scene,s649,action,require_reference_replay=require_reference_replay)
+ if require_reference_replay and unc["recursive_bounded_uncertainty_receipt_id"]!=GATE6_RECEIPT:raise MultidepthCausalPathCostError("Gate 6 replay differs")
+ trans=compile_recursive_action_contact_transitions(seal,g1,g2,g3,g4,rollout,belief_input,geometry_policy,operator_policy,transition_policy,mesh,scene,s649,action);q=_load(cost_policy)
+ expected={"schema":"worldmodel.multidepth-causal-path-cost-policy.v1","policy_id":"round652-matched-sibling-causality-and-dimensioned-costs","gate_6_evidence_identity":GATE6_IDENTITY,"treatment_assignments":{"reverse":-1.,"hold":0.,"forward":1.},"causal_decomposition":"matched_sibling_odd_action_effect_plus_even_nonlinear_interaction","causal_channels":["rigid_center_m","rigid_linear_velocity_m_s","rigid_angular_velocity_rad_s","environment_contact_impulse_n_s","terminal_environment_gap_m"],"goal":{"target_rigid_center_m":[.561,.56,.05],"target_rigid_linear_velocity_m_s":[20.,20.,-40.],"position_scale_m":.0001,"velocity_scale_m_s":.01},"stage_cost_weights":{"control_effort":.02,"contact_impulse":.02,"angular_speed":.005},"stage_cost_scales":{"contact_impulse_n_s":.0032,"angular_speed_rad_s":600.},"terminal_cost_weights":{"position":1.,"velocity":.1,"uncertain_speed_fraction":.02,"uncertain_clearance_shortfall":.02},"terminal_cost_scales":{"maximum_rigid_linear_speed_m_s":48.9913,"clearance_reference_m":.000001},"cost_aggregation":"sum_three_stage_costs_plus_terminal_cost","retained_policies_only":True,"ranking_is_advisory_only":True,"maximum_causal_decomposition_residual":1e-12,"modalities":{"image_input":False,"image_output":False,"video_input":False,"video_output":False},"authority":AUTHORITY}
+ if q!=expected:raise MultidepthCausalPathCostError("cost policy differs")
+ rows=trans["edge_records"];by_index={r["node_index"]:r for r in rows};children={}
+ for r in rows:children.setdefault(r["parent_node_index"],{})[r["edge_action_id"]]=r
+ beliefs=compile_multistep_belief_reconciliation(seal,g1,rollout,belief_input);root=next(x["complete_belief_state"] for x in beliefs["belief_records"] if x["node_index"]==0);causal=[];max_res=0.
+ for parent_index in sorted(children):
+  group=children[parent_index]
+  if set(group)!={"reverse","hold","forward"}:raise MultidepthCausalPathCostError("matched sibling group differs")
+  parent_state=root if parent_index==0 else by_index[parent_index]["complete_child_state"];parent_receipt=hashlib.sha256(canonical(parent_state)).hexdigest();channels={}
+  for name in q["causal_channels"]:
+   yn,y0,yp=(_array(group[k],name) for k in ("reverse","hold","forward"));odd=(yp-yn)/2.;even=(yp+yn)/2.-y0;positive=yp-y0;negative=yn-y0;res=max(float(np.max(np.abs(positive-(odd+even)))),float(np.max(np.abs(negative-(-odd+even)))));max_res=max(max_res,res);channels[name]={"dimension":len(odd),"unit":{"rigid_center_m":"m","rigid_linear_velocity_m_s":"m/s","rigid_angular_velocity_rad_s":"rad/s","environment_contact_impulse_n_s":"N*s","terminal_environment_gap_m":"m"}[name],"positive_treatment_effect":positive.tolist(),"negative_treatment_effect":negative.tolist(),"odd_action_effect":odd.tolist(),"even_nonlinear_interaction":even.tolist(),"odd_effect_norm":float(np.linalg.norm(odd)),"nonlinear_interaction_norm":float(np.linalg.norm(even)),"decomposition_residual":res}
+  record={"parent_node_index":parent_index,"parent_depth":group["hold"]["depth"]-1,"matched_parent_state_receipt_id":parent_receipt,"child_node_indices":{k:group[k]["node_index"] for k in ("reverse","hold","forward")},"channels":channels};record["causal_triplet_receipt_id"]=hashlib.sha256(canonical(record)).hexdigest();causal.append(record)
+ if max_res>q["maximum_causal_decomposition_residual"]:raise MultidepthCausalPathCostError("causal residual differs")
+ unc_by={r["node_index"]:r for r in unc["node_records"]};goal=q["goal"];sw=q["stage_cost_weights"];ss=q["stage_cost_scales"];tw=q["terminal_cost_weights"];ts=q["terminal_cost_scales"];evaluations=[]
+ for leaf in unc["retained_leaf_node_indices"]:
+  chain=[];current=leaf
+  while current:
+   chain.append(by_index[current]);current=by_index[current]["parent_node_index"]
+  chain.reverse();stage=[]
+  for edge in chain:
+   impulse=float(np.linalg.norm(edge["environment_contact_impulse_frame_n_s"]));angular=float(np.linalg.norm(edge["complete_child_state"]["rigid_angular_velocity_rad_s"]));terms={"control_effort":sw["control_effort"]*edge["action_scale"]**2,"contact_impulse":sw["contact_impulse"]*(impulse/ss["contact_impulse_n_s"])**2,"angular_speed":sw["angular_speed"]*(angular/ss["angular_speed_rad_s"])**2};stage.append({"node_index":edge["node_index"],"action_id":edge["edge_action_id"],"dimensioned_metrics":{"action_scale":edge["action_scale"],"contact_impulse_n_s":impulse,"angular_speed_rad_s":angular},"normalized_weighted_terms":terms,"stage_cost":sum(terms.values())})
+  terminal=chain[-1]["complete_child_state"];center=np.asarray(terminal["rigid_center_m"],float);velocity=np.asarray(terminal["rigid_linear_velocity_m_s"],float);position_error=float(np.linalg.norm(center-np.asarray(goal["target_rigid_center_m"])));velocity_error=float(np.linalg.norm(velocity-np.asarray(goal["target_rigid_linear_velocity_m_s"])));ur=unc_by[leaf];max_speed=ur["rigid_linear_speed_interval_m_s"][1];min_clearance=min(ur["environment_gap_interval_m"][0],ur["interbody_gap_interval_m"][0]);shortfall=max(0.,ts["clearance_reference_m"]-min_clearance);terminal_terms={"position":tw["position"]*(position_error/goal["position_scale_m"])**2,"velocity":tw["velocity"]*(velocity_error/goal["velocity_scale_m_s"])**2,"uncertain_speed_fraction":tw["uncertain_speed_fraction"]*(max_speed/ts["maximum_rigid_linear_speed_m_s"])**2,"uncertain_clearance_shortfall":tw["uncertain_clearance_shortfall"]*(shortfall/ts["clearance_reference_m"])**2};stage_total=sum(x["stage_cost"] for x in stage);terminal_total=sum(terminal_terms.values());item={"leaf_node_index":leaf,"action_path":[x["edge_action_id"] for x in chain],"stage_records":stage,"dimensioned_terminal_metrics":{"position_error_m":position_error,"velocity_error_m_s":velocity_error,"maximum_uncertain_speed_m_s":max_speed,"minimum_uncertain_clearance_m":min_clearance},"normalized_weighted_terminal_terms":terminal_terms,"accumulated_stage_cost":stage_total,"terminal_cost":terminal_total,"total_path_cost":stage_total+terminal_total,"uncertainty_node_receipt_id":ur["uncertainty_node_receipt_id"]};item["policy_cost_receipt_id"]=hashlib.sha256(canonical(item)).hexdigest();evaluations.append(item)
+ ranking=[x["leaf_node_index"] for x in sorted(evaluations,key=lambda z:(z["total_path_cost"],z["leaf_node_index"]))];out={"schema":"worldmodel.multidepth-causal-path-cost.v1","status":"matched_multidepth_causality_and_dimensioned_costs_verified","gate_6_evidence_identity":GATE6_IDENTITY,"recursive_bounded_uncertainty_receipt_id":unc["recursive_bounded_uncertainty_receipt_id"],"recursive_action_contact_tree_receipt_id":trans["recursive_action_contact_tree_receipt_id"],"policy_id":q["policy_id"],"causal_triplets":causal,"causal_triplet_count":len(causal),"causal_parent_depth_counts":{str(d):sum(x["parent_depth"]==d for x in causal) for d in range(3)},"maximum_causal_decomposition_residual":max_res,"causal_claim_scope":"matched_deterministic_sibling_interventions_on_one_repository_fixture","retained_policy_evaluations":evaluations,"retained_policy_count":len(evaluations),"advisory_cost_ranking":ranking,"ranking_is_advisory_only":True,"action_selected":False,"first_action_projected":False,"repository_fixture_only":True,"visual_processing_performed":False,"training_executed":False,"hardware_dispatch_performed":False,"safety_approval_received":False,"deployment_approved":False,"physical_execution_authorized":False,"authority":AUTHORITY};out["multidepth_causal_path_cost_receipt_id"]=hashlib.sha256(canonical(out)).hexdigest();return out

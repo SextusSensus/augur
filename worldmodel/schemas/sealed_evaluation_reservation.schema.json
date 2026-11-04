@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "worldmodel-sealed-evaluation-reservation/1.0",
+  "title": "Sealed Future-Test Evaluation Reservation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "learning_artifact_hashes", "test_artifact", "lineage", "split_audit", "status", "reservation_id"],
+  "properties": {
+    "schema_version": {"const": "worldmodel-sealed-evaluation-reservation/1.0"},
+    "learning_artifact_hashes": {"type": "object"},
+    "test_artifact": {"type": "object", "additionalProperties": false, "required": ["sha256", "bytes", "records"], "properties": {"sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "bytes": {"type": "integer", "minimum": 1}, "records": {"type": "integer", "minimum": 1}}},
+    "lineage": {"type": "object"}, "split_audit": {"type": "object"},
+    "status": {"const": {"sealed": true, "opened": false, "test_bytes_present": false, "training_access_allowed": false, "evaluated": false, "simulation_eligible": false, "hardware_approved": false}},
+    "reservation_id": {"type": "string", "pattern": "^[0-9a-f]{16}$"}
+  }
+}

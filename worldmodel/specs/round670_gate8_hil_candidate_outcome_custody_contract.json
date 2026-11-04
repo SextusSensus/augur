@@ -1,0 +1,22 @@
+{
+  "schema": "worldmodel.round670.hil-candidate-outcome-custody-contract.v1",
+  "round": 670,
+  "gate": 8,
+  "hil_branch_readiness_evidence_identity": "33df2ea42d866f65fb144399a810dcb6116afce562b2c54e772450b959b7124d",
+  "execution_request_schema": "worldmodel.hil-candidate-execution-request.v1",
+  "outcome_release_schema": "worldmodel.hil-outcome-custodian-release.v1",
+  "outcome_row_schema": "worldmodel.hil-candidate-outcome.v1",
+  "scene_count": 256,
+  "candidate_count": 16,
+  "horizon_steps": 80,
+  "outcome_count": 4096,
+  "execution_order": ["externally qualify HIL reset branching", "commit protected input roles", "authorize HIL-only candidate execution", "custodian executes and privately stores outcomes", "publish outcome artifact SHA-256 only", "freeze all model choices without outcomes", "custodian signs release bound to frozen-choice receipt", "verify exact outcome artifact and evaluate once"],
+  "release_signature_algorithm": "Ed25519",
+  "test_custodian_key_cannot_release_protected_outcomes": true,
+  "repository_outcomes_visible_before_choice_freeze": false,
+  "real_robot_execution_forbidden": true,
+  "hardware_dispatch_performed": false,
+  "deployment_approved": false,
+  "physical_execution_authorized": false,
+  "status": "frozen-before-hil-execution-or-outcome-artifact"
+}

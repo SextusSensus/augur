@@ -1,0 +1,23 @@
+{
+  "schema": "worldmodel.round670.external-auditor-trust-registry.v1",
+  "round": 670,
+  "gate": 7,
+  "registry_owner": "worldmodel-independent-evidence-governance",
+  "keys": [
+    {
+      "auditor_id": "repository-test-auditor",
+      "key_id": "round670-ed25519-test-key-1",
+      "algorithm": "Ed25519",
+      "public_key_raw_base64": "A6EHv/POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg=",
+      "active": true,
+      "external_evidence_eligible": false,
+      "purpose": "deterministic contract testing only"
+    }
+  ],
+  "eligible_external_key_count": 0,
+  "test_key_cannot_qualify_real_or_hil_evidence": true,
+  "registry_change_requires_new_content_addressed_evidence": true,
+  "hardware_dispatch_performed": false,
+  "deployment_approved": false,
+  "physical_execution_authorized": false
+}

@@ -1,0 +1,51 @@
+{
+  "schema": "worldmodel.round719.contact-residual-ranker-preregistration.v1",
+  "round": 719,
+  "status": "frozen_before_training_or_round719_seed_access",
+  "hypothesis": "Peg tail regret is shared one-step contact-model ranking bias. A compact permutation-equivariant contact expert can predict a residual correction from observed structured state, relations, action and goal without inheriting predicted-successor representation errors.",
+  "system_architecture": {
+    "single_deployable_system": true,
+    "task_conditioned_interaction_regime": true,
+    "PickCube-v1": "Round718 member-median one-step physical score",
+    "PushCube-v1": "Round718 member-median one-step physical score",
+    "PegInsertionSide-v1": "Round696 mean one-step physical score plus median Round719 contact residual",
+    "visual_inputs": false,
+    "hardware_required": false
+  },
+  "contact_expert": {
+    "input_features": "first 227 Round686 features: observed state, edges, previous action, candidate action, goal, masks and task identity",
+    "predicted_successor_features_used": false,
+    "architecture": "candidate encoder 227-128-64; symmetric maximum set context; residual head 128-64-1",
+    "permutation_equivariant": true,
+    "output": "normalized residual correction added to Round696 mean utility",
+    "ensemble_aggregation": "median of three terminal members"
+  },
+  "training": {
+    "source": "verified Round686 training-only feature tensor",
+    "Peg_training_states": 480,
+    "candidate_actions_per_state": 8,
+    "ensemble_seeds": [71901, 71902, 71903],
+    "optimizer": "AdamW",
+    "learning_rate": 0.0003,
+    "weight_decay": 0.0001,
+    "batch_states": 64,
+    "optimizer_steps_per_member": 4000,
+    "loss": "unit Huber residual plus unit all-pairs logistic ranking",
+    "gradient_norm_ceiling": 1.0,
+    "checkpoint_selection": "fixed terminal checkpoint; no calibration sweep"
+  },
+  "development_campaign": {
+    "seed_base": 719000,
+    "episodes_per_task": 12,
+    "macro_decisions_per_episode": 8,
+    "acceptance_gates": "unchanged ten G4 development gates; all required"
+  },
+  "firewall": {
+    "round687_or_later_development_outcomes_used_for_training": false,
+    "round717_or_round718_outcomes_used_for_numeric_tuning": false,
+    "round684_acceptance_seeds_unopened": true,
+    "hardware_dispatch_count": 0,
+    "image_video_or_3d_generation_used": false
+  }
+}
+

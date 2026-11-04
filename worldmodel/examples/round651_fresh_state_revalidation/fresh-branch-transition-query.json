@@ -1,0 +1,16 @@
+{
+  "schema":"worldmodel.fresh-complete-branch-transition-query.v1",
+  "query_id":"round651-sequence-41-complete-branch-transitions",
+  "gate_5_evidence_identity":"3e8a6f2ea33fc93ad1588f9cf13aeea6635017b6a92942983e1b155dc2961963",
+  "branch_ids":["reverse","hold","forward"],
+  "transition_step_s":0.001,
+  "translation_integrator":"semi_implicit_euler_from_response_velocity",
+  "orientation_integrator":"world_angular_velocity_exponential_map_left_product",
+  "contact_revalidation":"exact_fresh_sphere_triangle_and_moving_plane",
+  "minimum_terminal_element_volume_m3":0.1,
+  "minimum_terminal_interbody_gap_m":0.0001,
+  "maximum_terminal_environment_penetration_m":1e-10,
+  "maximum_orientation_norm_error":1e-12,
+  "minimum_pairwise_rigid_center_separation_m":1e-9,
+  "authority":{"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

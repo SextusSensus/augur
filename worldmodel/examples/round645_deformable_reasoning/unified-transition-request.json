@@ -1,0 +1,56 @@
+{
+  "schema": "worldmodel.unified-nonvisual-transition-request.v1",
+  "request_id": "round645-analytical-coupled-transition",
+  "provider": {
+    "provider_id": "builtin.round645.deformable_closed_chain",
+    "interface": "worldmodel.nonvisual-physical-transition-provider.v1",
+    "mode": "analytical_repository_fixture"
+  },
+  "operation": "predict_coupled_physical_transition",
+  "inputs": {
+    "deformable_state": "tetrahedral-state.json",
+    "contact": "contact-plane.json",
+    "closed_chain_state": "closed-chain-state.json",
+    "uncertainty": "coupled-constraint-uncertainty.json"
+  },
+  "action_interface": {
+    "kind": "structured_nodal_forces_and_initial_velocity",
+    "force_source": "deformable_state.external_forces",
+    "velocity_source": "deformable_state.nodes.velocity_m_s"
+  },
+  "time_step_s": 0.01,
+  "output": {
+    "contract": "worldmodel.unified-nonvisual-physical-transition.v1",
+    "include_constraint_certificates": true,
+    "include_uncertainty_certificate": true
+  },
+  "modalities": {
+    "structured_state_input": true,
+    "structured_state_output": true,
+    "image_input": false,
+    "image_output": false,
+    "video_input": false,
+    "video_output": false
+  },
+  "required_evidence": [
+    {"gate": 1, "file": "round-645-deformable-physical-state-contract-evidence.json", "schema": "worldmodel.round645.deformable-physical-state-contract-evidence.v1", "evidence_identity": "1edc834c86157765d1d8ea8a72b2a62c1404b11213c11b6b121fa2946b9212af"},
+    {"gate": 2, "file": "round-645-objective-tetrahedral-deformation-evidence.json", "schema": "worldmodel.round645.objective-tetrahedral-deformation-evidence.v1", "evidence_identity": "3f5f6bcaf208ff9aac8ef4c1826ed696457a23496ace950be816b32f2abb5969"},
+    {"gate": 3, "file": "round-645-hyperelastic-energy-stress-evidence.json", "schema": "worldmodel.round645.hyperelastic-energy-stress-evidence.v1", "evidence_identity": "fb196bdd8d6e34285a68c37093252e2ddbcb73c131f2d4a8a520438980656566"},
+    {"gate": 4, "file": "round-645-tetrahedral-internal-force-tangent-evidence.json", "schema": "worldmodel.round645.tetrahedral-internal-force-tangent-evidence.v1", "evidence_identity": "c83f487a1aee7ffe553d2bbba1f596e8e72fedebf8f081165ccd90fe0d9d2b5b"},
+    {"gate": 5, "file": "round-645-implicit-deformable-integration-evidence.json", "schema": "worldmodel.round645.implicit-deformable-integration-evidence.v1", "evidence_identity": "2b2625c05641f560963f4774310913b6e7e35eba92b38fec4e1dec034fc0b8c6"},
+    {"gate": 6, "file": "round-645-deformable-contact-friction-evidence.json", "schema": "worldmodel.round645.deformable-contact-friction-evidence.v1", "evidence_identity": "fc7e8cc45bff058d4695b963500d28fa0c69b6c7a84a0c83c089465cb946ac65"},
+    {"gate": 7, "file": "round-645-holonomic-closed-chain-evidence.json", "schema": "worldmodel.round645.holonomic-closed-chain-evidence.v1", "evidence_identity": "1d901269582acec3e3ab99393e759ec754ff0a2c005e329ba806ffafc4bd2f1c"},
+    {"gate": 8, "file": "round-645-coupled-constrained-uncertainty-evidence.json", "schema": "worldmodel.round645.coupled-constrained-uncertainty-evidence.v1", "evidence_identity": "b4207a801ba1e1c3527480b40a9d688f98740f93bf8c9d723696d78cd285d786"}
+  ],
+  "user_code_files": [],
+  "callbacks": [],
+  "network_access": "disabled",
+  "authority": {
+    "state_validation_permitted": true,
+    "dynamics_execution_permitted": false,
+    "hardware_dispatch_permitted": false,
+    "safety_approval_permitted": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

@@ -1,0 +1,5 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema","$id":"worldmodel-trust-attestation-report/1.0","type":"object","additionalProperties":false,
+ "required":["schema_version","provenance_id","provenance_sha256","trust_root","policy","evaluation_time","verified_attestations","status","attestation_id"],
+ "properties":{"schema_version":{"const":"worldmodel-trust-attestation-report/1.0"},"provenance_id":{"type":"string","pattern":"^[0-9a-f]{16}$"},"provenance_sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"},"trust_root":{"type":"object"},"policy":{"type":"object"},"evaluation_time":{"type":"string"},"verified_attestations":{"type":"object","required":["independent_auditor","facility_quality_officer"]},"status":{"const":{"cryptographic_chain_verified":true,"required_signer_roles_verified":true,"external_role_attestation_verified":true,"trust_anchor_governance_verified":false,"physical_trials_attested":false,"physical_cluster_independence_verified":false,"training_access_allowed":false,"simulation_eligible":false,"hardware_approved":false}},"attestation_id":{"type":"string","pattern":"^[0-9a-f]{16}$"}}
+}

@@ -1,0 +1,12 @@
+{
+  "schema_version": "worldmodel-round42/1.0",
+  "round41_evidence": "../data/round-41-force-bearing-contact.json",
+  "round40_evidence": "../data/round-40-contact-substrate.json",
+  "ridge_candidates": [0.0001, 0.01, 1.0, 100.0],
+  "temperature_candidates": [0.5, 0.75, 1.0, 1.5, 2.0],
+  "interval_quantile": 0.90,
+  "outputs": {
+    "checkpoint": "../checkpoints/round-42-probabilistic-contact-v0_1.json",
+    "evidence": "../data/round-42-probabilistic-contact.json"
+  }
+}

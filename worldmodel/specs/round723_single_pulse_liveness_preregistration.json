@@ -1,0 +1,34 @@
+{
+  "schema": "worldmodel.round723.single-pulse-liveness-preregistration.v1",
+  "round": 723,
+  "status": "frozen_before_round723_seed_access",
+  "hypothesis": "One liveness pulse at the first post-initial repeated command prevents episode-level stagnation without the accumulated Peg regret caused by repeated anti-stiction pulses.",
+  "base_artifact": "verified Round721 expanded-contact planner; rejected Round722 is not inherited",
+  "request_contract_extension": "immutable zero-based decision_index preserved under candidate permutation",
+  "decision_rule": {
+    "pulse_eligible_index": 1,
+    "repeat_definition": "base winner action exactly equals previous_action",
+    "distinct_alternative": "highest base-scoring action that differs from previous_action",
+    "PickCube-v1": "pulse only if distinct alternative is within existing 0.005 G4 epsilon band",
+    "PushCube-v1": "pulse only if distinct alternative is within existing 0.005 G4 epsilon band",
+    "PegInsertionSide-v1": "pulse once at eligible index whenever base winner repeats",
+    "all_later_indices": "use unmodified Round721 selection",
+    "new_learned_parameters": 0,
+    "new_numeric_coefficients": 0,
+    "outcome_access_at_decision": false
+  },
+  "development_campaign": {
+    "seed_base": 723000,
+    "episodes_per_task": 12,
+    "macro_decisions_per_episode": 8,
+    "acceptance_gates": "unchanged ten G4 gates; all required"
+  },
+  "firewall": {
+    "round721_or_round722_outcomes_used_for_numeric_tuning": false,
+    "diagnostic_use": "architecture-level repeated-pulse versus single-pulse distinction only",
+    "round684_acceptance_seeds_unopened": true,
+    "hardware_dispatch_count": 0,
+    "image_video_or_3d_generation_used": false
+  }
+}
+

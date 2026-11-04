@@ -1,0 +1,93 @@
+#ifndef WORLDMODEL_PRESEALED_NOVELTY_SOURCE_LINEAGE_AUDIT_H
+#define WORLDMODEL_PRESEALED_NOVELTY_SOURCE_LINEAGE_AUDIT_H
+#include "worldmodel_presealed_novelty_stratified_replication_audit.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_PRESEALED_NOVELTY_SOURCE_LINEAGE_AUDIT_ABI_VERSION UINT32_C(168)
+#define WM_SOURCE_LINEAGE_MANIFEST_ROLE UINT32_C(1)
+#define WM_SOURCE_DIVERSITY_PLAN_ROLE UINT32_C(1)
+#define WM_SOURCE_LINEAGE_AUDIT_COMPLETE UINT32_C(1)
+#define WM_SOURCE_LINEAGE_AUDIT_ABSTAINED UINT32_C(2)
+#define WM_SOURCE_LINEAGE_ABSTAIN_UPSTREAM_UNAVAILABLE UINT32_C(1)
+#define WM_SOURCE_LINEAGE_ABSTAIN_CAPACITY UINT32_C(2)
+
+typedef struct wm_presealed_novelty_source_lineage_row {
+ uint32_t canonical_index,novelty_mask,reserved0,reserved1;
+ uint64_t endpoint_id,source_domain_id,acquisition_session_id,generator_seed_id;
+ uint64_t parent_dataset_id,embodiment_instance_id,source_attestation_identity;
+} wm_presealed_novelty_source_lineage_row;
+typedef struct wm_presealed_novelty_source_lineage_manifest {
+ uint32_t struct_size,abi_version,proposal_only,manifest_revision;
+ uint32_t role,endpoint_count,reserved0,reserved1;
+ uint64_t manifest_evidence_hash,manifest_id,manifest_provenance_hash,sealing_identity;
+ wm_presealed_novelty_source_lineage_row rows[WM_MAX_ACCEPTANCE_SUITE_ENDPOINTS];
+} wm_presealed_novelty_source_lineage_manifest;
+typedef struct wm_presealed_novelty_source_diversity_plan_row {
+ uint32_t canonical_index,novelty_mask,minimum_distinct_domains,minimum_distinct_sessions;
+ uint32_t allow_repeated_seeds,allow_repeated_parents,allow_repeated_embodiment_instances,reserved0;
+} wm_presealed_novelty_source_diversity_plan_row;
+typedef struct wm_presealed_novelty_source_diversity_plan {
+ uint32_t struct_size,abi_version,proposal_only,plan_revision;
+ uint32_t role,stratum_count,reserved0,reserved1;
+ uint64_t plan_evidence_hash,plan_id,plan_provenance_hash,sealing_identity;
+ wm_presealed_novelty_source_diversity_plan_row strata[WM_MAX_NOVELTY_STRATA];
+} wm_presealed_novelty_source_diversity_plan;
+typedef struct wm_presealed_novelty_source_lineage_audit_request {
+ uint32_t struct_size,abi_version,proposal_only,audit_revision;
+ uint32_t certificate_stratum_capacity,reserved0,reserved1,reserved2;
+ uint64_t audit_evidence_hash,audit_id,audit_provenance_hash;
+ uint64_t expected_challenge_certificate_identity,expected_challenge_summary_identity;
+ uint64_t expected_replication_certificate_identity,expected_replication_summary_identity;
+ uint64_t expected_manifest_identity,expected_plan_identity;
+ const wm_presealed_out_of_design_generalization_challenge_certificate* challenge_certificate;
+ const wm_presealed_out_of_design_generalization_challenge_summary* challenge_summary;
+ const wm_presealed_novelty_stratified_replication_audit_certificate* replication_certificate;
+ const wm_presealed_novelty_stratified_replication_audit_summary* replication_summary;
+ const wm_presealed_novelty_source_lineage_manifest* manifest;
+ const wm_presealed_novelty_source_diversity_plan* plan;
+} wm_presealed_novelty_source_lineage_audit_request;
+typedef struct wm_novelty_source_diversity_result {
+ uint32_t canonical_index,novelty_mask,endpoint_count,distinct_domain_count;
+ uint32_t distinct_session_count,max_domain_multiplicity,max_session_multiplicity;
+ uint32_t repeated_seed_count,repeated_parent_count,repeated_embodiment_instance_count;
+ uint32_t domain_requirement_met,session_requirement_met,dependence_policy_met,diversity_attained;
+ uint32_t reserved0,reserved1;
+} wm_novelty_source_diversity_result;
+typedef struct wm_presealed_novelty_source_lineage_audit_certificate {
+ uint32_t struct_size,abi_version,accepted,status,complete,abstained;
+ uint32_t audit_revision,abstention_reason,endpoint_count,stratum_count,evaluated_stratum_count;
+ uint32_t attained_stratum_count,failed_stratum_count,every_endpoint_lineage_bound;
+ uint32_t canonical_lineage_order,source_multiplicities_exposed,diversity_family_attained;
+ uint32_t valid_positive_diversity_family,valid_negative_diversity_family;
+ uint32_t source_identity_authenticity_proven,stochastic_independence_proven;
+ uint32_t identically_distributed_proven,source_representativeness_proven;
+ uint32_t arbitrary_environment_generalization_proven,general_robotics_competence_proven;
+ uint32_t safety_proven,controller_authorized,runtime_active,hardware_approved;
+ uint32_t execution_authorized,policy_authorized,safety_authorized,reserved0,reserved1;
+ uint64_t audit_evidence_hash,audit_id,audit_provenance_hash;
+ uint64_t challenge_certificate_identity,challenge_id,replication_certificate_identity;
+ uint64_t replication_audit_id,manifest_identity,manifest_id,plan_identity,plan_id,sealing_identity;
+ uint32_t failure_indices[WM_MAX_NOVELTY_STRATA];
+ wm_novelty_source_diversity_result results[WM_MAX_NOVELTY_STRATA];
+} wm_presealed_novelty_source_lineage_audit_certificate;
+typedef struct wm_presealed_novelty_source_lineage_audit_summary {
+ uint32_t struct_size,abi_version,status,accepted,complete,abstained,proposal_only;
+ uint32_t abstention_reason,endpoint_count,stratum_count,evaluated_stratum_count;
+ uint32_t attained_stratum_count,failed_stratum_count,every_endpoint_lineage_bound;
+ uint32_t canonical_lineage_order,source_multiplicities_exposed,diversity_family_attained;
+ uint32_t valid_positive_diversity_family,valid_negative_diversity_family;
+ uint32_t source_identity_authenticity_proven,stochastic_independence_proven;
+ uint32_t identically_distributed_proven,source_representativeness_proven;
+ uint32_t arbitrary_environment_generalization_proven,general_robotics_competence_proven;
+ uint32_t safety_proven,execution_authorized;
+ uint64_t audit_id,challenge_id,replication_audit_id,manifest_id,plan_id;
+} wm_presealed_novelty_source_lineage_audit_summary;
+WM_KIN_API uint32_t wm_audit_presealed_novelty_source_lineage(
+ const wm_presealed_novelty_source_lineage_audit_request*,
+ wm_presealed_novelty_source_lineage_audit_certificate*,
+ wm_presealed_novelty_source_lineage_audit_summary*);
+#ifdef __cplusplus
+}
+#endif
+#endif

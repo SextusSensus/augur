@@ -1,0 +1,5 @@
+ContractIdentity identity
+string decision_sha256
+string device_receipt_sha256
+bool accepted
+string reason

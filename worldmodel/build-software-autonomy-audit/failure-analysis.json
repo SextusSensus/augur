@@ -1,0 +1,62 @@
+{
+  "schema": "worldmodel.experimental-software-autonomy-failure-analysis.v1",
+  "status": "complete",
+  "decision_count": 128,
+  "epsilon_failure_count": 6,
+  "catastrophic_count": 4,
+  "routing_metrics": {
+    "learned_world_model": {
+      "decision_count": 61,
+      "epsilon_failure_count": 0,
+      "catastrophic_count": 0,
+      "mean_regret": 1.6627605392087486e-06
+    },
+    "local_planner_fallback": {
+      "decision_count": 67,
+      "epsilon_failure_count": 6,
+      "catastrophic_count": 4,
+      "mean_regret": 0.039432744729143605
+    }
+  },
+  "catastrophic_cases": [
+    {
+      "seed": 742003,
+      "step": 4,
+      "source": "local_planner_fallback",
+      "regret": 0.30542818591453624,
+      "score_margin": 0.2037801444530487,
+      "selected": 6,
+      "oracle": 2
+    },
+    {
+      "seed": 742003,
+      "step": 6,
+      "source": "local_planner_fallback",
+      "regret": 1.0037887746582221,
+      "score_margin": 0.1599725087483712,
+      "selected": 3,
+      "oracle": 1
+    },
+    {
+      "seed": 742009,
+      "step": 4,
+      "source": "local_planner_fallback",
+      "regret": 1.0011481254850274,
+      "score_margin": 0.07479282965262968,
+      "selected": 5,
+      "oracle": 7
+    },
+    {
+      "seed": 742011,
+      "step": 5,
+      "source": "local_planner_fallback",
+      "regret": 0.20443289348365568,
+      "score_margin": 0.04114975531895482,
+      "selected": 4,
+      "oracle": 3
+    }
+  ],
+  "repair_target": "action ranking and fallback routing; physical transition model is retained",
+  "hardware_execution_enabled": false,
+  "analysis_id": "e5171be5d36f8f87961381676ccaa716664f5ddf11263cccbff587cfb1e1dc09"
+}

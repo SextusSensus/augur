@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "round": 676,
+  "status": "frozen_before_action_candidate_construction",
+  "tensorization_id": "e1fe3223daab5f1a2b3497cca98bc30897bc4f441fb6eea019554fd6e71f44b3",
+  "tensorization_evidence_id": "7afb15b72209981ec1ca4a5102dba59408464a7e5581e4e40b24f0b2b13190c6",
+  "normalization_id": "623c543471c219e8836b436ee93c1fa18493312afb50e44b961333a9ce68df32",
+  "normalization_evidence_id": "af0691e458943fb35d23964f9d91370052609fc383e0f6d4c280e3166ffbbebd",
+  "fit_role": "development_train",
+  "transition_count": 11790,
+  "candidate_count": 8,
+  "canonical_candidate_order": "true transition index first, followed by seven hard-negative transition indices",
+  "negative_constraints": {
+    "same_task": true,
+    "different_episode": true,
+    "distinct_transition": true,
+    "normalized_action_l2_at_least": "exact within-task median of all positive upper-triangle pairwise normalized-action L2 distances"
+  },
+  "state_distance": {
+    "non_quaternion": "squared Euclidean distance over valid normalized state components",
+    "quaternion": "per-node min squared Euclidean distance between q1-q2 and q1+q2",
+    "target_next_state_or_outcome_used": false
+  },
+  "selection": "seven eligible candidates with smallest current-state distance",
+  "tie_break": "ascending SHA256(task_index NUL true_global_index NUL candidate_global_index)",
+  "output_arrays": {
+    "candidate_transition_index": [11790, 8]
+  },
+  "output_dtype": "int32",
+  "true_candidate_column": 0,
+  "candidate_actions_materialized": false,
+  "candidate_next_states_materialized": false,
+  "protected_roles_forbidden": ["development_calibration", "within_domain_test", "stress_test", "decision_test"],
+  "training_forbidden": true,
+  "calibration_forbidden": true,
+  "protected_evaluation_forbidden": true
+}

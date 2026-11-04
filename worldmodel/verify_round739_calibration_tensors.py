@@ -1,0 +1,12 @@
+from __future__ import annotations
+import json
+from pathlib import Path
+import numpy as np
+from src.round680_decision_head import canonical_id,sha256
+
+def main()->None:
+ root=Path(__file__).resolve().parent; d=root/"data/round739-calibration-tensors"; s=root/"data/round739-fresh-evaluation-corpus"; r=json.loads((d/"manifest.json").read_text()); rid=r.pop("manifest_id"); p=d/"calibration.npz"; cv=json.loads((s/"verification.json").read_text()); sv=json.loads((root/"build-round739-bounded-retention/selection-verification.json").read_text()); sm=json.loads((s/"manifest.json").read_text())
+ with np.load(p,allow_pickle=False) as z:a={k:z[k].copy() for k in z.files}
+ with np.load(s/"counterfactuals.npz",allow_pickle=False) as z:x={k:z[k].copy() for k in z.files}
+ ix=np.flatnonzero(x["seed_block"]==1); c={"schema_status":r.get("schema")=="worldmodel.round739.calibration-tensors.v1" and r.get("status")=="complete_pending_independent_verification","manifest_identity":rid==canonical_id(r),"source_bound":r.get("source_manifest_id")==sm.get("manifest_id") and r.get("source_verification_evidence_id")==cv.get("evidence_id") and cv.get("status")=="passed","selection_bound":r.get("selection_verification_evidence_id")==sv.get("evidence_id") and sv.get("status")=="passed","artifact_hash":r.get("calibration_artifact_sha256")==sha256(p),"inventory":a["history"].shape==(128,8,204) and a["target_successor"].shape==(128,8,124),"targets_exact":np.array_equal(a["original_index"],ix) and np.array_equal(a["target_utility"],x["candidate_utilities"][ix]),"seeds_exact":set(a["episode_seed"].tolist())==set(range(739400,739416)),"finite":bool(all(np.isfinite(a[k]).all() for k in ("history","query","base_successor","target_successor","target_utility"))),"outer_firewall":r.get("accessed_roles")==["calibration"] and r.get("outer_collected") is False,"acceptance_hardware_firewall":r.get("round684_seeds_opened") is False and r.get("hardware_dispatch_count")==0}; c={k:bool(v) for k,v in c.items()}; e={"schema":"worldmodel.round739.calibration-tensors-verification.v1","round":739,"status":"passed" if all(c.values()) else "failed","checks_passed":sum(c.values()),"checks_total":len(c),"checks":c,"manifest_id":rid,"calibration_authorized":all(c.values()),"outer_collection_permission":"denied","round684_seeds_opened":False};e["evidence_id"]=canonical_id(e);(d/"verification.json").write_text(json.dumps(e,indent=2)+"\n");print(json.dumps(e,indent=2));raise SystemExit(0 if all(c.values()) else 1)
+if __name__=="__main__":main()

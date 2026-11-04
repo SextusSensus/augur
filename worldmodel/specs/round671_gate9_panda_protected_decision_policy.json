@@ -1,0 +1,18 @@
+{
+  "schema":"worldmodel.round671.panda-protected-decision-policy.v1","round":671,"gate":9,
+  "gate8_stress_evidence_identity":"23c26e75dd599a9e0602c49007db040106e55b0834b979be1f30388bc61c8d39","gate8_overall_prediction_claim_accepted":false,
+  "calibration_evidence_identity":"bdb5d68cf930f7449258752f7bae17f41ae4fe1dcecd7772cdcaeaef43ac132b","panda_epistemic_threshold":0.739761233329773,
+  "protected_inputs":{"certificate":"data/round-669-protected-decision-inputs.json","certificate_sha256":"14421657e2f3b463fc0e13951509d9d8d597e0fba030638b4eaf28cf2506635e","artifact":"data/round-669-protected-decision-inputs.npz","artifact_sha256":"3dc59dc459eb4e12f3799a8f7ed24dc3b7d0b75133f3a55ac621f29b7d30b781"},
+  "protected_outcomes":{"certificate":"data/round-669-protected-decision-oracle.json","certificate_sha256":"551c6e67990afbbe96d7eed9be5c695dab5272d70f8c84ec915dc61f5d76c22a","artifact":"data/round-669-protected-decision-outcomes.npz","artifact_sha256":"d0e8a074f91625ceb35ae7479180e95ca91f88b29acd016dcb8795bbfc251fd1","opening_forbidden_before_choice_receipt":true},
+  "roles":{"nominal_decision_heldout":{"code":1,"scene_count":96},"latent_shift_decision_heldout":{"code":2,"scene_count":96},"stress":{"code":3,"scene_count":64}},
+  "scene_count":256,"candidate_count":16,"horizon_steps":80,"state_dimension":13,"action_dimension":3,
+  "planners":["shared ensemble rollout","analytic rollout","calibrated hybrid"],
+  "shared_score":"predicted terminal cube-to-goal Euclidean distance",
+  "analytic_score":"analytic-prior terminal cube-to-goal Euclidean distance",
+  "learned_eligibility":{"maximum_normalized_epistemic_at_every_rollout_step":0.739761233329773,"minimum_member_terminal_choice_agreement":0.6666666666666666,"finite_rollout_required":true},
+  "hybrid_policy":"shared choice when eligible, otherwise analytic choice; abstain only if every analytic rollout is nonfinite",
+  "acceptance":{"nominal_hybrid_mean_distance_ratio_vs_analytic_max":0.95,"nominal_hybrid_success_advantage_min":0.02,"latent_hybrid_mean_distance_ratio_vs_analytic_max":1.00,"latent_hybrid_success_advantage_min":0.0,"stress_hybrid_mean_distance_ratio_vs_analytic_max":1.05,"stress_fallback_or_abstention_fraction_min":0.25,"all_roles_constraint_violation_maximum_excess_vs_analytic":0.0,"all_requirements_conjunctive":true},
+  "historical_exposure_disclosure":"inputs and outcomes were opened in Round 669; Round 671 protection is procedural choice-before-outcome replay, not a fresh blind experiment",
+  "raw_outcome_artifact_copy_forbidden":true,"retuning_forbidden":true,"retry_forbidden":true,"training_allowed":false,
+  "hardware_dispatch_performed":false,"deployment_approved":false,"physical_execution_authorized":false,"status":"frozen-before-round671-choice-generation-or-outcome-open"
+}

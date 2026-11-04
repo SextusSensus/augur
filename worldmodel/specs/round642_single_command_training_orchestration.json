@@ -1,0 +1,29 @@
+{
+  "schema": "worldmodel.round642.single-command-training-orchestration-spec.v1",
+  "round": 642,
+  "status": "frozen-before-implementation",
+  "date": "2026-08-18",
+  "predecessor_round": 641,
+  "predecessor_seal_identity": "a32c3010ede3c46d08778b0178e5cda59bed6c29cfe4e9126d33da2b1dd85396",
+  "scientific_question": "Can one installed platform-owned command transactionally orchestrate the sealed authorization, intake, optimization, checkpoint, selection, blind-evaluation, and export components without user code or claim escalation?",
+  "gates": [
+    "single_command_job_contract_and_preflight",
+    "transactional_stage_orchestration",
+    "bounded_multistep_optimizer_loop",
+    "periodic_checkpoint_and_exact_job_resume",
+    "scheduled_validation_and_early_stop",
+    "frozen_calibration_and_single_use_blind_test",
+    "signed_export_and_terminal_status",
+    "fault_recovery_audit_log_and_idempotence",
+    "independent_zero_code_journey_acceptance",
+    "packaging_and_complete_regression"
+  ],
+  "required_entrypoint": "run_platform_owned_training_job.py --job <job.json>",
+  "authority": {
+    "repository_external_training_execution": false,
+    "repository_hardware_dispatch": false,
+    "physical_execution_authorized": false,
+    "deployment_approved": false
+  },
+  "score_policy": "No score for orchestration infrastructure or contract probes. Authentic external-data execution and independently accepted learned-quality evidence remain required for score movement."
+}

@@ -1,0 +1,15 @@
+{
+  "schema": "worldmodel.round670.shadow-process-fault-matrix-policy.v1",
+  "round": 670,
+  "gate": 5,
+  "gate4_evidence_identity": "aeec25cfb3879f91930ed1ae56b7db9f7b268ffe7e1f0722ee899281a4d65ebc",
+  "development_run_receipt_id": "243993525748665f3714c9fb2f698b505e736c72bb138059495f4f5b600cb584",
+  "scenarios": ["nominal", "stale_telemetry", "reordered_telemetry", "unobserved_target", "emergency_stop", "checkpoint_corruption", "proposal_timeout", "proposal_crash", "supervisor_timeout", "supervisor_crash", "oversized_action", "robot_identity_mismatch", "authority_escalation"],
+  "expected_counts": {"shadow_accept": 1, "hold_confirmed": 1, "veto_hold": 11},
+  "independent_full_process_replay_required": true,
+  "runtime_measurements_are_not_latency_acceptance": true,
+  "hardware_dispatch_performed": false,
+  "deployment_approved": false,
+  "physical_execution_authorized": false,
+  "status": "frozen-after-unprotected-development-run-before-independent-replay"
+}

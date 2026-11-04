@@ -1,0 +1,16 @@
+{
+  "schema": "worldmodel.multibody-event-driven-transition-query.v1",
+  "query_id": "round649-impulse-once-implicit-postevent-transition",
+  "gate_6_evidence_identity": "7cf385ee45477369170b06d4588df0ba88b510b9cd694a283bdfd91bfe2f9f06",
+  "event_time_source": "gate3_tie_control_target_event_time_s",
+  "postevent_substep_s": 0.001,
+  "deformable_integrator": "backward_euler_linear_graph_elasticity",
+  "rigid_orientation_integrator": "constant_spatial_angular_velocity_exponential_map",
+  "minimum_terminal_element_volume_m3": 0.02,
+  "maximum_terminal_environment_gap_m": 1e-10,
+  "minimum_terminal_interbody_gap_m": 0.0,
+  "maximum_linear_momentum_drift_kg_m_s": 1e-9,
+  "maximum_orientation_norm_error": 1e-12,
+  "maximum_postevent_energy_increase_j": 1e-8,
+  "authority": {"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

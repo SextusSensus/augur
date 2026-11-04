@@ -1,0 +1,13 @@
+#include "worldmodel_observed_attachment_memory.h"
+
+int main(void) {
+  wm_observed_attachment_memory_request request = {0};
+  wm_observed_attachment_memory_certificate certificate = {0};
+  wm_observed_attachment_memory_summary summary = {0};
+  request.struct_size = (uint32_t)sizeof(request);
+  request.abi_version = WM_OBSERVED_ATTACHMENT_MEMORY_ABI_VERSION;
+  certificate.struct_size = (uint32_t)sizeof(certificate);
+  summary.struct_size = (uint32_t)sizeof(summary);
+  return request.abi_version == UINT32_C(237) && certificate.struct_size &&
+                 summary.struct_size ? 0 : 1;
+}

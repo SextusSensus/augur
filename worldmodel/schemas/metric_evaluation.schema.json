@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "worldmodel-metric-evaluation/1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "submission_id", "candidate", "opening", "metrics", "status", "evaluation_id"],
+  "properties": {
+    "schema_version": {"const": "worldmodel-metric-evaluation/1.0"},
+    "submission_id": {"type": "string", "pattern": "^[0-9a-f]{16}$"},
+    "candidate": {"type": "object"}, "opening": {"type": "object"}, "metrics": {"type": "object"},
+    "status": {"const": {"evaluated": true, "metric_only": true, "training_access_allowed": false, "training_started": false, "simulation_eligible": false, "hardware_approved": false}},
+    "evaluation_id": {"type": "string", "pattern": "^[0-9a-f]{16}$"}
+  }
+}

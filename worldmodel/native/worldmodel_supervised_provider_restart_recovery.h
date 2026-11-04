@@ -1,0 +1,166 @@
+#ifndef WORLDMODEL_SUPERVISED_PROVIDER_RESTART_RECOVERY_H
+#define WORLDMODEL_SUPERVISED_PROVIDER_RESTART_RECOVERY_H
+#include "worldmodel_out_of_process_provider_containment.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define WM_PROVIDER_RECOVERY_ABI_VERSION UINT32_C(191)
+#define WM_PROVIDER_RECOVERY_MAX_STATE_BYTES UINT32_C(256)
+#define WM_PROVIDER_RECOVERY_MAX_ATTEMPTS UINT32_C(4)
+#define WM_PROVIDER_RECOVERY_MAX_EVENTS UINT32_C(16)
+#define WM_PROVIDER_RECOVERY_WIRE_STATE_BYTES UINT32_C(192)
+
+#define WM_PROVIDER_RECOVERY_MESSAGE_CHECKPOINT UINT32_C(7)
+#define WM_PROVIDER_RECOVERY_MESSAGE_CHECKPOINT_RESULT UINT32_C(8)
+#define WM_PROVIDER_RECOVERY_MESSAGE_RESTORE UINT32_C(9)
+#define WM_PROVIDER_RECOVERY_MESSAGE_RESTORE_RESULT UINT32_C(10)
+
+#define WM_PROVIDER_RECOVERY_EVENT_INITIAL_LAUNCH UINT32_C(1)
+#define WM_PROVIDER_RECOVERY_EVENT_REQUEST UINT32_C(2)
+#define WM_PROVIDER_RECOVERY_EVENT_RESPONSE_VALIDATED UINT32_C(3)
+#define WM_PROVIDER_RECOVERY_EVENT_CHECKPOINT_COMMITTED UINT32_C(4)
+#define WM_PROVIDER_RECOVERY_EVENT_OUTPUT_PUBLISHED UINT32_C(5)
+#define WM_PROVIDER_RECOVERY_EVENT_FAILURE_OBSERVED UINT32_C(6)
+#define WM_PROVIDER_RECOVERY_EVENT_TERMINATED UINT32_C(7)
+#define WM_PROVIDER_RECOVERY_EVENT_REAPED UINT32_C(8)
+#define WM_PROVIDER_RECOVERY_EVENT_BACKOFF UINT32_C(9)
+#define WM_PROVIDER_RECOVERY_EVENT_RESTARTED UINT32_C(10)
+#define WM_PROVIDER_RECOVERY_EVENT_RESTORED UINT32_C(11)
+#define WM_PROVIDER_RECOVERY_EVENT_REPLAYED UINT32_C(12)
+#define WM_PROVIDER_RECOVERY_EVENT_RECOVERED UINT32_C(13)
+#define WM_PROVIDER_RECOVERY_EVENT_CIRCUIT_OPEN UINT32_C(14)
+#define WM_PROVIDER_RECOVERY_EVENT_SHUTDOWN UINT32_C(15)
+#define WM_PROVIDER_RECOVERY_EVENT_CLOSED UINT32_C(16)
+
+#define WM_PROVIDER_RECOVERY_COMPLETE UINT32_C(1)
+#define WM_PROVIDER_RECOVERY_ABSTAINED UINT32_C(2)
+#define WM_PROVIDER_RECOVERY_ABSTAIN_ARTIFACT_UNAVAILABLE UINT32_C(1)
+#define WM_PROVIDER_RECOVERY_ABSTAIN_CAPACITY UINT32_C(2)
+#define WM_PROVIDER_RECOVERY_ABSTAIN_DEADLINE UINT32_C(3)
+#define WM_PROVIDER_RECOVERY_ABSTAIN_RETRY_EXHAUSTED UINT32_C(4)
+#define WM_PROVIDER_RECOVERY_ABSTAIN_CHECKPOINT_UNAVAILABLE UINT32_C(5)
+
+typedef struct wm_provider_checkpoint_wire_payload {
+ uint32_t state_bytes,completed_step;
+ unsigned char state_sha256[WM_PROVIDER_PROCESS_SHA256_BYTES];
+ unsigned char state[WM_PROVIDER_RECOVERY_WIRE_STATE_BYTES];
+} wm_provider_checkpoint_wire_payload;
+
+typedef struct wm_provider_state_checkpoint {
+ uint32_t struct_size,abi_version,proposal_only,revision;
+ uint32_t state_bytes,completed_step,committed,immutable_content_addressed;
+ uint32_t reserved0,reserved1,reserved2,reserved3;
+ uint64_t checkpoint_id,session_id,recovery_epoch,provider_bundle_identity;
+ uint64_t worker_binary_identity,logical_request_identity;
+ uint64_t previous_checkpoint_identity,state_identity,sealing_identity;
+ unsigned char state_sha256[WM_PROVIDER_PROCESS_SHA256_BYTES];
+ unsigned char state[WM_PROVIDER_RECOVERY_MAX_STATE_BYTES];
+} wm_provider_state_checkpoint;
+
+typedef struct wm_presealed_provider_recovery_policy {
+ uint32_t struct_size,abi_version,proposal_only,revision;
+ uint32_t recovery_available,max_attempts,max_uncommitted_replays;
+ uint32_t checkpoint_after_each_step,publish_after_checkpoint_commit;
+ uint32_t terminate_before_restart,reap_before_restart,circuit_breaker_enabled;
+ uint32_t explicit_new_epoch_required,network_access,device_access;
+ uint32_t actuator_access,controller_access,hardware_access,execution_access;
+ uint32_t reserved0,reserved1,reserved2;
+ uint64_t evidence_hash,policy_id,provenance_hash,sealing_identity;
+ uint64_t process_certificate_identity,process_summary_identity;
+ uint64_t provider_bundle_identity,failure_launch_manifest_identity;
+ uint64_t recovery_launch_manifest_identity,checkpoint_schema_identity;
+ uint64_t supervisor_implementation_identity,supervisor_toolchain_identity;
+ uint64_t clock_identity,operating_system_policy_identity;
+ uint64_t initial_recovery_epoch,base_backoff_ms,max_backoff_ms;
+ uint64_t total_deadline_ms;
+} wm_presealed_provider_recovery_policy;
+
+typedef struct wm_provider_recovery_request {
+ uint32_t struct_size,abi_version,proposal_only,evaluation_revision;
+ uint32_t event_capacity,checkpoint_capacity,reserved0,reserved1;
+ uint64_t evaluation_evidence_hash,evaluation_id,evaluation_provenance_hash;
+ uint64_t expected_process_certificate_identity,expected_process_summary_identity;
+ uint64_t expected_process_request_identity,expected_recovery_policy_identity;
+ uint64_t expected_failure_launch_manifest_identity;
+ uint64_t expected_recovery_launch_manifest_identity;
+ uint64_t expected_initial_checkpoint_identity;
+ uint64_t expected_provider_bundle_identity,expected_checkpoint_schema_identity;
+ uint64_t expected_supervisor_implementation_identity;
+ uint64_t expected_supervisor_toolchain_identity,expected_clock_identity;
+ uint64_t expected_operating_system_policy_identity;
+ const wm_provider_process_certificate* process_certificate;
+ const wm_provider_process_summary* process_summary;
+ const wm_provider_process_request* process_request;
+ const wm_presealed_provider_recovery_policy* recovery_policy;
+ const wm_presealed_provider_process_launch_manifest* failure_launch_manifest;
+ const wm_presealed_provider_process_launch_manifest* recovery_launch_manifest;
+ const wm_provider_state_checkpoint* initial_checkpoint;
+} wm_provider_recovery_request;
+
+typedef struct wm_provider_recovery_event_receipt {
+ uint32_t sequence,event_type,attempt,logical_step;
+ uint32_t succeeded,published,reserved0,reserved1;
+ uint64_t recovery_epoch,logical_request_identity,checkpoint_identity;
+ uint64_t event_identity;
+} wm_provider_recovery_event_receipt;
+
+typedef struct wm_provider_recovery_certificate {
+ uint32_t struct_size,abi_version,accepted,status,complete,abstained;
+ uint32_t evaluation_revision,abstention_reason,target_class,event_count;
+ uint32_t attempt_count,replay_count,committed_checkpoint_count;
+ uint32_t published_output_count,predecessor_process_valid,identity_consistent;
+ uint32_t policy_valid,checkpoint_schema_valid,initial_checkpoint_valid;
+ uint32_t response_before_checkpoint_commit_denied;
+ uint32_t terminate_before_restart_valid,reap_before_restart_valid;
+ uint32_t checkpoint_export_valid,checkpoint_chain_valid,restore_valid;
+ uint32_t idempotency_valid,replay_bound_valid,step_order_valid;
+ uint32_t no_duplicate_commit,no_duplicate_publish,no_skipped_step;
+ uint32_t uninterrupted_transcript_reproduced,recovered_transcript_reproduced;
+ uint32_t recovery_equivalent,circuit_open,total_deadline_respected;
+ uint32_t backoff_schedule_valid,worker_closed,host_survived;
+ uint32_t distributed_exactly_once_proven,production_availability_proven;
+ uint32_t trained_model_quality_proven,semantic_physical_correctness_proven;
+ uint32_t causal_sufficiency_proven,realtime_guarantee_proven,safety_proven;
+ uint32_t deployment_authorized,controller_authorized,runtime_active;
+ uint32_t model_loaded,hardware_approved,execution_authorized;
+ uint32_t policy_authorized,safety_authorized,network_accessed;
+ uint32_t device_accessed,actuator_accessed,reserved0,reserved1;
+ uint64_t evaluation_evidence_hash,evaluation_id,evaluation_provenance_hash;
+ uint64_t process_certificate_identity,process_evaluation_id;
+ uint64_t recovery_policy_identity,recovery_policy_id,provider_bundle_identity;
+ uint64_t checkpoint_schema_identity,supervisor_implementation_identity;
+ uint64_t supervisor_toolchain_identity,clock_identity;
+ uint64_t operating_system_policy_identity,recovery_epoch;
+ uint64_t initial_checkpoint_identity,terminal_checkpoint_identity;
+ uint64_t first_logical_request_identity,second_logical_request_identity;
+ uint64_t elapsed_time_ms,sealing_identity;
+ wm_provider_state_checkpoint terminal_checkpoint;
+ wm_provider_recovery_event_receipt events[WM_PROVIDER_RECOVERY_MAX_EVENTS];
+} wm_provider_recovery_certificate;
+
+typedef struct wm_provider_recovery_summary {
+ uint32_t struct_size,abi_version,status,accepted,complete,abstained;
+ uint32_t proposal_only,abstention_reason,target_class,event_count;
+ uint32_t attempt_count,replay_count,committed_checkpoint_count;
+ uint32_t published_output_count,predecessor_process_valid,policy_valid;
+ uint32_t checkpoint_chain_valid,restore_valid,idempotency_valid;
+ uint32_t no_duplicate_commit,no_duplicate_publish,no_skipped_step;
+ uint32_t recovered_transcript_reproduced,recovery_equivalent,circuit_open;
+ uint32_t total_deadline_respected,worker_closed,host_survived;
+ uint32_t distributed_exactly_once_proven,production_availability_proven;
+ uint32_t semantic_physical_correctness_proven,realtime_guarantee_proven;
+ uint32_t safety_proven,deployment_authorized,execution_authorized;
+ uint32_t network_accessed,device_accessed,actuator_accessed;
+ uint64_t evaluation_id,process_evaluation_id,recovery_policy_id,recovery_epoch;
+ uint64_t terminal_checkpoint_identity,elapsed_time_ms;
+} wm_provider_recovery_summary;
+
+WM_KIN_API uint32_t wm_supervise_provider_restart_recovery(
+ const wm_provider_recovery_request*,wm_provider_recovery_certificate*,
+ wm_provider_recovery_summary*);
+
+#ifdef __cplusplus
+}
+#endif
+#endif

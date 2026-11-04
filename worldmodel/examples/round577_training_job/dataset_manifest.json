@@ -1,0 +1,8 @@
+{
+  "schema_version":"worldmodel-user-structured-dataset/1.0",
+  "dataset":{"id":"round577-user-fixture","version":"1.0.0","producer":"example external user","license":"CC-BY-4.0","source_kind":"user-supplied-structured"},
+  "artifact":{"path":"transitions.jsonl","sha256":"f3d0705a2524739a18eed8235169d3b5223f0a581aaea9515043305f54a3b7eb","format":"jsonl"},
+  "semantics":{"frame":"world","length_unit":"m","velocity_unit":"m/s","time_unit":"s","control_dt_s":1.0,"state_fields":["robot_x","robot_y","object_x","object_y"],"action_fields":["vx","vy"]},
+  "roles":{"train":4,"validation":2,"calibration":2,"test":2},
+  "limitations":["small deterministic compatibility fixture","not performance evidence","not real hardware data"]
+}

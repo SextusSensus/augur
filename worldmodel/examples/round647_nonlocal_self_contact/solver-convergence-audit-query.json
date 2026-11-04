@@ -1,0 +1,11 @@
+{
+  "schema": "worldmodel.nonlocal-contact-solver-convergence-audit-query.v1",
+  "query_id": "round647-contact-solver-convergence-audit",
+  "gate6_evidence_identity": "4725360a880918bc74e39b11ab4916414769d2363c09ab54a73919086491488d",
+  "gate6_receipt_id": "37f1a6c4b4e26d53d6d7d6409fe88b531b299a5161b3165fa77031ba1930dbf7",
+  "time_step_refinement_s": [0.0001,0.00005,0.000025,0.0000125],
+  "minimum_observed_order": 0.999,
+  "thresholds": {"equality_residual_m_s":2e-14,"stationarity_residual_n_s":5e-13,"normal_complementarity_residual_n_m":5e-13,"coulomb_cone_residual_n_s":1e-13,"linear_momentum_change_kg_m_s":5e-13,"contact_gap_m":1e-14,"sliding_search_objective_gap":3e-8,"minimum_element_volume_m3":0.02},
+  "required_regime": "sliding",
+  "authority": {"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

@@ -1,0 +1,124 @@
+#ifndef WORLDMODEL_PRESEALED_SOURCE_ATTESTATION_RECEIPT_AUDIT_H
+#define WORLDMODEL_PRESEALED_SOURCE_ATTESTATION_RECEIPT_AUDIT_H
+#include "worldmodel_presealed_novelty_source_lineage_audit.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_PRESEALED_SOURCE_ATTESTATION_RECEIPT_AUDIT_ABI_VERSION UINT32_C(169)
+#define WM_MAX_SOURCE_TRUST_ENTITIES UINT32_C(16)
+#define WM_SOURCE_TRUST_ISSUER_ROLE UINT32_C(1)
+#define WM_SOURCE_TRUST_VERIFIER_ROLE UINT32_C(2)
+#define WM_SOURCE_RECEIPT_VERIFICATION_METHOD_EXTERNAL UINT32_C(1)
+#define WM_SOURCE_ATTESTATION_AUDIT_COMPLETE UINT32_C(1)
+#define WM_SOURCE_ATTESTATION_AUDIT_ABSTAINED UINT32_C(2)
+#define WM_SOURCE_ATTESTATION_ABSTAIN_VERIFICATION_UNAVAILABLE UINT32_C(1)
+#define WM_SOURCE_ATTESTATION_ABSTAIN_CAPACITY UINT32_C(2)
+
+typedef struct wm_source_trust_entity {
+ uint32_t canonical_index,role,trusted,active;
+ uint32_t reserved0,reserved1,reserved2,reserved3;
+ uint64_t entity_id,valid_from_time,valid_until_time,authority_identity;
+} wm_source_trust_entity;
+typedef struct wm_presealed_source_trust_registry {
+ uint32_t struct_size,abi_version,proposal_only,registry_revision;
+ uint32_t entity_count,reserved0,reserved1,reserved2;
+ uint64_t registry_evidence_hash,registry_id,registry_provenance_hash,sealing_identity;
+ uint64_t evaluation_time;
+ wm_source_trust_entity entities[WM_MAX_SOURCE_TRUST_ENTITIES];
+} wm_presealed_source_trust_registry;
+typedef struct wm_presealed_source_attestation_receipt_row {
+ uint32_t canonical_index,novelty_mask,verification_method,reserved0;
+ uint64_t receipt_id,issuer_id,verifier_id,subject_source_row_identity;
+ uint64_t verification_time,valid_from_time,valid_until_time;
+ uint64_t expected_verification_certificate_identity,expected_verification_summary_identity;
+} wm_presealed_source_attestation_receipt_row;
+typedef struct wm_presealed_source_attestation_receipt_manifest {
+ uint32_t struct_size,abi_version,proposal_only,manifest_revision;
+ uint32_t endpoint_count,reserved0,reserved1,reserved2;
+ uint64_t manifest_evidence_hash,manifest_id,manifest_provenance_hash,sealing_identity;
+ wm_presealed_source_attestation_receipt_row rows[WM_MAX_ACCEPTANCE_SUITE_ENDPOINTS];
+} wm_presealed_source_attestation_receipt_manifest;
+typedef struct wm_source_receipt_verification_certificate {
+ uint32_t struct_size,abi_version,accepted,status,complete,abstained;
+ uint32_t verification_method,signature_checked,validity_checked,verification_positive;
+ uint32_t verification_negative,abstention_reason,objective_physical_truth_proven;
+ uint32_t stochastic_independence_proven,source_representativeness_proven;
+ uint32_t safety_proven,execution_authorized,reserved0,reserved1;
+ uint64_t verification_evidence_hash,verification_id,verification_provenance_hash;
+ uint64_t receipt_identity,receipt_id,issuer_id,verifier_id,subject_source_row_identity;
+ uint64_t verification_time,valid_from_time,valid_until_time,sealing_identity;
+} wm_source_receipt_verification_certificate;
+typedef struct wm_source_receipt_verification_summary {
+ uint32_t struct_size,abi_version,status,accepted,complete,abstained;
+ uint32_t verification_positive,verification_negative,abstention_reason;
+ uint32_t objective_physical_truth_proven,stochastic_independence_proven;
+ uint32_t source_representativeness_proven,safety_proven,execution_authorized;
+ uint64_t verification_id,receipt_id,issuer_id,verifier_id;
+} wm_source_receipt_verification_summary;
+typedef struct wm_source_receipt_verification_binding {
+ const wm_source_receipt_verification_certificate* certificate;
+ const wm_source_receipt_verification_summary* summary;
+} wm_source_receipt_verification_binding;
+typedef struct wm_presealed_source_attestation_receipt_audit_request {
+ uint32_t struct_size,abi_version,proposal_only,audit_revision;
+ uint32_t binding_count,certificate_endpoint_capacity,reserved0,reserved1;
+ uint64_t audit_evidence_hash,audit_id,audit_provenance_hash;
+ uint64_t expected_lineage_certificate_identity,expected_lineage_summary_identity;
+ uint64_t expected_source_manifest_identity,expected_registry_identity,expected_receipt_manifest_identity;
+ const wm_presealed_novelty_source_lineage_audit_certificate* lineage_certificate;
+ const wm_presealed_novelty_source_lineage_audit_summary* lineage_summary;
+ const wm_presealed_novelty_source_lineage_manifest* source_manifest;
+ const wm_presealed_source_trust_registry* registry;
+ const wm_presealed_source_attestation_receipt_manifest* receipt_manifest;
+ const wm_source_receipt_verification_binding* bindings;
+} wm_presealed_source_attestation_receipt_audit_request;
+typedef struct wm_source_attestation_endpoint_result {
+ uint32_t canonical_index,novelty_mask,authenticated,unauthenticated;
+ uint32_t issuer_registered,issuer_trusted,verifier_registered,verifier_trusted;
+ uint32_t receipt_current,verification_positive,reserved0,reserved1;
+ uint64_t receipt_id,issuer_id,verifier_id,source_attestation_identity;
+} wm_source_attestation_endpoint_result;
+typedef struct wm_source_attestation_stratum_result {
+ uint32_t canonical_index,novelty_mask,endpoint_count,authenticated_count;
+ uint32_t unauthenticated_count,all_authenticated,reserved0,reserved1;
+} wm_source_attestation_stratum_result;
+typedef struct wm_presealed_source_attestation_receipt_audit_certificate {
+ uint32_t struct_size,abi_version,accepted,status,complete,abstained;
+ uint32_t audit_revision,abstention_reason,endpoint_count,evaluated_endpoint_count;
+ uint32_t authenticated_endpoint_count,unauthenticated_endpoint_count,stratum_count;
+ uint32_t authenticated_stratum_count,failed_stratum_count,every_source_row_receipted;
+ uint32_t registry_relative_authentication_complete,authentication_family_attained;
+ uint32_t valid_positive_authentication_family,valid_negative_authentication_family;
+ uint32_t objective_physical_truth_proven,stochastic_independence_proven;
+ uint32_t source_representativeness_proven,arbitrary_environment_generalization_proven;
+ uint32_t general_robotics_competence_proven,safety_proven,controller_authorized;
+ uint32_t runtime_active,hardware_approved,execution_authorized,policy_authorized;
+ uint32_t safety_authorized,reserved0,reserved1;
+ uint64_t audit_evidence_hash,audit_id,audit_provenance_hash;
+ uint64_t lineage_certificate_identity,lineage_audit_id,source_manifest_identity;
+ uint64_t source_manifest_id,registry_identity,registry_id,receipt_manifest_identity;
+ uint64_t receipt_manifest_id,sealing_identity;
+ uint32_t failure_indices[WM_MAX_ACCEPTANCE_SUITE_ENDPOINTS];
+ wm_source_attestation_endpoint_result endpoint_results[WM_MAX_ACCEPTANCE_SUITE_ENDPOINTS];
+ wm_source_attestation_stratum_result stratum_results[WM_MAX_NOVELTY_STRATA];
+} wm_presealed_source_attestation_receipt_audit_certificate;
+typedef struct wm_presealed_source_attestation_receipt_audit_summary {
+ uint32_t struct_size,abi_version,status,accepted,complete,abstained,proposal_only;
+ uint32_t abstention_reason,endpoint_count,evaluated_endpoint_count;
+ uint32_t authenticated_endpoint_count,unauthenticated_endpoint_count,stratum_count;
+ uint32_t authenticated_stratum_count,failed_stratum_count,every_source_row_receipted;
+ uint32_t registry_relative_authentication_complete,authentication_family_attained;
+ uint32_t valid_positive_authentication_family,valid_negative_authentication_family;
+ uint32_t objective_physical_truth_proven,stochastic_independence_proven;
+ uint32_t source_representativeness_proven,arbitrary_environment_generalization_proven;
+ uint32_t general_robotics_competence_proven,safety_proven,execution_authorized;
+ uint64_t audit_id,lineage_audit_id,source_manifest_id,registry_id,receipt_manifest_id;
+} wm_presealed_source_attestation_receipt_audit_summary;
+WM_KIN_API uint32_t wm_audit_presealed_source_attestation_receipts(
+ const wm_presealed_source_attestation_receipt_audit_request*,
+ wm_presealed_source_attestation_receipt_audit_certificate*,
+ wm_presealed_source_attestation_receipt_audit_summary*);
+#ifdef __cplusplus
+}
+#endif
+#endif

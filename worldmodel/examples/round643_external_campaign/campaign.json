@@ -1,0 +1,36 @@
+{
+  "schema": "worldmodel.external-training-campaign.v1",
+  "campaign_id": "replace-with-external-campaign-id",
+  "round642_seal_identity": "bc25facffcfafc24d692b9c6472298c40bdfce9e151e7d73da2e9f271d365310",
+  "campaign_owner": "",
+  "independent_evaluation_owner": "",
+  "dataset": {
+    "path": "",
+    "sha256": "",
+    "bytes": 0,
+    "declared_external": false,
+    "repository_fixture": false,
+    "license": "",
+    "provenance_statement": ""
+  },
+  "execution": {
+    "maximum_optimizer_steps": 100000,
+    "microbatch_size": 32,
+    "gradient_accumulation_steps": 4,
+    "compute_device": "cpu"
+  },
+  "authorization": {
+    "requested_by": "",
+    "accepted_at_utc": "",
+    "phrase": "",
+    "permit_optimizer_steps": false,
+    "permit_checkpoint_writes": false,
+    "permit_blind_test": false
+  },
+  "authority": {
+    "network_access_permitted": false,
+    "hardware_dispatch_permitted": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

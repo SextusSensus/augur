@@ -1,0 +1,1 @@
+{"candidate_blind":true,"contact_threshold":0.5,"dimensions":["mechanism","contact_regime","rollout_depth"],"minimum_support":15,"schema_version":"worldmodel-stratification-protocol/1.0"}

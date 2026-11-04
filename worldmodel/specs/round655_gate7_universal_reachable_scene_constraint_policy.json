@@ -1,0 +1,15 @@
+{
+  "schema":"worldmodel.universal-reachable-scene-constraint-policy.v1",
+  "policy_id":"round655-five-families-over-all-slices-and-tubes",
+  "round_655_gate6_evidence_identity":"4f2bdbebd27f27c84efcc124652f5c0fb251b38b601f851fcf84fef427d84c80",
+  "round_655_gate6_reachable_scene_receipt_id":"04d24c82ee51363e3efa354de905f930568576f551cf1c6211d4b5d7896ba976",
+  "round_655_gate4_affordance_receipt_id":"4c79e6d5084ee3c30a47518e252ba4b9921ba948f590d1ab68453d6a8aa633c1",
+  "constraint_families":["collision","support","stability","contact","capability"],
+  "forbidden_collision_pairs":[["robot","barrier"],["robot","door"],["robot","person"],["cube","barrier"],["cube","door"],["cube","person"]],
+  "allowed_or_structural_pairs":[["cube","robot"],["cube","table"],["robot","table"],["barrier","table"],["barrier","door"]],
+  "geometry":{"contact_gap_tolerance_m":0.0020000001,"strict_forbidden_pair_clearance_m":0.0,"support_uses_inner_table_outer_cube":true,"tube_hull_must_pass":true},
+  "universality":{"all_three_scenes":true,"all_fifteen_slices":true,"all_twelve_tubes":true,"five_family_verdicts_per_domain":true,"six_collision_pair_checks_per_domain":true,"unresolved_is_failure":true},
+  "expected_counts":{"domain_count":27,"family_verdict_count":135,"collision_pair_check_count":162,"pass_count":135,"fail_count":0,"unresolved_count":0},
+  "failure_policy":{"missing_domain":"refuse","missing_family":"refuse","forbidden_collision":"fail","unsupported_required_contact":"fail","unstable_support":"fail","contact_geometry_mismatch":"fail","capability_mismatch":"fail","unresolved":"fail"},
+  "claim_policy":{"constraint_pass_is_not_independent_safety_approval":true,"constraint_pass_is_not_action_selection":true,"constraint_pass_is_not_dispatch":true,"bounded_fixture_only":true}
+}

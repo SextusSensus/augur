@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "round": 675,
+  "status": "frozen_before_training_authorization",
+  "architecture_evidence_id": "1c8f4d738bd3b61cc8764e986d939d7fda5deafd78002ac3f90d898ee60309fd",
+  "normalization_id": "24ba42f6c65b722800181c7638aca0efe16974b463507df7c76e60931993f788",
+  "normalization_evidence_id": "e61a140ab72217d0860b7aee861b61f58eff8396acc08e586a407b8cd2bf8ef1",
+  "implementation": "src/round675_physics_objective.py",
+  "implementation_sha256": "775217aec55250d60673cba129ad8265320355b902cdd876a5f3bb7cd3e6441a",
+  "control_frequency_hz": 20,
+  "control_dt_seconds": 0.05,
+  "terms": {
+    "gaussian_nll": {"weight": 1.0, "meaning": "heteroscedastic normalized action-conditioned state residual"},
+    "quaternion_geodesic": {"weight": 0.25, "meaning": "sign-invariant unit-quaternion orientation error"},
+    "kinematic_consistency": {"weight": 0.10, "meaning": "manipulated-object displacement versus trapezoidal velocity integration"},
+    "static_anchor": {"weight": 0.10, "meaning": "target/fixture and workspace should remain fixed in these tasks"},
+    "continuation": {"weight": 0.05, "meaning": "episode continuation from terminated/truncated flags"},
+    "weak_interaction_proxy": {"weight": 0.05, "meaning": "robot-object edge activity proxy from object velocity change; explicitly not ground-truth contact"}
+  },
+  "quaternion_target_policy": "align next quaternion sign to current quaternion before component residual; also use sign-invariant squared-dot geodesic loss",
+  "quaternion_negative_dot_count_in_development_train": 0,
+  "maximum_development_quaternion_norm_error": 4.76837158203125e-7,
+  "interaction_thresholds": {"linear_velocity_change": 0.02, "angular_velocity_change": 0.02},
+  "unsupported_terms_forbidden": ["unobserved force conservation", "unobserved energy conservation", "claimed ground-truth contact labels", "reward optimization", "success-label optimization"],
+  "protected_access_forbidden": true,
+  "optimizer_forbidden_in_preflight": true,
+  "training_authorized": false
+}

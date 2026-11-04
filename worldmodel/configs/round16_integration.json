@@ -1,0 +1,43 @@
+{
+  "experiment_id": "round-16-external-ai-multi-actor-v0.1",
+  "protocol": "worldmodel-reasoning-jsonl/1.0",
+  "package": "packages/round-12-transfer-v0_2",
+  "seed": 1601,
+  "consequence_query": {
+    "minimum_candidates": 3,
+    "maximum_candidates": 32,
+    "task_families": ["reach", "push"],
+    "required_outputs": [
+      "predicted_controlled_position_m",
+      "goal_distance_m",
+      "action_cost",
+      "safety_disposition",
+      "score",
+      "reasons"
+    ]
+  },
+  "coordination": {
+    "actors": 3,
+    "episodes": 24,
+    "failure_episode_fraction": 0.5,
+    "required_shared_fields": [
+      "belief_revision",
+      "work_dependencies",
+      "resource_owners",
+      "actor_availability",
+      "safety_state",
+      "handoffs",
+      "uncertainty"
+    ]
+  },
+  "acceptance": {
+    "external_query_exact_replay": true,
+    "unsafe_candidates_selected": 0,
+    "external_client_goal_distance_ratio_max": 0.8,
+    "shared_completion_rate_min": 0.9,
+    "shared_conflict_rate_ratio_max": 0.5,
+    "shared_rework_ratio_max": 0.75,
+    "failure_handoff_preservation_rate_min": 0.9,
+    "malformed_requests_fail_closed": true
+  }
+}

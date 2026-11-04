@@ -1,0 +1,8 @@
+{
+  "schema_version":"worldmodel-user-embodiment/1.0",
+  "embodiment":{"id":"user-planar-pusher","version":"1.0.0","degrees_of_freedom":2,"description":"Planar Cartesian pusher"},
+  "state_interface":{"frame":"world","position_unit":"m","velocity_unit":"m/s","state_dimension":4},
+  "action_interface":{"control_mode":"cartesian_velocity","frame":"world","velocity_unit":"m/s","action_dimension":2,"control_hz":1.0,"maximum_speed_m_s":1.0},
+  "limits":{"workspace_lower_m":[-2,-2],"workspace_upper_m":[2,2]},
+  "hardware_status":{"hardware_validated":false,"independent_safety_controller_required":true}
+}

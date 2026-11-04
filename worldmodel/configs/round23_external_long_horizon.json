@@ -1,0 +1,15 @@
+{
+  "schema_version": "worldmodel-round23/1.0",
+  "source_config": "round19_independent_structured_data.json",
+  "horizons": [1, 2, 4, 8],
+  "selection_horizon": 4,
+  "dynamic_threshold_native": 0.000001,
+  "ridge_candidates": [0.000001, 0.0001, 0.01, 1.0, 100.0],
+  "shuffle_seed": 230023,
+  "minimum_shuffle_degradation_ratio": 1.02,
+  "counterfactual_pairs": 100,
+  "outputs": {
+    "checkpoint": "../checkpoints/round-23-sequence-dynamics-v0_1.json",
+    "evidence": "../data/round-23-external-long-horizon.json"
+  }
+}

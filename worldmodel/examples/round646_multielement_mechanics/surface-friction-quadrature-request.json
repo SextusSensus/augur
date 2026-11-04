@@ -1,0 +1,16 @@
+{
+  "schema": "worldmodel.boundary-face-coulomb-quadrature-request.v1",
+  "request_id": "round646-floor-face-sliding",
+  "gate5_evidence_identity": "8b62b5c81c5ed19fefb116c961239555abace5f078f10e7e524f7e84c1192a46",
+  "face_node_ids": ["n0", "n2", "n1"],
+  "obstacle_plane": {"point_m":[0.0,0.0,0.0],"normal":[0.0,0.0,1.0]},
+  "normal_impulse_density_n_s_m2": 12.0,
+  "friction_coefficient": 0.5,
+  "nodal_relative_velocity_m_s": {
+    "n0": [0.4, -0.3, -0.1],
+    "n2": [0.4, -0.3, -0.1],
+    "n1": [0.4, -0.3, -0.1]
+  },
+  "quadrature_rule": "triangle_degree2_three_point",
+  "authority": {"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

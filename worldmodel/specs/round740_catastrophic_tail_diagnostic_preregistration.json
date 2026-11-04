@@ -1,0 +1,36 @@
+{
+  "schema": "worldmodel.round740.catastrophic-tail-diagnostic-preregistration.v1",
+  "round": 740,
+  "status": "frozen_after_round739_rejection_before_post_opening_diagnostic",
+  "purpose": "Determine whether rare high-regret parent decisions are prospectively detectable from model-native uncertainty and structured physical context.",
+  "roles": ["round739 selection", "round739 calibration"],
+  "tail_definitions": {
+    "epsilon_failure": "selected oracle regret greater than 0.01",
+    "catastrophic_failure": "selected oracle regret greater than 0.10",
+    "regret_mass": "sum of selected oracle regret"
+  },
+  "diagnostics": [
+    "tail counts and regret-mass concentration",
+    "member argmax agreement and score standard deviation",
+    "parent top-two score margin",
+    "predicted success probability and information-gain output",
+    "posterior transition error on the selected candidate",
+    "episode step and peg-hole center distance",
+    "analytic-parent disagreement and analytic rescue rate",
+    "ranking of every state by each prospective uncertainty score with tail precision and recall"
+  ],
+  "interpretation": {
+    "detectable_tail": "at least one model-native score ranks every catastrophic state within the highest-risk 10 percent on both roles",
+    "partially_detectable_tail": "a score improves catastrophic concentration but misses at least one catastrophic state",
+    "undetectable_tail": "no model-native score improves catastrophic concentration over prevalence"
+  },
+  "authority": {
+    "diagnostic_only": true,
+    "model_selection_forbidden": true,
+    "percentage_credit": 0,
+    "outer_collection_permission": "denied",
+    "fresh_closed_loop_permission": "denied",
+    "round684_seeds_opened": false,
+    "hardware_dispatch_count": 0
+  }
+}

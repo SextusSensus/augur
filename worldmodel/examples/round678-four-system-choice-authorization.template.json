@@ -1,0 +1,19 @@
+{
+  "schema": "worldmodel.round678.four-system-choice-authorization.v1",
+  "round": 678,
+  "authorized": false,
+  "single_use": true,
+  "runner_sha256": "REPLACE_WITH_SEALED_CHOICE_RUNNER_SHA256",
+  "choice_core_sha256": "REPLACE_WITH_SEALED_CHOICE_CORE_SHA256",
+  "provider_bundle_sha256": "REPLACE_WITH_VERIFIED_PROVIDER_BUNDLE_SHA256",
+  "completion_id": "REPLACE_AFTER_FOUR_RUN_COMPLETION_VERIFICATION",
+  "input_manifest_sha256": "REPLACE_AFTER_FRESH_INPUT_MANIFEST_FREEZE",
+  "input_custody_id": "REPLACE_AFTER_FRESH_INPUT_CUSTODY_VERIFICATION",
+  "episode_count": 0,
+  "protected_outcome_open_authorized": false,
+  "hardware_dispatch_authorized": false,
+  "retry_authorized": false,
+  "authorized_by": "REQUIRES_INDEPENDENT_OPERATOR",
+  "authorization_nonce": "REQUIRES_UNIQUE_NONCE",
+  "authorization_id": "REPLACE_WITH_CANONICAL_AUTHORIZATION_ID"
+}

@@ -1,0 +1,10 @@
+{
+  "schema":"worldmodel.round657.dynamic-law-sequence.v1",
+  "sequence_id":"load-update-delete-reload-damped-force",
+  "events":[
+    {"sequence":1,"operation":"upsert","law_key":"damped-force-step","revision":1,"law_file":"embodied-rollout-law.json","law_sha256":"2c1c4a9f7e959d12c01a61c4381cd7f899ba5557d5bc7a4b4341a0b8198e76a8","request_file":"embodied-selection-request.json","request_sha256":"5184ebd587f943808eb4b96892b6d6c44ec524854d07220aefc91a0f90188e8c","expected_status":"robust_action_proposal_certified","expected_selected_action_id":"gentle-forward"},
+    {"sequence":2,"operation":"upsert","law_key":"damped-force-step","revision":2,"law_file":"embodied-rollout-law-explicit-euler.json","law_sha256":"441e276b32d67aa553efda3884d6c72cc652a0559f716ee3d300c3a6bafd07b4","request_file":"embodied-selection-request.json","request_sha256":"5184ebd587f943808eb4b96892b6d6c44ec524854d07220aefc91a0f90188e8c","expected_status":"robust_action_proposal_certified","expected_selected_action_id":"gentle-forward"},
+    {"sequence":3,"operation":"delete","law_key":"damped-force-step","revision":3,"expected_status":"abstained","expected_selected_action_id":null},
+    {"sequence":4,"operation":"upsert","law_key":"damped-force-step","revision":4,"law_file":"embodied-rollout-law.json","law_sha256":"2c1c4a9f7e959d12c01a61c4381cd7f899ba5557d5bc7a4b4341a0b8198e76a8","request_file":"embodied-selection-request-reverse-goal.json","request_sha256":"cf3d4f8d6964421c3f7e1187811a9ca9b62dac6ffe3c41b74158a69963894d7e","expected_status":"robust_action_proposal_certified","expected_selected_action_id":"reverse"}
+  ]
+}

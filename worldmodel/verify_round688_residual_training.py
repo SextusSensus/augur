@@ -1,0 +1,13 @@
+from __future__ import annotations
+import json
+from pathlib import Path
+import torch
+from src.round680_decision_head import canonical_id,sha256,tensor_tree_hash
+from src.round688_residual_dynamics import ResidualSuccessorModel
+def main()->None:
+ root=Path(__file__).resolve().parent;d=root/"build-round688-residual-dynamics-training";r=json.loads((d/"training-result.json").read_text());rc=[];hashes=[]
+ for x in r["runs"]:
+  cp=root/x["checkpoint_path"];tp=root/x["trace_path"];c=torch.load(cp,map_location="cpu",weights_only=False);m=ResidualSuccessorModel();m.load_state_dict(c["model_state_dict"],strict=True);t=json.loads(tp.read_text());h=tensor_tree_hash(m.state_dict());hashes.append(h);rc.append(c.get("schema")=="worldmodel.round688.residual-successor-checkpoint.v1" and c.get("optimizer_steps")==5000 and c.get("evaluation_access_count")==c.get("round684_access_count")==0 and sha256(cp)==x["checkpoint_sha256"] and sha256(tp)==x["trace_sha256"] and h==x["parameter_hash"] and t[0]["step"]==1 and t[-1]["step"]==5000 and all("state_huber" in q and "utility_huber" in q for q in t))
+ checks={"schema_status":r.get("status")=="terminal_training_complete_evaluation_unopened","identity":r.get("result_id")==canonical_id({k:v for k,v in r.items() if k!="result_id"}),"targets":r.get("target_manifest_id")=="15f6e9c9f9027fd6ff513767db05af82e994f66c2b8d6afbbf364b290a183a4f" and r.get("target_verification_evidence_id")=="755641b14992c9a95c96331713dfa4ede06307ba1ada4bfd32ff0a6092467512","freeze":r.get("training_freeze_sha256")==sha256(root/"specs/round688_residual_training_freeze.json"),"members":len(r["runs"])==r.get("member_count")==3,"seeds":{x["seed"] for x in r["runs"]}=={68801,68802,68803},"checkpoints":all(rc),"unique":len(set(hashes))==3,"parameters":all(x["trainable_parameter_count"]==409468 for x in r["runs"]),"steps":r.get("total_optimizer_steps")==15000,"consumption":sum(x["transitions_consumed"] for x in r["runs"])==7680000,"terminal_only":all("terminal" in x["checkpoint_path"] for x in r["runs"]),"firewall":r.get("evaluation_access_count")==r.get("round684_access_count")==0,"no_hardware":r.get("hardware_dispatch_count")==0};checks={k:bool(v) for k,v in checks.items()};e={"schema":"worldmodel.round688.residual-training-verification.v1","round":688,"status":"passed" if all(checks.values()) else "failed","checks_passed":sum(checks.values()),"checks_total":len(checks),"checks":checks,"training_result_id":r["result_id"],"evaluation_opened":False};e["evidence_id"]=canonical_id(e);(d/"training-verification.json").write_text(json.dumps(e,indent=2)+"\n");print(json.dumps(e,indent=2));
+ if not all(checks.values()):raise SystemExit(1)
+if __name__=="__main__":main()

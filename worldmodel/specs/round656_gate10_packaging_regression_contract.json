@@ -1,0 +1,24 @@
+{
+  "schema":"worldmodel.round656.packaging-regression-contract.v1",
+  "status":"frozen-before-execution",
+  "frozen_before_execution":true,
+  "focused_checks":144,
+  "preseal_registered_tests":579,
+  "sealed_registered_tests":580,
+  "required_gate_evidence_identities":{
+    "round-656-variable-scene-reasoning-contract-evidence.json":"8ecaa26d3e7fc17f593552db702304b7394170dd106d54bc259c351b3171904d",
+    "round-656-variable-scene-ingestion-evidence.json":"f54997a80892aaaa55c106ba03efeb5e69545e8215bb4ddddff8f1ab7f33da30",
+    "round-656-physical-relation-operator-registry-evidence.json":"e8d4a0a31a3e0b2e5c9886414fbd1b835165a85e1aac8e71c13bf5bdaab46bfa",
+    "round-656-declarative-affordance-compilation-evidence.json":"2818abe71e11d9056b7c112f0b0df801b51b42230ce83c71b52ad49a4ce9e7a1",
+    "round-656-heldout-variable-scene-generalization-evidence.json":"8ed11c913794ff698fd5bda820916d7eb956467c746de1f6b1f7ebbe09ee07cd",
+    "round-656-heldout-relation-affordance-composition-evidence.json":"df25abb733699d35598da6b47a3787f69dc4af90ece6cf313e1ac0b9525a21f6",
+    "round-656-variable-scene-reachable-constraints-evidence.json":"bd0e0a9622361c89ebc7c794866e714c5344cd666a9dff833b56b2e4f01854f2",
+    "round-656-robust-goal-embodiment-selection-evidence.json":"42cfc45905375d7da0f559df90e1156d0653f75195fc49f3b8200994aa96a33e",
+    "round-656-dynamic-variable-scene-provider-evidence.json":"cf3157c28528c1ed657b371f524357b345c1058df52f2928194d7d7a53a6a991"
+  },
+  "required_source_installed_files":["src/variable_scene_reasoning_contract.py","src/variable_scene_ingestion.py","src/physical_relation_operator_registry.py","src/declarative_affordance_compiler.py","src/heldout_variable_scene_generalization.py","src/heldout_relation_affordance_composition.py","src/variable_scene_reachable_constraints.py","src/robust_goal_embodiment_selection.py","src/dynamic_variable_scene_provider.py"],
+  "required_installed_clis":["build_variable_scene_reasoning_contract.py","build_variable_scene_ingestion.py","build_physical_relation_operator_registry.py","build_declarative_affordances.py","build_heldout_variable_scene_generalization.py","build_heldout_relation_affordance_composition.py","build_variable_scene_reachable_constraints.py","build_robust_goal_embodiment_selection.py","run_dynamic_variable_scene_provider.py"],
+  "required_installed_templates":["round656_gate1_variable_scene_reasoning_contract.json","round656_gate2_variable_scene_ingestion_policy.json","round656_gate3_physical_relation_operator_policy.json","round656_gate4_declarative_affordance_compilation_policy.json","round656_gate5_heldout_scene_generalization_policy.json","round656_gate6_heldout_relation_affordance_composition_policy.json","round656_gate7_variable_scene_reachable_constraint_policy.json","round656_gate8_robust_goal_embodiment_selection_policy.json","round656_gate9_dynamic_variable_scene_provider_policy.json"],
+  "required_installed_examples":["variable-scene-benchmark.json","heldout-variable-scenes.json","dynamic-sequence-403-add-update-delete.json"],
+  "required_predecessor":{"file":"round-655-packaging-regression-seal-evidence.json","evidence_identity":"c1e894393575810bcfccded76fdfe1b7eb4271fdc678ebd25ff44b8a6f04d087"}
+}

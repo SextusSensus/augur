@@ -1,0 +1,44 @@
+{
+  "schema": "worldmodel.round734.bayesian-contact-mode-filter-preregistration.v1",
+  "round": 734,
+  "status": "frozen_before_rollout_tensor_materialization",
+  "hypothesis": "The active hybrid contact mode is partially observable from one state but becomes identifiable from action-conditioned transition error. A causal Bayesian filter over the nine Round731 member-mode hypotheses will improve non-oracle action selection across an episode.",
+  "source": {
+    "round731_training_result_id": "0dbdad5831ef4489ff762ce2d8f053b4c9e763697dccfc6bddb34904b33d98d5",
+    "round731_capacity_verification_evidence_id": "87dca99f9252be91e9abce60adc6ec85c4eff7f59e6d88856514894c9fccc4ed",
+    "selection_block": 3,
+    "calibration_block": 4
+  },
+  "belief_update": {
+    "hypotheses": "three independent members times three latent modes",
+    "initial_prior": "uniform over nine hypotheses",
+    "transition_prior": "rho times previous posterior plus one-minus-rho times uniform",
+    "observation_likelihood": "exp of negative masked normalized successor squared error divided by temperature",
+    "causal_evidence": "previous state, previously executed candidate action, and current observed structured state only",
+    "current_action_score": "posterior and current candidate-mode-probability weighted expected physical utility",
+    "future_or_counterfactual_outcomes_in_belief_update": false
+  },
+  "selection_grid": {
+    "temperatures_in_fixed_order": [0.1, 0.25, 0.5, 1.0, 2.0],
+    "posterior_persistence_in_fixed_order": [0.0, 0.5, 1.0],
+    "criterion": "maximize epsilon-optimal rate, then minimize mean regret, then fixed grid order",
+    "role_file": "selection"
+  },
+  "calibration_go_no_go": {
+    "role_file": "calibration",
+    "epsilon_optimal_rate_minimum": 0.97,
+    "mean_selected_oracle_regret_maximum": 0.01,
+    "posterior_entropy_must_decrease_after_observation_on_average": true,
+    "new_outer_collection_forbidden_until_all_pass_and_independently_verified": true
+  },
+  "future_outer_release": {
+    "per_block_epsilon_optimal_rate_minimum": 0.95,
+    "per_block_mean_selected_oracle_regret_maximum": 0.005,
+    "fresh_closed_loop_forbidden_until_pass": true
+  },
+  "firewall": {
+    "previously_opened_outer_blocks_used": false,
+    "round684_acceptance_seeds_unopened": true,
+    "hardware_dispatch_count": 0
+  }
+}

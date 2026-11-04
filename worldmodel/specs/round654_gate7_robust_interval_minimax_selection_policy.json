@@ -1,0 +1,32 @@
+{
+  "schema": "worldmodel.robust-interval-minimax-selection-policy.v1",
+  "policy_id": "round654-complete-admissible-action-robust-minimax",
+  "round_654_gate6_evidence_identity": "a93889ddaae0c0c339369ac7101e45d9075241c1fd787c9696da5d9584cdfa78",
+  "round_654_gate6_objective_receipt_id": "10e17230038041ab0fac2f19ee9e108445271bc4d44711609bd907e955bfde17",
+  "round_654_gate5_constraint_receipt_id": "d78dbe20cfff3eead4232135f99b625748e8eb959d22a37111b2f348e2c4993f",
+  "decision_rule": {
+    "method": "minimize_certified_action_cost_upper_bound",
+    "required_runner_up_margin": 0.01,
+    "all_gate5_eligible_actions_required": true,
+    "all_reachable_paths_required": true,
+    "nonfinite_score": "abstain",
+    "tie_or_insufficient_margin": "abstain",
+    "empty_eligible_set": "abstain"
+  },
+  "interpretation": {
+    "decision_score": "singleton_robust_worst_case_cost",
+    "path_cost_hull_overlap_is_not_optimistic_selection": true,
+    "lower_bounds_must_not_determine_winner": true,
+    "deterministic_tie_break_must_not_override_abstention": true
+  },
+  "controls": {
+    "insufficient_margin_probe": 0.06,
+    "exact_tie_probe": true
+  },
+  "claim_policy": {
+    "selection_is_advisory_only": true,
+    "selection_is_not_proposal": true,
+    "proposal_is_not_dispatch": true,
+    "bounded_fixture_only": true
+  }
+}

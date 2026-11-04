@@ -1,0 +1,59 @@
+{
+  "schema": "worldmodel.builtin-physical-recurrent-architecture.v1",
+  "architecture_id": "physical-recurrent-residual-small-v1",
+  "lineage": {
+    "round639_seal_evidence_identity": "152cbfa5b3d5d3ef3fa64199f633dc36382e8a4ecd48f0e31b0beaa59e0572bc",
+    "round639_revision_objective_id": "ff32e2c6188ced87fa133ccf068a41e42d4d3043ce06132d99f64e6b37c4e0c4",
+    "round639_backend_adapter_id": "a538a1e585ae1b30d93bebbfba909d2eb21aa4ab98d842f2553e95c91b6cf524"
+  },
+  "dimensions": {
+    "state_width": 4,
+    "event_width": 2,
+    "action_width": 3,
+    "hidden_width": 128,
+    "body_embedding_width": 16,
+    "maximum_body_count": 64,
+    "ensemble_members": 5,
+    "horizons": [1, 4, 8]
+  },
+  "architecture": {
+    "history_encoder": "masked-state-event-linear-layernorm-silu",
+    "action_encoder": "linear-layernorm-silu",
+    "recurrent_core": "gru-cell",
+    "body_conditioning": "learned-embedding",
+    "state_prediction": "analytic-proposal-plus-bounded-residual",
+    "rollout": "shared-weight-autoregressive",
+    "ensemble": "independent-seeded-members"
+  },
+  "physics": {
+    "analytic_proposal_required": true,
+    "residual_bound": "tanh-times-component-scale",
+    "state_update": "proposal-plus-residual",
+    "time_step_seconds_from_data": true,
+    "si_units_required": true
+  },
+  "outputs": [
+    "state_delta_residual",
+    "contact_logit",
+    "constraint_logit",
+    "aleatoric_log_scale",
+    "epistemic_ensemble_state"
+  ],
+  "initialization": {
+    "algorithm": "xavier-uniform-and-zero-bias",
+    "seed_source": "job-configuration",
+    "member_seed_derivation": "sha256-job-seed-and-member-index"
+  },
+  "authority": {
+    "platform_owned": true,
+    "user_written_callbacks": 0,
+    "source_edits_required": false,
+    "compile_only": true,
+    "training_execution_permitted": false,
+    "optimizer_steps_permitted": false,
+    "checkpoint_writes_permitted": false,
+    "deployment_approved": false,
+    "hardware_dispatch_permitted": false,
+    "physical_execution_authorized": false
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "schema": "worldmodel.round670.hil-branch-qualification-contract.v1",
+  "round": 670,
+  "gate": 8,
+  "external_evaluation_preregistration_evidence_identity": "c033e00142a02592855c742d1c2bf49435bc721d8a96b1b5fcfba1c4a56b5a40",
+  "manifest_schema": "worldmodel.hil-branch-qualification-submission.v1",
+  "source_mode_required": "hardware_in_the_loop",
+  "reset_qualification": {
+    "scene_count": 32,
+    "repetitions_per_scene": 4,
+    "state_dimension": 13,
+    "position_tolerance_metres": 0.001,
+    "linear_velocity_tolerance_metres_per_second": 0.01,
+    "goal_tolerance_metres": 0.000001,
+    "contact_must_match_exactly": true,
+    "independent_observer_required": true
+  },
+  "candidate_schedule": {
+    "scene_count": 256,
+    "candidate_count": 16,
+    "horizon_steps": 80,
+    "content_commitment_required_before_execution": true,
+    "candidate_outcomes_executed_before_qualification": false
+  },
+  "hil_only": true,
+  "real_robot_execution_forbidden": true,
+  "outcomes_remain_with_custodian": true,
+  "test_evidence_cannot_authorize_hil_branching": true,
+  "hardware_dispatch_performed": false,
+  "deployment_approved": false,
+  "physical_execution_authorized": false,
+  "status": "frozen-before-hil-submission-or-reset-evidence"
+}

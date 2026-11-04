@@ -1,0 +1,31 @@
+{
+  "schema": "worldmodel.multistep-coupled-operator-policy.v1",
+  "policy_id": "round652-mass-compliance-delassus-at-all-belief-nodes",
+  "gate_3_evidence_identity": "6456b8f8dff9bb721305ebe761bb53c300ac1e44e6f274c71fafcc12a584b7c4",
+  "effective_step_s": 0.001,
+  "deformable_edge_stiffness_n_m": 2000.0,
+  "mass_model": "declared_lumped_nodal_plus_world_rigid_spatial",
+  "compliance_model": "inverse_fresh_effective_metric",
+  "probe_contact_impulse_n_s": [2.0, -0.3, 0.4, 4.0, 0.8, -0.6],
+  "minimum_effective_metric_eigenvalue": 0.001,
+  "minimum_delassus_eigenvalue_kg_inverse": 0.001,
+  "minimum_cross_contact_block_frobenius_kg_inverse": 1.0,
+  "minimum_fresh_observation_delassus_effect": 1e-10,
+  "maximum_symmetry_error": 1e-12,
+  "maximum_inverse_closure_error": 1e-10,
+  "maximum_duality_error_j": 1e-10,
+  "modalities": {
+    "image_input": false,
+    "image_output": false,
+    "video_input": false,
+    "video_output": false
+  },
+  "authority": {
+    "state_validation_permitted": true,
+    "dynamics_execution_permitted": false,
+    "hardware_dispatch_permitted": false,
+    "safety_approval_permitted": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

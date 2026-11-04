@@ -1,0 +1,11 @@
+{
+  "schema": "worldmodel.dimensioned-multibody-actuator-action.v1",
+  "action_id": "round650-bounded-multibody-command",
+  "predecessor_evidence_identity": "cf7849760ae120331058801b133162cc7789c96737355c8f8f75e9d1646a0068",
+  "state_coordinate_order": ["n0:x","n0:y","n0:z","n1:x","n1:y","n1:z","n2:x","n2:y","n2:z","n3:x","n3:y","n3:z","n4:x","n4:y","n4:z","n5:x","n5:y","n5:z","n6:x","n6:y","n6:z","rigid:sphere:tx","rigid:sphere:ty","rigid:sphere:tz","rigid:sphere:rx","rigid:sphere:ry","rigid:sphere:rz"],
+  "actuators": [
+    {"actuator_id":"rigid:sphere:wrench","kind":"body_wrench","body_id":"rigid:sphere","frame":"body","force_limit_n":50.0,"torque_limit_n_m":2.0,"command":{"force_n":[10.0,-5.0,3.0],"torque_n_m":[0.2,0.1,-0.3]}},
+    {"actuator_id":"deformable:chain:nodal-force","kind":"nodal_force","body_id":"deformable:chain","frame":"world","node_ids":["n0","n4","n6"],"per_node_force_limit_n":20.0,"command":{"force_n_by_node":{"n0":[1.0,2.0,0.0],"n4":[-2.0,1.0,0.5],"n6":[0.0,-1.0,2.0]}}}
+  ],
+  "authority": {"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

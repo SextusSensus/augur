@@ -1,0 +1,34 @@
+#ifndef WORLDMODEL_CANONICAL_TEMPORAL_CHANNEL_ENVELOPE_H
+#define WORLDMODEL_CANONICAL_TEMPORAL_CHANNEL_ENVELOPE_H
+#include "worldmodel_canonical_calibrated_axis_transform.h"
+#include "worldmodel_temporal_channel_envelope.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_CANONICAL_TEMPORAL_CHANNEL_ENVELOPE_ABI_VERSION UINT32_C(78)
+#define WM_CANONICAL_TEMPORAL_CHANNEL_ENVELOPE_SCHEMA UINT32_C(1)
+#define WM_CANONICAL_KIND_CALIBRATED_AXIS_TRANSFORM UINT32_C(8)
+#define WM_CANONICAL_TEMPORAL_CHANNEL_ENVELOPE_BASE_BYTES UINT32_C(128)
+#define WM_MAX_CANONICAL_TEMPORAL_CHANNEL_ENVELOPE_BYTES UINT32_C(3456)
+typedef struct wm_canonical_temporal_channel_envelope_certificate {
+ uint32_t struct_size,abi_version,accepted,status,valid,abstained,dimension,duration_unit;
+ uint32_t child_kind,child_logical_abi,child_canonical_abi,reserved0;
+ uint64_t envelope_evidence_hash,envelope_id,envelope_provenance_hash,clock_domain_id,state_sample_id,candidate_id,action_space_id;
+ double duration;uint64_t child_digest;
+ uint64_t channel_ids[WM_MAX_ACTION_INTENT_AXES];
+ double initial_lower[WM_MAX_ACTION_INTENT_AXES],initial_upper[WM_MAX_ACTION_INTENT_AXES];
+ double initial_rate_lower[WM_MAX_ACTION_INTENT_AXES],initial_rate_upper[WM_MAX_ACTION_INTENT_AXES];
+ double terminal_rate_lower[WM_MAX_ACTION_INTENT_AXES],terminal_rate_upper[WM_MAX_ACTION_INTENT_AXES];
+ double target_lower[WM_MAX_ACTION_INTENT_AXES],target_upper[WM_MAX_ACTION_INTENT_AXES];
+ double required_rate_upper[WM_MAX_ACTION_INTENT_AXES],required_acceleration_upper[WM_MAX_ACTION_INTENT_AXES];
+ double rate_limits[WM_MAX_ACTION_INTENT_AXES],acceleration_limits[WM_MAX_ACTION_INTENT_AXES];
+} wm_canonical_temporal_channel_envelope_certificate;
+WM_KIN_API uint32_t wm_canonical_temporal_channel_envelope_size(const wm_temporal_channel_envelope_certificate*,size_t*);
+WM_KIN_API uint32_t wm_encode_canonical_temporal_channel_envelope(const wm_temporal_channel_envelope_certificate*,unsigned char*,size_t,size_t*);
+WM_KIN_API uint32_t wm_decode_canonical_temporal_channel_envelope(const unsigned char*,size_t,wm_canonical_temporal_channel_envelope_certificate*);
+WM_KIN_API uint32_t wm_digest_canonical_temporal_channel_envelope(const wm_temporal_channel_envelope_certificate*,uint64_t*);
+WM_KIN_API uint32_t wm_resolve_canonical_temporal_channel_envelope(const wm_canonical_temporal_channel_envelope_certificate*,const wm_calibrated_axis_transform_certificate*,wm_temporal_channel_envelope_certificate*);
+#ifdef __cplusplus
+}
+#endif
+#endif

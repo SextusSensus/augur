@@ -1,0 +1,19 @@
+{
+  "schema": "worldmodel.robust-physical-action-minimax-query.v1",
+  "query_id": "round650-bounded-goal-weight-minimax",
+  "gate_5_evidence_identity": "04c1fc2200192f9249f28b89c06519d6687e68bf324fe5d304246f4e466cf911",
+  "uncertainty": {
+    "target_center_x_interval_m": [0.4609, 0.4611],
+    "target_center_y_interval_m": [0.4599, 0.4601],
+    "position_weight_interval": [0.9, 1.1],
+    "control_effort_weight_interval": [0.08, 0.12],
+    "stabilization_drift_weight_interval": [0.015, 0.025]
+  },
+  "corner_policy": "exhaustive_cartesian_endpoints",
+  "selection_policy": "minimum_worst_case_cost_over_robust_feasible_branches",
+  "minimum_selection_margin": 0.05,
+  "maximum_selected_worst_case_cost": 1.2,
+  "abstention_control_minimum_margin": 1.0,
+  "expected_selected_branch_id": "forward",
+  "authority": {"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

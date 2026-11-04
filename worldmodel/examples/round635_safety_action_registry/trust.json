@@ -1,0 +1,8 @@
+{
+  "schema": "worldmodel.action-registry-trust-anchor.v1",
+  "algorithm": "Ed25519",
+  "key_id": "round635-development-action-registry-key",
+  "key_class": "development-fixture",
+  "public_key_base64": "IgKAq/7n3X37R9baQXSwOyrOmH6zvcAmIpAG0AFb4G0=",
+  "production_trusted": false
+}

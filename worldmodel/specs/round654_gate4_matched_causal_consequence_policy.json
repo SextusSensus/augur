@@ -1,0 +1,47 @@
+{
+  "schema": "worldmodel.matched-causal-consequence-policy.v1",
+  "policy_id": "round654-shared-world-hybrid-action-effects",
+  "round_654_gate3_evidence_identity": "f23f079c2aed103568aece93922878b11bdd3f3d410066b3376e1329d8e69b73",
+  "round_654_gate3_reachable_sets_receipt_id": "d1aac5d6a5431664b952ee1a60c5a8fc03fb8c305d968192059beb120d9b6ca1",
+  "contrasts": [
+    {"contrast_id": "reverse_minus_hold", "action_id": "reverse", "reference_action_id": "hold", "action_delta": [-0.02, -0.01]},
+    {"contrast_id": "forward_minus_hold", "action_id": "forward", "reference_action_id": "hold", "action_delta": [0.01, 0.02]}
+  ],
+  "shared_initial_domain": {
+    "initial_actuator_gain": [0.98, 1.02],
+    "rigid_normal_velocity_offset_m_s": [-0.0002, 0.0002],
+    "only_action_delta_differs": true
+  },
+  "hybrid_partition": {
+    "stick_slide_threshold_nominal_gain": 0.9824227496641291,
+    "maximum_subdivision_depth": 14,
+    "maximum_cell_count_per_contrast": 65536,
+    "closed_child_union_required": true,
+    "ambiguous_action_or_reference_retains_all_mode_pairs": true
+  },
+  "terminal_model": {
+    "horizon_steps": 3,
+    "step_duration_s": 0.01,
+    "initial_tangential_velocity_per_gain_m_s": 0.44,
+    "kinetic_friction_deceleration_m_s2": 2.0,
+    "effective_tangential_mass_kg": 1.2
+  },
+  "causal_quantities": [
+    {"name": "terminal_tangential_velocity_effect", "unit": "m/s"},
+    {"name": "terminal_slip_distance_effect", "unit": "m"},
+    {"name": "terminal_kinetic_energy_effect", "unit": "J"},
+    {"name": "terminal_contact_mode_transition", "unit": "categorical"}
+  ],
+  "causal_policy": {
+    "same_initial_state_required": true,
+    "shared_initial_dependency_cancellation_required": true,
+    "all_admissible_mode_pairs_retained": true,
+    "unresolved_or_budget_exhausted": "abstain"
+  },
+  "claim_policy": {
+    "causal_attribution_is_not_objective_evaluation": true,
+    "causal_attribution_is_not_action_selection": true,
+    "proposal_is_not_dispatch": true,
+    "bounded_fixture_only": true
+  }
+}

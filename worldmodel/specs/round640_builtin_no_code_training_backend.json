@@ -1,0 +1,35 @@
+{
+  "schema": "worldmodel.round640.builtin-no-code-training-backend-spec.v1",
+  "round": 640,
+  "status": "frozen-before-implementation",
+  "date": "2026-08-18",
+  "predecessor_round": 639,
+  "scientific_question": "Can the verified failure-directed objective be made trainable through a platform-owned recurrent physical-state model so a supported user supplies configuration and data rather than callback code?",
+  "gates": [
+    "builtin_architecture_contract",
+    "canonical_trajectory_tensorizer",
+    "recurrent_physical_state_model",
+    "platform_owned_training_engine",
+    "atomic_checkpoint_and_resume",
+    "frozen_evaluation_lifecycle",
+    "compute_device_portability",
+    "single_command_training_job",
+    "independent_no_code_acceptance",
+    "packaging_and_regression"
+  ],
+  "no_code_acceptance": {
+    "user_written_callbacks": 0,
+    "user_source_edits": 0,
+    "platform_owns_architecture": true,
+    "platform_owns_loss": true,
+    "platform_owns_optimizer_loop": true,
+    "user_supplies_data_semantics_and_compute": true
+  },
+  "authority": {
+    "repository_training_execution": false,
+    "repository_hardware_dispatch": false,
+    "physical_execution_authorized": false,
+    "deployment_approved": false
+  },
+  "score_policy": "No score for backend infrastructure. Only authentic external training and blind held-out evidence may advance actual-model-training completion."
+}

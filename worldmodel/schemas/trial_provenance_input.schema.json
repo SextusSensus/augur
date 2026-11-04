@@ -1,0 +1,6 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema","$id":"worldmodel-trial-provenance-input/1.0","type":"object","additionalProperties":false,
+ "required":["schema_version","dataset_manifest_sha256","test_artifact_sha256","source_kind","facility_id","device_identity_sha256","firmware_sha256","protocol_sha256","operator_identity_sha256","calibration","clock_sync_evidence","attestation"],
+ "properties":{"schema_version":{"const":"worldmodel-trial-provenance-input/1.0"},"dataset_manifest_sha256":{"$ref":"#/$defs/hash"},"test_artifact_sha256":{"$ref":"#/$defs/hash"},"source_kind":{"enum":["analytical_fixture","physical_robot"]},"facility_id":{"type":"string","minLength":1},"device_identity_sha256":{"$ref":"#/$defs/hash"},"firmware_sha256":{"$ref":"#/$defs/hash"},"protocol_sha256":{"$ref":"#/$defs/hash"},"operator_identity_sha256":{"$ref":"#/$defs/hash"},"calibration":{"type":"object"},"clock_sync_evidence":{"$ref":"#/$defs/artifact"},"attestation":{"type":"object"}},
+ "$defs":{"hash":{"type":"string","pattern":"^[0-9a-f]{64}$"},"artifact":{"type":"object","additionalProperties":false,"required":["path","sha256"],"properties":{"path":{"type":"string","minLength":1},"sha256":{"$ref":"#/$defs/hash"}}}}
+}

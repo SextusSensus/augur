@@ -1,0 +1,19 @@
+{
+  "schema_version": "worldmodel-round102/1.0",
+  "round101_evidence": "../data/round-101-quantity-specific-terminal-heads.json",
+  "round101_checkpoint": "../checkpoints/round-101-quantity-specific-terminal-heads-v0_1.json",
+  "round99_config": "round99_same_depth_state_branching.json",
+  "ridge_candidates": [10.0, 100.0],
+  "absolute_consistency_weights": [0.1, 1.0, 10.0],
+  "minimum_state_ablation_degradation": 0.10,
+  "minimum_mechanism_ablation_degradation": 0.10,
+  "maximum_source_physical_error": 0.50,
+  "maximum_unseen_physical_error": 0.50,
+  "maximum_source_ranking_regret": 0.15,
+  "maximum_unseen_ranking_regret": 0.15,
+  "minimum_unseen_ranking_spearman": 0.40,
+  "outputs": {
+    "checkpoint": "../checkpoints/round-102-paired-local-physical-effects-v0_1.json",
+    "evidence": "../data/round-102-paired-local-physical-effects.json"
+  }
+}

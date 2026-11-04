@@ -1,0 +1,16 @@
+{
+  "schema": "worldmodel.external-evidence-trust-policy.v1",
+  "round643_seal_identity": "f399c0d471c07ca9f56e188e6e699fb846844bff14e9bfdbc0b5d08e7059e94c",
+  "policy_id": "",
+  "policy_owner": "",
+  "issued_at_utc": "",
+  "expires_at_utc": "",
+  "accepted_algorithms": ["Ed25519"],
+  "required_roles": ["campaign_owner", "hardware_operator", "independent_evaluator", "safety_approver"],
+  "separation_requirements": ["campaign_owner!=independent_evaluator", "campaign_owner!=safety_approver", "hardware_operator!=independent_evaluator", "hardware_operator!=safety_approver"],
+  "quorum": {"external_root_signatures_required": 2, "distinct_root_owners_required": 2},
+  "revocation": {"required": true, "maximum_status_age_seconds": 86400, "fail_closed_when_unavailable": true},
+  "trust_boundary": {"external_anchor_required": true, "repository_self_anchor_permitted": false, "development_keys_permitted_for_testing": true, "development_keys_production_trusted": false},
+  "candidate_trust_roots": [],
+  "authority": {"training_permitted": false, "network_access_permitted": false, "hardware_dispatch_permitted": false, "deployment_approved": false, "physical_execution_authorized": false}
+}

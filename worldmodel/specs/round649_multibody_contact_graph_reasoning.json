@@ -1,0 +1,13 @@
+{
+  "schema": "worldmodel.round649.multibody-contact-graph-reasoning.v1",
+  "round": 649,
+  "status": "frozen-before-gate-1-execution",
+  "entry_completion_percent": 94.4,
+  "predecessor_round": 648,
+  "predecessor_evidence_identity": "775410089dd7f3c46b357b30af1f741a4488c73100bd3ffafd710c0f6dc2a10d",
+  "gate_count": 10,
+  "first_gate": "dimensioned_multibody_scene_inertial_state_and_typed_contact_graph",
+  "visual_processing_required": false,
+  "training_required_for_round": false,
+  "physical_execution_authorized": false
+}

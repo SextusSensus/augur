@@ -1,0 +1,8 @@
+{
+  "schema_version":"worldmodel-backend-execution-driver/1.0",
+  "driver":{"id":"reference-protocol-fixture","version":"1.0.0","backend_id":"reference-local-structured","transport":"local-python-process","protocol":"stdio-json-lines/1.0","mode":"protocol-conformance-only"},
+  "executable":{"path":"protocol_fixture.py","sha256":"8b633556379aa186e1177d3d61f1c581ba0b9976ec0b8a8b5c7c63798d23b65d"},
+  "limits":{"timeout_seconds":5,"maximum_payload_bytes":1048576,"maximum_checkpoint_bytes":1048576,"maximum_stdout_bytes":1048576},
+  "semantics":{"training_examples_consumed":0,"model_updates":0,"artifact_format":"synthetic-json-fixture/1.0","execution_available":false},
+  "authority":{"trained":false,"evaluated":false,"simulation_eligible":false,"hardware_approved":false,"execution_authorized":false}
+}

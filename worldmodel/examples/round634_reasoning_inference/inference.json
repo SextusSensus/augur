@@ -1,0 +1,7 @@
+{
+  "schema": "worldmodel.body-conditioned-environment-inference-config.v1",
+  "minimum_observation_confidence": 0.9,
+  "allow_estimated_bodies": false,
+  "device": "cpu",
+  "dtype": "float32"
+}

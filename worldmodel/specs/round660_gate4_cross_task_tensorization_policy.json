@@ -1,0 +1,20 @@
+{
+  "schema":"worldmodel.round660.cross-task-tensorization-policy.v1",
+  "status":"frozen-before-tensorization-or-inference",
+  "round":660,
+  "gate":4,
+  "gate3_evidence_identity":"354143d828d59bd01361ec28777ac5d9c3845ca15c0587629c5ffd0925d47dc1",
+  "cross_task_role_commitment_receipt_id":"ed7a53244ee60fc4102c28c7ee159465d42807c0b775cc2ff245bf05e93fc0fa",
+  "round659_seal_identity":"d1224b831d8f1b8aa617314ef26bad013c51f260f061e62998bbb2b579ac010e",
+  "frozen_zero_shot_package":{"package_receipt_id":"5a7ba0d4981ad0d6c401224997af2390f41d71c08208df66d22d3dcaeadec6e9","manifest_sha256":"0acdd554ad40021a1954d34f6fe6f8f2ed62e1694cabe57a0967fb0efa558924","artifact_sha256":{"evaluation-summary.json":"075e4955c02db46a0e1ffd4ecee74e32826c5e59ed1c0a170cafc99191a7d263","interface.json":"f81df6a91dc94cf1d908b605833910a2efd8f08fd979b6369744909f474d9d7c","model.safetensors":"f466acf27c3e7e25dc22aea954af6157df5161efe722980900a824efe792770f","normalization.json":"ee03527fb46d6019f42e3431230dc079006897adb6568d9a98aa856f91128e4e","uncertainty.json":"6e4d46caca632b6596fa406d7e17d9b30cedb2b93e6a6b7a9db42df28a450e0e"}},
+  "data_content_sha256":["ca1ac794a57aedc45665c7406938790af55371f128dac91a5e2f117b082cc56e","0515a20b6eb63ab586be69db89e049b3650a987872baa654f59ef72545fa2d6c","351c78b99a4829ce3718aaf6ee91988f59c901071ed785ab0920cb597deb899f"],
+  "row_order":"ascending episode_index then ascending source frame_index",
+  "input":{"dtype":"little-endian float32","shape":[null,42],"features":["state_t[14]","action_t[14]","action_minus_state[14]"]},
+  "target":{"dtype":"little-endian float32","shape":[null,14],"meaning":"state_t_plus_1_minus_state_t"},
+  "metadata":{"dtype":"little-endian int32","shape":[null,2],"fields":["episode_index","source_frame_index"]},
+  "role_outputs":{"independent_calibration":["input","target","metadata"],"zero_shot_test":["input","metadata"],"adaptation_train":["input","target","metadata"],"adapted_test":["input","metadata"]},
+  "forbidden_outputs":["zero_shot_test-target.npy","zero_shot_test-next-state.npy","zero_shot_test-metrics.json","adapted_test-target.npy","adapted_test-next-state.npy","adapted_test-metrics.json"],
+  "invariants":{"same_episode_successor":true,"terminal_source_excluded":true,"every_role_input_commitment_reverified":true,"sealed_test_target_commitments_preserved":true,"frozen_round659_package_is_only_zero_shot_model":true,"no_normalization_fitting_inference_or_training":true,"no_visual_features":true},
+  "resource_bounds":{"maximum_rows":20000,"maximum_input_dimension":42,"maximum_target_dimension":14,"maximum_bundle_bytes":10000000},
+  "claim_boundary":{"tensorization_is_not_training":true,"public_target_secrecy_not_claimed":true,"test_target_nonuse_enforced":true,"inference_executed":false,"training_executed":false,"physical_execution_authorized":false}
+}

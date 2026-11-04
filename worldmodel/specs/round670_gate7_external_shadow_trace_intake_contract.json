@@ -1,0 +1,33 @@
+{
+  "schema": "worldmodel.round670.external-shadow-trace-intake-contract.v1",
+  "round": 670,
+  "gate": 7,
+  "gate6_evidence_identity": "a7a1b852530ef6e2d4d753c4b4d8e873b65681cfd999fd750f5b482ce61a24a3",
+  "submission_schema": "worldmodel.external-shadow-trace-submission.v1",
+  "eligible_source_modes": ["hardware_in_the_loop", "live_robot"],
+  "template_source_mode": "repository_fixture",
+  "minimum_input_batches": 256,
+  "telemetry_batch_schema": "worldmodel.hardware-telemetry-batch.v1",
+  "required_artifacts": ["input_batches", "controller_semantics", "clock_evidence", "safety_boundary", "external_attestation"],
+  "forbidden_artifact_extensions": [".mp4", ".mov", ".avi", ".mkv", ".webm", ".png", ".jpg", ".jpeg"],
+  "outcomes": {
+    "separate_from_inputs": true,
+    "repository_possession_before_role_commitment": false,
+    "commitment_sha256_required": true,
+    "custodian_identity_required": true,
+    "opened_must_be_false": true
+  },
+  "role_counts_after_external_qualification": {
+    "calibration": 64,
+    "nominal_protected": 96,
+    "shift_protected": 64,
+    "stress_protected": 32
+  },
+  "local_intake_cannot_prove_external_authenticity": true,
+  "independent_external_auditor_approval_required_before_roles": true,
+  "repository_template_is_not_external_evidence": true,
+  "hardware_dispatch_performed": false,
+  "deployment_approved": false,
+  "physical_execution_authorized": false,
+  "status": "frozen-before-intake-implementation"
+}

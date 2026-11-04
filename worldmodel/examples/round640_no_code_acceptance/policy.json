@@ -1,0 +1,51 @@
+{
+  "schema": "worldmodel.independent-no-code-backend-acceptance-policy.v1",
+  "policy_id": "supported-path-zero-code-acceptance-v1",
+  "required_evidence_identities": {
+    "gate_1": "0525e61e6c6f8ac9e8d5b4b2e9ea3540a9945944027187115fdbc235e4d240de",
+    "gate_2": "efe59bb94eab8ec66e292286bdfcb4e6b6aebfb588480d82fceb6e673d92de5f",
+    "gate_3": "8e0d2ee75d0b8811a477e53f7f1b1daf6e4cb7911c4c9d551c526780a2f4460a",
+    "gate_4": "2c51d60deaa571587d776cc88ee3608a579c5a2c43c455280801684f6828e99b",
+    "gate_5": "b524dad9447a41deab914b7ea7ac8da66b68d3c456ec39bf2289a4838158bf4e",
+    "gate_6": "efcd03f131473322ec089131f12f9a5f6eb2b899bd827c50ab2a6b59b61bc7aa",
+    "gate_7": "4ffec27d4cd5ebea874ec992725a4e43d7e87047ac7cd2cc0cdad4161fce508f",
+    "gate_8": "bc8b4541992a94852a517b1b6cf44cee02596bcb743740eb74379f2e6c8d591f"
+  },
+  "implementation_requirements": [
+    "platform_owned_architecture",
+    "platform_owned_tensorizer",
+    "platform_owned_model",
+    "platform_owned_loss_optimizer_projection",
+    "platform_owned_checkpoint_resume",
+    "platform_owned_evaluation_lifecycle",
+    "platform_owned_compute_routing",
+    "single_declarative_job",
+    "zero_user_callbacks",
+    "zero_user_source_files"
+  ],
+  "full_journey_requirements": [
+    "independently_sourced_compatible_dataset",
+    "independent_user_without_developer_intervention",
+    "completed_external_training",
+    "blind_heldout_evaluation",
+    "calibrated_uncertainty",
+    "signed_export_and_status_review"
+  ],
+  "verdicts": {
+    "implementation_ready": "no_code_implementation_ready_external_execution_required",
+    "full_journey_ready": "independent_no_code_journey_accepted",
+    "incomplete": "no_code_implementation_incomplete"
+  },
+  "authority": {
+    "audit_only": true,
+    "external_dataset_present": false,
+    "independent_user_trial_performed": false,
+    "training_execution_permitted": false,
+    "optimizer_steps_permitted": false,
+    "checkpoint_writes_permitted": false,
+    "external_evaluation_performed": false,
+    "hardware_dispatch_permitted": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

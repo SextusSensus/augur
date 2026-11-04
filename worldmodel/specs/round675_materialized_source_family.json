@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "round": 675,
+  "status": "frozen_after_archive_and_metadata_inventory_before_hdf5_open",
+  "parent_spec_sha256": "3359c30b9c60a1b10c538729c9ac3267395f455823e53112373fdecaf3d90092",
+  "freeze_evidence_id": "ed3398d89d46fc0ab95d3392762c8b6b382599ef8b4a857b474f42528c21246b",
+  "selection_rule": "the single source family present for every frozen task with obs_mode none and a common control mode; lexicographic path tie-break",
+  "source_family": "motionplanning",
+  "control_mode": "pd_joint_pos",
+  "observation_mode": "none",
+  "task_files": {
+    "PickCube-v1": {
+      "h5": "data/round675-maniskill/PickCube-v1/PickCube-v1/motionplanning/trajectory.h5",
+      "metadata": "data/round675-maniskill/PickCube-v1/PickCube-v1/motionplanning/trajectory.json",
+      "declared_episode_count": 1000
+    },
+    "PushCube-v1": {
+      "h5": "data/round675-maniskill/PushCube-v1/PushCube-v1/motionplanning/trajectory.h5",
+      "metadata": "data/round675-maniskill/PushCube-v1/PushCube-v1/motionplanning/trajectory.json",
+      "declared_episode_count": 1000
+    },
+    "PegInsertionSide-v1": {
+      "h5": "data/round675-maniskill/PegInsertionSide-v1/PegInsertionSide-v1/motionplanning/trajectory.h5",
+      "metadata": "data/round675-maniskill/PegInsertionSide-v1/PegInsertionSide-v1/motionplanning/trajectory.json",
+      "declared_episode_count": 1000
+    }
+  },
+  "opened_so_far": ["archive bytes", "archive member names", "trajectory metadata structure and counts"],
+  "not_opened_so_far": ["HDF5 state arrays", "HDF5 action arrays", "HDF5 outcome arrays"],
+  "assignment_input_allowlist": ["env_id", "episode_id"],
+  "assignment_input_denylist": ["episode_seed", "elapsed_steps", "reset_kwargs", "success", "reward", "state values", "action values", "model outputs"]
+}

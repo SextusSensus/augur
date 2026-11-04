@@ -1,0 +1,19 @@
+{
+  "schema_version":"worldmodel-round134/1.0",
+  "round133_evidence":"../data/round-133-contact-asymmetry-localization.json",
+  "round130_checkpoint":"../checkpoints/round-130-reflection-closed-programs-v0_1.json",
+  "round109_config":"round109_prephysics_state_intervention.json",
+  "round63_config":"round63_richer_physical_decision_substrate.json",
+  "adapter":"../simulators/pybullet_solver_dynamic_bridge.py",
+  "dynamic_bridge":"../simulators/pybullet_dynamic_state_bridge.py",
+  "simulator_core":"../simulators/pybullet_mechanism_bridge.py",
+  "expected_round133_evidence_sha256":"fe752a931a8c6e9dbb5b0ce5df4f1255554e89cefb56ff09bc3a7e19d3571bd6",
+  "expected_adapter_sha256":"47d53f17f1389f455487b74ac97e40f1c1115db8e3d548e3f9cefb7b3c9c7994",
+  "solver_iterations":[50,150,300],
+  "cone_friction":[0,1],
+  "deterministic_overlapping_pairs":1,
+  "fixed_time_step_s":0.004166666666666667,
+  "lateral_velocity_m_s":0.06,
+  "primary_programs":["speed_ramp","idle_constant","retract_constant"],
+  "outputs":{"evidence":"../data/round-134-solver-ensemble-symmetry.json"}
+}

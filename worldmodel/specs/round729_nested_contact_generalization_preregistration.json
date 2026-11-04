@@ -1,0 +1,65 @@
+{
+  "schema": "worldmodel.round729.nested-contact-generalization-preregistration.v1",
+  "round": 729,
+  "status": "frozen_before_collection",
+  "hypothesis": "Decision-sensitive recurrent dynamics can generalize when objective balance and analytic fallback are chosen on disjoint data rather than repeatedly tuned against the evaluation blocks.",
+  "collection": {
+    "task": "PegInsertionSide-v1",
+    "trajectory_policy": "frozen Round721 expanded-contact planner",
+    "seed_blocks": [
+      {"block": 0, "seed_base": 729000, "episodes": 16, "role": "fit"},
+      {"block": 1, "seed_base": 729100, "episodes": 16, "role": "fit"},
+      {"block": 2, "seed_base": 729200, "episodes": 16, "role": "fit"},
+      {"block": 3, "seed_base": 729300, "episodes": 16, "role": "selection"},
+      {"block": 4, "seed_base": 729400, "episodes": 16, "role": "calibration"},
+      {"block": 5, "seed_base": 729500, "episodes": 16, "role": "outer_validation"},
+      {"block": 6, "seed_base": 729600, "episodes": 16, "role": "outer_validation"}
+    ],
+    "macro_decisions_per_episode": 8,
+    "candidate_actions_per_state": 8,
+    "control_ticks_per_candidate": 8,
+    "episode_count": 112,
+    "state_count": 896,
+    "counterfactual_transition_count": 7168,
+    "exact_causal_replay_required": true
+  },
+  "model": {
+    "architecture": "unchanged Round727 GRU causal-history structured residual dynamics",
+    "fresh_initialization": true,
+    "fit_blocks": [0, 1, 2],
+    "optimizer_steps_per_candidate": 6000,
+    "objective_candidates_in_fixed_order": [
+      {"id": "balanced", "dynamics": 1.0, "utility": 1.0, "ranking": 1.0, "seed": 72901},
+      {"id": "decision_heavy", "dynamics": 1.0, "utility": 4.0, "ranking": 4.0, "seed": 72902},
+      {"id": "ordering_heavy", "dynamics": 1.0, "utility": 1.0, "ranking": 4.0, "seed": 72903}
+    ]
+  },
+  "selection": {
+    "block": 3,
+    "residual_blend_candidates_in_fixed_order": [0.25, 0.5, 0.75, 1.0],
+    "criterion": "maximize epsilon-optimal rate, then minimize mean oracle regret, then fixed candidate order",
+    "outer_blocks_forbidden": true
+  },
+  "calibration": {
+    "block": 4,
+    "fallback_rule": "use selected learned blend when maximum absolute learned-vs-analytic candidate utility disagreement is at most threshold, otherwise use analytic successor utilities",
+    "threshold_candidates": "empirical disagreement quantiles 0.25, 0.50, 0.75, and 1.00 on calibration block only",
+    "criterion": "maximize epsilon-optimal rate, then minimize mean oracle regret, then lower threshold",
+    "outer_blocks_forbidden": true
+  },
+  "outer_release": {
+    "blocks": [5, 6],
+    "open_once_after_model_selection_and_calibration_are_frozen": true,
+    "per_block_successor_error_must_improve_over_analytic_baseline": true,
+    "per_block_epsilon_optimal_rate_minimum": 0.95,
+    "per_block_mean_selected_oracle_regret_maximum": 0.005,
+    "both_blocks_required": true,
+    "fresh_closed_loop_forbidden_until_independently_verified_pass": true
+  },
+  "firewall": {
+    "round725_through_round728_records_used_for_fit_selection_or_calibration": false,
+    "round684_acceptance_seeds_unopened": true,
+    "visual_image_video_or_3d_processing": false,
+    "hardware_dispatch_count": 0
+  }
+}

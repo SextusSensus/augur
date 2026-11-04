@@ -1,0 +1,24 @@
+{
+  "schema": "worldmodel.nonlocal-tetrahedral-chain.v1",
+  "mesh_id": "round647-four-tetrahedron-chain",
+  "units": {"length":"m","mass":"kg","density":"kg/m^3"},
+  "nodes": [
+    {"node_id":"n0","reference_position_m":[0,0,0],"current_position_m":[0,0,0],"mass_kg":41.666666666666664},
+    {"node_id":"n1","reference_position_m":[1,0,0],"current_position_m":[1,0,0],"mass_kg":125},
+    {"node_id":"n2","reference_position_m":[0,1,0],"current_position_m":[0,1,0],"mass_kg":208.33333333333334},
+    {"node_id":"n3","reference_position_m":[0,0,1],"current_position_m":[0,0,1],"mass_kg":291.6666666666667},
+    {"node_id":"n4","reference_position_m":[1,1,1],"current_position_m":[1,1,1],"mass_kg":250},
+    {"node_id":"n5","reference_position_m":[-1,1,1],"current_position_m":[-1,1,1],"mass_kg":166.66666666666666},
+    {"node_id":"n6","reference_position_m":[-1,-1,2],"current_position_m":[-1,-1,2],"mass_kg":83.33333333333333}
+  ],
+  "elements": [
+    {"element_id":"t0","node_ids":["n0","n1","n2","n3"],"material_region":"soft-solid"},
+    {"element_id":"t1","node_ids":["n1","n2","n3","n4"],"material_region":"soft-solid"},
+    {"element_id":"t2","node_ids":["n2","n3","n4","n5"],"material_region":"soft-solid"},
+    {"element_id":"t3","node_ids":["n3","n4","n5","n6"],"material_region":"soft-solid"}
+  ],
+  "material_regions": [{"region_id":"soft-solid","density_kg_m3":1000}],
+  "self_contact_policy": {"excluded_graph_distance_edges":1,"candidate_distance_m":0.2,"surface_thickness_m":0.01},
+  "required_nonlocal_pairs": [{"pair_id":"n0-terminal-face","vertex_node_id":"n0","face_node_ids":["n4","n5","n6"],"minimum_vertex_to_face_node_graph_distance_edges":2}],
+  "authority": {"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

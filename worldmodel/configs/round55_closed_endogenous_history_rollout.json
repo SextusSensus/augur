@@ -1,0 +1,27 @@
+{
+  "schema_version": "worldmodel-round55/1.0",
+  "round50_evidence": "../data/round-50-multitransition-substrate.json",
+  "round51_evidence": "../data/round-51-temporal-transition-model.json",
+  "round51_checkpoint": "../checkpoints/round-51-temporal-transition-v0_1.json",
+  "round52_evidence": "../data/round-52-teacher-forced-sequence-audit.json",
+  "round53_evidence": "../data/round-53-object-state-recursive-rollout.json",
+  "round54_evidence": "../data/round-54-conditional-impulse-model.json",
+  "round54_checkpoint": "../checkpoints/round-54-conditional-impulse-v0_1.json",
+  "roles": ["calibration", "interpolation_test"],
+  "contact_event_threshold": 0.5,
+  "support_threshold": 7.807743199076042,
+  "maximum_final_teacher_forced_error_multiple": 4.0,
+  "minimum_contact_auroc": 0.85,
+  "minimum_contact_brier_improvement": 0.0,
+  "maximum_contact_ece": 0.20,
+  "minimum_event_balanced_accuracy": 0.75,
+  "minimum_calibration_support_coverage": 0.80,
+  "minimum_interpolation_support_coverage": 0.60,
+  "maximum_predicted_displacement_m": 0.20,
+  "maximum_predicted_speed_m_s": 3.0,
+  "minimum_physical_envelope_fraction": 0.90,
+  "outputs": {
+    "adapter": "../checkpoints/round-55-endogenous-history-adapter-v0_1.json",
+    "evidence": "../data/round-55-closed-endogenous-history-rollout.json"
+  }
+}

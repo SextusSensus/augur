@@ -1,0 +1,35 @@
+{
+  "schema": "worldmodel.round671.multitask-asset-audit-policy.v1",
+  "round": 671,
+  "gate": 1,
+  "predecessor": {
+    "path": "data/round-669-completion-seal-evidence.json",
+    "evidence_identity": "213fbfc50a82468f38c72411560cbf2076b7bc9542279494a806447bfb8e424a"
+  },
+  "candidates": [
+    {"id":"aloha-transfer-cube","path":"data/round-659-external-aloha-trajectory-audit-evidence.json","task_family":"bimanual_transfer","domain":"simulated_aloha","classification":"training_candidate","evidence_identity":"72c468ed6cbcf3e8bed3a4af21a27647a982b434f245d6b28d30435cf8cb946f","episodes":50,"transitions":19950},
+    {"id":"aloha-insertion","path":"data/round-660-external-insertion-trajectory-audit-evidence.json","task_family":"contact_insertion","domain":"simulated_aloha","classification":"training_candidate","evidence_identity":"f9bba06338a946a3847b3330c87e184368f6b5ddb116f54def3d7815fc454531","episodes":50,"transitions":19950},
+    {"id":"xarm-pick-place","path":"data/round-663-xarm-semantic-trajectory-audit-evidence.json","task_family":"pick_and_place","domain":"real_xarm","classification":"training_candidate_with_mask","evidence_identity":"bcbd2ee5e10d5f38ec909acd33e024c998ce34f80ab9dab7a598c5175648a17f","episodes":102,"transitions":7388},
+    {"id":"droid-multitask","path":"data/round-661-droid-semantic-trajectory-audit-evidence.json","task_family":"heterogeneous_manipulation","domain":"real_franka","classification":"conditional_training_candidate","evidence_identity":"cf5be1b260ba439430b698a334d90739adf2500c5608b6ef2ee80c6cbceda24f","episodes":100,"transitions":32112},
+    {"id":"panda-contact-push","path":"data/round-665-panda-push-dataset-manifest.json","task_family":"contact_push","domain":"simulated_panda","classification":"training_and_decision_anchor","episodes":320,"transitions":20480},
+    {"id":"gazebo-reach-push","path":"data/round-630-gazebo-reach-push-task-evidence.json","task_family":"reach_and_push","domain":"gazebo_two_embodiments","classification":"benchmark_only","evidence_identity":"3ffde47d9f7da341c30f8428e1ab714685b9254b2abbe97f34b3b3f436315bf4","episodes":0,"transitions":0}
+  ],
+  "minimum_distinct_task_families": 4,
+  "minimum_distinct_domains": 3,
+  "minimum_training_candidate_episodes": 600,
+  "minimum_training_candidate_transitions": 90000,
+  "unresolved_boundaries": [
+    "DROID controller scale is unresolved",
+    "DROID Euler convention is unresolved",
+    "xArm state coordinates 6 and 7 are unavailable padding and must remain masked",
+    "Gazebo reach/push evidence is benchmark-only and not a training trajectory source",
+    "Round 670 authentic external HIL evidence remains absent"
+  ],
+  "visual_processing_allowed": false,
+  "training_allowed": false,
+  "target_opening_allowed": false,
+  "hardware_dispatch_performed": false,
+  "deployment_approved": false,
+  "physical_execution_authorized": false,
+  "status": "frozen-before-audit"
+}

@@ -1,0 +1,23 @@
+{
+  "schema_version": "worldmodel-round56/1.0",
+  "round50_evidence": "../data/round-50-multitransition-substrate.json",
+  "round51_evidence": "../data/round-51-temporal-transition-model.json",
+  "round51_checkpoint": "../checkpoints/round-51-temporal-transition-v0_1.json",
+  "round54_evidence": "../data/round-54-conditional-impulse-model.json",
+  "round54_checkpoint": "../checkpoints/round-54-conditional-impulse-v0_1.json",
+  "round55_evidence": "../data/round-55-closed-endogenous-history-rollout.json",
+  "round55_adapter": "../checkpoints/round-55-endogenous-history-adapter-v0_1.json",
+  "roles": ["calibration", "interpolation_test"],
+  "ordered_pair_tolerance": 1e-9,
+  "minimum_pair_accuracy": 0.90,
+  "minimum_calibration_top_accuracy": 0.80,
+  "minimum_interpolation_top_accuracy": 0.6666666666666666,
+  "minimum_contact_auroc": 0.90,
+  "maximum_tied_position_separation_m": 0.02,
+  "maximum_tied_velocity_separation_m_s": 0.30,
+  "maximum_tied_contact_probability_separation": 0.30,
+  "maximum_tied_impulse_separation_n_s": 0.10,
+  "outputs": {
+    "evidence": "../data/round-56-counterfactual-action-ranking.json"
+  }
+}

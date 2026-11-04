@@ -1,0 +1,29 @@
+#ifndef WORLDMODEL_EXACT_CVAR_TERMINAL_LOSS_H
+#define WORLDMODEL_EXACT_CVAR_TERMINAL_LOSS_H
+#include "worldmodel_exact_expected_cost.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_EXACT_CVAR_TERMINAL_LOSS_ABI_VERSION UINT32_C(91)
+#define WM_EXACT_CVAR_VALID UINT32_C(1)
+typedef struct wm_exact_cvar_terminal_loss_request {
+ uint32_t struct_size,abi_version,proposal_only,risk_revision;
+ uint64_t risk_evidence_hash,risk_id,risk_provenance_hash,alpha_numerator,alpha_denominator,expected_measure_identity,expected_outcome_identity,expected_aggregation_identity;
+ const wm_exact_scenario_measure_certificate* measure;
+ const wm_dimensioned_leaf_outcome_certificate* outcomes;
+ const wm_exact_expected_cost_certificate* aggregation;
+} wm_exact_cvar_terminal_loss_request;
+typedef struct wm_exact_cvar_terminal_loss_certificate {
+ uint32_t struct_size,abi_version,accepted,status,valid,risk_revision,leaf_count,quantity_kind;
+ uint64_t risk_evidence_hash,risk_id,risk_provenance_hash,alpha_numerator,alpha_denominator,measure_id,outcome_id,aggregation_id,tree_id,measure_identity,outcome_identity,aggregation_identity;
+ double var_lower,var_upper,cvar_lower,cvar_upper,expected_loss_lower,expected_loss_upper;
+} wm_exact_cvar_terminal_loss_certificate;
+typedef struct wm_exact_cvar_terminal_loss_summary {
+ uint32_t struct_size,abi_version,status,accepted,valid,proposal_only,runtime_active,hardware_approved,execution_authorized,leaf_count,action_ranking_authorized,safety_authorized;
+ uint64_t risk_id,alpha_numerator,alpha_denominator,tree_id;
+} wm_exact_cvar_terminal_loss_summary;
+WM_KIN_API uint32_t wm_validate_exact_cvar_terminal_loss(const wm_exact_cvar_terminal_loss_request*,wm_exact_cvar_terminal_loss_certificate*,wm_exact_cvar_terminal_loss_summary*);
+#ifdef __cplusplus
+}
+#endif
+#endif

@@ -1,0 +1,45 @@
+{
+  "schema": "worldmodel.round689.corrected-dynamics-integration-preregistration.v1",
+  "round": 689,
+  "status": "frozen_before_feature_generation_or_training",
+  "authorization": {
+    "round688_evaluation_result_id": "57e9289ea2b68a7e9d712e1f9a548436a51946ded0bd1ea495b760240bf0f330",
+    "round688_verification_evidence_id": "688fb15a7a957e26588f487fc9e20021ed290af716f152970ae98169f487fcb6",
+    "decision_integration_authorized": true
+  },
+  "features": {
+    "base_training_state_count": 1440,
+    "candidate_count": 8,
+    "feature_width": 477,
+    "replace_frozen_successor_mean_and_std": true,
+    "replace_frozen_utility_mean_and_std": true,
+    "corrected_source": "three-member Round 688 residual successor ensemble",
+    "normalization_fit": "training states only"
+  },
+  "ranker": {
+    "architecture": "unchanged shared permutation-equivariant 477-256-128 encoder, symmetric max context, 256-128-1 scorer",
+    "task_specific_parameters": false,
+    "ensemble_seeds": [68901, 68902, 68903],
+    "optimizer_steps_per_member": 4000,
+    "batch_states": 64,
+    "loss_weights": {"huber": 1.0, "pairwise_logistic": 0.5, "listwise_soft_cross_entropy": 0.5},
+    "checkpoint_selection": "fixed terminal only"
+  },
+  "development": {
+    "seed_base": 689000,
+    "episodes_per_task": 12,
+    "open_only_after_training_and_calibration_freeze": true,
+    "epsilon_optimal_rate_minimum": 0.95,
+    "each_task_mean_regret_maximum": 0.005,
+    "pooled_advantage_positive": true,
+    "each_task_advantage_nonnegative": true,
+    "all_episodes_nonconstant": true,
+    "permutation_and_causal_replay_required": true
+  },
+  "firewall": {
+    "all_rejected_evaluation_states_forbidden_from_training": true,
+    "round688_evaluation_data_forbidden_from_training": true,
+    "round684_acceptance_seeds_unopened": true,
+    "hardware_dispatch_count": 0
+  }
+}

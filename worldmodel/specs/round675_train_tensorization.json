@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "round": 675,
+  "status": "frozen_before_tensor_materialization",
+  "native_audit_evidence_id": "120eec9315f68499abbb12aefed0a35eea6581b88cc1003a7d502007a3567d51",
+  "authorized_role": "development_train",
+  "expected_episode_count": 60,
+  "expected_transition_count": 5907,
+  "node_order": ["robot", "manipulated_object", "target_or_fixture", "workspace"],
+  "node_width": 31,
+  "actor_valid_width": 13,
+  "robot_valid_width": 31,
+  "actor_semantics": ["position_xyz", "quaternion_wxyz", "linear_velocity_xyz", "angular_velocity_xyz"],
+  "robot_semantics": "native ManiSkill articulation state; root pose/velocity and joint state retained without reordering",
+  "task_node_mapping": {
+    "PickCube-v1": {
+      "robot": "articulations/panda",
+      "manipulated_object": "actors/cube",
+      "target_or_fixture": "actors/goal_site",
+      "workspace": "actors/table-workspace"
+    },
+    "PushCube-v1": {
+      "robot": "articulations/panda",
+      "manipulated_object": "actors/cube",
+      "target_or_fixture": "actors/goal_region",
+      "workspace": "actors/table-workspace"
+    },
+    "PegInsertionSide-v1": {
+      "robot": "articulations/panda_wristcam",
+      "manipulated_object": "actors/peg",
+      "target_or_fixture": "actors/box_with_hole",
+      "workspace": "actors/table-workspace"
+    }
+  },
+  "task_index": {"PickCube-v1": 0, "PushCube-v1": 1, "PegInsertionSide-v1": 2},
+  "edge_contract": {
+    "topology": "complete directed graph without self edges",
+    "edge_count": 12,
+    "edge_feature_order": ["source_minus_target_position_xyz", "source_minus_target_linear_velocity_xyz"],
+    "edge_feature_width": 6
+  },
+  "output_arrays": {
+    "state": [5907, 4, 31],
+    "next_state": [5907, 4, 31],
+    "node_feature_mask": [4, 31],
+    "edge_index": [2, 12],
+    "edge_features": [5907, 12, 6],
+    "next_edge_features": [5907, 12, 6],
+    "action": [5907, 8],
+    "task_index": [5907],
+    "episode_id": [5907],
+    "step_index": [5907],
+    "terminated": [5907],
+    "truncated": [5907],
+    "episode_offsets": [61]
+  },
+  "dtype_policy": {
+    "state_action_and_edges": "float32 with no narrowing from native source",
+    "indices": "int32",
+    "flags_and_masks": "bool"
+  },
+  "visual_features_forbidden": true,
+  "reward_success_fail_forbidden": true,
+  "protected_roles_forbidden": true,
+  "normalization_forbidden_in_this_gate": true,
+  "training_forbidden_in_this_gate": true
+}

@@ -1,0 +1,16 @@
+{
+  "schema": "worldmodel.multibody-coupled-delassus-query.v1",
+  "query_id": "round649-deformable-rigid-environment-delassus",
+  "gate_4_evidence_identity": "9a501bb5f1a8dbb4215574fb5002293ed8eb35c542f57c31f3bc0090258cf61a",
+  "effective_step_s": 0.001,
+  "deformable_edge_stiffness_n_m": 2000.0,
+  "minimum_effective_metric_eigenvalue": 0.001,
+  "minimum_delassus_eigenvalue_kg_inverse": 1e-6,
+  "minimum_cross_contact_block_frobenius_kg_inverse": 0.01,
+  "minimum_angular_inertia_contribution_frobenius_kg_inverse": 1.0,
+  "minimum_off_diagonal_response_delta_m_s": 0.001,
+  "probe_contact_impulse_n_s": [2.0, -0.3, 0.4, 4.0, 0.8, -0.6],
+  "maximum_symmetry_error": 1e-12,
+  "maximum_duality_error_j": 1e-12,
+  "authority": {"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

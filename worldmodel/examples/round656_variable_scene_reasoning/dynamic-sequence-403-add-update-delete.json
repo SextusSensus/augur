@@ -1,0 +1,18 @@
+{
+  "schema":"worldmodel.round656.dynamic-variable-scene-request.v1",
+  "request_id":"round656-sequence403-add-update-delete",
+  "base_scene_id":"heldout-crowded-aisle-402",
+  "base_scene_state_identity":"b4ce1c71ddaed3acba92fe3403fc1844d0c5d3751e8906d6cabab7264c28414b",
+  "state_sequence":403,
+  "source_time_ns":3040000000,
+  "goal_id":"resolve-door-state",
+  "operations":[
+    {"operation":"delete","entity_id":"person-c","reason":"fresh_provider_absence_confirmed"},
+    {"operation":"update","entity_id":"door-d","changes":{"joint_position":[[0.60,0.65]]}},
+    {"operation":"add","entity":{"entity_id":"parcel-f","type_id":"parcel","position":[[1.00,1.04],[1.25,1.29],[0.10,0.10]],"velocity":[[0.0,0.0],[0.0,0.0],[0.0,0.0]],"mass_kg":[1.4,1.7],"friction_interval":[0.30,0.45],"half_extent_m":[0.08,0.07,0.10]}}
+  ],
+  "modalities":{"image_input":false,"image_output":false,"video_input":false,"video_output":false},
+  "network_access":false,
+  "user_code_files":[],
+  "callbacks":[]
+}

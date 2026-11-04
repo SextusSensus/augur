@@ -1,0 +1,62 @@
+{
+  "schema": "worldmodel.blind-prediction-source.v1",
+  "company_id": "example-robotics-company",
+  "run_id": "round636-initialized-fixture",
+  "challenge_receipt": "5fe56b186273f9b0a2bdc1893ba45cca1caab1277617c88e57ee8cb9706e7e21",
+  "candidate_submission_id": "b59a00df400f517c10833f026591c96c8c35ce1a3e188fdd25d4e1d62428f888",
+  "checkpoint_id": "86c294b8e96bd7b6c91da4662512afc34a75e0634c24c3fe3634702b2a33e625",
+  "committed_at": "2026-08-19T12:00:00Z",
+  "predictions": [
+    {
+      "case_id": "arm-contact-001",
+      "prediction_kind": "state_event",
+      "output": {
+        "contact_probability": 0.72,
+        "joint_position_rad": [0.207, -0.1],
+        "joint_velocity_rad_s": [0.06, 0.0]
+      }
+    },
+    {
+      "case_id": "arm-free-motion-001",
+      "prediction_kind": "state_event",
+      "output": {
+        "contact_probability": 0.03,
+        "joint_position_rad": [0.119, 0.291],
+        "joint_velocity_rad_s": [0.19, -0.09]
+      }
+    },
+    {
+      "case_id": "mobile-free-motion-001",
+      "prediction_kind": "state_event",
+      "output": {
+        "base_position_m": [1.076, 2.0],
+        "base_velocity_m_s": [0.38, 0.0],
+        "collision_probability": 0.01,
+        "yaw_rad": 0.019
+      }
+    },
+    {
+      "case_id": "mobile-obstacle-001",
+      "prediction_kind": "state_event",
+      "output": {
+        "base_position_m": [0.018, 0.0],
+        "base_velocity_m_s": [0.09, 0.0],
+        "collision_probability": 0.08,
+        "yaw_rad": 0.0
+      }
+    }
+  ],
+  "claims": {
+    "checkpoint_trained": false,
+    "targets_accessed": false,
+    "external_evaluation_completed": false,
+    "hardware_measured": false,
+    "qualified_for_deployment": false
+  },
+  "authority": {
+    "replace_after_commit": false,
+    "open_targets_requested": false,
+    "hardware_dispatch_requested": false,
+    "physical_execution_authorized": false
+  }
+}

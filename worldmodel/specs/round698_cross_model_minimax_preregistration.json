@@ -1,0 +1,35 @@
+{
+  "schema": "worldmodel.round698.cross-model-minimax-preregistration.v1",
+  "round": 698,
+  "status": "frozen_before_round698_seed_access",
+  "hypothesis": "minimum predicted utility across structurally different flat, graph, and arbitrated dynamics models will reject rare false optimism that is invisible to within-arbitrator ensemble variance",
+  "decision_rule": {
+    "candidate_local_evaluation": true,
+    "flat_score": "mean prospective utility of Round691 flat residual ensemble",
+    "graph_score": "mean prospective utility of Round693 graph residual ensemble",
+    "arbitrated_score": "mean prospective utility of Round695 arbitrator ensemble",
+    "robust_score": "minimum of flat_score, graph_score, and arbitrated_score",
+    "selected_action": "argmax robust_score",
+    "learned_policy_or_value_head": false,
+    "uncertainty_penalty": 0.0,
+    "tunable_coefficient_count": 0,
+    "model_parameters_changed": false
+  },
+  "development_campaign": {
+    "seed_base": 698000,
+    "episodes_per_task": 12,
+    "macro_decisions_per_episode": 8,
+    "candidate_actions_per_state": 8,
+    "acceptance_gates": "unchanged ten G4 development gates",
+    "candidate_permutation_score_tolerance": 1e-6,
+    "all_gates_required": true
+  },
+  "firewall": {
+    "round697_traces_used_for_training": false,
+    "round697_traces_used_for_coefficient_or_threshold_selection": false,
+    "round697_analysis_use": "architecture-level diagnosis only",
+    "round684_acceptance_seeds_unopened": true,
+    "hardware_dispatch_count": 0
+  },
+  "fallback_if_rejected": "preregister a genuine two-step causal rollout rather than tune the minimax rule on Round698"
+}

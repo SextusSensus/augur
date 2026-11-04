@@ -1,0 +1,20 @@
+#ifndef WORLDMODEL_CONTACT_MODE_H
+#define WORLDMODEL_CONTACT_MODE_H
+#include "worldmodel_floating_physical_certificate.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_CONTACT_MODE_ABI_VERSION UINT32_C(16)
+#define WM_MAX_CONTACT_MODES UINT32_C(16)
+typedef enum wm_contact_mode_code {WM_CONTACT_MODE_SEPARATED=0,WM_CONTACT_MODE_APPROACHING=1,WM_CONTACT_MODE_IMPACT_STICK=2,WM_CONTACT_MODE_IMPACT_SLIP=3,WM_CONTACT_MODE_SUSTAINED_STICK=4,WM_CONTACT_MODE_SUSTAINED_SLIP=5,WM_CONTACT_MODE_SEPARATING=6,WM_CONTACT_MODE_UNCERTAIN=7} wm_contact_mode_code;
+typedef struct wm_contact_mode_policy {uint32_t struct_size,abi_version,time_unit,position_unit,velocity_unit,proposal_only;double enter_gap_m,exit_gap_m,impact_velocity_m_s,sustained_velocity_m_s,minimum_dwell_s,maximum_sample_gap_s,classification_sigma;} wm_contact_mode_policy;
+typedef struct wm_contact_mode_observation {uint32_t struct_size,abi_version;uint64_t contact_id,body_a_id,body_b_id;double timestamp_s,signed_gap_m,gap_std_m,relative_velocity_contact_m_s[3],velocity_std_m_s[3],normal_effective_mass_kg,tangent_effective_mass_kg,restitution,friction_coefficient;uint32_t contact_frame,position_unit,velocity_unit,reserved0;} wm_contact_mode_observation;
+typedef struct wm_contact_mode_state {uint32_t struct_size,abi_version,initialized,stable_support;uint64_t contact_id;double timestamp_s,dwell_s;uint32_t last_mode,reserved0;} wm_contact_mode_state;
+typedef struct wm_contact_mode_result {uint32_t struct_size,abi_version;uint64_t contact_id,body_a_id,body_b_id;uint32_t mode,determinate,stable_support,impulse_applied;double impulse_contact_n_s[3],post_relative_velocity_contact_m_s[3],normal_complementarity_residual,friction_cone_residual,restitution_residual,impulse_momentum_residual,kinetic_energy_change_j,dwell_s;} wm_contact_mode_result;
+typedef struct wm_contact_mode_summary {uint32_t struct_size,abi_version,status,contact_count,determinate_count,stable_support_count,abstained_count,proposal_only,runtime_active,hardware_approved,execution_authorized,reserved0;uint64_t limiting_contact_id;double maximum_physics_residual;} wm_contact_mode_summary;
+WM_KIN_API uint32_t wm_evaluate_contact_modes(const wm_contact_mode_policy*policy,const wm_contact_mode_observation*observations,uint32_t observation_count,const wm_contact_mode_state*prior_states,uint32_t prior_count,wm_contact_mode_result*results,uint32_t result_capacity,wm_contact_mode_state*next_states,uint32_t state_capacity,wm_contact_mode_summary*summary);
+WM_KIN_API uint32_t wm_select_stable_support_contacts(const wm_support_contact*declared_contacts,uint32_t declared_count,const wm_contact_mode_result*modes,uint32_t mode_count,wm_support_contact*stable_contacts,uint32_t stable_capacity,uint32_t*stable_count);
+#ifdef __cplusplus
+}
+#endif
+#endif

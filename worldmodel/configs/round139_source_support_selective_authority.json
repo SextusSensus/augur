@@ -1,0 +1,18 @@
+{
+  "schema_version":"worldmodel-round139/1.0",
+  "round138_evidence":"../data/round-138-bounded-nonlinear-conditional-uncertainty.json",
+  "round138_checkpoint":"../checkpoints/round-138-bounded-nonlinear-conditional-uncertainty-v0_1.json",
+  "factorial_population":"../data/round-135-138-factorial-population-v0_1.json",
+  "expected_round138_evidence_sha256":"27e50e83fd6ce1909c2c2a25982c94bc955f26cc96d885c7a774f462638c986d",
+  "expected_round138_checkpoint_sha256":"756ef1067288fbbcf6b0ef368b7435ca99330e3e034832aabfa574c2d560ded4",
+  "expected_factorial_population_sha256":"5b98cfe7887cc67185ccfba82762e8c1a9286bc5e8aff0c5c2a1b604c04f0b6b",
+  "scale_fit_frictions":[0.10,0.55,1.10],
+  "conformal_calibration_frictions":[0.30,0.80],
+  "support_quantile":0.90,
+  "target_coverage":0.90,
+  "minimum_worst_solver_transfer_coverage":0.85,
+  "minimum_transfer_retention":0.80,
+  "minimum_solver_retention":0.70,
+  "maximum_radii":[2.0,2.0,3.0,3.0,5.0],
+  "outputs":{"checkpoint":"../checkpoints/round-139-source-support-selective-authority-v0_1.json","evidence":"../data/round-139-source-support-selective-authority.json"}
+}

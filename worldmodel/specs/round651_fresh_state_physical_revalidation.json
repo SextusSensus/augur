@@ -1,0 +1,13 @@
+{
+  "schema":"worldmodel.round651.fresh-state-physical-revalidation.v1",
+  "status":"frozen-before-execution",
+  "round":651,
+  "predecessor_evidence_identity":"2477af9e31623db9db4056b87c02c1d68164ffafadf8788d2c28ba077c2161a4",
+  "gates":["fresh_observation_complete_state_reconciliation","fresh_contact_geometry","fresh_contact_frame_jacobian","fresh_coupled_operator","fresh_action_events_response","fresh_complete_branch_transitions","fresh_causal_robust_minimax","consecutive_observation_feedback_consistency","dynamic_zero_code_provider","packaging_complete_regression_seal"],
+  "checks_per_scientific_gate":16,
+  "visual_processing_forbidden":true,
+  "training_execution_forbidden":true,
+  "hardware_dispatch_forbidden":true,
+  "deployment_approval_forbidden":true,
+  "physical_execution_authorized":false
+}

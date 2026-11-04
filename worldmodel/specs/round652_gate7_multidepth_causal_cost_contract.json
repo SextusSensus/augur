@@ -1,0 +1,16 @@
+{
+  "schema": "worldmodel.round652.gate7-multidepth-causal-cost-contract.v1",
+  "status": "frozen-before-execution",
+  "frozen_before_execution": true,
+  "round": 652,
+  "gate": 7,
+  "required_gate_6_evidence_identity": "29944f09119fa86aa674b6e5e5f48c367fec6ff7c578906fa2bae43e04789911",
+  "required_checks": 16,
+  "required_registered_test": 537,
+  "selection_forbidden": true,
+  "visual_processing_forbidden": true,
+  "training_execution_forbidden": true,
+  "hardware_dispatch_forbidden": true,
+  "deployment_approval_forbidden": true,
+  "physical_execution_authorized": false
+}

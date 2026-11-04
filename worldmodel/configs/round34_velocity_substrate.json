@@ -1,0 +1,14 @@
+{
+  "schema_version": "worldmodel-round34/1.0",
+  "simulator": "../simulators/pybullet_mechanism_bridge.py",
+  "seed": 340034,
+  "source_friction": [0.10, 0.30, 0.55, 0.80, 1.10],
+  "interpolation_friction": [0.20, 0.65, 0.95],
+  "episodes_per_source_regime": {"fit": 20, "selection": 8, "calibration": 8},
+  "episodes_per_interpolation_regime": 10,
+  "diagnostic_duration_s": 0.016666666666666666,
+  "forecast_duration_s": 0.1,
+  "support_expansion_fraction": 0.05,
+  "maximum_energy_j": 20.0,
+  "outputs": {"evidence": "../data/round-34-velocity-substrate.json"}
+}

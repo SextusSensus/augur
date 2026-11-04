@@ -1,0 +1,12 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema","$id":"worldmodel-unified-training-job/1.0","type":"object","additionalProperties":false,
+  "required":["schema_version","project","dataset_manifest","embodiment_manifest","recipe","execution","export"],
+  "properties":{
+    "schema_version":{"const":"worldmodel-unified-training-job/1.0"},
+    "project":{"type":"object","additionalProperties":false,"required":["name","owner","purpose"],"properties":{"name":{"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"},"owner":{"type":"string","minLength":1},"purpose":{"type":"string","minLength":1}}},
+    "dataset_manifest":{"$ref":"#/$defs/artifact"},"embodiment_manifest":{"$ref":"#/$defs/artifact"},
+    "recipe":{"type":"object","additionalProperties":false,"required":["id","version"],"properties":{"id":{"enum":["learned-physical-transition","hybrid-analytic-residual"]},"version":{"const":"1.0.0"}}},
+    "execution":{"type":"object","additionalProperties":false,"required":["action","compute_profile","random_seeds","maximum_wall_hours","maximum_memory_gb"],"properties":{"action":{"const":"plan-only"},"compute_profile":{"enum":["cpu","single-gpu","multi-gpu"]},"random_seeds":{"type":"array","minItems":2,"uniqueItems":true,"items":{"type":"integer","minimum":0}},"maximum_wall_hours":{"type":"number","exclusiveMinimum":0},"maximum_memory_gb":{"type":"number","exclusiveMinimum":0}}},
+    "export":{"type":"object","additionalProperties":false,"required":["directory","overwrite"],"properties":{"directory":{"type":"string","minLength":1},"overwrite":{"const":false}}}
+  },"$defs":{"artifact":{"type":"object","additionalProperties":false,"required":["path","sha256"],"properties":{"path":{"type":"string","minLength":1},"sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"}}}}
+}

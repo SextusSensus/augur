@@ -1,0 +1,14 @@
+{
+  "schema":"worldmodel.round660.cross-task-role-commitment-policy.v1",
+  "status":"frozen-before-role-materialization-or-inference",
+  "round":660,
+  "gate":3,
+  "gate2_evidence_identity":"f9bba06338a946a3847b3330c87e184368f6b5ddb116f54def3d7815fc454531",
+  "dataset_revision":"8ab660912970111cbb26738b11458e6fc4a4aed1",
+  "data_content_sha256":["ca1ac794a57aedc45665c7406938790af55371f128dac91a5e2f117b082cc56e","0515a20b6eb63ab586be69db89e049b3650a987872baa654f59ef72545fa2d6c","351c78b99a4829ce3718aaf6ee91988f59c901071ed785ab0920cb597deb899f"],
+  "assignment":{"algorithm":"sha256-rank-v1","message":"{dataset_revision}:round660:episode:{episode_index}","ascending_digest_order":true,"role_order":["independent_calibration","zero_shot_test","adaptation_train","adapted_test"],"role_counts":{"independent_calibration":10,"zero_shot_test":20,"adaptation_train":12,"adapted_test":8}},
+  "transition_policy":{"exclude_terminal_source_frame":true,"next_state_is_immediate_same_episode_successor":true,"expected_transitions_per_episode":399},
+  "commitment_policy":{"encoding":"little-endian-float32-v1","row_prefix":"little-endian uint32 episode_index, uint32 source_frame_index","input_fields":["state_t","action_t"],"target_fields":["state_t_plus_1"],"per_role_input_and_target_sha256_required":true,"target_values_must_not_be_emitted":true},
+  "isolation":{"all_roles_episode_disjoint":true,"independent_calibration_forbidden_to_selection_or_adaptation":true,"zero_shot_test_forbidden_to_calibration_selection_or_adaptation":true,"adapted_test_forbidden_to_calibration_selection_or_adaptation":true,"adaptation_train_is_only_adaptation_source":true,"metrics_forbidden_before_registered_evaluation_gates":true},
+  "claim_boundary":{"public_data_blinding_is_procedural_not_secret":true,"split_is_not_independent_evaluator_custody":true,"targets_accessed_only_to_compute_commitments":true,"target_values_emitted":false,"inference_executed":false,"training_executed":false,"physical_execution_authorized":false}
+}

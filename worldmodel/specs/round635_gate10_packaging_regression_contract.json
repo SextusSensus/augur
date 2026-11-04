@@ -1,0 +1,52 @@
+{
+  "schema": "worldmodel.round635.gate10-packaging-regression-contract.v1",
+  "status": "frozen-before-execution",
+  "frozen_before_execution": true,
+  "round": 635,
+  "required_gate_evidence_identities": {
+    "round-635-independent-proposal-intake-evidence.json": "e5707786a5195bfa943911d07fb72665a50c9f4e06c014c5dbc1feffcef4393d",
+    "round-635-trusted-action-registry-evidence.json": "e800c3bdd340ec419837d368f47dd96f756776f6de0a16333dd8608eb47ff172",
+    "round-635-fresh-state-revalidation-evidence.json": "0e5c54e5dd5a8c8941a4eb5feb49a76e53c838ecd8a46bf3ee7d8f69a1220a9a",
+    "round-635-support-uncertainty-eligibility-evidence.json": "73044e3a8632095e2c739dd63a3a849038f167a83fe721c5d6e3eea72840acd2",
+    "round-635-physical-constraint-evidence.json": "af1fc37b5b4bfbf85d28e0b714d8dc48c1c667fb7a9dc8075c9aa94fd2afdaea",
+    "round-635-independent-supervisor-evidence.json": "0818a179f9502b4ed139e3b4dab99afe75ed9d314f6612783db3c71b9987130a",
+    "round-635-safe-stop-hold-evidence.json": "ad8c614e7e6663b4a53dee8909497634ab6c1fb34c63013433bbc7435afc11c3",
+    "round-635-embodiment-fault-matrix-evidence.json": "1864cdf47b44b89a990c38cfaa9d8ffad28cc5a48a976c4a8d7a8f25f2abc41d",
+    "round-635-no-code-company-safety-integration-evidence.json": "069eb3e2ffc9f363664dd226cf84672f10c80b5600776f4826b72fa4320bbe9d"
+  },
+  "required_source_installed_files": [
+    "src/__init__.py",
+    "src/contracts.py",
+    "src/body_conditioned_independent_safety_intake.py",
+    "src/body_conditioned_trusted_action_registry.py",
+    "src/body_conditioned_safety_state_revalidation.py",
+    "src/body_conditioned_support_uncertainty_eligibility.py",
+    "src/body_conditioned_physical_constraint_evidence.py",
+    "src/body_conditioned_independent_supervisor.py",
+    "src/body_conditioned_safe_stop_hold.py",
+    "src/body_conditioned_embodiment_fault_matrix.py",
+    "src/body_conditioned_company_safety_integration.py"
+  ],
+  "required_installed_clis": [
+    "build_body_conditioned_independent_safety_intake.py",
+    "build_body_conditioned_trusted_action_registry.py",
+    "build_body_conditioned_action_resolution.py",
+    "build_body_conditioned_safety_state_revalidation.py",
+    "build_body_conditioned_support_uncertainty_eligibility.py",
+    "build_body_conditioned_physical_constraint_evidence.py",
+    "build_body_conditioned_independent_supervisor.py",
+    "build_body_conditioned_safe_stop_hold.py",
+    "build_body_conditioned_embodiment_fault_matrix.py",
+    "build_body_conditioned_company_safety_integration.py"
+  ],
+  "required_predecessor": {
+    "file": "round-634-packaging-regression-seal-evidence.json",
+    "evidence_identity": "039383721b5ffb4b1b4700759e06859866d811e4f4c8f5cadcd178caf81d2280"
+  },
+  "required_focused_gates": 9,
+  "required_focused_checks": 143,
+  "required_complete_registered_tests": 393,
+  "training_execution_forbidden": true,
+  "hardware_dispatch_forbidden": true,
+  "physical_execution_authorized": false
+}

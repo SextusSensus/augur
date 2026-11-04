@@ -1,0 +1,22 @@
+{
+  "schema_version": "worldmodel-envelope-policy-project/1.0",
+  "round144_population": {"path": "../data/round-144-probe-space-anchor-source-population-v0_1.json", "sha256": "39d54f9190c06cefa5ad2b22dcdd53b47c4d1d83f143603a7116e710ed611ce7"},
+  "round145_manifest": {"path": "../data/round-145-anchor-role-manifest-v0_1.json", "sha256": "cdb14ab9865ce9aa879c59b1e83a40348045179b2b76f719f94b24ec1e450dd7"},
+  "round149_population": {"path": "../data/round-149-source-on-policy-interventions-v0_1.json", "sha256": "3da7b6400e2e34fd27337cc6b80e0abad1ca15c618966b3df11ab744d593b2f6"},
+  "round152_manifest": {"path": "../data/round-152-record-derived-dataset-manifest.json", "sha256": "313b906f2ed8833da20a7844ea390423301f3555ef6eadc8956f4a7f619e4327"},
+  "embodiment_manifest": {"path": "../examples/round151_recursive_onboarding/embodiment_manifest.json", "sha256": "0cbca825817c27dcedfd57abe36996556fbaad81da82af6ddb37c98423efbff4"},
+  "policy": {
+    "command_speed_limit_m_s": 1.5,
+    "deployment_object_speed_limit_m_s": 1.5,
+    "workspace_half_extent_m": 4.0,
+    "numeric_tolerance": 1e-12,
+    "clipping_allowed": false,
+    "relabeling_allowed": false,
+    "extreme_outcome_disposition": "retain_training_only",
+    "extreme_input_disposition": "retain_recovery_training_only",
+    "runtime_out_of_envelope_disposition": "abstain_and_safe_controller",
+    "calibration_policy": "preserve_original_role_and_report_deployment_supported_subset"
+  },
+  "action": "classify-only",
+  "outputs": {"manifest": "../data/round-153-out-of-envelope-policy-manifest.json", "evidence": "../data/round-153-out-of-envelope-data-policy.json"}
+}

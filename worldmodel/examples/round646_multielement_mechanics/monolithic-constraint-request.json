@@ -1,0 +1,25 @@
+{
+  "schema": "worldmodel.monolithic-equality-unilateral-contact-request.v1",
+  "request_id": "round646-coupled-equality-contact",
+  "gate4_evidence_identity": "60c83599f309ca7b6038c68f0536548eb852e73e58b488dc9f4a856af60b879d",
+  "time_step_s": 0.01,
+  "predicted_velocity_m_s": {
+    "n0": [0.2, -0.1, 0.3],
+    "n1": [0.4, 0.0, 0.0],
+    "n2": [-0.2, 0.0, 0.0],
+    "n3": [0.0, 0.0, -0.5],
+    "n4": [0.0, 0.0, 0.2]
+  },
+  "equalities": [
+    {"constraint_id":"fix-n0-x","terms":[{"node_id":"n0","axis":"x","coefficient":1.0}],"rhs_m_s":0.0},
+    {"constraint_id":"fix-n0-y","terms":[{"node_id":"n0","axis":"y","coefficient":1.0}],"rhs_m_s":0.0},
+    {"constraint_id":"fix-n0-z","terms":[{"node_id":"n0","axis":"z","coefficient":1.0}],"rhs_m_s":0.0},
+    {"constraint_id":"tie-n1-n2-x","terms":[{"node_id":"n1","axis":"x","coefficient":1.0},{"node_id":"n2","axis":"x","coefficient":-1.0}],"rhs_m_s":0.0}
+  ],
+  "contacts": [
+    {"contact_id":"n3-floor","node_id":"n3","plane_point_m":[0.0,0.0,1.0],"normal":[0.0,0.0,1.0]},
+    {"contact_id":"n4-floor","node_id":"n4","plane_point_m":[0.0,0.0,1.0],"normal":[0.0,0.0,1.0]}
+  ],
+  "solver": {"method":"complete_active_set_enumeration","feasibility_tolerance":1e-10,"rank_tolerance":1e-12},
+  "authority": {"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

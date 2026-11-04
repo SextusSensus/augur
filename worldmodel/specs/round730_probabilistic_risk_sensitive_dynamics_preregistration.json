@@ -1,0 +1,62 @@
+{
+  "schema": "worldmodel.round730.probabilistic-risk-sensitive-dynamics-preregistration.v1",
+  "round": 730,
+  "status": "frozen_before_ensemble_training_and_new_outer_collection",
+  "hypothesis": "Catastrophic Peg decision tails arise from epistemic successor uncertainty hidden by a point estimate. An independently initialized recurrent dynamics ensemble with calibrated lower-confidence utility selection will reduce unseen-seed regret while retaining structured successor accuracy.",
+  "development_source": {
+    "tensor_manifest_id": "4e2a94f0b86731856f9c8ee442f6b2e312892e179e847e34869a111051f8997e",
+    "tensor_verification_evidence_id": "2542c077095d2877c05a8bf4b7f7793e20a1b2db6fbb950690d29b47035d3161",
+    "fit_blocks": [0, 1, 2],
+    "selection_block": 3,
+    "calibration_block": 4,
+    "round729_opened_outer_blocks_forbidden": [5, 6]
+  },
+  "ensemble": {
+    "member_count": 5,
+    "architecture": "unchanged Round727 GRU causal-history 124-dimensional structured residual dynamics",
+    "objective": {"dynamics": 1.0, "utility": 1.0, "ranking": 4.0},
+    "seeds": [73001, 73002, 73003, 73004, 73005],
+    "optimizer_steps_per_member": 6000,
+    "fresh_independent_initialization": true,
+    "fixed_terminal_checkpoints": true
+  },
+  "selection": {
+    "role_file": "selection.npz",
+    "aggregation_candidates_in_fixed_order": ["mean", "median"],
+    "residual_blend_candidates_in_fixed_order": [0.25, 0.5, 0.75, 1.0],
+    "criterion": "maximize epsilon-optimal rate, then minimize mean oracle regret, then fixed candidate order"
+  },
+  "calibration": {
+    "role_file": "calibration.npz",
+    "score": "aggregated candidate utility minus beta times member utility standard deviation",
+    "beta_candidates_in_fixed_order": [0.5, 1.0, 2.0, 4.0, 8.0],
+    "minimum_empirical_candidate_lower_bound_coverage": 0.9,
+    "criterion": "among coverage-passing beta values maximize epsilon-optimal rate then minimize mean regret then lower beta; if none pass maximize coverage first"
+  },
+  "new_outer_collection": {
+    "forbidden_until_ensemble_selection_and_calibration_freezes_independently_verified": true,
+    "task": "PegInsertionSide-v1",
+    "trajectory_policy": "frozen Round721 expanded-contact planner",
+    "blocks": [
+      {"block": 0, "seed_base": 730500, "episodes": 16},
+      {"block": 1, "seed_base": 730600, "episodes": 16}
+    ],
+    "macro_decisions_per_episode": 8,
+    "candidate_actions_per_state": 8,
+    "state_count": 256,
+    "counterfactual_transition_count": 2048
+  },
+  "outer_release": {
+    "per_block_ensemble_mean_successor_error_must_improve_over_analytic_baseline": true,
+    "per_block_epsilon_optimal_rate_minimum": 0.95,
+    "per_block_mean_selected_oracle_regret_maximum": 0.005,
+    "both_blocks_required": true,
+    "fresh_closed_loop_forbidden_until_independently_verified_pass": true
+  },
+  "firewall": {
+    "round729_blocks_5_and_6_used": false,
+    "round684_acceptance_seeds_unopened": true,
+    "visual_image_video_or_3d_processing": false,
+    "hardware_dispatch_count": 0
+  }
+}

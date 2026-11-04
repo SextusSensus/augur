@@ -1,0 +1,18 @@
+{
+  "schema_version": "worldmodel-round83/1.0",
+  "round75_evidence": "../data/round-75-constrained-joint-velocity-selection.json",
+  "round81_evidence": "../data/round-81-factorial-mechanism-dataset.json",
+  "round82_evidence": "../data/round-82-causal-calibration-probe.json",
+  "round82_checkpoint": "../checkpoints/round-82-calibration-probe-v0_1.json",
+  "ridge_candidates": [0.0001, 0.001, 0.01, 0.1, 1.0, 10.0, 100.0],
+  "minimum_source_aggregate_improvement": 0.05,
+  "minimum_source_worst_fold_improvement": 0.02,
+  "minimum_unseen_aggregate_improvement": 0.05,
+  "maximum_unseen_quantity_degradation": 0.05,
+  "minimum_latent_shuffle_degradation": 0.05,
+  "minimum_contact_balanced_accuracy": 0.70,
+  "outputs": {
+    "checkpoint": "../checkpoints/round-83-latent-conditioned-transition-v0_1.json",
+    "evidence": "../data/round-83-latent-conditioned-transition.json"
+  }
+}

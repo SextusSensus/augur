@@ -1,0 +1,11 @@
+{
+  "schema":"worldmodel.round673.functional-equivalence-policy.v1","round":673,"gate":3,
+  "predecessor":{"path":"data/round-673-consecutive-mixed-task-gpu-preflight-evidence.json","sha256":"c23a953b25a1004580504c3b99fc71569abfff82557ba4300e1c32af0605530b","evidence_identity":"30f27df6fc6951da6295ca2bd452768299a51cebd366a6a6ae505586d231b3df"},
+  "old_source":{"path":"src/round672_development_training_runner.py","sha256":"242e20b688af1d51e53a989e651736a7a824f24acd1426bd386368675f560d93"},
+  "new_source":{"path":"src/round673_functional_rollout.py","sha256":"2e889400806556bcf80a6027b7d0b9be73ebe018b35cb46dd7076d73fe46a912"},
+  "equivalence_axes":{"tasks":["aloha-transfer-cube","droid-instruction-conditioned","panda-contact-push"],"horizons":[1,2,5,10,25],"modes":["teacher_forced","closed_loop"],"same_model_weights":true,"same_batches":true,"old_residual_scales_restored_in_new_composer_for_composer_equivalence":true},
+  "allowed_scale_changes":{"droid-instruction-conditioned":{"6":{"old":0.000001,"new":0.02717776410281658,"reason":"floor-degenerate IQR with nonzero development residual std"}},"panda-contact-push":{"2":{"old":0.000001,"new":0.0000011201422012163675,"reason":"floor-degenerate IQR with nonzero development residual std"}}},
+  "unchanged":{"tensor_artifacts":75,"carrier_target_metadata_descriptors_relations":true,"schedule":true,"sampler":true,"architecture":true,"parameter_inventory":545540,"physics_proposals":true,"masks":true,"horizon_and_mode_weights":true,"seeds_and_budgets":true,"protected_roles":true},
+  "acceptance":{"composer_loss_absolute_difference_max":0.00001,"proposal_absolute_difference_max":0.0000001,"all_other_scale_values_byte_equal":true,"all_artifact_hashes_unchanged":true,"all_checks_conjunctive":true},
+  "optimizer_steps_allowed":0,"training_allowed":false,"round672_state_import_allowed":false,"external_seed_committed":false,"targets_opened":false,"hardware_dispatch_performed":false,"deployment_approved":false,"physical_execution_authorized":false,"progress_change_allowed":false,"status":"frozen-for-zero-step-functional-equivalence-audit"
+}

@@ -1,0 +1,19 @@
+{
+  "schema": "worldmodel.physical-world-model-api-verification.v1",
+  "status": "passed",
+  "checks_passed": 6,
+  "checks_total": 6,
+  "checks": {
+    "deterministic": true,
+    "permutation_equivariant": true,
+    "finite": true,
+    "schema": true,
+    "fail_closed_claim": true,
+    "malformed_rejected": true
+  },
+  "example_selected_index": 1,
+  "example_decision_source": "learned",
+  "deployment_approved": false,
+  "fresh_closed_loop_permission": "denied",
+  "evidence_id": "a866850b92eb481c1aab71cca2314623baf3708ed6fbbe475fff53a8399b68ef"
+}

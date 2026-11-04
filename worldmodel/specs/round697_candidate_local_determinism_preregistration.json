@@ -1,0 +1,36 @@
+{
+  "schema": "worldmodel.round697.candidate-local-determinism-preregistration.v1",
+  "round": 697,
+  "status": "frozen_after_round696_preoutcome_integrity_abort_before_round697_seed_access",
+  "observed_round696_failure": {
+    "stage": "first decision candidate-permutation integrity check",
+    "maximum_score_error": 2.866102295e-6,
+    "required_tolerance": 1e-6,
+    "environment_action_dispatched": false,
+    "campaign_report_written": false,
+    "round696_seeds_considered_opened": true
+  },
+  "repair": {
+    "model_parameters_changed": false,
+    "candidate_score_quantization": false,
+    "candidate_local_semantics": true,
+    "method": "evaluate each physical candidate in an identical eight-row replicated batch and take row zero",
+    "reason": "remove CPU matrix-kernel row-order dependence while preserving the learned candidate-local function exactly",
+    "score_or_action_threshold_tuned": false
+  },
+  "fresh_closed_loop_campaign": {
+    "seed_base": 697000,
+    "episodes_per_task": 12,
+    "macro_decisions_per_episode": 8,
+    "candidate_actions_per_state": 8,
+    "acceptance_gates": "unchanged from Round692 and the original Round696 plan",
+    "candidate_permutation_score_tolerance": 1e-6,
+    "round684_may_open_only_after_verified_pass": true
+  },
+  "firewall": {
+    "round695_evaluation_used_for_training": false,
+    "round696_abort_used_only_for_numeric_integrity_diagnosis": true,
+    "round684_acceptance_seeds_unopened": true,
+    "hardware_dispatch_count": 0
+  }
+}

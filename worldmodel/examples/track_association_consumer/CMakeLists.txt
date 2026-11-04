@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.20)
+project(TrackAssociationConsumer C)
+find_package(WorldModelActionFilter CONFIG REQUIRED)
+add_executable(track_association_consumer main.c)
+target_link_libraries(track_association_consumer PRIVATE WorldModel::worldmodel_action_filter)
+if(MSVC)
+ target_compile_options(track_association_consumer PRIVATE /W4 /WX)
+endif()

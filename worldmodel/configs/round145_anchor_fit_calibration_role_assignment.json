@@ -1,0 +1,35 @@
+{
+  "schema_version": "worldmodel-round145/1.0",
+  "round142_evidence": "../data/round-142-low-friction-mechanism-latent-continuity-audit.json",
+  "round143_evidence": "../data/round-143-probe-space-source-anchor-selection.json",
+  "round144_evidence": "../data/round-144-probe-space-anchor-source-acquisition.json",
+  "round144_population": "../data/round-144-probe-space-anchor-source-population-v0_1.json",
+  "round144_reproduction": "../data/round-144-probe-space-anchor-source-reproduction.json",
+  "expected_round142_evidence_sha256": "b942b61d514567f273052ba068f28bbece52984351bb7f57a282054f868d0eaf",
+  "expected_round143_evidence_sha256": "c7443540ec43f53b272908c855d959985bc62449de519110b89eed6a1dab9c6b",
+  "expected_round144_evidence_sha256": "97292c6c9c1224d3817b2aff1ed48428b9ed68905482c62441812a08c354b980",
+  "expected_round144_population_sha256": "39d54f9190c06cefa5ad2b22dcdd53b47c4d1d83f143603a7116e710ed611ce7",
+  "expected_round144_reproduction_sha256": "8af917d152122a488b8f5ea82529f41341aae6e3c2c110d4e6d4b8c432cb4602",
+  "roles": {
+    "0": {
+      "fit": [0.15, 0.185, 0.195, 0.22, 0.25],
+      "calibration": [0.18, 0.19, 0.20, 0.23]
+    },
+    "1": {
+      "fit": [0.15, 0.19, 0.215, 0.25],
+      "calibration": [0.185, 0.20, 0.235]
+    }
+  },
+  "solver_iterations": [50, 150, 300],
+  "rows_per_setting_anchor": 360,
+  "source_factorial": {
+    "rows": 17280,
+    "programs": 15,
+    "geometries": 12,
+    "velocity_signs": 2
+  },
+  "outputs": {
+    "manifest": "../data/round-145-anchor-role-manifest-v0_1.json",
+    "evidence": "../data/round-145-anchor-fit-calibration-role-assignment.json"
+  }
+}

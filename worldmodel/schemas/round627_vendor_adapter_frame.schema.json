@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "worldmodel.round627-vendor-adapter-frame.v1",
+  "title": "Round 627 vendor telemetry or command envelope",
+  "type": "object",
+  "required": ["schema", "protocol_identity", "vendor_id", "configuration_identity", "sequence", "payload", "payload_digest", "physical_execution_authorized"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"enum": ["worldmodel.vendor-telemetry.v1", "worldmodel.vendor-command.v1"]},
+    "protocol_identity": {"const": "round627-preregistered-2026-08-17"},
+    "vendor_id": {"type": "string", "minLength": 1},
+    "configuration_identity": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "sequence": {"type": "integer", "minimum": 0},
+    "payload": {"type": "object"},
+    "payload_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "physical_execution_authorized": {"const": false}
+  }
+}

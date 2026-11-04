@@ -1,0 +1,37 @@
+{
+  "schema": "worldmodel.round670.protected-evaluation-replay-seal-contract.v1",
+  "round": 670,
+  "gate": 10,
+  "required_inputs": [
+    "gate9 preregistration evidence",
+    "gate9 frozen policy",
+    "protected role commitment",
+    "frozen choice manifest",
+    "frozen choice rows",
+    "custodian outcome-release verification",
+    "released HIL outcome rows",
+    "recorded protected evaluation",
+    "external auditor qualification in external mode",
+    "HIL branch qualification in external mode",
+    "HIL candidate-execution authorization in external mode"
+  ],
+  "replay_requirement": "byte-exact canonical equality with a fresh simulator-free evaluation",
+  "result_statuses_preserved": ["accepted", "rejected_preserved"],
+  "same_submission_retry_allowed": false,
+  "readiness_fixture_can_complete_round": false,
+  "external_mode_requires_nonfixture_submission": true,
+  "external_mode_requires_eligible_custodian": true,
+  "external_mode_requires_hil_outcomes": true,
+  "passing_claim": "independently replayed protected HIL candidate selection for the externally qualified named HIL controller and pinned push task",
+  "not_claimed": [
+    "real robot control",
+    "hardware dispatch",
+    "deployment approval",
+    "physical execution authority",
+    "general robot transfer"
+  ],
+  "hardware_dispatch_performed": false,
+  "deployment_approved": false,
+  "physical_execution_authorized": false,
+  "status": "frozen-before-replay-implementation-or-external-outcomes"
+}

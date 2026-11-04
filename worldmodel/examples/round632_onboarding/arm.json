@@ -1,0 +1,19 @@
+{
+  "schema": "worldmodel.body-conditioned-onboarding.v1",
+  "mapping_json": "../round632_company_mapping/arm.json",
+  "transitions_jsonl": "../round632_graph_dataset/arm_sequential_records.jsonl",
+  "loss_json": "../round632_graph_dataset/loss.json",
+  "launch": {
+    "mode": "dry_run",
+    "requested_device": "cpu",
+    "seed": 632,
+    "user_confirmation_required": true
+  },
+  "authority": {
+    "training_executed": false,
+    "evaluated": false,
+    "simulation_eligible": false,
+    "hardware_approved": false,
+    "execution_authorized": false
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "schema_version":"worldmodel-round132/1.0",
+  "round131_evidence":"../data/round-131-reflection-equivariant-transition.json",
+  "round131_checkpoint":"../checkpoints/round-131-reflection-equivariant-transition-v0_1.json",
+  "round130_checkpoint":"../checkpoints/round-130-reflection-closed-programs-v0_1.json",
+  "round126_checkpoint":"../checkpoints/round-126-passive-decay-transition-v0_1.json",
+  "round109_config":"round109_prephysics_state_intervention.json",
+  "round63_config":"round63_richer_physical_decision_substrate.json",
+  "simulator":"../simulators/pybullet_dynamic_state_bridge.py",
+  "expected_round131_evidence_sha256":"2e4097129217f0754e688a4f8c372dfa06fbcb17d5ae91ceef1a32672aa358cb",
+  "expected_round131_checkpoint_sha256":"f907705f349b5b7c46ffe21bd7adf38d604360c95a27849af49e4c78bb13d695",
+  "expected_round130_checkpoint_sha256":"aabd482889088f299260198bda7fe957dcac42f5959f0014608a2b66bd443915",
+  "lateral_velocity_m_s":0.06,
+  "goals_m":[[0.20,0.10],[0.20,-0.10]],
+  "position_scale_m":0.25,
+  "velocity_scale_m_s":1.0,
+  "velocity_weight":0.10,
+  "impulse_scale_n_s":1.0,
+  "impulse_weight":0.02,
+  "outputs":{"evidence":"../data/round-132-balanced-lateral-velocity-audit.json"}
+}

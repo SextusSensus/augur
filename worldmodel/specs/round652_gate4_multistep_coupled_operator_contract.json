@@ -1,0 +1,15 @@
+{
+  "schema": "worldmodel.round652.gate4-multistep-coupled-operator-contract.v1",
+  "status": "frozen-before-execution",
+  "frozen_before_execution": true,
+  "round": 652,
+  "gate": 4,
+  "required_gate_3_evidence_identity": "6456b8f8dff9bb721305ebe761bb53c300ac1e44e6f274c71fafcc12a584b7c4",
+  "required_checks": 16,
+  "required_registered_test": 534,
+  "visual_processing_forbidden": true,
+  "training_execution_forbidden": true,
+  "hardware_dispatch_forbidden": true,
+  "deployment_approval_forbidden": true,
+  "physical_execution_authorized": false
+}

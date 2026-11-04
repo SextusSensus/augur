@@ -1,0 +1,17 @@
+{
+  "schema":"worldmodel.round656.heldout-scene-generalization-policy.v1",
+  "status":"frozen-before-execution",
+  "frozen_before_execution":true,
+  "round_656_gate4_receipt_id":"9b103e3d599d0f1e884b54a800c493f3a05ec92ecd5ea7406cedb5d4943e7cf3",
+  "base_registry_benchmark_sha256":"d217966317a1971568cb4bdad4594712268bb46abab37677ace538f891705262",
+  "training_fixture_scene_ids":["compact-workcell-301","shared-aisle-302"],
+  "heldout_scene_ids":["heldout-loading-bay-401","heldout-crowded-aisle-402"],
+  "heldout_entity_counts":[6,12],
+  "required_distinct_type_count":7,
+  "required_geometry_models":["aabb","articulated_chain","capsule","plane","sphere"],
+  "permutation_trials_per_scene":12,
+  "identity_invariants":{"entity_storage_order_independent":true,"scene_storage_order_independent":true,"type_registry_identity_unchanged":true,"canonical_si_quantity_definitions_unchanged":true},
+  "generalization_boundary":{"new_entity_cardinalities":true,"new_entity_identifiers":true,"new_type_compositions":true,"new_type_semantics":false,"new_geometry_kernels":false,"learned_generalization":false},
+  "mandatory_refusals":["training_scene_reuse","duplicate_entity_id","undeclared_type","unsupported_geometry","missing_quantity","missing_physical_property","missing_geometry_parameter","invalid_interval","frame_mismatch","entity_budget_exceeded","registry_identity_mismatch","predecessor_receipt_mismatch"],
+  "claim_policy":{"heldout_cardinality_is_not_open_world_generalization":true,"permutation_invariance_is_not_semantic_learning":true,"scene_materialization_is_not_relation_or_affordance_reasoning":true}
+}

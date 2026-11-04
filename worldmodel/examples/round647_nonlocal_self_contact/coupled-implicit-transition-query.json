@@ -1,0 +1,11 @@
+{
+  "schema": "worldmodel.coupled-implicit-nonlocal-contact-transition-query.v1",
+  "query_id": "round647-coupled-implicit-transition",
+  "gate5_evidence_identity": "1b77f37b4939fcf950cf36557c171d0419d6bfe8f0eec57ea9fca5710a2e702c",
+  "gate5_receipt_id": "9a4acde44367062f7f78bd719678360eff3e1ff27ad831679d44224a5294535d",
+  "time_step_s": 0.0001,
+  "material": {"model":"compressible_isotropic_neo_hookean","young_modulus_pa":1000.0,"poisson_ratio":0.3},
+  "integrator": "backward_euler_consistent_tangent_monolithic_contact",
+  "expected_contact_regime": "sliding",
+  "authority": {"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

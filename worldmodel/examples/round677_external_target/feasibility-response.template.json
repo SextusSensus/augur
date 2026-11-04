@@ -1,0 +1,56 @@
+{
+  "schema": "worldmodel.round677.external-feasibility-response.v1",
+  "round": 677,
+  "source_reply": {
+    "channel": "",
+    "received_at_utc": "",
+    "sha256": "",
+    "repository_path": ""
+  },
+  "responder": {
+    "organization": "",
+    "facility": "",
+    "name_or_role": "",
+    "contact_identifier": ""
+  },
+  "access": {
+    "external_research_access_available": false,
+    "nondispatching_shadow_allowed": false,
+    "structured_logs_exportable": false,
+    "minimum_256_batches_feasible": false
+  },
+  "robot": {
+    "manufacturer": "",
+    "model": "",
+    "stable_identity": "",
+    "joint_count": 0,
+    "controller": "",
+    "firmware_or_revision": "",
+    "middleware_version": "",
+    "command_interface": "",
+    "state_rate_hz": 0,
+    "clock_domain": ""
+  },
+  "telemetry_fields": [],
+  "perception": {
+    "structured_object_state_available": false,
+    "calibration_identity_available": false,
+    "covariance_available": false,
+    "occlusion_state_available": false,
+    "raw_source_commitment_available": false
+  },
+  "independent_roles": {
+    "safety_owner_available": false,
+    "source_auditor_available": false,
+    "separate_outcome_custodian_available": false,
+    "roles_are_distinct": false
+  },
+  "publication_conditions": "",
+  "authority": {
+    "reply_authenticity_verified": false,
+    "external_evidence_accepted": false,
+    "hardware_dispatch_authorized": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

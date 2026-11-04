@@ -1,0 +1,57 @@
+{
+  "schema": "worldmodel.multidepth-causal-path-cost-policy.v1",
+  "policy_id": "round652-matched-sibling-causality-and-dimensioned-costs",
+  "gate_6_evidence_identity": "29944f09119fa86aa674b6e5e5f48c367fec6ff7c578906fa2bae43e04789911",
+  "treatment_assignments": {"reverse": -1.0, "hold": 0.0, "forward": 1.0},
+  "causal_decomposition": "matched_sibling_odd_action_effect_plus_even_nonlinear_interaction",
+  "causal_channels": [
+    "rigid_center_m",
+    "rigid_linear_velocity_m_s",
+    "rigid_angular_velocity_rad_s",
+    "environment_contact_impulse_n_s",
+    "terminal_environment_gap_m"
+  ],
+  "goal": {
+    "target_rigid_center_m": [0.561, 0.56, 0.05],
+    "target_rigid_linear_velocity_m_s": [20.0, 20.0, -40.0],
+    "position_scale_m": 0.0001,
+    "velocity_scale_m_s": 0.01
+  },
+  "stage_cost_weights": {
+    "control_effort": 0.02,
+    "contact_impulse": 0.02,
+    "angular_speed": 0.005
+  },
+  "stage_cost_scales": {
+    "contact_impulse_n_s": 0.0032,
+    "angular_speed_rad_s": 600.0
+  },
+  "terminal_cost_weights": {
+    "position": 1.0,
+    "velocity": 0.1,
+    "uncertain_speed_fraction": 0.02,
+    "uncertain_clearance_shortfall": 0.02
+  },
+  "terminal_cost_scales": {
+    "maximum_rigid_linear_speed_m_s": 48.9913,
+    "clearance_reference_m": 0.000001
+  },
+  "cost_aggregation": "sum_three_stage_costs_plus_terminal_cost",
+  "retained_policies_only": true,
+  "ranking_is_advisory_only": true,
+  "maximum_causal_decomposition_residual": 0.000000000001,
+  "modalities": {
+    "image_input": false,
+    "image_output": false,
+    "video_input": false,
+    "video_output": false
+  },
+  "authority": {
+    "state_validation_permitted": true,
+    "dynamics_execution_permitted": false,
+    "hardware_dispatch_permitted": false,
+    "safety_approval_permitted": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

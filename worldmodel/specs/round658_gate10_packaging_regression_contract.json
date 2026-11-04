@@ -1,0 +1,24 @@
+{
+  "schema":"worldmodel.round658.packaging-regression-contract.v1",
+  "status":"frozen-before-execution",
+  "frozen_before_execution":true,
+  "focused_checks":144,
+  "preseal_registered_tests":599,
+  "sealed_registered_tests":600,
+  "required_gate_evidence_identities":{
+    "round-658-physical-law-identification-contract-evidence.json":"6440e04d214ce3f28c0c1bc9dc58a898c55e55db45831b0b0e01267707ac7d6f",
+    "round-658-trajectory-evidence-ingestion-evidence.json":"7d1b27281293161d20ee10874b32f6a8a1828b2c8d4cffd1be180637e5aa1461",
+    "round-658-interval-residual-construction-evidence.json":"0ecaa226c6b9471b0845a54040c1329b2baa6e981a02e23a9cbcd7678cff6654",
+    "round-658-identifiability-analysis-evidence.json":"fe9a0666ebf241397af1419fd594e0306c64c9bf765fd21d5dcad3c671067961",
+    "round-658-feasible-parameter-contraction-evidence.json":"bc4561f3b17907595464b4ea1d8dc3a090b3ed88c098471ba30240d00f737be6",
+    "round-658-hybrid-contact-identification-evidence.json":"731e109b6d4193a6c9391074bf6ded43f98b640069604b8ae2b537075ddaa3a4",
+    "round-658-heldout-intervention-validation-evidence.json":"574c3439f847e3f79d812e8136768c0b403a23a6c21998a6d91827dec3c04405",
+    "round-658-typed-calibrated-law-revision-evidence.json":"76366b031dbf5e7e41f9a69beee0806f6b6c07736ce01aaae70873820860a0fe",
+    "round-658-dynamic-calibrated-law-lifecycle-evidence.json":"59afaa7adf8a667d63d0686f3c5375e30085d7eb8a7336cb37a4ab2cfb01b933"
+  },
+  "required_source_installed_files":["src/physical_law_identification_contract.py","src/trajectory_evidence_ingestion.py","src/interval_residual_construction.py","src/identifiability_analysis.py","src/feasible_parameter_contraction.py","src/hybrid_contact_identification.py","src/heldout_intervention_validation.py","src/typed_calibrated_law_revision.py","src/dynamic_calibrated_law_lifecycle.py"],
+  "required_installed_clis":["build_physical_law_identification_contract.py","build_trajectory_evidence_ingestion.py","build_interval_residual_constraints.py","build_identifiability_analysis.py","build_feasible_parameter_contraction.py","build_hybrid_contact_identification.py","build_heldout_intervention_validation.py","build_typed_calibrated_law_revision.py","run_dynamic_calibrated_law_lifecycle.py"],
+  "required_installed_templates":["round658_gate1_physical_law_identification_contract.json","round658_gate2_trajectory_evidence_ingestion_policy.json","round658_gate3_interval_residual_construction_policy.json","round658_gate4_identifiability_analysis_policy.json","round658_gate5_feasible_parameter_contraction_policy.json","round658_gate6_hybrid_contact_identification_policy.json","round658_gate7_heldout_intervention_validation_policy.json","round658_gate8_typed_calibrated_law_revision_policy.json","round658_gate9_dynamic_calibrated_law_lifecycle_policy.json"],
+  "required_installed_examples":["structured-trajectory-evidence.json","damped-oscillator-residual-request.json","smooth-parameter-contraction-request.json","hybrid-contact-evidence.json","hybrid-contact-identification-request.json","heldout-contact-interventions.json","heldout-intervention-validation-request.json","typed-calibrated-law-revision-request.json","typed-calibrated-law-revision-request-wide-prior.json","dynamic-calibrated-law-sequence.json"],
+  "required_predecessor":{"file":"round-657-packaging-regression-seal-evidence.json","evidence_identity":"6086f8d6535516014fcb424f8b8db503ed220718ff6c349c087737a44bf2b8e0"}
+}

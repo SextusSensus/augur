@@ -1,0 +1,12 @@
+{
+  "schema_version": "worldmodel-recursive-dataset-manifest/1.0",
+  "dataset": {"id": "round151-reference-structured-physical", "version": "1.0.0", "producer": "worldmodel research project", "license": "research-fixture", "source_kind": "simulator"},
+  "contract": {"state_schema": "structured-planar-physical-state/1.0", "action_schema": "cartesian-velocity-action/1.0", "frame": "world", "length_unit": "m", "velocity_unit": "m/s", "time_unit": "s", "impulse_unit": "N*s", "control_dt_s": 0.2},
+  "required_fields": ["robot_position_m", "object_position_m", "object_velocity_m_s", "action_vector_m_s", "duration_s", "contact_occurred", "normal_impulse_n_s", "mechanism_fingerprint"],
+  "roles": {"fit_observational": 97200, "fit_on_policy": 87480, "calibration": 75600, "test": 0},
+  "coverage": {"programs": 17280, "distinct_actions": 5, "mechanism_settings": 6, "branch_depths": [1,2,3,4,5,6,7,8,9], "contact_records": 22785, "noncontact_records": 64695, "maximum_abs_position_m": 1.455, "maximum_object_speed_m_s": 0.8844417216075243},
+  "artifacts": [
+    {"role": "observational_and_calibration", "sha256": "39d54f9190c06cefa5ad2b22dcdd53b47c4d1d83f143603a7116e710ed611ce7"},
+    {"role": "fit_on_policy", "sha256": "3da7b6400e2e34fd27337cc6b80e0abad1ca15c618966b3df11ab744d593b2f6"}
+  ]
+}

@@ -1,0 +1,62 @@
+"""Focused ABI186 robot/virtual embodiment-adapter conformance verifier."""
+import ctypes as C
+import importlib.util,json,math,pathlib,subprocess
+R=pathlib.Path(__file__).resolve().parents[1];DLL=R/"build-round522/Release/worldmodel_action_filter.dll";P=4;D=8
+def load(n,f):
+ spec=importlib.util.spec_from_file_location(n,R/"experiments"/f);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
+m521=load("r521_for_522","521_promoted_model_artifact_registration_harness.py")
+class Manifest(C.Structure):_fields_=[(n,C.c_uint32) for n in ("size","abi","proposal","revision","available","immutable","target","right_handed","state_dim","action_dim","modes","missing_policy","saturation_policy","rate_millihz","latency_us","reserved0")]+[(n,C.c_uint64) for n in ("evidence","manifest_id","provenance","seal","registration_identity","model_manifest_identity","adapter_identity","embodiment_identity","kinematic_identity","source_state_identity","canonical_state_identity","canonical_action_identity","target_action_identity")]+[("state_axis",C.c_uint32*D),("state_sign",C.c_int32*D),("state_scale",C.c_double*D),("action_axis",C.c_uint32*D),("action_sign",C.c_int32*D),("action_scale",C.c_double*D),("lower",C.c_double*D),("upper",C.c_double*D)]
+class Probe(C.Structure):_fields_=[(n,C.c_uint32) for n in ("index","reserved0","reserved1","reserved2")]+[("source",C.c_double*D),("canonical_state",C.c_double*D),("canonical_action",C.c_double*D),("target_action",C.c_double*D)]
+class Suite(C.Structure):_fields_=[(n,C.c_uint32) for n in ("size","abi","proposal","revision","count","state_dim","action_dim","reserved0")]+[(n,C.c_uint64) for n in ("evidence","suite_id","provenance","seal","adapter_identity")]+[("probes",Probe*P)]
+class Req(C.Structure):_fields_=[(n,C.c_uint32) for n in ("size","abi","proposal","revision","capacity","reserved0","reserved1","reserved2")]+[(n,C.c_uint64) for n in ("evidence","evaluation_id","provenance","expected_registration","expected_registration_summary","expected_model_manifest","expected_adapter","expected_suite","expected_adapter_package","expected_embodiment","expected_kinematic","expected_source_state","expected_target_action")]+[("registration",C.POINTER(m521.Cert)),("registration_summary",C.POINTER(m521.Summary)),("model_manifest",C.POINTER(m521.Manifest)),("adapter",C.POINTER(Manifest)),("suite",C.POINTER(Suite))]
+class Result(C.Structure):_fields_=[(n,C.c_uint32) for n in ("index","state_ok","action_ok","finite","bounds","conformant","reserved0","reserved1")]
+CERT_U32=("size","abi","accepted","status","complete","abstained","revision","reason","target","probes","evaluated","conformant_count","failed_count","candidate_registered","identity_consistent","schema_consistent","dimension_consistent","unit_scale","frame","axis_order","sign","action_modes","policies","timing","adapter_conformant","valid_positive","valid_negative","semantic_physics","realtime","arbitrary_generalization","robotics_competence","safety","deployment","controller","runtime","model_loaded","hardware","execution","policy_authorized","safety_authorized","reserved0","reserved1")
+class Cert(C.Structure):_fields_=[(n,C.c_uint32) for n in CERT_U32]+[(n,C.c_uint64) for n in ("evidence","evaluation_id","provenance","registration_identity","registration_id","model_manifest_identity","adapter_identity","adapter_id","suite_identity","suite_id","adapter_package","embodiment","kinematic","source_state","target_action","seal")]+[("failures",C.c_uint32*P),("results",Result*P)]
+SUMMARY_U32=("size","abi","status","accepted","complete","abstained","proposal","reason","target","probes","evaluated","conformant_count","failed_count","candidate_registered","identity_consistent","schema_consistent","dimension_consistent","unit_scale","frame","axis_order","sign","action_modes","policies","timing","adapter_conformant","valid_positive","valid_negative","semantic_physics","realtime","safety","deployment","execution")
+class Summary(C.Structure):_fields_=[(n,C.c_uint32) for n in SUMMARY_U32]+[(n,C.c_uint64) for n in ("evaluation_id","registration_id","adapter_id","suite_id","adapter_package","embodiment")]
+def ident(lib,v):return lib.wm_certificate_content_id(C.cast(C.byref(v),C.POINTER(C.c_ubyte)),C.sizeof(v))
+def clone(v):return type(v).from_buffer_copy(bytes(v))
+BASE={}
+def registration(lib,blocked=False):
+ if blocked not in BASE:
+  x=m521.invoke(lib,blocked=blocked);assert x[0]==0;BASE[blocked]=(clone(x[1]),clone(x[2]),clone(x[7]))
+ return tuple(clone(v) for v in BASE[blocked])
+def invoke(lib,target=1,blocked=False,available=True,capacity=4,case="good",mutate=None):
+ rc,rs,mm=registration(lib,blocked);ri,mi=ident(lib,rc),ident(lib,mm);m=Manifest();m.size=C.sizeof(Manifest);m.abi=186;m.proposal=1;m.revision=1;m.available=1 if available else 0;m.immutable=1;m.target=target;m.right_handed=1;m.state_dim=4;m.action_dim=4;m.modes=15;m.missing_policy=1;m.saturation_policy=1;m.rate_millihz=100000;m.latency_us=1000;m.evidence=52201;m.manifest_id=52202+target;m.provenance=52204;m.seal=52205;m.registration_identity=ri;m.model_manifest_identity=mi;m.adapter_identity=52210+target;m.embodiment_identity=52220+target;m.kinematic_identity=52230+target;m.source_state_identity=52240+target;m.canonical_state_identity=rc.state_identity;m.canonical_action_identity=rc.action_identity;m.target_action_identity=52250+target
+ for i in range(4):m.state_axis[i]=i;m.state_sign[i]=1;m.state_scale[i]=1;m.action_axis[i]=i;m.action_sign[i]=1;m.action_scale[i]=1;m.lower[i]=-10;m.upper[i]=10
+ if case=="state_scale":m.state_scale[1]=2
+ elif case=="frame":m.right_handed=0
+ elif case=="axis":m.state_axis[0],m.state_axis[1]=1,0
+ elif case=="sign":m.action_sign[2]=-1
+ elif case=="modes":m.modes=7
+ elif case=="timing":m.latency_us=20000
+ am=ident(lib,m);q=Suite(C.sizeof(Suite),186,1,1,3,4,4,0,52260,52261,52262,52263,am)
+ if case=="dimension":q.state_dim=3
+ for k in range(3):
+  q.probes[k].index=k
+  for i in range(4):
+   v=float(1+k*4+i);a=float(i-k);q.probes[k].source[i]=v;q.probes[k].canonical_state[i]=v;q.probes[k].canonical_action[i]=a;q.probes[k].target_action[i]=a
+ if case=="nonfinite":q.probes[1].source[2]=float("nan")
+ if case=="bounds":q.probes[1].canonical_action[2]=20;q.probes[1].target_action[2]=20
+ qi=ident(lib,q);r=Req(C.sizeof(Req),186,1,1,capacity,0,0,0,52270,52271,52272,ri,ident(lib,rs),mi,am,qi,m.adapter_identity,m.embodiment_identity,m.kinematic_identity,m.source_state_identity,m.target_action_identity,C.pointer(rc),C.pointer(rs),C.pointer(mm),C.pointer(m),C.pointer(q));out,s=Cert(),Summary();C.memset(C.byref(out),0xA5,C.sizeof(out));C.memset(C.byref(s),0x5A,C.sizeof(s));before=bytes(out),bytes(s)
+ if mutate:mutate(r,rc,rs,mm,m,q)
+ code=lib.wm_verify_embodiment_adapter_conformance(C.byref(r),C.byref(out),C.byref(s));return code,out,s,before,r,rc,rs,mm,m,q
+def rejected(x):return x[0]!=0 and bytes(x[1])==x[3][0] and bytes(x[2])==x[3][1]
+def main():
+ lib=C.CDLL(str(DLL));lib.wm_certificate_content_id.restype=C.c_uint64
+ for fn in ("wm_plan_exact_binomial_acceptance_boundaries","wm_join_presealed_acceptance_boundary_attainment","wm_audit_presealed_multi_endpoint_acceptance_suite","wm_audit_presealed_factorial_benchmark_coverage","wm_audit_presealed_out_of_design_generalization_challenge","wm_audit_presealed_novelty_stratified_replication","wm_audit_presealed_novelty_source_lineage","wm_audit_presealed_source_attestation_receipts","wm_evaluate_authenticated_novelty_evidence_promotion","wm_derive_authenticated_novelty_evidence_remediation","wm_audit_authenticated_remediation_persistence_trajectory","wm_audit_cross_cycle_evidence_nonreuse","wm_evaluate_nonreuse_qualified_persistent_promotion","wm_audit_cross_cycle_dependence_clusters","wm_evaluate_cluster_qualified_persistent_promotion","wm_derive_dependence_cluster_remediation_manifest","wm_audit_dependence_cluster_remediation_closure","wm_evaluate_remediation_closure_qualified_promotion","wm_audit_cluster_closure_persistence_trajectory","wm_audit_joint_evidence_cluster_persistence","wm_verify_terminal_joint_persistence_lineage_renewal","wm_evaluate_terminal_lineage_qualified_promotion","wm_register_promoted_model_artifact","wm_verify_embodiment_adapter_conformance"):getattr(lib,fn).restype=C.c_uint32
+ robot=invoke(lib,1);virtual=invoke(lib,2);r,v=robot[1],virtual[1];positive=robot[0]==virtual[0]==0 and r.complete and v.complete and r.adapter_conformant and v.adapter_conformant and r.target==1 and v.target==2 and r.conformant_count==v.conformant_count==3
+ cases={x:invoke(lib,case=x) for x in ("state_scale","frame","axis","sign","modes","dimension","timing","nonfinite","bounds")};diagnostic=all(x[0]==0 and x[1].complete and not x[1].abstained and not x[1].adapter_conformant and x[1].valid_negative for x in cases.values())
+ blocked=invoke(lib,blocked=True);b=blocked[1];blocked_control=bool(blocked[0]==0 and b.complete and not b.adapter_conformant and not b.candidate_registered and b.valid_negative)
+ unavailable=invoke(lib,available=False);capacity=invoke(lib,capacity=2);abstain=unavailable[0]==capacity[0]==0 and unavailable[1].reason==1 and capacity[1].reason==2
+ def reseal_adapter(f):
+  def x(req,rc,rs,mm,m,q):f(req,rc,rs,mm,m,q);req.expected_adapter=ident(lib,m)
+  return x
+ bad=[invoke(lib,mutate=lambda req,rc,rs,mm,m,q:setattr(req,"expected_registration",req.expected_registration+1)),invoke(lib,mutate=lambda req,rc,rs,mm,m,q:setattr(mm,"state_identity",mm.state_identity+1)),invoke(lib,mutate=lambda req,rc,rs,mm,m,q:setattr(m,"adapter_identity",m.adapter_identity+1)),invoke(lib,mutate=reseal_adapter(lambda req,rc,rs,mm,m,q:setattr(m,"immutable",0))),invoke(lib,mutate=reseal_adapter(lambda req,rc,rs,mm,m,q:setattr(m,"registration_identity",m.registration_identity+1))),invoke(lib,mutate=lambda req,rc,rs,mm,m,q:setattr(q.probes[1],"index",0)),invoke(lib,mutate=lambda req,rc,rs,mm,m,q:setattr(rc,"candidate_registered",0)),invoke(lib,mutate=lambda req,rc,rs,mm,m,q:setattr(req,"reserved0",1))]
+ buf=C.create_string_buffer(max(C.sizeof(Cert),C.sizeof(Summary)));before=bytes(buf);alias=lib.wm_verify_embodiment_adapter_conformance(C.byref(robot[4]),C.cast(buf,C.POINTER(Cert)),C.cast(buf,C.POINTER(Summary)));refusal=all(rejected(x) for x in bad) and alias==7 and bytes(buf)==before
+ deterministic=bytes(r)==bytes(invoke(lib,1)[1]);boundary=not any(getattr(r,n) for n in ("semantic_physics","realtime","arbitrary_generalization","robotics_competence","safety","deployment","controller","runtime","model_loaded","hardware","execution","policy_authorized","safety_authorized"))
+ metadata=json.loads((R/"build-round522/worldmodel-action-filter-metadata.json").read_text());tests=subprocess.run(["ctest","--test-dir",str(R/"build-round522"),"-C","Release","--output-on-failure"],capture_output=True,text=True);passed=tests.stdout.count("   Passed")
+ gates={"robot_and_virtual_share_canonical_contract_with_distinct_targets":positive,"unit_frame_axis_sign_mode_dimension_timing_nonfinite_bounds_fail_independently":diagnostic,"blocked_candidate_completes_nonconformant":blocked_control,"adapter_unavailable_and_capacity_abstentions_distinct":abstain,"artifact_schema_mixed_run_mutable_probe_result_reserved_alias_reject":refusal,"finite_conformance_not_semantic_physics_realtime_safety_or_execution":boundary,"byte_deterministic":deterministic,"package_metadata_abi186":metadata.get("package_version")=="1.86.0" and metadata.get("embodiment_adapter_conformance_abi_version")==186,"native_suite_189_of_189":tests.returncode==0 and passed==189}
+ report={"round":522,"result":"PASS" if all(gates.values()) else "FAIL","gates":gates,"positive":{"robot_probes":r.conformant_count,"virtual_probes":v.conformant_count,"shared_state_schema":bool(r.schema_consistent and v.schema_consistent)},"diagnostic_controls":{k:{"failed_probes":x[1].failed_count,"adapter_conformant":False} for k,x in cases.items()},"native_tests":f"{passed}/189","claim_boundary":"finite declared embodiment-adapter conformance only; no perception truth, semantic physical correctness, real-time guarantee, generalization, safety, controller, runtime loading, hardware, policy, or execution authority","execution_authorized":False,"project_complete":False}
+ (R/"data/round-522-embodiment-adapter-conformance.json").write_text(json.dumps(report,indent=2)+"\n");print(json.dumps(report,indent=2));return 0 if report["result"]=="PASS" else 1
+if __name__=="__main__":raise SystemExit(main())

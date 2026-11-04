@@ -1,0 +1,26 @@
+{
+  "schema_version": "worldmodel-round144/1.0",
+  "round143_evidence": "../data/round-143-probe-space-source-anchor-selection.json",
+  "expected_round143_evidence_sha256": "c7443540ec43f53b272908c855d959985bc62449de519110b89eed6a1dab9c6b",
+  "round135_config": "round135_solver_robust_uncertainty.json",
+  "round130_checkpoint": "../checkpoints/round-130-reflection-closed-programs-v0_1.json",
+  "round131_checkpoint": "../checkpoints/round-131-reflection-equivariant-transition-v0_1.json",
+  "expected_round135_config_sha256": "c5148e8643a09462de1babc2d348624b7fc8db0ee644b5010c6f33618723197a",
+  "expected_round135_harness_sha256": "4382a57ccdb5344ee4b98911606e9c411dfca34a657214f5bc331a95c454fd5d",
+  "expected_generator_sha256": "332998c9e6aaca8c147d08ca75db1fa274fca61336333f1f4c6edd7ee6f24aee",
+  "expected_round130_checkpoint_sha256": "aabd482889088f299260198bda7fe957dcac42f5959f0014608a2b66bd443915",
+  "expected_round131_checkpoint_sha256": "f907705f349b5b7c46ffe21bd7adf38d604360c95a27849af49e4c78bb13d695",
+  "cone_specific_anchors": {
+    "0": [0.15, 0.18, 0.185, 0.19, 0.195, 0.20, 0.22, 0.23, 0.25],
+    "1": [0.15, 0.185, 0.19, 0.20, 0.215, 0.235, 0.25]
+  },
+  "reserved_off_grid_frictions": [0.1775, 0.2075, 0.2275],
+  "solver_iterations": [50, 150, 300],
+  "lateral_velocities_m_s": [[0.0, 0.06], [0.0, -0.06]],
+  "expected_rows": 17280,
+  "outputs": {
+    "population": "../data/round-144-probe-space-anchor-source-population-v0_1.json",
+    "reproduction": "../data/round-144-probe-space-anchor-source-reproduction.json",
+    "evidence": "../data/round-144-probe-space-anchor-source-acquisition.json"
+  }
+}

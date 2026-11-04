@@ -1,0 +1,57 @@
+{
+  "schema": "worldmodel.round655.packaging-regression-contract.v1",
+  "status": "frozen-before-execution",
+  "frozen_before_execution": true,
+  "focused_checks": 144,
+  "preseal_registered_tests": 569,
+  "sealed_registered_tests": 570,
+  "required_gate_evidence_identities": {
+    "round-655-environment-affordance-reasoning-contract-evidence.json": "4a1822672185738ad8dc219a73cfb5172bca18f224071542580856e7b2283900",
+    "round-655-persistent-uncertain-scene-graph-evidence.json": "138da9e09315b874a03a8dc5fbb410d37b31512bd6409a230cf2c7409e2129b3",
+    "round-655-physics-grounded-scene-relations-evidence.json": "6efdbb8623a8f7f8d94acda3a998d5666f6f01ed29356fe5972aeb9b2d19e50d",
+    "round-655-capability-conditioned-affordances-evidence.json": "1392369a1ada5a24a40034eae1c54cda1fe4c3a5e56148e0b3680c84b058d7b3",
+    "round-655-matched-scene-affordance-interventions-evidence.json": "c8d6621f914059309c04f550988fdcb7351823b9d71e7c752553038c257b99a1",
+    "round-655-joint-continuous-reachable-scenes-evidence.json": "4f2bdbebd27f27c84efcc124652f5c0fb251b38b601f851fcf84fef427d84c80",
+    "round-655-universal-reachable-scene-constraints-evidence.json": "b753afb9d9297eb15392931e4bc930315a498ab8569a6e1be4f55f50ee94da38",
+    "round-655-robust-scene-action-selection-evidence.json": "e6132d7685937f0b4970a3acecf8b73761106daa783f816f8bb1e2b918a7b60a",
+    "round-655-dynamic-environment-reasoning-evidence.json": "a8c569cab2a0771823026405a1a5a7d711851153d71cf843759121c095df7722"
+  },
+  "required_source_installed_files": [
+    "src/environment_affordance_reasoning_contract.py",
+    "src/persistent_uncertain_scene_graph.py",
+    "src/physics_grounded_scene_relations.py",
+    "src/capability_conditioned_affordances.py",
+    "src/matched_scene_affordance_interventions.py",
+    "src/joint_continuous_reachable_scenes.py",
+    "src/universal_reachable_scene_constraints.py",
+    "src/robust_scene_action_selection.py",
+    "src/dynamic_environment_reasoning_provider.py"
+  ],
+  "required_installed_clis": [
+    "build_environment_affordance_reasoning_contract.py",
+    "build_persistent_uncertain_scene_graph.py",
+    "build_physics_grounded_scene_relations.py",
+    "build_capability_conditioned_affordances.py",
+    "build_matched_scene_affordance_interventions.py",
+    "build_joint_continuous_reachable_scenes.py",
+    "build_universal_reachable_scene_constraints.py",
+    "build_robust_scene_action_selection.py",
+    "run_dynamic_environment_reasoning_provider.py"
+  ],
+  "required_installed_templates": [
+    "round655_gate1_environment_affordance_reasoning_contract.json",
+    "round655_gate2_persistent_uncertain_scene_graph_policy.json",
+    "round655_gate3_physics_grounded_scene_relation_policy.json",
+    "round655_gate4_capability_conditioned_affordance_policy.json",
+    "round655_gate5_matched_scene_intervention_policy.json",
+    "round655_gate6_joint_continuous_reachable_scene_policy.json",
+    "round655_gate7_universal_reachable_scene_constraint_policy.json",
+    "round655_gate8_robust_scene_action_selection_policy.json",
+    "round655_gate9_dynamic_environment_reasoning_policy.json"
+  ],
+  "required_dynamic_request": "dynamic-sequence-202-cube-deletion.json",
+  "required_predecessor": {
+    "file": "round-654-packaging-regression-seal-evidence.json",
+    "evidence_identity": "2bd8ce3cf469fed1b40060405e9f6078463f62cdf216fb86de055552cca94ecf"
+  }
+}

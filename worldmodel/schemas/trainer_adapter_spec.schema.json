@@ -1,0 +1,9 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://worldmodel.local/schemas/trainer_adapter_spec.schema.json",
+  "title":"WorldModel framework-neutral trainer adapter specification",
+  "type":"object",
+  "required":["schema_version","trainer_spec_id","job_id","recipe","tensor_contract","model","composition","loss","optimizer","schedule","determinism","checkpoint","resources","analytic_provider","authority","status"],
+  "properties":{"schema_version":{"const":"worldmodel-trainer-adapter-spec/1.0"},"trainer_spec_id":{"type":"string","pattern":"^[0-9a-f]{16}$"},"job_id":{"type":"string","pattern":"^[0-9a-f]{16}$"}},
+  "additionalProperties":true
+}

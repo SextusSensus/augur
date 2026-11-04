@@ -1,0 +1,34 @@
+#ifndef WORLDMODEL_AMBIGUOUS_IDENTITY_CAUSAL_BRANCH_DECISION_H
+#define WORLDMODEL_AMBIGUOUS_IDENTITY_CAUSAL_BRANCH_DECISION_H
+#include "worldmodel_ambiguity_aware_track_association.h"
+#include "worldmodel_observation_driven_schedule_revalidation.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_AMBIGUOUS_IDENTITY_BRANCH_ABI_VERSION UINT32_C(255)
+#define WM_IDENTITY_BRANCH_ROBUST_PROPOSAL UINT32_C(1)
+#define WM_IDENTITY_BRANCH_CONSERVATIVE_REPLAN UINT32_C(2)
+typedef struct wm_ambiguous_identity_branch_request {
+ uint32_t struct_size,abi_version,analysis_only,revision;
+ uint32_t branch_count,branch_mapping_indices[2],reserved0;
+ uint64_t evidence_hash,request_id,provenance_hash,sealing_identity;
+ uint64_t expected_association_request_identity,expected_association_certificate_identity;
+ const wm_track_association_request *association_request;
+ const wm_track_association_certificate *association_certificate;
+ const wm_observation_driven_schedule_revalidation_request *branch_revalidation_requests[2];
+} wm_ambiguous_identity_branch_request;
+typedef struct wm_ambiguous_identity_branch_certificate {
+ uint32_t struct_size,abi_version,accepted,status;
+ uint32_t branch_count,result,robust_decision,branch_disagreement;
+ uint32_t identity_truth_selected,execution_authorized,reserved0,reserved1;
+ uint64_t evidence_hash,request_id,provenance_hash,input_content_identity,certificate_id;
+ uint64_t association_request_identity,association_certificate_identity;
+ uint32_t branch_decisions[2];uint64_t branch_mapping_identities[2];
+ wm_observation_driven_schedule_revalidation_certificate branch_certificates[2];
+} wm_ambiguous_identity_branch_certificate;
+typedef struct wm_ambiguous_identity_branch_summary {uint32_t struct_size,abi_version,status,accepted,result,robust_decision,branch_disagreement,execution_authorized;uint64_t request_id,certificate_id;} wm_ambiguous_identity_branch_summary;
+WM_API uint32_t wm_decide_across_ambiguous_identity_branches(const wm_ambiguous_identity_branch_request*,wm_ambiguous_identity_branch_certificate*,wm_ambiguous_identity_branch_summary*);
+#ifdef __cplusplus
+}
+#endif
+#endif

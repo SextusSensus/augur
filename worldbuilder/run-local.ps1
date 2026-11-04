@@ -1,0 +1,15 @@
+$ErrorActionPreference = 'Stop'
+$env:GCP_PROJECT = 'project-8e475b68-ec55-4b20-a2d'
+$env:GCS_BUCKET = 'project-8e475b68-ec55-4b20-a2d-hy-pano-2'
+$env:WORKER_ZONE = 'asia-southeast1-c'
+$env:WORKER_TEMPLATE = 'qwen-360-worker-v1'
+$env:WORKER_IMAGE = 'hy-pano-2-worker:latest'
+$env:ARTIFACT_REGION = 'asia-southeast1'
+$env:WORLD_WORKER_TEMPLATE = 'worldgen-a100-v1'
+$env:WORLD_WORKER_IMAGE = 'host-venv'
+$env:MODEL_WORKER_TEMPLATE = 'aetheria-object-l4-v1'
+$env:MODEL_TEXT_WORKER_TEMPLATE = 'aetheria-object-a100-v1'
+$env:JOB_POLL_SECONDS = '3'
+$env:MAX_JOB_SECONDS = '10800'
+
+python -m uvicorn service.hy_pano_app:app --host 127.0.0.1 --port 3080

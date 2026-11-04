@@ -1,0 +1,66 @@
+from __future__ import annotations
+import hashlib,json,shutil
+from pathlib import Path
+from typing import Any
+import numpy as np
+from src.variable_scene_reasoning_contract import canonical
+GATE8_EVIDENCE="dcf506f5f1024a435c433dd17c36093e359159be4b3c7afd9a33b089ed99e433";GATE8_RECEIPT="ec589dab3bc3369c2b2844188a172895f09ff2408d363ed1b33b1d5a1dc991e8";GATE6_RECEIPT="40a1d163ec67fcb98db8a5e8aedbd35c4695fd0adfedd65a0b51f8af8f656875";GATE7_RECEIPT="b39ff57bc25a30a7df095e4b142ad6846208da29b3c6d6134d9789f8c5913ff6";CHECKPOINT_SHA256="c8b202eac8e91062f3d69838a8bfa976fd27636b9b45c1b42b4f35513a48faf6";POLICY_SHA256="45c446050fd2063401cf4edf3dba0b271d7e5be9c2809fb23791e29681e6a73f"
+PROVIDER={"provider_id":"builtin.round660.adapted_aloha_insertion_joint_dynamics","interface":"worldmodel.nonvisual-physical-transition-provider.v1","mode":"adapted_external_simulated_aloha_insertion_joint_dynamics"};AUTHORITY={"proposal_only":True,"hardware_dispatch_authorized":False,"deployment_authorized":False,"physical_execution_authorized":False}
+class AdaptedAlohaInsertionProviderError(ValueError):pass
+def _load(path:Path)->dict[str,Any]:
+ try:value=json.loads(path.read_text(encoding="utf-8"))
+ except (OSError,json.JSONDecodeError) as error:raise AdaptedAlohaInsertionProviderError("provider JSON differs") from error
+ if not isinstance(value,dict):raise AdaptedAlohaInsertionProviderError("provider JSON root differs")
+ return value
+def _sha(path:Path)->str:return hashlib.sha256(path.read_bytes()).hexdigest()
+def _verify(value:dict[str,Any],key:str,expected:str,schema:str,label:str)->None:
+ unsigned=dict(value);stored=unsigned.pop(key,None)
+ if value.get("schema")!=schema or stored!=expected or stored!=hashlib.sha256(canonical(unsigned)).hexdigest():raise AdaptedAlohaInsertionProviderError(label+" differs")
+def build_adapted_aloha_insertion_package(gate8_path:Path,adaptation_path:Path,calibration_path:Path,zero_shot_path:Path,policy_path:Path,checkpoint_path:Path,round659_package:Path,output_root:Path)->dict[str,Any]:
+ gate8=_load(gate8_path);_verify(gate8,"evidence_identity",GATE8_EVIDENCE,"worldmodel.round660.conditional-adaptation-evaluation-evidence.v1","Gate 8 evidence");adaptation=_load(adaptation_path);_verify(adaptation,"conditional_adaptation_receipt_id",GATE8_RECEIPT,"worldmodel.round660.conditional-adaptation-evaluation-certificate.v1","adaptation certificate");calibration=_load(calibration_path);_verify(calibration,"episode_conformal_calibration_receipt_id",GATE6_RECEIPT,"worldmodel.round660.episode-block-conformal-calibration-certificate.v1","calibration certificate");zero=_load(zero_shot_path);_verify(zero,"zero_shot_evaluation_receipt_id",GATE7_RECEIPT,"worldmodel.round660.cross-task-zero-shot-evaluation-certificate.v1","zero-shot certificate")
+ if gate8.get("conditional_adaptation_receipt_id")!=adaptation["conditional_adaptation_receipt_id"] or adaptation.get("zero_shot_evaluation_receipt_id")!=zero["zero_shot_evaluation_receipt_id"] or zero.get("episode_conformal_calibration_receipt_id")!=calibration["episode_conformal_calibration_receipt_id"]:raise AdaptedAlohaInsertionProviderError("package lineage differs")
+ if _sha(policy_path)!=POLICY_SHA256:raise AdaptedAlohaInsertionProviderError("frozen package policy differs")
+ policy=_load(policy_path)
+ if policy.get("gate8_evidence_identity")!=gate8["evidence_identity"] or policy.get("conditional_adaptation_receipt_id")!=adaptation["conditional_adaptation_receipt_id"]:raise AdaptedAlohaInsertionProviderError("package policy lineage differs")
+ if _sha(checkpoint_path)!=CHECKPOINT_SHA256 or checkpoint_path.stat().st_size>policy["resource_bounds"]["maximum_model_bytes"]:raise AdaptedAlohaInsertionProviderError("adapted checkpoint differs")
+ source_manifest=_load(round659_package/"manifest.json")
+ for name,row in source_manifest.get("artifacts",{}).items():
+  path=round659_package/name
+  if not path.is_file() or _sha(path)!=row["sha256"] or path.stat().st_size!=row["bytes"]:raise AdaptedAlohaInsertionProviderError("normalization source package differs")
+ source_normalization=_load(round659_package/"normalization.json")
+ output_root.mkdir(parents=True,exist_ok=True);model_path=output_root/"model.safetensors"
+ if model_path.exists() and model_path.read_bytes()!=checkpoint_path.read_bytes():raise AdaptedAlohaInsertionProviderError("existing packaged model differs")
+ if not model_path.exists():shutil.copyfile(checkpoint_path,model_path)
+ scope={"schema":"worldmodel.round660.aloha-insertion-scope.v1",**policy["scope"]}
+ interface={"schema":"worldmodel.nonvisual-physical-transition-provider-manifest.v1","provider":PROVIDER,"operation":"predict_joint_transition","state_dimension":14,"action_dimension":14,"output_dimension":14,"coordinate_system":"publisher_native_unspecified_units","motor_names":policy["scope"]["motor_names"],"input_features":["state_t[14]","action_t[14]","action_minus_state[14]"],"output":"state_t_plus_1","uncertainty":"independent_episode_block_path_radii","modalities":{"structured_state_input":True,"structured_state_output":True,"image_input":False,"image_output":False,"video_input":False,"video_output":False},"network_access":"disabled","authority":AUTHORITY}
+ normalization={"schema":"worldmodel.round660.adapted-aloha-insertion-normalization.v1","source_package_receipt_id":source_manifest["package_receipt_id"],"refit":False,"normalization":source_normalization["normalization"]}
+ uncertainty={"schema":"worldmodel.round660.aloha-insertion-episode-path-uncertainty.v1","calibration_receipt_id":calibration["episode_conformal_calibration_receipt_id"],"calibration_unit":"whole_episode","miscoverage_alpha":calibration["miscoverage_alpha"],"order_statistic_rank":calibration["order_statistic_rank"],"coordinate_path_radii":calibration["coordinate_path_radii"],"simultaneous_path_radii":calibration["simultaneous_path_radii"],"formal_research_statement":calibration["formal_coverage_statement"],"formal_research_statement_assumptions":calibration["formal_coverage_assumptions"],"formal_coverage_is_conditional_on_assumptions":True,"formal_coverage_claim_for_arbitrary_request":False}
+ evaluation={"schema":"worldmodel.round660.adapted-aloha-insertion-evaluation-summary.v1","zero_shot_evaluation_receipt_id":zero["zero_shot_evaluation_receipt_id"],"conditional_adaptation_receipt_id":adaptation["conditional_adaptation_receipt_id"],"zero_shot_accepted":False,"negative_transfer_detected":True,"adaptation_executed":True,"adapted_test_accepted":adaptation["adapted_test_accepted"],"adapted_test_episode_count":adaptation["adapted_test_episode_count"],"adapted_test_transition_count":adaptation["adapted_test_transition_count"],"one_step_rmse":{name:row["rmse"] for name,row in adaptation["one_step_metrics"].items()},"horizon10_rmse":{name:row["rmse"] for name,row in adaptation["rollout_terminal_metrics"]["10"].items()},"limitations":["same_aloha_robot_and_simulator_family_insertion_task_only","object_and_contact_dynamics_not_evaluated","adapted_horizon10_rmse_remains_worse_than_persistence","real_robot_quality_not_evaluated"],"claim_boundary":policy["claim_boundary"]}
+ for name,value in (("interface.json",interface),("scope.json",scope),("normalization.json",normalization),("uncertainty.json",uncertainty),("evaluation-summary.json",evaluation)):
+  payload=canonical(value);path=output_root/name
+  if path.exists() and path.read_bytes()!=payload:raise AdaptedAlohaInsertionProviderError("existing package artifact differs")
+  path.write_bytes(payload)
+ artifacts={name:{"sha256":_sha(output_root/name),"bytes":(output_root/name).stat().st_size} for name in policy["required_artifacts"]};package_bytes=sum(row["bytes"] for row in artifacts.values())
+ if package_bytes>policy["resource_bounds"]["maximum_package_bytes"] or set(artifacts)!=set(policy["required_artifacts"]):raise AdaptedAlohaInsertionProviderError("package resource contract differs")
+ manifest={"schema":"worldmodel.round660.adapted-aloha-insertion-provider-package.v1","status":"content-addressed-task-scoped-nonvisual-provider-package","provider":PROVIDER,"scope":policy["scope"],"gate8_evidence_identity":gate8["evidence_identity"],"conditional_adaptation_receipt_id":adaptation["conditional_adaptation_receipt_id"],"episode_conformal_calibration_receipt_id":calibration["episode_conformal_calibration_receipt_id"],"zero_shot_evaluation_receipt_id":zero["zero_shot_evaluation_receipt_id"],"artifacts":artifacts,"package_bytes":package_bytes,"training_executed_during_packaging":False,"network_requests_performed":0,"visual_processing_performed":False,"hardware_dispatch_performed":False,"deployment_approved":False,"physical_execution_authorized":False,"authority":AUTHORITY};manifest["package_receipt_id"]=hashlib.sha256(canonical(manifest)).hexdigest();path=output_root/"manifest.json";payload=canonical(manifest)
+ if path.exists() and path.read_bytes()!=payload:raise AdaptedAlohaInsertionProviderError("existing package manifest differs")
+ path.write_bytes(payload);return manifest
+def run_adapted_aloha_insertion_provider(package_root:Path,request_path:Path)->dict[str,Any]:
+ try:
+  import torch
+  from safetensors.torch import load_file
+ except ImportError as error:raise AdaptedAlohaInsertionProviderError("PyTorch and SafeTensors are required") from error
+ manifest=_load(package_root/"manifest.json");unsigned=dict(manifest);receipt=unsigned.pop("package_receipt_id",None)
+ if manifest.get("schema")!="worldmodel.round660.adapted-aloha-insertion-provider-package.v1" or receipt!=hashlib.sha256(canonical(unsigned)).hexdigest():raise AdaptedAlohaInsertionProviderError("package manifest differs")
+ for name,row in manifest["artifacts"].items():
+  path=(package_root/name).resolve()
+  if path.parent!=package_root.resolve() or not path.is_file() or _sha(path)!=row["sha256"] or path.stat().st_size!=row["bytes"]:raise AdaptedAlohaInsertionProviderError("package artifact differs")
+ request=_load(request_path);expected_fields={"schema","request_id","provider","scope","operation","input","output","modalities","user_code_files","callbacks","network_access","authority"};modalities={"structured_state_input":True,"structured_state_output":True,"image_input":False,"image_output":False,"video_input":False,"video_output":False}
+ if set(request)!=expected_fields or request["schema"]!="worldmodel.round660.task-scoped-transition-request.v1" or request["provider"]!=PROVIDER or request["scope"]!=manifest["scope"] or request["operation"]!="predict_joint_transition" or request["output"]!={"include_residual":True,"include_path_intervals":True} or request["modalities"]!=modalities or request["user_code_files"]!=[] or request["callbacks"]!=[] or request["network_access"]!="disabled" or request["authority"]!=AUTHORITY:raise AdaptedAlohaInsertionProviderError("provider request or task scope differs")
+ state=np.asarray(request["input"].get("state"),dtype=np.float64);action=np.asarray(request["input"].get("action"),dtype=np.float64)
+ if state.shape!=(14,) or action.shape!=(14,) or not np.isfinite(state).all() or not np.isfinite(action).all():raise AdaptedAlohaInsertionProviderError("provider input differs")
+ normalization=_load(package_root/"normalization.json")["normalization"];uncertainty=_load(package_root/"uncertainty.json");im=np.asarray(normalization["input"]["mean"]);isd=np.asarray(normalization["input"]["std"]);tm=np.asarray(normalization["target"]["mean"]);tsd=np.asarray(normalization["target"]["std"]);features=np.concatenate((state,action,action-state));normalized=((features-im)/isd).astype(np.float32);model=torch.nn.Sequential(torch.nn.Linear(42,128),torch.nn.SiLU(),torch.nn.Linear(128,128),torch.nn.SiLU(),torch.nn.Linear(128,14));model.load_state_dict(load_file(str(package_root/"model.safetensors"),device="cpu"));model.eval()
+ with torch.inference_mode():predicted=model(torch.from_numpy(normalized[None,:])).numpy()[0].astype(np.float64)*tsd+tm
+ next_state=state+predicted;coordinate=np.asarray(uncertainty["coordinate_path_radii"]);simultaneous=np.asarray(uncertainty["simultaneous_path_radii"])
+ result={"schema":"worldmodel.nonvisual-physical-transition-result.v1","status":"prediction_only_task_scoped","request_id":request["request_id"],"provider":PROVIDER,"scope":manifest["scope"],"package_receipt_id":receipt,"operation":"predict_joint_transition","prediction":{"next_state":next_state.tolist(),"residual":predicted.tolist(),"coordinate_path_interval_lower":(next_state-coordinate).tolist(),"coordinate_path_interval_upper":(next_state+coordinate).tolist(),"simultaneous_path_interval_lower":(next_state-simultaneous).tolist(),"simultaneous_path_interval_upper":(next_state+simultaneous).tolist(),"uncertainty_label":"independent_episode_block_path_radii","formal_coverage_claim_for_request":False},"user_code_files_executed":0,"callbacks_executed":0,"network_requests_performed":0,"image_inputs_processed":0,"image_outputs_generated":0,"video_inputs_processed":0,"video_outputs_generated":0,"hardware_dispatch_performed":False,"deployment_approved":False,"physical_execution_authorized":False,"authority":AUTHORITY};result["provider_receipt_id"]=hashlib.sha256(canonical(result)).hexdigest();return result
+__all__=["AdaptedAlohaInsertionProviderError","build_adapted_aloha_insertion_package","run_adapted_aloha_insertion_provider"]

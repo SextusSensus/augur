@@ -1,0 +1,163 @@
+#ifndef WORLDMODEL_OUT_OF_PROCESS_PROVIDER_CONTAINMENT_H
+#define WORLDMODEL_OUT_OF_PROCESS_PROVIDER_CONTAINMENT_H
+#include "worldmodel_offline_shared_library_plugin_loader.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define WM_PROVIDER_PROCESS_ABI_VERSION UINT32_C(190)
+#define WM_PROVIDER_PROCESS_PATH_BYTES UINT32_C(512)
+#define WM_PROVIDER_PROCESS_SHA256_BYTES UINT32_C(32)
+#define WM_PROVIDER_PROCESS_MAX_MESSAGES UINT32_C(8)
+#define WM_PROVIDER_PROCESS_MAX_EVENTS UINT32_C(8)
+#define WM_PROVIDER_PROCESS_PAYLOAD_BYTES UINT32_C(256)
+
+#define WM_PROVIDER_PROCESS_PLATFORM_WINDOWS UINT32_C(1)
+#define WM_PROVIDER_PROCESS_PLATFORM_LINUX UINT32_C(2)
+#define WM_PROVIDER_PROCESS_PROTOCOL_MAJOR UINT32_C(1)
+#define WM_PROVIDER_PROCESS_PROTOCOL_MINOR UINT32_C(0)
+
+#define WM_PROVIDER_PROCESS_MESSAGE_HELLO UINT32_C(1)
+#define WM_PROVIDER_PROCESS_MESSAGE_READY UINT32_C(2)
+#define WM_PROVIDER_PROCESS_MESSAGE_INFER UINT32_C(3)
+#define WM_PROVIDER_PROCESS_MESSAGE_RESULT UINT32_C(4)
+#define WM_PROVIDER_PROCESS_MESSAGE_SHUTDOWN UINT32_C(5)
+#define WM_PROVIDER_PROCESS_MESSAGE_BYE UINT32_C(6)
+
+#define WM_PROVIDER_PROCESS_EVENT_LAUNCH UINT32_C(1)
+#define WM_PROVIDER_PROCESS_EVENT_READY UINT32_C(2)
+#define WM_PROVIDER_PROCESS_EVENT_REQUEST UINT32_C(3)
+#define WM_PROVIDER_PROCESS_EVENT_RESPONSE UINT32_C(4)
+#define WM_PROVIDER_PROCESS_EVENT_SHUTDOWN UINT32_C(5)
+#define WM_PROVIDER_PROCESS_EVENT_EXIT UINT32_C(6)
+#define WM_PROVIDER_PROCESS_EVENT_ACCOUNT UINT32_C(7)
+#define WM_PROVIDER_PROCESS_EVENT_CLOSE UINT32_C(8)
+
+#define WM_PROVIDER_PROCESS_COMPLETE UINT32_C(1)
+#define WM_PROVIDER_PROCESS_ABSTAINED UINT32_C(2)
+#define WM_PROVIDER_PROCESS_ABSTAIN_WORKER_UNAVAILABLE UINT32_C(1)
+#define WM_PROVIDER_PROCESS_ABSTAIN_LAUNCH_DENIED UINT32_C(2)
+#define WM_PROVIDER_PROCESS_ABSTAIN_TIMEOUT UINT32_C(3)
+#define WM_PROVIDER_PROCESS_ABSTAIN_RESOURCE UINT32_C(4)
+#define WM_PROVIDER_PROCESS_ABSTAIN_CAPACITY UINT32_C(5)
+
+typedef struct wm_provider_process_message {
+ uint32_t struct_size,abi_version,protocol_major,protocol_minor;
+ uint32_t message_type,payload_length,reserved0,reserved1;
+ uint64_t session_id,sequence,request_id,payload_identity;
+ unsigned char payload_sha256[WM_PROVIDER_PROCESS_SHA256_BYTES];
+ unsigned char payload[WM_PROVIDER_PROCESS_PAYLOAD_BYTES];
+ uint64_t leading_canary,trailing_canary,message_identity;
+} wm_provider_process_message;
+
+typedef struct wm_provider_process_infer_result {
+ wm_offline_inference_provider_output output;
+ uint32_t provider_state_bytes,reserved0;
+ unsigned char provider_state_sha256[WM_PROVIDER_PROCESS_SHA256_BYTES];
+} wm_provider_process_infer_result;
+
+typedef struct wm_presealed_provider_process_launch_manifest {
+ uint32_t struct_size,abi_version,proposal_only,revision;
+ uint32_t worker_available,immutable_during_session,platform,protocol_major;
+ uint32_t protocol_minor,endpoint_count,inherit_only_declared_endpoints;
+ uint32_t network_handle_inheritance,device_handle_inheritance;
+ uint32_t actuator_handle_inheritance,controller_handle_inheritance;
+ uint32_t hardware_handle_inheritance,environment_resolution_disabled;
+ uint32_t directory_search_disabled,working_directory_inheritance_disabled;
+ uint32_t child_process_creation_disabled,breakaway_disabled;
+ uint32_t kill_on_host_close_requested,memory_limit_requested;
+ uint32_t active_process_limit_requested,ui_restrictions_requested;
+ uint32_t reserved0,reserved1;
+ uint64_t evidence_hash,launch_manifest_id,provenance_hash,sealing_identity;
+ uint64_t loader_certificate_identity,loader_summary_identity;
+ uint64_t provider_bundle_identity,worker_binary_identity;
+ uint64_t protocol_identity,launcher_implementation_identity;
+ uint64_t launcher_toolchain_identity,operating_system_policy_identity;
+ uint64_t resource_policy_identity,worker_file_length;
+ uint64_t wall_clock_timeout_ms,process_memory_limit_bytes;
+ uint64_t message_size_limit_bytes,request_count_limit;
+ unsigned char worker_sha256[WM_PROVIDER_PROCESS_SHA256_BYTES];
+ char canonical_bundle_root[WM_PROVIDER_PROCESS_PATH_BYTES];
+ char relative_worker_path[WM_PROVIDER_PROCESS_PATH_BYTES];
+} wm_presealed_provider_process_launch_manifest;
+
+typedef struct wm_provider_process_request {
+ uint32_t struct_size,abi_version,proposal_only,evaluation_revision;
+ uint32_t event_capacity,message_capacity,reserved0,reserved1;
+ uint64_t evaluation_evidence_hash,evaluation_id,evaluation_provenance_hash;
+ uint64_t expected_loader_certificate_identity,expected_loader_summary_identity;
+ uint64_t expected_launch_manifest_identity,expected_provider_bundle_identity;
+ uint64_t expected_worker_binary_identity,expected_protocol_identity;
+ uint64_t expected_launcher_implementation_identity;
+ uint64_t expected_launcher_toolchain_identity;
+ uint64_t expected_operating_system_policy_identity;
+ uint64_t expected_resource_policy_identity;
+ const wm_offline_plugin_loader_certificate* loader_certificate;
+ const wm_offline_plugin_loader_summary* loader_summary;
+ const wm_offline_plugin_loader_request* loader_request;
+ const wm_presealed_provider_process_launch_manifest* launch_manifest;
+} wm_provider_process_request;
+
+typedef struct wm_provider_process_event_receipt {
+ uint32_t sequence,event_type,succeeded,reserved0;
+ uint64_t session_id,request_id,process_identity,event_identity;
+} wm_provider_process_event_receipt;
+
+typedef struct wm_provider_process_certificate {
+ uint32_t struct_size,abi_version,accepted,status,complete,abstained;
+ uint32_t evaluation_revision,abstention_reason,target_class,event_count;
+ uint32_t message_count,predecessor_loader_valid,identity_consistent;
+ uint32_t launch_manifest_valid,path_policy_valid,before_length_valid;
+ uint32_t before_sha256_valid,worker_launched,ready_received;
+ uint32_t request_sent,response_received,transcript_reproduced;
+ uint32_t shutdown_sent,worker_exited,worker_reaped,terminated_exactly_once;
+ uint32_t host_survived,host_output_untouched_on_rejection;
+ uint32_t sequence_valid,length_valid,digest_valid,canaries_valid;
+ uint32_t protocol_valid,resource_accounting_valid,recovery_valid;
+ uint32_t no_provider_pointer_in_host,no_ambient_handle_inheritance;
+ uint32_t kill_on_host_close_applied,memory_limit_applied;
+ uint32_t active_process_limit_applied,ui_restrictions_applied;
+ uint32_t restricted_token_applied,appcontainer_applied;
+ uint32_t sandboxing_proven,malicious_code_containment_proven;
+ uint32_t trained_model_quality_proven,semantic_physical_correctness_proven;
+ uint32_t causal_sufficiency_proven,realtime_guarantee_proven;
+ uint32_t safety_proven,deployment_authorized,controller_authorized;
+ uint32_t runtime_active,model_loaded,hardware_approved,execution_authorized;
+ uint32_t policy_authorized,safety_authorized,network_accessed;
+ uint32_t device_accessed,actuator_accessed,reserved0,reserved1;
+ uint64_t evaluation_evidence_hash,evaluation_id,evaluation_provenance_hash;
+ uint64_t loader_certificate_identity,loader_evaluation_id;
+ uint64_t launch_manifest_identity,launch_manifest_id,provider_bundle_identity;
+ uint64_t worker_binary_identity,protocol_identity;
+ uint64_t launcher_implementation_identity,launcher_toolchain_identity;
+ uint64_t operating_system_policy_identity,resource_policy_identity;
+ uint64_t session_id,process_identity,elapsed_time_ms,peak_memory_bytes;
+ uint64_t messages_sent,messages_received,sealing_identity;
+ unsigned char before_sha256[WM_PROVIDER_PROCESS_SHA256_BYTES];
+ unsigned char after_sha256[WM_PROVIDER_PROCESS_SHA256_BYTES];
+ wm_provider_process_event_receipt events[WM_PROVIDER_PROCESS_MAX_EVENTS];
+} wm_provider_process_certificate;
+
+typedef struct wm_provider_process_summary {
+ uint32_t struct_size,abi_version,status,accepted,complete,abstained;
+ uint32_t proposal_only,abstention_reason,target_class,event_count,message_count;
+ uint32_t predecessor_loader_valid,launch_manifest_valid,path_policy_valid;
+ uint32_t worker_launched,ready_received,transcript_reproduced,worker_exited;
+ uint32_t worker_reaped,host_survived,protocol_valid,resource_accounting_valid;
+ uint32_t recovery_valid,sandboxing_proven,malicious_code_containment_proven;
+ uint32_t trained_model_quality_proven,semantic_physical_correctness_proven;
+ uint32_t realtime_guarantee_proven,safety_proven,deployment_authorized;
+ uint32_t execution_authorized,network_accessed,device_accessed,actuator_accessed;
+ uint64_t evaluation_id,loader_evaluation_id,launch_manifest_id;
+ uint64_t provider_bundle_identity,worker_binary_identity,protocol_identity;
+ uint64_t session_id,process_identity,elapsed_time_ms,peak_memory_bytes;
+} wm_provider_process_summary;
+
+WM_KIN_API uint32_t wm_run_out_of_process_provider(
+ const wm_provider_process_request*,wm_provider_process_certificate*,
+ wm_provider_process_summary*);
+
+#ifdef __cplusplus
+}
+#endif
+#endif

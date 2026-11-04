@@ -1,0 +1,22 @@
+{
+  "schema":"worldmodel.round661.shared-typed-transition-tensorization-policy.v1",
+  "status":"frozen-before-tensorization",
+  "round":661,
+  "gate":4,
+  "gate3_evidence_identity":"0d2c2ecaa76be32160a03f09fa54dbcc6d4385b94b6646baf6aa7d5ce91e5a93",
+  "gate3_receipt":"a224dcc81b0cd1324e0b588ad14177711210365e6e38065755b3831f956b38e1",
+  "round659_seal_identity":"d1224b831d8f1b8aa617314ef26bad013c51f260f061e62998bbb2b579ac010e",
+  "round659_split_receipt":"33fe2863a85c9bb8b0db68b71c39d938edbc1b6bf4e09a18c973616a376ea703",
+  "round659_tensorization_evidence_identity":"50a16820bb28ce9e35598cd6a30ebfa08c16628e146ce55971c2cd78f4bce4fa",
+  "source_content_sha256":{"aloha":"4c74dc47dd06f33105116031d9024abaa1080847dbff99629be01a2d6367e441","droid":"8ce5831e998d9e9b1d743fe42f91dbb654e4172069354de50aa0de874b3bebc8"},
+  "shared_layout":{"input_values":{"dtype":"little-endian float32","shape":[null,28],"slots":["state[0:14]","action[0:14]"]},"input_valid_mask":{"dtype":"uint8","shape":[28]},"target_residual":{"dtype":"little-endian float32","shape":[null,14]},"target_valid_mask":{"dtype":"uint8","shape":[14]},"metadata":{"dtype":"little-endian int32","shape":[null,3],"fields":["embodiment_id","episode_index","source_frame_index"]},"padding_value":0.0},
+  "vocabularies":{"embodiment":{"padding":0,"aloha_sim_joint":1,"droid_real_franka_cartesian":2},"channel":{"padding":0,"state":1,"action":2},"semantic":{"padding":0,"aloha_named_motor_state_native":1,"aloha_gripper_state_native":2,"aloha_named_motor_action_native":3,"aloha_gripper_action_native":4,"eef_position":5,"eef_euler_orientation":6,"observed_gripper_position":7,"cartesian_linear_velocity_command":8,"cartesian_angular_velocity_command":9,"inverted_gripper_position_command":10},"unit":{"padding":0,"publisher_native_unresolved":1,"metre":2,"radian":3,"normalized_source_coordinate":4,"normalized_controller_command":5,"normalized_inverted_source_coordinate":6},"frame":{"padding":0,"publisher_joint_frame_unresolved":1,"robot_base":2,"gripper_internal":3},"topology":{"padding":0,"linear_or_unresolved":1,"wrapped_angle":2}},
+  "descriptor_fields":["valid","channel_id","semantic_id","unit_id","frame_id","topology_id","component_id","body_id"],
+  "role_outputs":{"aloha_source_train":["input-values","metadata","target-residual"],"droid_target_train":["input-values","metadata","target-residual"],"droid_calibration":["input-values","metadata"],"droid_heldout_task_test":["input-values","metadata"],"droid_stress":["input-values","metadata"]},
+  "expected_rows":{"aloha_source_train":13965,"droid_target_train":9831,"droid_calibration":2826,"droid_heldout_task_test":2509,"droid_stress":16946},
+  "target_transform":{"aloha":"raw_next_state_minus_state_in_publisher_native_coordinates","droid_linear_and_gripper":"raw_next_state_minus_state","droid_euler":"atan2(sin(next-current),cos(next-current))"},
+  "forbidden_outputs":["droid-calibration-target-residual.npy","droid-heldout-task-test-target-residual.npy","droid-stress-target-residual.npy","test-metrics.json"],
+  "invariants":{"unlike_coordinates_have_distinct_semantic_ids":true,"units_frames_topologies_remain_explicit":true,"padding_is_masked":true,"same_episode_successor":true,"terminal_source_excluded":true,"droid_role_input_commitments_reverified":true,"no_normalization_or_fitting":true,"no_visual_features":true},
+  "resource_bounds":{"maximum_rows":50000,"maximum_input_dimension":28,"maximum_target_dimension":14,"maximum_bundle_bytes":12000000},
+  "claim_boundary":{"representation_is_shared_but_coordinates_are_not_equated":true,"tensorization_is_not_training":true,"droid_calibration_test_stress_targets_materialized":false,"test_targets_opened":false,"inference_executed":false,"training_executed":false,"physical_execution_authorized":false}
+}

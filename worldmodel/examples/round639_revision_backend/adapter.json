@@ -1,0 +1,62 @@
+{
+  "schema": "worldmodel.failure-directed-revision-backend-adapter.v1",
+  "adapter_id": "round639-user-owned-revision-backend-v1",
+  "evidence_identities": {
+    "objective": "d47a98d631457b0d303ddacc534b5e558f0fd083e5875ebcd9cfb6650218e195",
+    "batch": "d6efa425efff0f918610a55161da1dca1654d5f86388bce48b2e8b4152759b39",
+    "reference_loss": "63c51e841e45cfb866751db92fd9c36493f71aaef05c4c78d5a46f8d84d72c62",
+    "horizon_drift": "062d668e6a4307ee4d1cd188c921434f7c8adb500ce51485aec593bc3e8ae0d9",
+    "proper_uncertainty": "2adc93b35bbb1b3e00d0fe1908e154e7f813b1104a056df995e4ba2762b0366b",
+    "selective_risk": "449cb56610c17c33b26b72d7823d52d3430cae0eca12246ef4f0c93ee407de56",
+    "counterfactual_preservation": "3383bcdf2e7005e670287d3e49326203dd16226dd27a4e458dfda793bffa210c"
+  },
+  "protocol": {
+    "name": "worldmodel-user-training-backend",
+    "version": "2.0",
+    "transport": "in-process-tensor-callable",
+    "ownership": "user"
+  },
+  "tensor_contract": {
+    "dtype": "float32-or-float64",
+    "batch_axes": ["causal_group", "branch", "horizon", "component"],
+    "horizons": [1, 4, 8],
+    "state_width": 4,
+    "event_width": 2,
+    "uncertainty_outputs": ["epistemic_radius", "aleatoric_log_scale"],
+    "validity_masks_required": true,
+    "finite_values_required": true
+  },
+  "required_callbacks": [
+    "predict_recurrent_trajectories",
+    "compute_revision_loss",
+    "backward_revision_loss",
+    "project_conflicting_gradients",
+    "emit_revision_metrics"
+  ],
+  "backend_requirements": {
+    "autograd_required": true,
+    "deterministic_replay_required": true,
+    "nonfinite_policy": "reject_batch",
+    "gradient_clip_norm": 1.0,
+    "checkpoint_format": "safetensors-or-equivalent-nonexecutable-tensor-map",
+    "optimizer_owned_by_user": true
+  },
+  "lifecycle": {
+    "training_role": "user_train",
+    "validation_role": "user_validation",
+    "calibration_role": "user_calibration",
+    "test_role": "user_test_single_use",
+    "round638_evaluation_cases_forbidden": true,
+    "post_test_objective_updates_forbidden": true
+  },
+  "authority": {
+    "contract_compile_only": true,
+    "backend_bound": false,
+    "training_execution_permitted_in_repository": false,
+    "optimizer_step_permitted_in_repository": false,
+    "checkpoint_write_permitted_in_repository": false,
+    "hardware_dispatch_permitted": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

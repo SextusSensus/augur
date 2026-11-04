@@ -1,0 +1,14 @@
+{
+  "schema": "worldmodel.action-conditioned-multibody-event-query.v1",
+  "query_id": "round650-matched-action-event-branches",
+  "gate_1_evidence_identity": "62a70837ec80ca03d1860997c8d1a51d94ab8df33333c3f082560744b251a813",
+  "action_branches": [
+    {"branch_id":"reverse","command_scale":-1.0},
+    {"branch_id":"hold","command_scale":0.0},
+    {"branch_id":"forward","command_scale":1.0}
+  ],
+  "duration_s": 0.01,
+  "root_time_tolerance_s": 1e-11,
+  "minimum_strict_event_separation_s": 0.002,
+  "authority": {"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

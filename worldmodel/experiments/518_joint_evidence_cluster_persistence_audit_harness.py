@@ -1,0 +1,55 @@
+"""Focused ABI182 cycle-aligned evidence and cluster persistence verifier."""
+import ctypes as C
+import importlib.util,json,pathlib,subprocess
+R=pathlib.Path(__file__).resolve().parents[1];DLL=R/"build-round518/Release/worldmodel_action_filter.dll";S=7;K=8
+def load(n,f):
+ spec=importlib.util.spec_from_file_location(n,R/"experiments"/f);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
+m509=load("r509_for_518","509_authenticated_remediation_persistence_trajectory_audit_harness.py");m517=load("r517_for_518","517_cluster_closure_persistence_trajectory_audit_harness.py")
+class AlignRow(C.Structure):_fields_=[(n,C.c_uint32) for n in ("index","reserved0","reserved1","reserved2")]+[(n,C.c_uint64) for n in ("joint_id","time","evidence_cycle","cluster_cycle","nonreuse_identity")]
+class Align(C.Structure):_fields_=[(n,C.c_uint32) for n in ("size","abi","proposal","revision","cycles_count","strata","reserved0","reserved1")]+[(n,C.c_uint64) for n in ("evidence","manifest_id","provenance","seal")]+[("cycles",AlignRow*K)]
+class Req(C.Structure):_fields_=[(n,C.c_uint32) for n in ("size","abi","proposal","revision","cycle_capacity","stratum_capacity","reserved0","reserved1")]+[(n,C.c_uint64) for n in ("evidence","audit_id","provenance","expected_evidence","expected_evidence_summary","expected_evidence_manifest","expected_cluster","expected_cluster_summary","expected_cluster_manifest","expected_alignment")]+[("evidence_certificate",C.POINTER(m509.Cert)),("evidence_summary",C.POINTER(m509.Summary)),("evidence_manifest",C.POINTER(m509.Manifest)),("cluster_certificate",C.POINTER(m517.Cert)),("cluster_summary",C.POINTER(m517.Summary)),("cluster_manifest",C.POINTER(m517.Manifest)),("alignment",C.POINTER(Align))]
+class Result(C.Structure):_fields_=[(n,C.c_uint32) for n in ("index","mask","evidence_persistent","cluster_persistent","evidence_regression","cluster_regression","joint","reserved0","reserved1")]
+CERT_U32=("size","abi","accepted","status","complete","abstained","revision","reason","cycles","evaluated_cycles","strata","evaluated_strata","joint_count","evidence_only_count","cluster_only_count","neither_count","evidence_regressed_count","cluster_regressed_count","chronological","exact_alignment","distinct_nonreuse","family_joint","valid_positive","valid_negative","independence","causal_sufficiency","training_causality","future_persistence","promotion","arbitrary_generalization","robotics_competence","safety","controller","runtime","hardware","execution","policy_authorized","safety_authorized","reserved0","reserved1")
+class Cert(C.Structure):_fields_=[(n,C.c_uint32) for n in CERT_U32]+[(n,C.c_uint64) for n in ("evidence","audit_id","provenance","evidence_identity","evidence_id","evidence_manifest_identity","evidence_manifest_id","cluster_identity","cluster_id","cluster_manifest_identity","cluster_manifest_id","alignment_identity","alignment_id","seal")]+[("failures",C.c_uint32*S),("results",Result*S)]
+SUMMARY_U32=("size","abi","status","accepted","complete","abstained","proposal","reason","cycles","evaluated_cycles","strata","evaluated_strata","joint_count","evidence_only_count","cluster_only_count","neither_count","evidence_regressed_count","cluster_regressed_count","chronological","exact_alignment","distinct_nonreuse","family_joint","valid_positive","valid_negative","independence","causal_sufficiency","training_causality","future_persistence","promotion","arbitrary_generalization","robotics_competence","safety","execution")
+class Summary(C.Structure):_fields_=[(n,C.c_uint32) for n in SUMMARY_U32]+[(n,C.c_uint64) for n in ("audit_id","evidence_id","evidence_manifest_id","cluster_id","cluster_manifest_id","alignment_id")]
+def clone(v):return type(v).from_buffer_copy(bytes(v))
+def ident(lib,v):return lib.wm_certificate_content_id(C.cast(C.byref(v),C.POINTER(C.c_ubyte)),C.sizeof(v))
+ECACHE={};KCACHE={}
+def evidence(lib,kind="positive"):
+ if kind not in ECACHE:
+  if kind=="positive":
+   base=m509.m508.baseline(lib,False);cycles=[m509.make_cycle(lib,base,i,[(0,0,0,0)]*4) for i in range(4)]
+  elif kind=="negative":cycles=m509.fixture(lib)
+  else:cycles=m509.fixture(lib,True)
+  x=m509.invoke(lib,cycles);assert x[0]==0;ECACHE[kind]=(clone(x[1]),clone(x[2]),clone(x[5]))
+ return tuple(clone(v) for v in ECACHE[kind])
+def cluster(lib,kind="positive"):
+ if kind not in KCACHE:
+  x=m517.invoke(lib) if kind=="positive" else m517.invoke(lib,modes=("replace","replace","partial","replace"));assert x[0]==0;KCACHE[kind]=(clone(x[1]),clone(x[2]),clone(x[5]))
+ return tuple(clone(v) for v in KCACHE[kind])
+def invoke(lib,evidence_kind="positive",cluster_kind="positive",cycle_capacity=8,mutate=None):
+ ec,es,em=evidence(lib,evidence_kind);kc,ks,km=cluster(lib,cluster_kind);am=Align(C.sizeof(Align),182,1,1,em.count,em.strata,0,0,51801,51802,51803,51804)
+ for k in range(em.count):am.cycles[k]=AlignRow(k,0,0,0,2000+k,20000+k,em.cycles[k].cycle_id,km.cycles[k].cycle_id,km.cycles[k].nonreuse_identity)
+ q=Req(C.sizeof(Req),182,1,1,cycle_capacity,7,0,0,51805,51806,51807,ident(lib,ec),ident(lib,es),ident(lib,em),ident(lib,kc),ident(lib,ks),ident(lib,km),ident(lib,am),C.pointer(ec),C.pointer(es),C.pointer(em),C.pointer(kc),C.pointer(ks),C.pointer(km),C.pointer(am));out,s=Cert(),Summary();C.memset(C.byref(out),0xA5,C.sizeof(out));C.memset(C.byref(s),0x5A,C.sizeof(s));before=bytes(out),bytes(s)
+ if mutate:mutate(q,ec,es,em,kc,ks,km,am)
+ code=lib.wm_audit_joint_evidence_cluster_persistence(C.byref(q),C.byref(out),C.byref(s));return code,out,s,before,q,ec,es,em,kc,ks,km,am
+def rejected(x):return x[0]!=0 and bytes(x[1])==x[3][0] and bytes(x[2])==x[3][1]
+def main():
+ lib=C.CDLL(str(DLL));lib.wm_certificate_content_id.restype=C.c_uint64
+ for fn in ("wm_plan_exact_binomial_acceptance_boundaries","wm_join_presealed_acceptance_boundary_attainment","wm_audit_presealed_multi_endpoint_acceptance_suite","wm_audit_presealed_factorial_benchmark_coverage","wm_audit_presealed_out_of_design_generalization_challenge","wm_audit_presealed_novelty_stratified_replication","wm_audit_presealed_novelty_source_lineage","wm_audit_presealed_source_attestation_receipts","wm_evaluate_authenticated_novelty_evidence_promotion","wm_derive_authenticated_novelty_evidence_remediation","wm_audit_authenticated_remediation_persistence_trajectory","wm_audit_cross_cycle_evidence_nonreuse","wm_audit_cross_cycle_dependence_clusters","wm_derive_dependence_cluster_remediation_manifest","wm_audit_dependence_cluster_remediation_closure","wm_audit_cluster_closure_persistence_trajectory","wm_audit_joint_evidence_cluster_persistence"):getattr(lib,fn).restype=C.c_uint32
+ good=invoke(lib);c=good[1];positive=good[0]==0 and c.complete and c.family_joint and c.joint_count==4 and c.cycles==4 and c.chronological and c.exact_alignment and c.distinct_nonreuse and all(c.results[i].joint for i in range(4))
+ en=invoke(lib,evidence_kind="negative");e=en[1];ez=e.results[3];evidence_negative=en[0]==0 and e.complete and not e.family_joint and e.cluster_only_count==1 and not ez.evidence_persistent and ez.cluster_persistent and ez.evidence_regression and not ez.cluster_regression
+ cn=invoke(lib,cluster_kind="negative");k=cn[1];kz=k.results[3];cluster_negative=cn[0]==0 and k.complete and not k.family_joint and k.evidence_only_count==1 and kz.evidence_persistent and not kz.cluster_persistent and not kz.evidence_regression and kz.cluster_regression
+ unavailable=invoke(lib,evidence_kind="unavailable");capacity=invoke(lib,cycle_capacity=3);abstain=unavailable[0]==capacity[0]==0 and unavailable[1].reason==1 and capacity[1].reason==2
+ def reseal(f):
+  def x(q,ec,es,em,kc,ks,km,am):f(q,ec,es,em,kc,ks,km,am);q.expected_alignment=ident(lib,am)
+  return x
+ bad=[invoke(lib,mutate=reseal(lambda q,ec,es,em,kc,ks,km,am:setattr(am,"cycles_count",3))),invoke(lib,mutate=reseal(lambda q,ec,es,em,kc,ks,km,am:setattr(am.cycles[2],"evidence_cycle",am.cycles[1].evidence_cycle))),invoke(lib,mutate=reseal(lambda q,ec,es,em,kc,ks,km,am:setattr(am.cycles[2],"nonreuse_identity",am.cycles[1].nonreuse_identity))),invoke(lib,mutate=lambda q,ec,es,em,kc,ks,km,am:setattr(q,"expected_evidence",q.expected_evidence+1)),invoke(lib,mutate=lambda q,ec,es,em,kc,ks,km,am:setattr(em,"minimum",1)),invoke(lib,mutate=lambda q,ec,es,em,kc,ks,km,am:setattr(kc.results[3],"persistent",0)),invoke(lib,mutate=lambda q,ec,es,em,kc,ks,km,am:setattr(q,"reserved0",1))]
+ buf=C.create_string_buffer(max(C.sizeof(Cert),C.sizeof(Summary)));before=bytes(buf);alias=lib.wm_audit_joint_evidence_cluster_persistence(C.byref(good[4]),C.cast(buf,C.POINTER(Cert)),C.cast(buf,C.POINTER(Summary)));refusal=all(rejected(v) for v in bad) and alias==7 and bytes(buf)==before
+ deterministic=bytes(c)==bytes(invoke(lib)[1]);authority=not any(getattr(c,n) for n in ("independence","causal_sufficiency","training_causality","future_persistence","promotion","arbitrary_generalization","robotics_competence","safety","controller","runtime","hardware","execution","policy_authorized","safety_authorized"))
+ metadata=json.loads((R/"build-round518/worldmodel-action-filter-metadata.json").read_text());tests=subprocess.run(["ctest","--test-dir",str(R/"build-round518"),"-C","Release","--output-on-failure"],capture_output=True,text=True);passed=tests.stdout.count("   Passed")
+ gates={"four_aligned_cycles_attain_joint_observed_persistence":positive,"evidence_regression_not_substituted_by_stable_cluster_closure":evidence_negative,"cluster_regression_not_substituted_by_stable_evidence_closure":cluster_negative,"exact_cycle_and_distinct_nonreuse_alignment":c.exact_alignment and c.distinct_nonreuse,"unavailable_upstream_and_capacity_abstentions_distinct":abstain,"partial_alignment_replay_threshold_cross_run_result_reserved_alias_reject":refusal,"byte_deterministic":deterministic,"independence_training_future_promotion_generalization_safety_execution_denied":authority,"package_metadata_abi182":metadata.get("package_version")=="1.82.0" and metadata.get("joint_evidence_cluster_persistence_audit_abi_version")==182,"native_suite_185_of_185":tests.returncode==0 and passed==185}
+ report={"round":518,"result":"PASS" if all(gates.values()) else "FAIL","gates":gates,"positive":{"aligned_cycles":4,"joint_persistent_strata":c.joint_count},"evidence_only_regression":{"stratum":"composed_novelty","evidence_persistent":bool(ez.evidence_persistent),"cluster_persistent":bool(ez.cluster_persistent)},"cluster_only_regression":{"stratum":"composed_novelty","evidence_persistent":bool(kz.evidence_persistent),"cluster_persistent":bool(kz.cluster_persistent)},"native_tests":f"{passed}/185","claim_boundary":"finite aligned evidence-and-cluster persistence conjunction only; no causal training effect, indefinite future persistence, promotion, generalization, safety, or execution authority","execution_authorized":False,"project_complete":False}
+ (R/"data/round-518-joint-evidence-cluster-persistence-audit.json").write_text(json.dumps(report,indent=2)+"\n");print(json.dumps(report,indent=2));return 0 if report["result"]=="PASS" else 1
+if __name__=="__main__":raise SystemExit(main())

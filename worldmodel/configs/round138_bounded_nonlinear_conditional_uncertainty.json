@@ -1,0 +1,22 @@
+{
+  "schema_version":"worldmodel-round138/1.0",
+  "round137_evidence":"../data/round-137-observable-risk-scaled-uncertainty.json",
+  "round137_checkpoint":"../checkpoints/round-137-observable-risk-scaled-uncertainty-v0_1.json",
+  "round131_checkpoint":"../checkpoints/round-131-reflection-equivariant-transition-v0_1.json",
+  "round130_checkpoint":"../checkpoints/round-130-reflection-closed-programs-v0_1.json",
+  "round135_config":"round135_solver_robust_uncertainty.json",
+  "factorial_population":"../data/round-135-138-factorial-population-v0_1.json",
+  "expected_factorial_population_sha256":"5b98cfe7887cc67185ccfba82762e8c1a9286bc5e8aff0c5c2a1b604c04f0b6b",
+  "expected_round137_evidence_sha256":"dd37e2a3e1fdfa811eb2592a62d386c41e4698ca2ff7689b9396cb7b82926b67",
+  "expected_round137_checkpoint_sha256":"2695a16837b58de96491c7050897653c17c35754e868ac572495fc7f66117e5f",
+  "scale_fit_frictions":[0.10,0.55,1.10],
+  "conformal_calibration_frictions":[0.30,0.80],
+  "center_candidates":[8,16],
+  "alpha_candidates":[0.001,0.01],
+  "cross_validation_folds":3,
+  "conditional_quantile":0.90,
+  "target_coverage":0.90,
+  "minimum_worst_solver_transfer_coverage":0.85,
+  "maximum_radii":[2.0,2.0,3.0,3.0,5.0],
+  "outputs":{"checkpoint":"../checkpoints/round-138-bounded-nonlinear-conditional-uncertainty-v0_1.json","evidence":"../data/round-138-bounded-nonlinear-conditional-uncertainty.json"}
+}

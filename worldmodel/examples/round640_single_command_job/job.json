@@ -1,0 +1,51 @@
+{
+  "schema": "worldmodel.platform-owned-single-command-training-job.v1",
+  "job_id": "external-user-physical-recurrent-training-v1",
+  "lineage": {
+    "builtin_architecture_id": "d07f83122f12518a95616e5dac4b18f97fc7ba6c43fe2e0cdb4ec38de40f7476",
+    "canonical_tensor_bundle_id": "47648dd33d5897b50899bef16a2c8e764f7a5010e4641f4429f87e0790d03d13",
+    "engine_report_id": "df3d6ac6ceed99753a5310acb80052f24e3b4fd4784b030622c8ba98b258cff7",
+    "initial_checkpoint_id": "374c9a20f6048a60ba3b70410aff96f9db712eadea8335b373fe073eebcb9f2d",
+    "compiled_lifecycle_id": "89bd5f68d2137a215d81bf06f4cc27be16c195e15d724798005e133cc96b02ec",
+    "compute_report_id": "cb48cb1cf5219a8364e24b6bf4a99fbc87f2cc33f5851057d36fc75122d11aef"
+  },
+  "user_inputs": {
+    "dataset_uri": "external://required",
+    "mapping_profile": "canonical-physical-trajectory-v1",
+    "compute_device": "auto",
+    "output_directory": "training-output",
+    "maximum_optimizer_steps": 100000,
+    "microbatch_size": 32,
+    "gradient_accumulation_steps": 4,
+    "job_seed": 640003
+  },
+  "stages": [
+    "validate_external_dataset",
+    "canonicalize_and_split_roles",
+    "tensorize_trajectories",
+    "initialize_or_resume_checkpoint",
+    "train_with_platform_engine",
+    "select_calibrate_and_blind_test",
+    "export_nonexecutable_model_package"
+  ],
+  "execution": {
+    "entrypoint": "run_platform_owned_training_job.py --job job.json",
+    "repository_mode": "compile-and-preflight-only",
+    "external_user_must_authorize_training": true,
+    "missing_external_dataset_policy": "stop-with-actionable-status",
+    "source_edits_required": false,
+    "user_callbacks_required": 0,
+    "network_access_required_by_core": false
+  },
+  "authority": {
+    "job_compile_only": true,
+    "external_dataset_attached": false,
+    "training_execution_permitted": false,
+    "optimizer_steps_permitted": false,
+    "checkpoint_writes_permitted": false,
+    "external_evaluation_performed": false,
+    "hardware_dispatch_permitted": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

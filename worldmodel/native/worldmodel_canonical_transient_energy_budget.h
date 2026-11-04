@@ -1,0 +1,33 @@
+#ifndef WORLDMODEL_CANONICAL_TRANSIENT_ENERGY_BUDGET_H
+#define WORLDMODEL_CANONICAL_TRANSIENT_ENERGY_BUDGET_H
+#include "worldmodel_canonical_continuous_actuator_derating.h"
+#include "worldmodel_transient_energy_budget.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_CANONICAL_TRANSIENT_ENERGY_BUDGET_ABI_VERSION UINT32_C(81)
+#define WM_CANONICAL_TRANSIENT_ENERGY_BUDGET_SCHEMA UINT32_C(1)
+#define WM_CANONICAL_KIND_CONTINUOUS_ACTUATOR_DERATING UINT32_C(11)
+#define WM_CANONICAL_TRANSIENT_ENERGY_BUDGET_BASE_BYTES UINT32_C(136)
+#define WM_MAX_CANONICAL_TRANSIENT_ENERGY_BUDGET_BYTES UINT32_C(3976)
+typedef struct wm_canonical_transient_energy_budget_certificate {
+ uint32_t struct_size,abi_version,accepted,status,valid,abstained,dimension,energy_unit;
+ uint32_t bus_count,thermal_count,child_kind,child_logical_abi,child_canonical_abi,reserved0;
+ uint64_t budget_evidence_hash,budget_set_id,budget_provenance_hash,budget_sample_id;
+ uint64_t embodiment_id,state_sample_id,candidate_id,action_space_id,child_digest;
+ uint64_t channel_ids[WM_MAX_ACTION_INTENT_AXES],bus_ids[WM_MAX_ACTION_INTENT_AXES],thermal_node_ids[WM_MAX_ACTION_INTENT_AXES];
+ double conversion_lower[WM_MAX_ACTION_INTENT_AXES],resistance_upper[WM_MAX_ACTION_INTENT_AXES],supply_voltage_upper[WM_MAX_ACTION_INTENT_AXES];
+ double required_current_upper[WM_MAX_ACTION_INTENT_AXES],electrical_energy_upper[WM_MAX_ACTION_INTENT_AXES],copper_heat_upper[WM_MAX_ACTION_INTENT_AXES];
+ uint64_t bus_resource_ids[WM_MAX_ACTION_INTENT_AXES],thermal_resource_ids[WM_MAX_ACTION_INTENT_AXES];
+ double bus_aggregate_upper[WM_MAX_ACTION_INTENT_AXES],bus_remaining[WM_MAX_ACTION_INTENT_AXES];
+ double thermal_aggregate_upper[WM_MAX_ACTION_INTENT_AXES],thermal_remaining[WM_MAX_ACTION_INTENT_AXES];
+} wm_canonical_transient_energy_budget_certificate;
+WM_KIN_API uint32_t wm_canonical_transient_energy_budget_size(const wm_transient_energy_budget_certificate*,size_t*);
+WM_KIN_API uint32_t wm_encode_canonical_transient_energy_budget(const wm_transient_energy_budget_certificate*,unsigned char*,size_t,size_t*);
+WM_KIN_API uint32_t wm_decode_canonical_transient_energy_budget(const unsigned char*,size_t,wm_canonical_transient_energy_budget_certificate*);
+WM_KIN_API uint32_t wm_digest_canonical_transient_energy_budget(const wm_transient_energy_budget_certificate*,uint64_t*);
+WM_KIN_API uint32_t wm_resolve_canonical_transient_energy_budget(const wm_canonical_transient_energy_budget_certificate*,const wm_continuous_actuator_derating_certificate*,wm_transient_energy_budget_certificate*);
+#ifdef __cplusplus
+}
+#endif
+#endif

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "worldmodel.round626-live-sensor-frame.v1",
+  "title": "Round 626 live nonvisual sensor frame",
+  "type": "object",
+  "required": [
+    "schema", "protocol_identity", "source_id", "modality", "sequence",
+    "source_time_s", "receive_time_s", "frame_id", "payload", "payload_digest",
+    "physical_execution_authorized"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "worldmodel.live-sensor-frame.v1"},
+    "protocol_identity": {"const": "round626-preregistered-2026-08-17"},
+    "source_id": {"type": "string", "minLength": 1},
+    "modality": {"enum": ["encoder", "imu", "contact", "proximity_object"]},
+    "sequence": {"type": "integer", "minimum": 0},
+    "source_time_s": {"type": "number"},
+    "receive_time_s": {"type": "number"},
+    "frame_id": {"type": "string", "minLength": 1},
+    "payload": {"type": "object"},
+    "payload_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "physical_execution_authorized": {"const": false}
+  }
+}

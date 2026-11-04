@@ -1,0 +1,14 @@
+FROM nvidia/cuda:12.8.1-cudnn-runtime-ubuntu22.04
+ENV DEBIAN_FRONTEND=noninteractive PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
+    PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+RUN apt-get update && apt-get install -y --no-install-recommends python3.10 python3-pip git libgl1 libglib2.0-0 curl ca-certificates && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY requirements-worker.txt .
+RUN python3 -m pip install --no-cache-dir -r requirements-worker.txt
+RUN mkdir -p /opt/models/realesrgan && \
+    curl --fail --location --retry 8 --retry-all-errors --connect-timeout 20 \
+      -o /opt/models/realesrgan/RealESRGAN_x4plus.pth \
+      https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth
+ENV UPSCALER_MODEL_DIR=/opt/models/realesrgan
+COPY service ./service
+CMD ["python3", "-m", "service.hy_pano_worker"]

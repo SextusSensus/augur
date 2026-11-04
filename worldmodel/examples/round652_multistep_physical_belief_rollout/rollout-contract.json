@@ -1,0 +1,69 @@
+{
+  "schema": "worldmodel.multistep-physical-belief-rollout-contract.v1",
+  "contract_id": "round652-depth3-branching-physical-relinearization",
+  "round_651_seal_evidence_identity": "f841c8fff987ba6d4dee7504b922e289babd351839941de4c2d3a04888225d43",
+  "root_state": {
+    "state_sequence": 43,
+    "timestamp_s": 12.502,
+    "source": "round651-consecutive-fresh-feedback-revalidation"
+  },
+  "units": {
+    "time": "s",
+    "position": "m",
+    "linear_velocity": "m/s",
+    "angular_velocity": "rad/s",
+    "force": "N",
+    "impulse": "N*s"
+  },
+  "horizon": {
+    "step_duration_s": 0.001,
+    "maximum_depth": 3,
+    "branch_factor": 3,
+    "maximum_nodes": 40,
+    "maximum_leaves": 27
+  },
+  "actions": [
+    {"action_id": "reverse", "order": 0},
+    {"action_id": "hold", "order": 1},
+    {"action_id": "forward", "order": 2}
+  ],
+  "per_depth_operations": [
+    "complete_state_materialization",
+    "contact_geometry_regeneration",
+    "contact_frame_jacobian_relinearization",
+    "mass_compliance_delassus_reconstruction",
+    "continuous_event_contact_response",
+    "complete_branch_transition",
+    "physical_constraint_revalidation"
+  ],
+  "observation_policy": "root_observed_then_predicted_state_with_optional_fresh_observation_reconciliation",
+  "uncertainty_policy": {
+    "representation": "declared_interval_corners",
+    "maximum_corners_per_node": 32,
+    "pruning": "only_proven_physically_infeasible_branches",
+    "preserve_abstention": true,
+    "learned_calibration_claimed": false
+  },
+  "required_outputs": [
+    "complete_node_states",
+    "parent_and_action_ancestry",
+    "per_depth_physics_receipts",
+    "uncertainty_and_constraint_certificates",
+    "terminal_policy_costs",
+    "robust_policy_and_first_action_or_abstention"
+  ],
+  "modalities": {
+    "image_input": false,
+    "image_output": false,
+    "video_input": false,
+    "video_output": false
+  },
+  "authority": {
+    "state_validation_permitted": true,
+    "dynamics_execution_permitted": false,
+    "hardware_dispatch_permitted": false,
+    "safety_approval_permitted": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

@@ -1,0 +1,17 @@
+.git
+.gitignore
+frontend/node_modules
+frontend/.vite
+frontend/.next
+frontend/.vinext
+frontend/.wrangler
+frontend/dist
+frontend/public/test.splat
+frontend/public/splat-test.html
+test-results
+__pycache__
+.pytest_cache
+.venv-test
+frontend-site.tar.gz
+test-images
+artifacts

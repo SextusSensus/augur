@@ -1,0 +1,15 @@
+{
+  "schema":"worldmodel.round660.task-scoped-provider-package-policy.v1",
+  "status":"frozen-before-package-export",
+  "round":660,
+  "gate":9,
+  "gate8_evidence_identity":"dcf506f5f1024a435c433dd17c36093e359159be4b3c7afd9a33b089ed99e433",
+  "conditional_adaptation_receipt_id":"ec589dab3bc3369c2b2844188a172895f09ff2408d363ed1b33b1d5a1dc991e8",
+  "selected_checkpoint_sha256":"c8b202eac8e91062f3d69838a8bfa976fd27636b9b45c1b42b4f35513a48faf6",
+  "provider":{"provider_id":"builtin.round660.adapted_aloha_insertion_joint_dynamics","interface":"worldmodel.nonvisual-physical-transition-provider.v1","mode":"adapted_external_simulated_aloha_insertion_joint_dynamics","operation":"predict_joint_transition"},
+  "scope":{"robot_type":"aloha","task":"Insert the peg into the socket.","dataset_id":"lerobot/aloha_sim_insertion_scripted","dataset_revision":"8ab660912970111cbb26738b11458e6fc4a4aed1","coordinate_system":"publisher_native_unspecified_units","motor_names":["left_waist","left_shoulder","left_elbow","left_forearm_roll","left_wrist_angle","left_wrist_rotate","left_gripper","right_waist","right_shoulder","right_elbow","right_forearm_roll","right_wrist_angle","right_wrist_rotate","right_gripper"],"out_of_scope_behavior":"reject"},
+  "interface":{"state_dimension":14,"action_dimension":14,"output_dimension":14,"prediction":"state_t_plus_1","uncertainty":"independent_episode_block_path_radii"},
+  "required_artifacts":["model.safetensors","normalization.json","uncertainty.json","interface.json","scope.json","evaluation-summary.json"],
+  "resource_bounds":{"maximum_package_bytes":500000,"maximum_model_bytes":2000000,"maximum_batch_rows":1},
+  "claim_boundary":{"nonvisual_only":true,"same_aloha_robot_and_simulator_family_insertion_task_only":true,"cross_robot_transfer_not_claimed":true,"object_and_contact_dynamics_not_supported":true,"long_horizon_outperformance_not_claimed":true,"real_robot_quality_not_claimed":true,"request_level_formal_coverage_claim_forbidden":true,"network_access":"disabled","hardware_dispatch_authorized":false,"deployment_authorized":false,"physical_execution_authorized":false}
+}

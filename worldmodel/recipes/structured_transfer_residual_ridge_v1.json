@@ -1,0 +1,15 @@
+{
+  "recipe_schema_version": "worldmodel-training-recipe/1.0",
+  "id": "structured-transfer-residual-ridge",
+  "version": "1.0.0",
+  "mode": "from-scratch-compact",
+  "capability_boundary": "One-step structured planar reach/push dynamics conditioned on actuator gain and payload ratio",
+  "feature_schema": "transfer-feature-vector/0.2",
+  "model": "physics-residual multi-output ridge regression",
+  "normalization": "training split only",
+  "selection": "minimum source-validation RMSE, then minimum ridge lambda",
+  "required_baselines": ["unconditioned residual ridge"],
+  "uncertainty": "90% split-conformal absolute-error radius from source validation",
+  "export_format": "safe JSON checkpoint",
+  "unsupported": ["arbitrary code", "pixels", "video", "3D scenes", "real-hardware approval"]
+}

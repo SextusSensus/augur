@@ -1,0 +1,7 @@
+{
+  "schema": "worldmodel.hardware-safety-key-proofs.v1",
+  "proofs": [
+    {"schema": "worldmodel.role-key-proof.v1", "algorithm": "Ed25519", "role": "hardware_operator", "key_id": "", "key_owner": "", "signed_request_sha256": "", "signature_base64": "", "production_trusted": false},
+    {"schema": "worldmodel.role-key-proof.v1", "algorithm": "Ed25519", "role": "safety_approver", "key_id": "", "key_owner": "", "signed_request_sha256": "", "signature_base64": "", "production_trusted": false}
+  ]
+}

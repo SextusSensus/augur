@@ -1,0 +1,14 @@
+{
+  "schema": "worldmodel.round644.external-evidence-trust-attestation.v1",
+  "status": "frozen-before-implementation",
+  "round": 644,
+  "predecessor_round": 643,
+  "predecessor_evidence_identity": "f399c0d471c07ca9f56e188e6e699fb846844bff14e9bfdbc0b5d08e7059e94c",
+  "external_root_quorum_required": 2,
+  "repository_self_anchor_forbidden": true,
+  "repository_fixture_production_promotion_forbidden": true,
+  "repository_training_execution_forbidden": true,
+  "repository_hardware_dispatch_forbidden": true,
+  "physical_execution_authorized": false,
+  "seal_gates": 10
+}

@@ -1,0 +1,11 @@
+{
+  "schema":"worldmodel.round673.consecutive-mixed-task-gpu-preflight-policy.v1","round":673,"gate":2,
+  "predecessor":{"path":"data/round-673-gpu-autograd-scale-correction-evidence.json","sha256":"c4bf783588120931f15e98adbb188ac86b8955545b185ff619a1523d7146e1ff","evidence_identity":"b4040766e886fe325c4e72d17dbaa2d2a9619e7a581c9d03c6ac82aba7531866"},
+  "functional_source":{"path":"src/round673_functional_rollout.py","sha256":"2e889400806556bcf80a6027b7d0b9be73ebe018b35cb46dd7076d73fe46a912"},
+  "devices":["cpu","cuda:0"],"task_order":["aloha-transfer-cube","droid-instruction-conditioned","panda-contact-push"],"horizons":[1,2,5,10,25],"modes":["teacher_forced","closed_loop"],
+  "primary_matrix":{"cells_per_device":30,"batch_size":2,"horizon_25_batch_size":1,"same_initialized_model_per_device":true,"zero_grad_between_cells":true,"optimizer_forbidden":true},
+  "variants":{"primary":"primary","state_only":"state_only","one_step_only":"primary","no_body_adapter":"no_body_adapter","no_task_adapter":"no_task_adapter","no_relations":"no_relations","specialist":"primary"},
+  "variant_probe":{"device":"cuda:0","task_count_each":3,"mode":"closed_loop","horizon":2,"one_step_only_horizon":1,"batch_size":2,"fresh_seed_per_variant":true},
+  "acceptance":{"all_losses_finite":true,"all_gradients_finite":true,"expected_gradient_tensors_without_contact":63,"expected_gradient_tensors_with_contact":65,"variant_gradient_tensors":{"primary":[63,65],"state_only":[63,65],"one_step_only":[63,65],"no_body_adapter":[57,59],"no_task_adapter":[57,59],"no_relations":[62,64],"specialist":[63,65]},"parameters_immutable":true,"cpu_cuda_relative_loss_difference_max":0.0001,"peak_cuda_memory_bytes_max":4294967296,"no_autograd_anomaly":true,"all_matrix_cells_required":true},
+  "optimizer_objects_allowed":0,"optimizer_steps_allowed":0,"training_allowed":false,"round672_state_import_allowed":false,"external_seed_committed":false,"targets_opened":false,"hardware_dispatch_performed":false,"deployment_approved":false,"physical_execution_authorized":false,"progress_change_allowed":false,"status":"frozen-for-consecutive-zero-step-cpu-cuda-preflight"
+}

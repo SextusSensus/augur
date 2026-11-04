@@ -1,0 +1,50 @@
+{
+  "schema": "worldmodel.round738.near-tie-ranking-repair-preregistration.v1",
+  "round": 738,
+  "status": "frozen_before_fresh_evaluation_collection_and_repair_training",
+  "hypothesis": "Freezing the verified factorized dynamics representation and correcting decision ranking with near-tie-balanced training will repair the remaining epsilon failures without degrading physical prediction.",
+  "training_source": {
+    "round736_fit_only": true,
+    "round736_selection_and_calibration_forbidden": true,
+    "frozen_round736_training_result_id": "759e8c44b041649ab5379547f6a99fee5e12039fbb0bc0246c372a721ed97b57"
+  },
+  "repair": {
+    "dynamics_parameters_frozen": true,
+    "decision_history_and_value_heads_trainable": true,
+    "independent_initializations": 3,
+    "seeds": [73801, 73802, 73803],
+    "optimizer_steps_per_initialization": 6000,
+    "sampling": "equal episode-step strata followed by inverse clipped utility-span weighting",
+    "pair_weight": "one plus four times exp of negative absolute true utility difference divided by 0.02",
+    "losses": ["utility regression", "near-tie focal pairwise ordering", "oracle action cross entropy", "success calibration"],
+    "retry_count": 0
+  },
+  "fresh_evaluation_collection": {
+    "task": "PegInsertionSide-v1",
+    "trajectory_policy": "frozen Round721 expanded-contact planner",
+    "blocks": [
+      {"block": 0, "seed_base": 738300, "episodes": 16, "role": "selection"},
+      {"block": 1, "seed_base": 738400, "episodes": 16, "role": "calibration"}
+    ],
+    "macro_decisions_per_episode": 8,
+    "candidate_actions_per_state": 8,
+    "exact_causal_replay_required": true
+  },
+  "selection": {
+    "aggregations_in_fixed_order": ["mean", "median", "lower_confidence_bound"],
+    "criterion": "maximize 0.01-epsilon-optimal rate, then minimize mean regret, then fixed order"
+  },
+  "calibration_go_no_go": {
+    "epsilon_optimal_rate_minimum": 0.97,
+    "mean_selected_oracle_regret_maximum": 0.01,
+    "transition_posterior_error_ratio_maximum": 0.9,
+    "expected_calibration_error_maximum": 0.1,
+    "all_required": true
+  },
+  "authority": {
+    "outer_collection_permission": "denied_until_independent_calibration_pass",
+    "fresh_closed_loop_permission": "denied",
+    "round684_seeds_opened": false,
+    "hardware_dispatch_count": 0
+  }
+}

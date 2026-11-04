@@ -1,0 +1,20 @@
+{
+  "schema": "worldmodel.round670.outcome-custodian-trust-registry.v1",
+  "round": 670,
+  "gate": 8,
+  "keys": [
+    {
+      "custodian_id": "repository-test-custodian",
+      "key_id": "round670-ed25519-test-custodian-1",
+      "algorithm": "Ed25519",
+      "public_key_raw_base64": "Kay64UG8yvCyLhqU000LxzYeUm0L/hLIl5S8kyKWbdc=",
+      "active": true,
+      "protected_outcome_release_eligible": false,
+      "purpose": "deterministic custody contract testing only"
+    }
+  ],
+  "eligible_release_key_count": 0,
+  "hardware_dispatch_performed": false,
+  "deployment_approved": false,
+  "physical_execution_authorized": false
+}

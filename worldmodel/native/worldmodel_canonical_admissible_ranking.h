@@ -1,0 +1,25 @@
+#ifndef WORLDMODEL_CANONICAL_ADMISSIBLE_RANKING_H
+#define WORLDMODEL_CANONICAL_ADMISSIBLE_RANKING_H
+#include "worldmodel_canonical_candidate_partition.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_CANONICAL_ADMISSIBLE_RANKING_ABI_VERSION UINT32_C(71)
+#define WM_CANONICAL_ADMISSIBLE_RANKING_SCHEMA UINT32_C(1)
+#define WM_CANONICAL_KIND_CANDIDATE_PARTITION UINT32_C(1)
+#define WM_MAX_CANONICAL_ADMISSIBLE_RANKING_BYTES UINT32_C(600)
+typedef struct wm_canonical_admissible_ranking_certificate {
+ uint32_t struct_size,abi_version,accepted,exact_ranked_count,geometric_ranked_count,cost_unit;
+ uint32_t child_kind,child_logical_abi,child_canonical_abi,reserved0;
+ uint64_t ranking_evidence_hash,objective_id,action_space_id,provenance_hash,child_digest;
+ wm_ranked_candidate exact_ranking[WM_MAX_PARTITION_CANDIDATES],geometric_ranking[WM_MAX_PARTITION_CANDIDATES];
+} wm_canonical_admissible_ranking_certificate;
+WM_KIN_API uint32_t wm_canonical_admissible_ranking_size(const wm_admissible_ranking_certificate*,size_t*);
+WM_KIN_API uint32_t wm_encode_canonical_admissible_ranking(const wm_admissible_ranking_certificate*,unsigned char*,size_t,size_t*);
+WM_KIN_API uint32_t wm_decode_canonical_admissible_ranking(const unsigned char*,size_t,wm_canonical_admissible_ranking_certificate*);
+WM_KIN_API uint32_t wm_digest_canonical_admissible_ranking(const wm_admissible_ranking_certificate*,uint64_t*);
+WM_KIN_API uint32_t wm_resolve_canonical_admissible_ranking(const wm_canonical_admissible_ranking_certificate*,const wm_candidate_partition_certificate*,wm_admissible_ranking_certificate*);
+#ifdef __cplusplus
+}
+#endif
+#endif

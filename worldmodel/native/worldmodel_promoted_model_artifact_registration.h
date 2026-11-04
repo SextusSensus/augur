@@ -1,0 +1,97 @@
+#ifndef WORLDMODEL_PROMOTED_MODEL_ARTIFACT_REGISTRATION_H
+#define WORLDMODEL_PROMOTED_MODEL_ARTIFACT_REGISTRATION_H
+#include "worldmodel_terminal_lineage_qualified_promotion_gate.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_PROMOTED_MODEL_ARTIFACT_REGISTRATION_ABI_VERSION UINT32_C(185)
+#define WM_MODEL_FORMAT_PORTABLE_TENSOR_V1 UINT32_C(1)
+#define WM_MODEL_PRECISION_FP32 UINT32_C(1)
+#define WM_MODEL_PRECISION_FP16 UINT32_C(2)
+#define WM_MODEL_CAP_STRUCTURED_STATE UINT32_C(1)
+#define WM_MODEL_CAP_DYNAMICS_REASONING UINT32_C(2)
+#define WM_MODEL_CAP_CAUSAL_BRANCHING UINT32_C(4)
+#define WM_MODEL_CAP_ACTION_SCORING UINT32_C(8)
+#define WM_MODEL_CAP_ROBOT_ADAPTER UINT32_C(16)
+#define WM_MODEL_CAP_VIRTUAL_ADAPTER UINT32_C(32)
+#define WM_MODEL_CAP_KNOWN_MASK UINT32_C(63)
+#define WM_MODEL_CAP_REASONING_CORE_MASK UINT32_C(15)
+#define WM_MODEL_REGISTRATION_COMPLETE UINT32_C(1)
+#define WM_MODEL_REGISTRATION_ABSTAINED UINT32_C(2)
+#define WM_MODEL_REGISTRATION_ABSTAIN_ARTIFACT_UNAVAILABLE UINT32_C(1)
+#define WM_MODEL_REGISTRATION_ABSTAIN_CAPACITY UINT32_C(2)
+typedef struct wm_presealed_portable_model_artifact_manifest {
+ uint32_t struct_size,abi_version,proposal_only,revision;
+ uint32_t artifact_available,immutable_content_addressed,model_format,numerical_precision;
+ uint32_t deterministic_inference_declared,state_schema_version,action_schema_version;
+ uint32_t embodiment_capability_mask,reserved0,reserved1,reserved2,reserved3;
+ uint64_t evidence_hash,manifest_id,provenance_hash,sealing_identity;
+ uint64_t promotion_certificate_identity,model_artifact_identity;
+ uint64_t training_configuration_identity,dataset_manifest_identity;
+ uint64_t world_state_schema_identity,action_interface_schema_identity;
+ uint64_t producer_toolchain_identity;
+} wm_presealed_portable_model_artifact_manifest;
+typedef struct wm_promoted_model_artifact_registration_request {
+ uint32_t struct_size,abi_version,proposal_only,evaluation_revision;
+ uint32_t certificate_stratum_capacity,reserved0,reserved1,reserved2;
+ uint64_t evaluation_evidence_hash,evaluation_id,evaluation_provenance_hash;
+ uint64_t expected_promotion_certificate_identity,expected_promotion_summary_identity;
+ uint64_t expected_artifact_manifest_identity,expected_model_artifact_identity;
+ uint64_t expected_training_configuration_identity,expected_dataset_manifest_identity;
+ uint64_t expected_world_state_schema_identity,expected_action_interface_schema_identity;
+ uint64_t expected_producer_toolchain_identity;
+ const wm_terminal_lineage_qualified_promotion_certificate* promotion_certificate;
+ const wm_terminal_lineage_qualified_promotion_summary* promotion_summary;
+ const wm_presealed_portable_model_artifact_manifest* artifact_manifest;
+} wm_promoted_model_artifact_registration_request;
+typedef struct wm_promoted_model_artifact_registration_result {
+ uint32_t canonical_index,novelty_mask,promotion_eligible,blocker_mask;
+ uint32_t artifact_bound,state_schema_bound,action_schema_bound,registered;
+ uint32_t reserved0,reserved1;
+} wm_promoted_model_artifact_registration_result;
+typedef struct wm_promoted_model_artifact_registration_certificate {
+ uint32_t struct_size,abi_version,accepted,status,complete,abstained;
+ uint32_t evaluation_revision,abstention_reason,stratum_count,evaluated_stratum_count;
+ uint32_t registered_stratum_count,blocked_stratum_count,candidate_registered;
+ uint32_t immutable_artifact_bound,training_configuration_bound,dataset_lineage_bound;
+ uint32_t world_state_schema_bound,action_interface_schema_bound,toolchain_bound;
+ uint32_t deterministic_inference_declared,capability_contract_bound;
+ uint32_t adapter_semantic_equivalence_proven,unseen_embodiment_compatibility_proven;
+ uint32_t valid_positive_registration,valid_negative_registration;
+ uint32_t causal_sufficiency_proven,training_causality_proven,future_persistence_proven;
+ uint32_t arbitrary_environment_generalization_proven,general_robotics_competence_proven;
+ uint32_t safety_proven,deployment_authorized,controller_authorized,runtime_active;
+ uint32_t model_loaded,hardware_approved,execution_authorized,policy_authorized;
+ uint32_t safety_authorized,reserved0,reserved1;
+ uint64_t evaluation_evidence_hash,evaluation_id,evaluation_provenance_hash;
+ uint64_t promotion_certificate_identity,promotion_evaluation_id;
+ uint64_t artifact_manifest_identity,artifact_manifest_id,model_artifact_identity;
+ uint64_t training_configuration_identity,dataset_manifest_identity;
+ uint64_t world_state_schema_identity,action_interface_schema_identity;
+ uint64_t producer_toolchain_identity,sealing_identity;
+ uint32_t failure_indices[WM_MAX_NOVELTY_STRATA];
+ wm_promoted_model_artifact_registration_result results[WM_MAX_NOVELTY_STRATA];
+} wm_promoted_model_artifact_registration_certificate;
+typedef struct wm_promoted_model_artifact_registration_summary {
+ uint32_t struct_size,abi_version,status,accepted,complete,abstained,proposal_only;
+ uint32_t abstention_reason,stratum_count,evaluated_stratum_count;
+ uint32_t registered_stratum_count,blocked_stratum_count,candidate_registered;
+ uint32_t immutable_artifact_bound,training_configuration_bound,dataset_lineage_bound;
+ uint32_t world_state_schema_bound,action_interface_schema_bound,toolchain_bound;
+ uint32_t deterministic_inference_declared,capability_contract_bound;
+ uint32_t adapter_semantic_equivalence_proven,unseen_embodiment_compatibility_proven;
+ uint32_t valid_positive_registration,valid_negative_registration;
+ uint32_t causal_sufficiency_proven,training_causality_proven,future_persistence_proven;
+ uint32_t arbitrary_environment_generalization_proven,general_robotics_competence_proven;
+ uint32_t safety_proven,deployment_authorized,execution_authorized;
+ uint64_t evaluation_id,promotion_evaluation_id,artifact_manifest_id;
+ uint64_t model_artifact_identity,world_state_schema_identity,action_interface_schema_identity;
+} wm_promoted_model_artifact_registration_summary;
+WM_KIN_API uint32_t wm_register_promoted_model_artifact(
+ const wm_promoted_model_artifact_registration_request*,
+ wm_promoted_model_artifact_registration_certificate*,
+ wm_promoted_model_artifact_registration_summary*);
+#ifdef __cplusplus
+}
+#endif
+#endif

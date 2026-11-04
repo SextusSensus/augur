@@ -1,0 +1,40 @@
+from __future__ import annotations
+import hashlib,json,math
+from pathlib import Path
+from typing import Any
+import numpy as np
+from src.multibody_monolithic_coulomb_response import compile_multibody_monolithic_coulomb
+from src.nonlocal_tetrahedral_chain_contract import AUTHORITY,canonical,_volume
+from src.nonlocal_vertex_triangle_closest_point import closest_point_triangle
+GATE6="7cf385ee45477369170b06d4588df0ba88b510b9cd694a283bdfd91bfe2f9f06"
+class MultibodyEventTransitionError(ValueError):pass
+def _evidence(path:Path)->dict[str,Any]:
+ v=json.loads(path.read_text(encoding="utf-8"));u=dict(v);stored=u.pop("evidence_identity",None)
+ if v.get("schema")!="worldmodel.round649.multibody-monolithic-coulomb-response-evidence.v1" or v.get("round")!=649 or v.get("gate")!=6 or v.get("status")!="pass" or stored!=GATE6 or stored!=hashlib.sha256(canonical(u)).hexdigest() or v.get("physical_execution_authorized") is not False:raise MultibodyEventTransitionError("Gate 6 evidence differs")
+ return v
+def compile_multibody_event_transition(gate6_path:Path,gate5_path:Path,gate4_path:Path,gate3_path:Path,gate2_path:Path,gate1_path:Path,predecessor_path:Path,mesh_path:Path,scene_path:Path,candidate_query_path:Path,event_query_path:Path,jacobian_query_path:Path,delassus_query_path:Path,response_query_path:Path,transition_query_path:Path)->dict[str,Any]:
+ ev=_evidence(gate6_path);response=compile_multibody_monolithic_coulomb(gate5_path,gate4_path,gate3_path,gate2_path,gate1_path,predecessor_path,mesh_path,scene_path,candidate_query_path,event_query_path,jacobian_query_path,delassus_query_path,response_query_path)
+ if response["multibody_coulomb_response_receipt_id"]!=ev["multibody_coulomb_response_receipt_id"]:raise MultibodyEventTransitionError("Gate 6 receipt differs")
+ q=json.loads(transition_query_path.read_text(encoding="utf-8"));expected={"schema":"worldmodel.multibody-event-driven-transition-query.v1","query_id":"round649-impulse-once-implicit-postevent-transition","gate_6_evidence_identity":GATE6,"event_time_source":"gate3_tie_control_target_event_time_s","postevent_substep_s":.001,"deformable_integrator":"backward_euler_linear_graph_elasticity","rigid_orientation_integrator":"constant_spatial_angular_velocity_exponential_map","minimum_terminal_element_volume_m3":.02,"maximum_terminal_environment_gap_m":1e-10,"minimum_terminal_interbody_gap_m":0.,"maximum_linear_momentum_drift_kg_m_s":1e-9,"maximum_orientation_norm_error":1e-12,"maximum_postevent_energy_increase_j":1e-8,"authority":AUTHORITY}
+ if q!=expected:raise MultibodyEventTransitionError("transition query differs")
+ mesh=json.loads(mesh_path.read_text(encoding="utf-8"));scene=json.loads(scene_path.read_text(encoding="utf-8"));nodes=sorted(mesh["nodes"],key=lambda x:x["node_id"]);ids=[x["node_id"] for x in nodes];index={x:i for i,x in enumerate(ids)};x0=np.array([x["current_position_m"] for x in nodes]).reshape(-1);masses=np.array([x["mass_kg"] for x in nodes]);M=np.diag(np.repeat(masses,3));L=np.zeros((7,7));edges=set()
+ for element in mesh["elements"]:
+  eids=element["node_ids"]
+  for i,a in enumerate(eids):
+   for b in eids[i+1:]:edges.add(tuple(sorted((a,b))))
+ for a,b in edges:i=index[a];j=index[b];L[i,i]+=1;L[j,j]+=1;L[i,j]-=1;L[j,i]-=1
+ K=2000.*np.kron(L,np.eye(3));delta=np.array(response["generalized_velocity_change"]);v=delta[:21].copy();x=x0.copy();rigid=scene["bodies"][1];event_time=.008;remaining=scene["duration_s"]-event_time;steps=round(remaining/q["postevent_substep_s"])
+ if steps<=0 or abs(steps*q["postevent_substep_s"]-remaining)>1e-15:raise MultibodyEventTransitionError("substep schedule differs")
+ rigid_center=(1-event_time/scene["duration_s"])*np.array(rigid["start_center_m"])+(event_time/scene["duration_s"])*np.array(rigid["end_center_m"]);rigid_v=np.array(rigid["start_linear_velocity_m_s"])+delta[21:24];omega=np.array(rigid["start_angular_velocity_rad_s"])+delta[24:27];tie_end_offset=-0.988675134594813 # derived and lineage-bound below
+ # Recompute the Gate 3 tie-plane endpoint from the same event geometry.
+ alpha=event_time/scene["duration_s"];center_z=rigid_center[2];tie_end_offset=(-center_z-rigid["radius_m"]-(1-alpha)*scene["environment"]["start_offset_m"])/alpha;plane_speed=(tie_end_offset-scene["environment"]["start_offset_m"])/scene["duration_s"]
+ def energy(xv,vv):return .5*float(vv@M@vv)+.5*float((xv-x0)@K@(xv-x0))
+ postevent_deformable_energy=energy(x,v);momentum0=np.sum(masses[:,None]*v.reshape(7,3),axis=0)+rigid["mass_kg"]*rigid_v;energies=[postevent_deformable_energy]
+ dt=q["postevent_substep_s"];A=M+dt*dt*K
+ for _ in range(steps):v=np.linalg.solve(A,M@v-dt*K@(x-x0));x=x+dt*v;rigid_center=rigid_center+dt*rigid_v;energies.append(energy(x,v))
+ angle=float(np.linalg.norm(omega)*remaining)
+ if np.linalg.norm(omega)>0:axis=omega/np.linalg.norm(omega);quat=np.array([math.cos(angle/2),*(axis*math.sin(angle/2))])
+ else:quat=np.array([1.,0.,0.,0.])
+ orientation_error=abs(float(quat@quat)-1);positions={node:x[3*i:3*i+3] for i,node in enumerate(ids)};volumes={element["element_id"]:_volume([positions[n].tolist() for n in element["node_ids"]]) for element in mesh["elements"]};minimum_volume=min(volumes.values());face_ids=scene["contacts"][0]["face_node_ids"];witness,bary,region=closest_point_triangle(rigid_center.tolist(),*(positions[n].tolist() for n in face_ids));interbody_gap=float(np.linalg.norm(rigid_center-np.array(witness))-rigid["radius_m"]);plane_offset=scene["environment"]["start_offset_m"]+plane_speed*scene["duration_s"];environment_gap=float(-rigid_center[2]-plane_offset-rigid["radius_m"]);momentum1=np.sum(masses[:,None]*v.reshape(7,3),axis=0)+rigid["mass_kg"]*rigid_v;momentum_drift=float(np.linalg.norm(momentum1-momentum0));energy_increase=max(energies)-energies[0]
+ if minimum_volume<q["minimum_terminal_element_volume_m3"] or abs(environment_gap)>q["maximum_terminal_environment_gap_m"] or interbody_gap<q["minimum_terminal_interbody_gap_m"] or momentum_drift>q["maximum_linear_momentum_drift_kg_m_s"] or orientation_error>q["maximum_orientation_norm_error"] or energy_increase>q["maximum_postevent_energy_increase_j"] or region!="face" or min(bary)<=0:raise MultibodyEventTransitionError(f"transition certificate differs: volume={minimum_volume}, environment_gap={environment_gap}, interbody_gap={interbody_gap}, momentum={momentum_drift}, orientation={orientation_error}, energy={energy_increase}, region={region}")
+ r={"schema":"worldmodel.multibody-event-driven-transition.v1","status":"impulse_once_implicit_multibody_transition_verified","gate_6_evidence_identity":GATE6,"multibody_coulomb_response_receipt_id":response["multibody_coulomb_response_receipt_id"],"query_id":q["query_id"],"event_time_s":event_time,"event_impulse_application_count":1,"postevent_duration_s":remaining,"postevent_substep_s":dt,"implicit_substep_count":steps,"deformable_integrator":q["deformable_integrator"],"terminal_deformable_position_m":{node:positions[node].tolist() for node in ids},"terminal_deformable_velocity_m_s":{node:v[3*i:3*i+3].tolist() for i,node in enumerate(ids)},"terminal_element_volume_m3":volumes,"minimum_terminal_element_volume_m3":minimum_volume,"terminal_rigid_center_m":rigid_center.tolist(),"terminal_rigid_linear_velocity_m_s":rigid_v.tolist(),"terminal_rigid_angular_velocity_rad_s":omega.tolist(),"terminal_rigid_orientation_quaternion_wxyz":quat.tolist(),"orientation_norm_error":orientation_error,"terminal_interbody_contact":{"signed_gap_m":interbody_gap,"feature":region,"barycentric_coordinates":bary},"terminal_environment_contact":{"signed_gap_m":environment_gap,"plane_offset_m":plane_offset},"postevent_deformable_energy_j":postevent_deformable_energy,"terminal_deformable_energy_j":energies[-1],"maximum_postevent_energy_increase_j":energy_increase,"linear_momentum_drift_kg_m_s":momentum_drift,"simulation_step_computed":True,"repository_fixture_only":True,"physical_dynamics_executed":False,"training_executed":False,"hardware_dispatch_performed":False,"deployment_approved":False,"physical_execution_authorized":False,"authority":AUTHORITY};r["multibody_transition_receipt_id"]=hashlib.sha256(canonical(r)).hexdigest();return r

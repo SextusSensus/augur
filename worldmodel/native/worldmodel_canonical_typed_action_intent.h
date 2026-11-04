@@ -1,0 +1,29 @@
+#ifndef WORLDMODEL_CANONICAL_TYPED_ACTION_INTENT_H
+#define WORLDMODEL_CANONICAL_TYPED_ACTION_INTENT_H
+#include "worldmodel_canonical_live_state_revalidation.h"
+#include "worldmodel_typed_action_intent.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_CANONICAL_TYPED_ACTION_INTENT_ABI_VERSION UINT32_C(75)
+#define WM_CANONICAL_TYPED_ACTION_INTENT_SCHEMA UINT32_C(1)
+#define WM_CANONICAL_KIND_LIVE_STATE_REVALIDATION UINT32_C(5)
+#define WM_CANONICAL_TYPED_ACTION_INTENT_BASE_BYTES UINT32_C(120)
+#define WM_MAX_CANONICAL_TYPED_ACTION_INTENT_BYTES UINT32_C(504)
+typedef struct wm_canonical_typed_action_intent_certificate {
+ uint32_t struct_size,abi_version,accepted,status,materialized,abstained,control_mode,dimension;
+ uint32_t child_kind,child_logical_abi,child_canonical_abi,reserved0;
+ uint64_t intent_evidence_hash,catalog_id,candidate_id,action_space_id,embodiment_id;
+ uint64_t schema_id,catalog_provenance_hash,child_digest;
+ uint32_t axis_units[WM_MAX_ACTION_INTENT_AXES];
+ double values[WM_MAX_ACTION_INTENT_AXES];
+} wm_canonical_typed_action_intent_certificate;
+WM_KIN_API uint32_t wm_canonical_typed_action_intent_size(const wm_typed_action_intent_certificate*,size_t*);
+WM_KIN_API uint32_t wm_encode_canonical_typed_action_intent(const wm_typed_action_intent_certificate*,unsigned char*,size_t,size_t*);
+WM_KIN_API uint32_t wm_decode_canonical_typed_action_intent(const unsigned char*,size_t,wm_canonical_typed_action_intent_certificate*);
+WM_KIN_API uint32_t wm_digest_canonical_typed_action_intent(const wm_typed_action_intent_certificate*,uint64_t*);
+WM_KIN_API uint32_t wm_resolve_canonical_typed_action_intent(const wm_canonical_typed_action_intent_certificate*,const wm_live_state_revalidation_certificate*,wm_typed_action_intent_certificate*);
+#ifdef __cplusplus
+}
+#endif
+#endif

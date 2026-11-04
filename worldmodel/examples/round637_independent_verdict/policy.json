@@ -1,0 +1,36 @@
+{
+  "schema": "worldmodel.independent-evidence-verdict-policy.v1",
+  "evaluator_id": "round637-development-independent-evaluator",
+  "required_gate_evidence_identities": {
+    "gate_1": "7aabe5fbe0f76f04e1e5b032e184097677ed8b69c1f3b4f4cd7cdfbfb8c4927d",
+    "gate_2": "f7dd6f33db5a08fafe782cce5aaa9a659a9e7d6537d65aa133722b7ee776e3fc",
+    "gate_3": "91734994c689aa7c45b37b7ecbe7c7cabfb89ffdc92c53dd0ae9da9b7f16b6b7",
+    "gate_4": "31aaebef58993334da275f6f645e961d6bea58532b7ebcea71c691f60f832d10",
+    "gate_5": "738031f2da239aade78fa6d7a762e37ffd545aef3ceec7bfc582719c9a2fcf85",
+    "gate_6": "60f9aaa9757342a7b7afa14ce0a7dda2316f7c752c6b1b04f278181a84e24ace",
+    "gate_7": "298ac9fe17c68f09a90666e1e53cb664c6832ef7b3bfa02915c9e6873cd46592"
+  },
+  "simulation_requirements": [
+    "trained_external_checkpoint",
+    "actual_external_evaluation",
+    "all_metric_families_available",
+    "calibration_test_complete"
+  ],
+  "hardware_review_additional_requirements": [
+    "paired_hardware_captures_complete",
+    "stop_braking_captures_complete",
+    "independent_recorders_verified"
+  ],
+  "allowed_verdicts": [
+    "reject",
+    "request_more_evidence",
+    "qualify_simulation_only",
+    "recommend_hardware_review"
+  ],
+  "authority": {
+    "deployment_approval_permitted": false,
+    "actuation_authority_permitted": false,
+    "hardware_dispatch_permitted": false,
+    "physical_execution_authorized": false
+  }
+}

@@ -1,0 +1,136 @@
+#ifndef WORLDMODEL_PORTABLE_MODEL_PROVIDER_PLUGIN_CONFORMANCE_H
+#define WORLDMODEL_PORTABLE_MODEL_PROVIDER_PLUGIN_CONFORMANCE_H
+#include "worldmodel_offline_portable_inference_session.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_PROVIDER_PLUGIN_CONFORMANCE_ABI_VERSION UINT32_C(188)
+#define WM_PROVIDER_PLUGIN_API_MAJOR UINT32_C(1)
+#define WM_PROVIDER_PLUGIN_API_MINOR UINT32_C(0)
+#define WM_PROVIDER_PLUGIN_MAX_STATE_BYTES UINT32_C(256)
+#define WM_PROVIDER_PLUGIN_CANARY_BYTES UINT32_C(16)
+#define WM_PROVIDER_PLUGIN_OK UINT32_C(0)
+#define WM_PROVIDER_PLUGIN_ERROR_INVALID_LIFECYCLE UINT32_C(1)
+#define WM_PROVIDER_PLUGIN_ERROR_CAPACITY UINT32_C(2)
+#define WM_PROVIDER_PLUGIN_ERROR_PROVIDER UINT32_C(3)
+#define WM_PROVIDER_PLUGIN_COMPLETE UINT32_C(1)
+#define WM_PROVIDER_PLUGIN_ABSTAINED UINT32_C(2)
+#define WM_PROVIDER_PLUGIN_ABSTAIN_ARTIFACT_UNAVAILABLE UINT32_C(1)
+#define WM_PROVIDER_PLUGIN_ABSTAIN_CAPACITY UINT32_C(2)
+
+typedef struct wm_presealed_portable_model_provider_plugin_descriptor {
+ uint32_t struct_size,abi_version,proposal_only,revision;
+ uint32_t plugin_available,immutable_content_addressed,api_major,api_minor;
+ uint32_t function_table_size,required_state_bytes,caller_owned_state,caller_owned_io;
+ uint32_t retains_input_pointer,retains_output_pointer,offline_only,deterministic_required;
+ uint32_t state_dimension,action_dimension,memory_dimension,numerical_mode;
+ uint32_t tensor_layout,network_capability,device_capability,actuator_capability;
+ uint32_t controller_capability,hardware_capability,execution_capability,reserved0;
+ uint64_t evidence_hash,descriptor_id,provenance_hash,sealing_identity;
+ uint64_t offline_session_certificate_identity,provider_manifest_identity;
+ uint64_t transcript_suite_identity,plugin_binary_identity,build_toolchain_identity;
+ uint64_t model_loader_identity,tensor_schema_identity,function_table_identity;
+} wm_presealed_portable_model_provider_plugin_descriptor;
+
+typedef struct wm_provider_plugin_inspection {
+ uint32_t struct_size,status,api_major,api_minor,function_table_size;
+ uint32_t required_state_bytes,state_dimension,action_dimension,memory_dimension;
+ uint32_t numerical_mode,tensor_layout,offline_only,deterministic,reserved0,reserved1;
+ uint64_t descriptor_id,function_table_identity,plugin_binary_identity;
+} wm_provider_plugin_inspection;
+
+typedef uint32_t (*wm_provider_plugin_inspect_fn)(
+ const wm_presealed_portable_model_provider_plugin_descriptor*,
+ wm_provider_plugin_inspection*);
+typedef uint32_t (*wm_provider_plugin_create_fn)(
+ const wm_presealed_portable_model_provider_plugin_descriptor*,
+ unsigned char*,uint32_t,uint32_t*);
+typedef uint32_t (*wm_provider_plugin_reset_fn)(unsigned char*,uint32_t);
+typedef uint32_t (*wm_provider_plugin_infer_fn)(
+ unsigned char*,uint32_t,const wm_offline_inference_provider_input*,
+ wm_offline_inference_provider_output*);
+typedef uint32_t (*wm_provider_plugin_destroy_fn)(unsigned char*,uint32_t);
+
+typedef struct wm_portable_model_provider_plugin_function_table {
+ uint32_t struct_size,api_major,api_minor,reserved0;
+ uint64_t function_table_identity;
+ wm_provider_plugin_inspect_fn inspect;
+ wm_provider_plugin_create_fn create;
+ wm_provider_plugin_reset_fn reset;
+ wm_provider_plugin_infer_fn infer;
+ wm_provider_plugin_destroy_fn destroy;
+} wm_portable_model_provider_plugin_function_table;
+
+typedef struct wm_portable_model_provider_plugin_conformance_request {
+ uint32_t struct_size,abi_version,proposal_only,evaluation_revision;
+ uint32_t certificate_step_capacity,reserved0,reserved1,reserved2;
+ uint64_t evaluation_evidence_hash,evaluation_id,evaluation_provenance_hash;
+ uint64_t expected_session_certificate_identity,expected_session_summary_identity;
+ uint64_t expected_provider_manifest_identity,expected_transcript_suite_identity;
+ uint64_t expected_plugin_descriptor_identity,expected_function_table_identity;
+ uint64_t expected_plugin_binary_identity,expected_build_toolchain_identity;
+ uint64_t expected_model_loader_identity,expected_tensor_schema_identity;
+ const wm_offline_portable_inference_session_certificate* session_certificate;
+ const wm_offline_portable_inference_session_summary* session_summary;
+ const wm_presealed_offline_model_provider_manifest* provider_manifest;
+ const wm_presealed_offline_inference_transcript_suite* transcript_suite;
+ const wm_presealed_portable_model_provider_plugin_descriptor* plugin_descriptor;
+ const wm_portable_model_provider_plugin_function_table* function_table;
+} wm_portable_model_provider_plugin_conformance_request;
+
+typedef struct wm_provider_plugin_step_result {
+ uint32_t step_index,first_infer_ok,first_shape_valid,first_finite;
+ uint32_t first_transcript_match,replay_infer_ok,replay_shape_valid,replay_finite;
+ uint32_t replay_transcript_match,replay_byte_identical,state_evolution_identical;
+ uint32_t input_unchanged,buffer_canaries_intact,step_valid,reserved0,reserved1;
+} wm_provider_plugin_step_result;
+
+typedef struct wm_portable_model_provider_plugin_conformance_certificate {
+ uint32_t struct_size,abi_version,accepted,status,complete,abstained;
+ uint32_t evaluation_revision,abstention_reason,target_class,step_count;
+ uint32_t evaluated_step_count,passed_step_count,failed_step_count;
+ uint32_t predecessor_session_valid,identity_consistent,descriptor_valid;
+ uint32_t table_version_valid,table_entries_valid,inspection_valid;
+ uint32_t create_valid,reset_valid,inference_valid,replay_valid;
+ uint32_t caller_ownership_valid,canaries_intact,state_evolution_valid;
+ uint32_t destroy_exactly_once_valid,use_after_destroy_rejected;
+ uint32_t double_destroy_rejected,plugin_conformant,valid_positive_conformance;
+ uint32_t valid_negative_conformance,trained_model_quality_proven;
+ uint32_t semantic_physical_correctness_proven,causal_sufficiency_proven;
+ uint32_t realtime_guarantee_proven,process_isolation_proven,safety_proven;
+ uint32_t deployment_authorized,controller_authorized,runtime_active,model_loaded;
+ uint32_t hardware_approved,execution_authorized,policy_authorized,safety_authorized;
+ uint32_t os_library_loaded,network_accessed,device_accessed,actuator_accessed;
+ uint32_t reserved0,reserved1;
+ uint64_t evaluation_evidence_hash,evaluation_id,evaluation_provenance_hash;
+ uint64_t session_certificate_identity,session_evaluation_id,provider_manifest_identity;
+ uint64_t transcript_suite_identity,plugin_descriptor_identity,plugin_descriptor_id;
+ uint64_t function_table_identity,plugin_binary_identity,build_toolchain_identity;
+ uint64_t model_loader_identity,tensor_schema_identity,sealing_identity;
+ uint32_t failure_indices[WM_OFFLINE_INFERENCE_MAX_STEPS];
+ wm_provider_plugin_step_result results[WM_OFFLINE_INFERENCE_MAX_STEPS];
+} wm_portable_model_provider_plugin_conformance_certificate;
+
+typedef struct wm_portable_model_provider_plugin_conformance_summary {
+ uint32_t struct_size,abi_version,status,accepted,complete,abstained,proposal_only;
+ uint32_t abstention_reason,target_class,step_count,evaluated_step_count;
+ uint32_t passed_step_count,failed_step_count,predecessor_session_valid;
+ uint32_t descriptor_valid,table_version_valid,table_entries_valid,inspection_valid;
+ uint32_t lifecycle_valid,replay_valid,caller_ownership_valid,canaries_intact;
+ uint32_t plugin_conformant,valid_positive_conformance,valid_negative_conformance;
+ uint32_t trained_model_quality_proven,semantic_physical_correctness_proven;
+ uint32_t causal_sufficiency_proven,realtime_guarantee_proven,safety_proven;
+ uint32_t deployment_authorized,execution_authorized,os_library_loaded;
+ uint32_t network_accessed,device_accessed,actuator_accessed;
+ uint64_t evaluation_id,session_evaluation_id,plugin_descriptor_id;
+ uint64_t function_table_identity,plugin_binary_identity,build_toolchain_identity;
+} wm_portable_model_provider_plugin_conformance_summary;
+
+WM_KIN_API uint32_t wm_verify_portable_model_provider_plugin_conformance(
+ const wm_portable_model_provider_plugin_conformance_request*,
+ wm_portable_model_provider_plugin_conformance_certificate*,
+ wm_portable_model_provider_plugin_conformance_summary*);
+#ifdef __cplusplus
+}
+#endif
+#endif

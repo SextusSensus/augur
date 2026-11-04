@@ -1,0 +1,29 @@
+{
+  "schema":"worldmodel.round657.typed-physical-law-set.v1",
+  "quantity_registry":[
+    {"symbol":"position","dimension_vector":[1,0,0,0,0,0,0],"frame":"world","component_order":["x","y","z"]},
+    {"symbol":"target_position","dimension_vector":[1,0,0,0,0,0,0],"frame":"world","component_order":["x","y","z"]},
+    {"symbol":"velocity","dimension_vector":[1,0,-1,0,0,0,0],"frame":"world","component_order":["vx","vy","vz"]},
+    {"symbol":"gap","dimension_vector":[1,0,0,0,0,0,0],"frame":"world","component_order":[]},
+    {"symbol":"contact_active","dimension_vector":[0,0,0,0,0,0,0],"frame":null,"component_order":[]},
+    {"symbol":"desired_force","dimension_vector":[1,1,-2,0,0,0,0],"frame":"robot_base","component_order":["fx","fy","fz"]},
+    {"symbol":"position_error","dimension_vector":[1,0,0,0,0,0,0],"frame":"sensor","component_order":["ex","ey","ez"]},
+    {"symbol":"clock","dimension_vector":[0,0,1,0,0,0,0],"frame":null,"component_order":[]}
+  ],
+  "parameter_registry":[
+    {"symbol":"stiffness","dimension_vector":[0,1,-2,0,0,0,0],"frame":null,"component_order":[]},
+    {"symbol":"damping","dimension_vector":[0,1,-1,0,0,0,0],"frame":null,"component_order":[]},
+    {"symbol":"zero_gap","dimension_vector":[1,0,0,0,0,0,0],"frame":"world","component_order":[]},
+    {"symbol":"force_limit","dimension_vector":[1,1,-2,0,0,0,0],"frame":"robot_base","component_order":["fx","fy","fz"]},
+    {"symbol":"variance","dimension_vector":[2,0,0,0,0,0,0],"frame":null,"component_order":[]}
+  ],
+  "laws":[
+    {"law_id":"velocity-from-position","law_family":"kinematic","inputs":["position"],"parameters":[],"nodes":[{"node_id":"q","kind":"quantity_reference","symbol":"position"},{"node_id":"dq","kind":"time_derivative","inputs":["q"],"order":1}],"outputs":[{"symbol":"derived_velocity","node_id":"dq","dimension_vector":[1,0,-1,0,0,0,0],"frame":"world","component_order":["x","y","z"]}]},
+    {"law_id":"elastic-potential-energy","law_family":"energy","inputs":["position","target_position"],"parameters":["stiffness"],"nodes":[{"node_id":"k","kind":"parameter_reference","symbol":"stiffness"},{"node_id":"q","kind":"quantity_reference","symbol":"position"},{"node_id":"target","kind":"quantity_reference","symbol":"target_position"},{"node_id":"displacement","kind":"binary_operator","operator":"subtract","inputs":["q","target"]},{"node_id":"displacement2","kind":"reduction","operator":"squared_norm","inputs":["displacement"]},{"node_id":"energy","kind":"binary_operator","operator":"multiply","inputs":["k","displacement2"]}],"outputs":[{"symbol":"elastic_potential_energy_twice","node_id":"energy","dimension_vector":[2,1,-2,0,0,0,0],"frame":null,"component_order":[]}]},
+    {"law_id":"linear-damping-force","law_family":"constitutive","inputs":["velocity"],"parameters":["damping"],"nodes":[{"node_id":"c","kind":"parameter_reference","symbol":"damping"},{"node_id":"v","kind":"quantity_reference","symbol":"velocity"},{"node_id":"raw","kind":"binary_operator","operator":"multiply","inputs":["c","v"]},{"node_id":"force","kind":"unary_operator","operator":"negate","inputs":["raw"]}],"outputs":[{"symbol":"damping_force","node_id":"force","dimension_vector":[1,1,-2,0,0,0,0],"frame":"world","component_order":["vx","vy","vz"]}]},
+    {"law_id":"target-distance-squared","law_family":"constraint","inputs":["position","target_position"],"parameters":[],"nodes":[{"node_id":"q","kind":"quantity_reference","symbol":"position"},{"node_id":"target","kind":"quantity_reference","symbol":"target_position"},{"node_id":"error","kind":"binary_operator","operator":"subtract","inputs":["q","target"]},{"node_id":"residual","kind":"reduction","operator":"squared_norm","inputs":["error"]}],"outputs":[{"symbol":"distance_squared","node_id":"residual","dimension_vector":[2,0,0,0,0,0,0],"frame":null,"component_order":[]}]},
+    {"law_id":"active-contact-gap","law_family":"contact","inputs":["gap","contact_active"],"parameters":[],"nodes":[{"node_id":"g","kind":"quantity_reference","symbol":"gap"},{"node_id":"zero","kind":"constant","symbol":"zero_length","dimension_vector":[1,0,0,0,0,0,0],"frame":"world","component_order":[]},{"node_id":"active","kind":"quantity_reference","symbol":"contact_active"},{"node_id":"selected_gap","kind":"piecewise","conditions":["active"],"inputs":["g","zero"]}],"outputs":[{"symbol":"contact_gap","node_id":"selected_gap","dimension_vector":[1,0,0,0,0,0,0],"frame":"world","component_order":[]}]},
+    {"law_id":"bounded-force-command","law_family":"actuation","inputs":["desired_force"],"parameters":["force_limit"],"nodes":[{"node_id":"desired","kind":"quantity_reference","symbol":"desired_force"},{"node_id":"upper","kind":"parameter_reference","symbol":"force_limit"},{"node_id":"lower","kind":"unary_operator","operator":"negate","inputs":["upper"]},{"node_id":"bounded","kind":"binary_operator","operator":"clamp","inputs":["desired","lower","upper"]}],"outputs":[{"symbol":"bounded_force","node_id":"bounded","dimension_vector":[1,1,-2,0,0,0,0],"frame":"robot_base","component_order":["fx","fy","fz"]}]},
+    {"law_id":"gaussian-position-likelihood","law_family":"observation","inputs":["position_error"],"parameters":["variance"],"nodes":[{"node_id":"error","kind":"quantity_reference","symbol":"position_error"},{"node_id":"error2","kind":"reduction","operator":"squared_norm","inputs":["error"]},{"node_id":"variance","kind":"parameter_reference","symbol":"variance"},{"node_id":"ratio","kind":"binary_operator","operator":"divide","inputs":["error2","variance"]},{"node_id":"negative","kind":"unary_operator","operator":"negate","inputs":["ratio"]},{"node_id":"likelihood","kind":"unary_operator","operator":"exp","inputs":["negative"]}],"outputs":[{"symbol":"likelihood","node_id":"likelihood","dimension_vector":[0,0,0,0,0,0,0],"frame":null,"component_order":[]}]}
+  ]
+}

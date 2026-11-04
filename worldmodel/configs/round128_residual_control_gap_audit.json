@@ -1,0 +1,7 @@
+{
+  "schema_version":"worldmodel-round128/1.0",
+  "round127_evidence":"../data/round-127-passive-decay-receding-horizon.json",
+  "round121_evidence":"../data/round-121-calibrated-receding-horizon.json",
+  "expected_round127_evidence_sha256":"6c186f55e25a85dadb5aa6ab59bf62de8720d31cb068b5903e6f34df8c9fd245",
+  "outputs":{"evidence":"../data/round-128-residual-control-gap-audit.json"}
+}

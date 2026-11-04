@@ -1,0 +1,38 @@
+{
+  "schema": "worldmodel.external-independent-evaluation-request.v1",
+  "gate6_evidence_identity": "c19cea7d4f54c02c400846351dd2d5992ca06c0610c9042622da73043c94afc2",
+  "external_run_intake_id": "",
+  "blind_reservation_receipt_id": "",
+  "request_id": "",
+  "evaluator_owner": "",
+  "requested_at_utc": "",
+  "prediction_deadline_utc": "",
+  "checkpoint_sha256": "",
+  "case_ids": [],
+  "prediction_requirements": {
+    "state_components": ["position", "orientation", "linear_velocity", "angular_velocity", "contact_state", "constraint_state"],
+    "horizons": [1, 4, 8],
+    "event_outputs": ["contact_probability", "constraint_probability"],
+    "uncertainty_outputs": ["epistemic_radius", "aleatoric_scale"]
+  },
+  "metric_families": ["counterfactual_effect", "event_brier", "long_horizon_drift", "shift_robustness", "state_rmse", "uncertainty_calibration"],
+  "thresholds": {
+    "maximum_state_rmse": 0.25,
+    "maximum_event_brier": 0.25,
+    "maximum_long_horizon_drift_ratio": 4.0,
+    "minimum_calibrated_coverage": 0.9,
+    "minimum_counterfactual_direction_agreement": 0.8
+  },
+  "commitment_policy": {
+    "prediction_commitment_required": true,
+    "targets_open_after_commitment_only": true,
+    "maximum_target_openings": 1,
+    "post_opening_model_updates_permitted": false
+  },
+  "authority": {
+    "training_permitted": false,
+    "hardware_dispatch_permitted": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "schema": "worldmodel.self-contact-topology-query.v1",
+  "query_id": "round646-folded-two-tetrahedra",
+  "gate6_evidence_identity": "8be7960d4be537aa464485f212343e128d4f980788b8904da9082849822bd123",
+  "current_positions_m": {
+    "n0": [0.0,0.0,0.0],
+    "n1": [1.0,0.0,0.0],
+    "n2": [0.0,1.0,0.0],
+    "n3": [0.0,0.0,1.0],
+    "n4": [0.4,0.4,0.4]
+  },
+  "proximity_threshold_m": 0.6,
+  "feature_pair": "boundary_vertex_face",
+  "topology_exclusion": "incident_and_one_ring",
+  "authority": {"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

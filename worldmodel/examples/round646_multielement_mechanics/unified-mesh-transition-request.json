@@ -1,0 +1,32 @@
+{
+  "schema": "worldmodel.unified-mesh-transition-request.v1",
+  "request_id": "round646-unified-multielement-transition",
+  "provider": {"provider_id":"builtin.round646.multielement_constrained","interface":"worldmodel.nonvisual-physical-transition-provider.v1","mode":"analytical_repository_fixture"},
+  "operation": "predict_multielement_constrained_transition",
+  "inputs": {
+    "mesh":"conforming-tetrahedral-mesh.json",
+    "global_assembly":"global-assembly-request.json",
+    "rest_assembly":"rest-assembly-request.json",
+    "monolithic_constraint":"monolithic-constraint-request.json",
+    "surface_friction":"surface-friction-quadrature-request.json",
+    "self_contact":"self-contact-topology-query.json",
+    "uncertainty_convergence":"uncertainty-convergence-request.json"
+  },
+  "action_interface": {"kind":"structured_predicted_nodal_velocity_and_surface_traction","velocity_source":"monolithic_constraint.predicted_velocity_m_s","surface_traction_source":"surface_friction.normal_impulse_density_n_s_m2"},
+  "output": {"contract":"worldmodel.unified-nonvisual-mesh-transition.v1","include_sparse_operator_certificate":true,"include_constraint_certificate":true,"include_surface_certificate":true,"include_uncertainty_certificate":true},
+  "modalities": {"structured_state_input":true,"structured_state_output":true,"image_input":false,"image_output":false,"video_input":false,"video_output":false},
+  "required_evidence": [
+    {"gate":1,"file":"round-646-conforming-tetrahedral-mesh-contract-evidence.json","schema":"worldmodel.round646.conforming-tetrahedral-mesh-contract-evidence.v1","evidence_identity":"a90cfabb3bd41d8f0c63f3787225d076243e3790f02f32b14a853d0ce2545022"},
+    {"gate":2,"file":"round-646-global-tetrahedral-mechanics-assembly-evidence.json","schema":"worldmodel.round646.global-tetrahedral-mechanics-assembly-evidence.v1","evidence_identity":"61ebf36ec16ee76d0ac156d118e750efc78231d3c89369a5bd6c1b14cf337114"},
+    {"gate":3,"file":"round-646-tetrahedral-interface-patch-test-evidence.json","schema":"worldmodel.round646.tetrahedral-interface-patch-test-evidence.v1","evidence_identity":"92c1fbf805e6950e5d2d2f4153d57dc0981ab1f95eb05d98d6e02b7f4223e42e"},
+    {"gate":4,"file":"round-646-sparse-global-mechanics-operator-evidence.json","schema":"worldmodel.round646.sparse-global-mechanics-operator-evidence.v1","evidence_identity":"60c83599f309ca7b6038c68f0536548eb852e73e58b488dc9f4a856af60b879d"},
+    {"gate":5,"file":"round-646-monolithic-equality-contact-solve-evidence.json","schema":"worldmodel.round646.monolithic-equality-contact-solve-evidence.v1","evidence_identity":"8b62b5c81c5ed19fefb116c961239555abace5f078f10e7e524f7e84c1192a46"},
+    {"gate":6,"file":"round-646-boundary-face-friction-quadrature-evidence.json","schema":"worldmodel.round646.boundary-face-friction-quadrature-evidence.v1","evidence_identity":"8be7960d4be537aa464485f212343e128d4f980788b8904da9082849822bd123"},
+    {"gate":7,"file":"round-646-self-contact-topology-exclusion-evidence.json","schema":"worldmodel.round646.self-contact-topology-exclusion-evidence.v1","evidence_identity":"e6abb995d1e775a0455447bb848b3a7ee36c292fa91c4085c4b2b4d5b5554781"},
+    {"gate":8,"file":"round-646-mesh-uncertainty-convergence-evidence.json","schema":"worldmodel.round646.mesh-uncertainty-convergence-evidence.v1","evidence_identity":"69b07da1a48133dbc752350ec38c28e959ea9a13678caa92e467c915d101ac73"}
+  ],
+  "user_code_files": [],
+  "callbacks": [],
+  "network_access": "disabled",
+  "authority": {"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

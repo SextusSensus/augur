@@ -1,0 +1,15 @@
+{
+  "schema":"worldmodel.round666.fresh-campaign-role-assembly-policy.v1",
+  "status":"frozen-before-role-assembly",
+  "round":666,
+  "gate":3,
+  "gate2_evidence_identity":"5e3a863083cee7f3e4cc90caa01e1b593286ba707daf7b988d0a471b4ab7d46b",
+  "retained_dataset_sha256":"4dca483f44a54bb46c93e9c3ff2ed14ab6876ea905915fe573c0c0027bad7c8c",
+  "fresh_heldout_dataset_sha256":"cd2dd0344d83c7e37264efaecac1e09b0c76b2f4d0eedcbb42297c0fd90df171",
+  "roles":{"train":{"source":"retained","episode_count":192,"role_id_sha256":"d9c23c67e75f44d14c9dba56b66190b5ac05c86f13b550ddf56fbc1b860cb13e"},"calibration":{"source":"retained previously-unopened heldout","episode_count":48,"role_id_sha256":"cfde4bb4183f9d70b0aecb9a6c9d16e886a497a33e7f51a9757e7adb1b147c8d","target_commitment":"a3edad87212ca1b0b6095b0df7b4d914059d36a17f7972498bf5a4ef0243d3d3"},"heldout":{"source":"fresh seeds 666000-666047","episode_count":48,"local_episode_ids":"0:48","target_commitment":"bad69c6219cab5b1b10f723d7d8f15618763c234faef6692df6626aa1888a4bf"},"stress":{"source":"retained","episode_count":32,"role_id_sha256":"fcce9f710029ab08f995423a254afe9ba9b04accca9d06a466e595143f0b9147","target_commitment":"3e6ef11c97115a3006f188553d496b1754a9720d5f04b1476c349bba5e3c7cd4"}},
+  "excluded_contaminated_calibration_role_id_sha256":"e199108168f3d47e97645e9959cc4d3208d5574f4f48e9cb534432ecc00d4bcb",
+  "horizons":[1,5,10],
+  "windows_per_episode":55,
+  "fresh_heldout_input_arrays":["initial_state","action_sequence","episode_id","step_id"],
+  "claim_boundary":{"calibration_targets_opened":false,"heldout_targets_opened":false,"stress_targets_opened":false,"training_executed":false,"hardware_dispatch_performed":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

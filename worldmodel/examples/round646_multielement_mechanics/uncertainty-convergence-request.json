@@ -1,0 +1,14 @@
+{
+  "schema": "worldmodel.mesh-uncertainty-convergence-request.v1",
+  "request_id": "round646-linearized-midpoint-convergence",
+  "gate7_evidence_identity": "e6abb995d1e775a0455447bb848b3a7ee36c292fa91c4085c4b2b4d5b5554781",
+  "mass_scale_interval": [0.9, 1.1],
+  "stiffness_scale_interval": [0.8, 1.2],
+  "horizon_s": 0.01,
+  "step_counts": [4, 8, 16, 32],
+  "constrained_dofs": ["n0.x", "n0.y", "n0.z", "n1.y", "n1.z", "n2.z"],
+  "initial_displacement_m": {"n4.x": 0.001},
+  "initial_velocity_m_s": {},
+  "integrator": "implicit_midpoint_linear_elastodynamics",
+  "authority": {"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

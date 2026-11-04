@@ -1,0 +1,10 @@
+{
+  "schema": "worldmodel.round700.multistep-evaluation-metric-freeze.v1",
+  "round": 700,
+  "status": "frozen_before_disjoint_sequence_collection",
+  "collection": {"trajectory_policy": "frozen Round692 direct planner", "seed_base": 700500, "episodes_per_task": 12, "decisions_per_episode": 8, "adjacent_sequences_per_episode": 7, "sequence_count": 252, "training_use_forbidden": true},
+  "systems": {"baseline": "recursive Round695 two-step terminal prediction", "candidate": "baseline plus Round700 relational multistep correction"},
+  "metrics": ["masked terminal-state MAE", "absolute terminal prospective-utility error", "actor quaternion geodesic error"],
+  "acceptance": {"overall_must_strictly_improve_all_three_metrics": true, "each_task_must_improve_at_least_two_of_three_metrics": true, "all_outputs_finite": true, "all_gates_required": true},
+  "firewall": {"no_evaluation_training_or_checkpoint_selection": true, "round684_seeds_unopened": true, "round701_seeds_unopened": true, "hardware_dispatch_count": 0}
+}

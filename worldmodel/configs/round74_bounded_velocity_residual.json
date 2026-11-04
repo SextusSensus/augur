@@ -1,0 +1,19 @@
+{
+  "schema_version": "worldmodel-round74/1.0",
+  "round67_evidence": "../data/round-67-three-transition-planning-substrate.json",
+  "round72_evidence": "../data/round-72-observable-interaction-regime-model.json",
+  "round73_evidence": "../data/round-73-observable-temporal-contact-state.json",
+  "round73_checkpoint": "../checkpoints/round-73-temporal-contact-state-model-v0_1.json",
+  "scale_candidates": [0.25, 0.50, 0.75, 1.00],
+  "minimum_external_support_coverage": 0.70,
+  "minimum_position_improvement": {"calibration": 0.60, "interpolation_test": 0.40},
+  "minimum_velocity_improvement": {"calibration": 0.40, "interpolation_test": 0.20},
+  "minimum_impulse_improvement": {"calibration": 0.30, "interpolation_test": 0.15},
+  "minimum_contact_balanced_accuracy": {"calibration": 0.85, "interpolation_test": 0.75},
+  "minimum_depth2_velocity_rmse_improvement": 0.10,
+  "maximum_source_velocity_rmse_degradation": 0.05,
+  "outputs": {
+    "checkpoint": "../checkpoints/round-74-bounded-velocity-residual-v0_1.json",
+    "evidence": "../data/round-74-bounded-velocity-residual.json"
+  }
+}

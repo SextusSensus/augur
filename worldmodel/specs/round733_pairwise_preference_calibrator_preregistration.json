@@ -1,0 +1,49 @@
+{
+  "schema": "worldmodel.round733.pairwise-preference-calibrator-preregistration.v1",
+  "round": 733,
+  "status": "frozen_before_feature_materialization_and_training",
+  "hypothesis": "The multimodal world model contains low-regret actions, but its latent utilities are systematically miscalibrated. A permutation-equivariant calibrator trained only on predicted physical futures can learn transferable relative action preference without replacing the structured world model.",
+  "source": {
+    "round731_training_result_id": "0dbdad5831ef4489ff762ce2d8f053b4c9e763697dccfc6bddb34904b33d98d5",
+    "round731_capacity_verification_evidence_id": "87dca99f9252be91e9abce60adc6ec85c4eff7f59e6d88856514894c9fccc4ed",
+    "fit_blocks": [0, 1, 2],
+    "selection_block": 3,
+    "calibration_block": 4
+  },
+  "per_candidate_features": {
+    "width": 27,
+    "fields": ["nine_member_mode_physical_utilities", "nine_member_mode_probabilities", "frozen_analytic_utility", "eight_dimensional_candidate_action"],
+    "actual_successor_reward_success_or_utility_in_features": false,
+    "visual_image_video_or_3d_features": false
+  },
+  "model": {
+    "architecture": "permutation-equivariant candidate set ranker with shared encoder, max-pooled candidate context, and scalar preference head",
+    "member_count": 3,
+    "seeds": [73301, 73302, 73303],
+    "optimizer_steps_per_member": 6000,
+    "objective_weights": {"normalized_utility_smooth_l1": 1.0, "all_pair_ranking": 1.0, "oracle_action_cross_entropy": 1.0},
+    "state_sampling_weight": "1 plus four times fit-normalized candidate utility span clipped at 10",
+    "fixed_terminal_checkpoints": true
+  },
+  "selection": {
+    "role_file": "selection.npz",
+    "aggregation_candidates_in_fixed_order": ["mean", "median"],
+    "criterion": "maximize epsilon-optimal rate, then minimize mean regret, then fixed order"
+  },
+  "calibration_go_no_go": {
+    "role_file": "calibration.npz",
+    "epsilon_optimal_rate_minimum": 0.97,
+    "mean_selected_oracle_regret_maximum": 0.01,
+    "new_outer_collection_forbidden_until_both_pass_and_independently_verified": true
+  },
+  "future_outer_release": {
+    "per_block_epsilon_optimal_rate_minimum": 0.95,
+    "per_block_mean_selected_oracle_regret_maximum": 0.005,
+    "fresh_closed_loop_forbidden_until_pass": true
+  },
+  "firewall": {
+    "all_previously_opened_outer_blocks_used": false,
+    "round684_acceptance_seeds_unopened": true,
+    "hardware_dispatch_count": 0
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "schema": "worldmodel.round646.gate10-packaging-regression-contract.v1",
+  "status": "frozen-before-execution",
+  "frozen_before_execution": true,
+  "round": 646,
+  "required_gate_evidence_identities": {
+    "round-646-conforming-tetrahedral-mesh-contract-evidence.json": "a90cfabb3bd41d8f0c63f3787225d076243e3790f02f32b14a853d0ce2545022",
+    "round-646-global-tetrahedral-mechanics-assembly-evidence.json": "61ebf36ec16ee76d0ac156d118e750efc78231d3c89369a5bd6c1b14cf337114",
+    "round-646-tetrahedral-interface-patch-test-evidence.json": "92c1fbf805e6950e5d2d2f4153d57dc0981ab1f95eb05d98d6e02b7f4223e42e",
+    "round-646-sparse-global-mechanics-operator-evidence.json": "60c83599f309ca7b6038c68f0536548eb852e73e58b488dc9f4a856af60b879d",
+    "round-646-monolithic-equality-contact-solve-evidence.json": "8b62b5c81c5ed19fefb116c961239555abace5f078f10e7e524f7e84c1192a46",
+    "round-646-boundary-face-friction-quadrature-evidence.json": "8be7960d4be537aa464485f212343e128d4f980788b8904da9082849822bd123",
+    "round-646-self-contact-topology-exclusion-evidence.json": "e6abb995d1e775a0455447bb848b3a7ee36c292fa91c4085c4b2b4d5b5554781",
+    "round-646-mesh-uncertainty-convergence-evidence.json": "69b07da1a48133dbc752350ec38c28e959ea9a13678caa92e467c915d101ac73",
+    "round-646-unified-mesh-transition-provider-evidence.json": "0eac6286b8f6aa69ca1c216144a2ec8b8b896a1badcfe2eece6c401840dbc65a"
+  },
+  "required_source_installed_files": [
+    "src/conforming_tetrahedral_mesh_contract.py",
+    "src/global_tetrahedral_mechanics_assembly.py",
+    "src/tetrahedral_interface_patch_test.py",
+    "src/sparse_global_mechanics_operator.py",
+    "src/monolithic_equality_contact_solve.py",
+    "src/boundary_face_friction_quadrature.py",
+    "src/self_contact_topology_exclusion.py",
+    "src/mesh_uncertainty_convergence.py",
+    "src/unified_mesh_transition_provider.py"
+  ],
+  "required_installed_clis": [
+    "build_conforming_tetrahedral_mesh_contract.py",
+    "build_global_tetrahedral_mechanics_assembly.py",
+    "build_tetrahedral_interface_patch_test.py",
+    "build_sparse_global_mechanics_operator.py",
+    "build_monolithic_equality_contact_solve.py",
+    "build_boundary_face_friction_quadrature.py",
+    "build_self_contact_topology_exclusion.py",
+    "build_mesh_uncertainty_convergence.py",
+    "run_unified_mesh_transition.py"
+  ],
+  "required_installed_templates": [
+    "conforming-tetrahedral-mesh.json",
+    "global-assembly-request.json",
+    "rest-assembly-request.json",
+    "monolithic-constraint-request.json",
+    "surface-friction-quadrature-request.json",
+    "self-contact-topology-query.json",
+    "uncertainty-convergence-request.json",
+    "unified-mesh-transition-request.json"
+  ],
+  "required_predecessor": {"file":"round-645-packaging-regression-seal-evidence.json","evidence_identity":"80e3472f2a768cb374fa6c96c156b93e8f6ce6e55c3425c547514a9c07ec510d"},
+  "required_focused_gates": 9,
+  "required_focused_checks": 144,
+  "required_complete_registered_tests": 483,
+  "visual_processing_forbidden": true,
+  "training_execution_forbidden": true,
+  "hardware_dispatch_forbidden": true,
+  "deployment_approval_forbidden": true,
+  "physical_execution_authorized": false
+}

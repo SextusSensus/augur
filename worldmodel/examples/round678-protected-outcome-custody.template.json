@@ -1,0 +1,14 @@
+{
+  "schema": "worldmodel.round678.protected-outcome-custody.v1",
+  "round": 678,
+  "input_custody_id": "REPLACE_AFTER_FRESH_INPUT_CUSTODY_VERIFICATION",
+  "choice_freeze_id": "REPLACE_AFTER_ALL_FOUR_CHOICES_ARE_FROZEN",
+  "episode_count": 0,
+  "protected_outcome_path": "REPLACE_WITH_CUSTODIAN_RELATIVE_PATH",
+  "protected_outcome_sha256": "REPLACE_WITH_PRECOMMITTED_OUTCOME_SHA256",
+  "held_separately_until_choice_freeze": true,
+  "open_count": 0,
+  "retry_authorized": false,
+  "custodian_identity": "REQUIRES_INDEPENDENT_CUSTODIAN",
+  "outcome_custody_id": "REPLACE_WITH_CANONICAL_CUSTODY_ID"
+}

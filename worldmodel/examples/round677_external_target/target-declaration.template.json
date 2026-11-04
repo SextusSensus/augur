@@ -1,0 +1,73 @@
+{
+  "schema": "worldmodel.round677.external-target-declaration.v1",
+  "round": 677,
+  "source_mode": "",
+  "source_owner": {
+    "organization": "",
+    "facility": "",
+    "technical_contact_role": ""
+  },
+  "robot": {
+    "manufacturer": "",
+    "model": "",
+    "stable_identity": "",
+    "joint_count": 0,
+    "base_frame": "",
+    "end_effector_frame": ""
+  },
+  "controller": {
+    "name": "",
+    "firmware_or_revision": "",
+    "command_interface": "",
+    "state_rate_hz": 0,
+    "clock_domain": ""
+  },
+  "middleware": {
+    "name": "",
+    "version": "",
+    "transport": "",
+    "message_contract": ""
+  },
+  "benchmark": {
+    "task": "",
+    "workspace_frame": "",
+    "object_identity": "",
+    "goal_semantics": "",
+    "success_semantics": ""
+  },
+  "perception": {
+    "mode": "",
+    "provider": "",
+    "device_or_system": "",
+    "calibration_identity": "",
+    "output_frame": "",
+    "rate_hz": 0,
+    "covariance_available": false,
+    "occlusion_state_available": false,
+    "raw_source_commitment_available": false
+  },
+  "independent_safety": {
+    "organization": "",
+    "owner_name_or_role": "",
+    "independent_from_model_team": false,
+    "emergency_stop_owned": false,
+    "protective_stop_owned": false,
+    "braking_test_authority": false,
+    "approval_authority": ""
+  },
+  "external_auditor": {
+    "organization": "",
+    "key_id": "",
+    "registry_path": ""
+  },
+  "outcome_custodian": {
+    "organization": "",
+    "key_id": "",
+    "registry_path": ""
+  },
+  "authority": {
+    "dispatch_authorized": false,
+    "deployment_approved": false,
+    "physical_execution_authority": false
+  }
+}

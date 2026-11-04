@@ -1,0 +1,26 @@
+{
+  "schema": "worldmodel.adaptive-cell-subdivision-policy.v1",
+  "policy_id": "round653-five-axis-friction-boundary-adaptive-partition",
+  "gate_6_evidence_identity": "860056bf23ed3f977be333a4073df1005fc6ad663c91704c5635e44315759913",
+  "uncertainty_axes": {
+    "rigid_center_x_offset_m": [-0.0000002, 0.0000002],
+    "rigid_center_y_offset_m": [-0.0000002, 0.0000002],
+    "rigid_center_z_offset_m": [-0.000000005, 0.000000005],
+    "rigid_normal_velocity_offset_m_s": [-0.0002, 0.0002],
+    "actuator_gain": [0.98, 1.02]
+  },
+  "stick_slide_threshold_nominal_gain": 0.9824227496641291,
+  "maximum_subdivision_depth": 12,
+  "maximum_cell_count": 4096,
+  "minimum_axis_width_fraction": 0.000244140625,
+  "split_rule": "largest_normalized_threshold_influence_between_gain_and_normal_velocity",
+  "terminal_modes": {
+    "below_threshold": ["stick"],
+    "above_threshold": ["slide_contact_0"],
+    "threshold_intersection_at_limit": ["stick", "slide_contact_0"]
+  },
+  "coverage_policy": "closed_children_share_split_boundary_and_union_equals_parent",
+  "unresolved_or_budget_exhausted": "abstain",
+  "modalities": {"image_input": false, "image_output": false, "video_input": false, "video_output": false},
+  "authority": {"state_validation_permitted": true, "dynamics_execution_permitted": false, "hardware_dispatch_permitted": false, "safety_approval_permitted": false, "deployment_approved": false, "physical_execution_authorized": false}
+}

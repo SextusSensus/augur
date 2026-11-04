@@ -1,0 +1,34 @@
+{
+  "schema":"worldmodel.round651.packaging-regression-contract.v1",
+  "status":"frozen-before-execution",
+  "frozen_before_execution":true,
+  "required_gate_evidence_identities":{
+    "round-651-fresh-multibody-state-reconciliation-evidence.json":"678733d4330ebed8e36f1a71e1eb9b72eea5d59e5bfe6cf222fb726a5ec557bd",
+    "round-651-fresh-multibody-contact-geometry-evidence.json":"2c1d1af2fe2daa8c290fbd2c413619453038e030efa3507c565d72f19f06631a",
+    "round-651-fresh-multibody-contact-frame-jacobian-evidence.json":"0931f848cfb14dc3a77d9e43f1a5e8b5a5501ccf6a08b880462fd452ea63368a",
+    "round-651-fresh-multibody-coupled-operator-evidence.json":"b0b8a18b840527afbfe429d4a0ea76c35742513e6fa86c9aeec307770c7cf960",
+    "round-651-fresh-action-conditioned-event-response-evidence.json":"3e8a6f2ea33fc93ad1588f9cf13aeea6635017b6a92942983e1b155dc2961963",
+    "round-651-fresh-complete-branch-transition-evidence.json":"d0b9bc410b17fc6d7288bc2e21f531a8954ac45bb934068c24aa310c1690ada3",
+    "round-651-fresh-causal-robust-minimax-evidence.json":"764a34eacbfa61221db539acd0f715cb18e797117f7215114ab6bf6a0ee540be",
+    "round-651-consecutive-fresh-feedback-revalidation-evidence.json":"2e568fb0aa382e845f12c0325cae754d9f8e624ef7021283addc1d2ce028c982",
+    "round-651-dynamic-fresh-state-provider-evidence.json":"3db388a5102b5f87b56cb420204373de4200542fa88e58207c9c2afa41fc12cb"
+  },
+  "required_source_installed_files":[
+    "src/fresh_multibody_state_reconciliation.py","src/fresh_multibody_contact_geometry.py","src/fresh_multibody_contact_jacobian.py","src/fresh_multibody_coupled_operator.py","src/fresh_action_conditioned_response.py","src/fresh_complete_branch_transition.py","src/fresh_causal_robust_minimax.py","src/consecutive_fresh_feedback_revalidation.py","src/dynamic_fresh_state_provider.py"
+  ],
+  "required_installed_clis":[
+    "build_fresh_multibody_state.py","build_fresh_contact_geometry.py","build_fresh_contact_jacobian.py","build_fresh_coupled_operator.py","build_fresh_action_response.py","build_fresh_branch_transitions.py","build_fresh_causal_minimax.py","build_consecutive_fresh_feedback.py","run_dynamic_fresh_state_provider.py"
+  ],
+  "required_installed_templates":[
+    "fresh-observation-reconciliation-query.json","fresh-contact-geometry-query.json","fresh-contact-jacobian-query.json","fresh-coupled-operator-query.json","fresh-action-response-query.json","fresh-branch-transition-query.json","fresh-causal-minimax-query.json","consecutive-observation-feedback-query.json","consecutive-observation-feedback-query-dynamic.json","dynamic-zero-code-provider-request.json"
+  ],
+  "required_predecessor":{"file":"round-650-packaging-regression-seal-evidence.json","evidence_identity":"2477af9e31623db9db4056b87c02c1d68164ffafadf8788d2c28ba077c2161a4"},
+  "preseal_registered_tests":529,
+  "sealed_registered_tests":530,
+  "focused_checks":144,
+  "visual_processing_forbidden":true,
+  "training_execution_forbidden":true,
+  "hardware_dispatch_forbidden":true,
+  "deployment_approval_forbidden":true,
+  "physical_execution_authorized":false
+}

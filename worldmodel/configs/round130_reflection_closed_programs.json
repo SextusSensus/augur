@@ -1,0 +1,23 @@
+{
+  "schema_version":"worldmodel-round130/1.0",
+  "round129_evidence":"../data/round-129-reflection-equivariance-audit.json",
+  "round126_checkpoint":"../checkpoints/round-126-passive-decay-transition-v0_1.json",
+  "round63_config":"round63_richer_physical_decision_substrate.json",
+  "round86_config":"round86_long_horizon_uncertainty.json",
+  "simulator":"../simulators/pybullet_dynamic_state_bridge.py",
+  "expected_round129_evidence_sha256":"0b7f6842f98543e80789872a6c50c0009f372b669061b93fc33cccd4b236f8c9",
+  "reflection_velocity_m_s":[0.0,0.06],
+  "reflection_goals_m":[[0.20,0.10],[0.20,-0.10]],
+  "reflection_geometries":[{"surface_gap_m":0.0,"lateral_offset_m":-0.03},{"surface_gap_m":0.0,"lateral_offset_m":0.0},{"surface_gap_m":0.0,"lateral_offset_m":0.03}],
+  "added_sequences":{
+    "alternating_arcs_reflected":["right_arc","left_arc","right_arc","left_arc","right_arc","left_arc","right_arc","left_arc","right_arc","left_arc"],
+    "contact_search_reflected":["right_arc","cautious_push","left_arc","steady_push","idle","right_arc","fast_push","retract","left_arc","idle"],
+    "mixed_control_reflected":["fast_push","idle","retract","right_arc","steady_push","left_arc","cautious_push","idle","steady_push","retract"]
+  },
+  "position_scale_m":0.25,
+  "velocity_scale_m_s":1.0,
+  "velocity_weight":0.10,
+  "impulse_scale_n_s":1.0,
+  "impulse_weight":0.02,
+  "outputs":{"checkpoint":"../checkpoints/round-130-reflection-closed-programs-v0_1.json","evidence":"../data/round-130-reflection-closed-programs.json"}
+}

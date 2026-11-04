@@ -1,0 +1,24 @@
+{
+  "schema": "worldmodel.swept-nonlocal-vertex-face-query.v1",
+  "query_id": "round647-swept-nonlocal-ccd",
+  "gate2_evidence_identity": "162f817ea05de9c6186383d389162a8c4e97c67f82d808803f86f7e8322b79ad",
+  "gate2_receipt_id": "689e769b6b85250276332d32a990a823f9d2c58e67232fde07b394cc8df5aa34",
+  "pair": {"pair_id":"n0-terminal-face","vertex_node_id":"n0","face_node_ids":["n4","n5","n6"]},
+  "motion_model": "linear_nodal",
+  "duration_s": 0.01,
+  "contact_thickness_m": 0.03,
+  "start_position_m": {
+    "n0":[0,0,0],"n1":[1,0,0],"n2":[0,1,0],"n3":[0,0,1],
+    "n4":[0.36317962887630895,0.4068327166549871,0.4331296582147526],
+    "n5":[0.8588654672901083,-0.140472894759986,1.0969131646755748],
+    "n6":[-1.109620572417725,-0.43813575634662283,-1.0294758274856315]
+  },
+  "end_position_m": {
+    "n0":[0,0,0],"n1":[1,0,0],"n2":[0,1,0],"n3":[0,0,1],
+    "n4":[0.4,0.4,0.4],
+    "n5":[0.8956858384137993,-0.14730561141497311,1.0637835064608223],
+    "n6":[-1.072800201294034,-0.4449684730016099,-1.062605485700384]
+  },
+  "expected_outcome": "collision",
+  "authority": {"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

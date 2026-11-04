@@ -1,0 +1,48 @@
+{
+  "schema": "worldmodel.per-action-continuous-reachable-set-policy.v1",
+  "policy_id": "round654-expanded-matched-action-three-step-reachability",
+  "round_654_gate2_evidence_identity": "d2d716aecb4e046554c5859a582e965c9723df507c1f2eff0b41060a8611b2a6",
+  "round_654_gate2_intervention_receipt_id": "477d24d87fa120c5acc52fa536048fad2437d89e997e45411af34ec62bbe94a8",
+  "round_653_gate8_evidence_identity": "6e7bb6d047319cd144ab9cec2d767bc3c4c9033d2a435670c56740994127ca74",
+  "domain_extension": {
+    "original_certified_actuator_gain": [0.98, 1.02],
+    "required_applied_actuator_gain_cover": [0.96, 1.04],
+    "clamping_forbidden": true,
+    "fresh_partition_and_propagation_required": true,
+    "round_653_containment_claim_not_inherited": true
+  },
+  "partition": {
+    "stick_slide_threshold_nominal_gain": 0.9824227496641291,
+    "maximum_subdivision_depth": 12,
+    "maximum_cell_count_per_action": 4096,
+    "minimum_axis_width_fraction": 0.000244140625,
+    "coverage": "closed_children_share_boundary_and_union_equals_parent",
+    "boundary_modes": ["stick", "slide_contact_0"]
+  },
+  "flow": {
+    "horizon_steps": 3,
+    "step_duration_s": 0.01,
+    "effective_tangential_mass_kg": 1.2,
+    "initial_tangential_velocity_per_gain_m_s": 0.44,
+    "kinetic_friction_deceleration_m_s2": 2.0
+  },
+  "terminal_constraints": {
+    "absolute_contact_gap_max_m": 1e-12,
+    "stick_absolute_velocity_max_m_s": 1e-12,
+    "slide_velocity_lower_m_s": 0.35,
+    "slide_velocity_upper_m_s": 0.5,
+    "absolute_slip_distance_max_m": 0.02,
+    "kinetic_energy_min_j": 0.0
+  },
+  "completeness": {
+    "every_action_required": true,
+    "every_terminal_cell_mode_requires_path": true,
+    "every_path_requires_complete_horizon": true,
+    "failed_constraint_or_budget": "abstain"
+  },
+  "claim_policy": {
+    "per_action_reachable_sets_are_not_action_selection": true,
+    "proposal_is_not_dispatch": true,
+    "bounded_fixture_only": true
+  }
+}

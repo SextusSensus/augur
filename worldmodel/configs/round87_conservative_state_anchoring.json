@@ -1,0 +1,19 @@
+{
+  "schema_version": "worldmodel-round87/1.0",
+  "round84_checkpoint": "../checkpoints/round-84-factorized-latent-transition-v0_1.json",
+  "round86_evidence": "../data/round-86-long-horizon-uncertainty.json",
+  "retention_candidates": [0.85, 0.90, 0.95, 1.0],
+  "floor_candidates": [0.25, 0.50, 0.75],
+  "minimum_source_horizon10_persistence_improvement": 0.10,
+  "minimum_source_horizon10_baseline_improvement": 0.03,
+  "maximum_source_growth_ratio": 5.0,
+  "minimum_unseen_horizon10_persistence_improvement": 0.10,
+  "minimum_unseen_horizon10_baseline_improvement": 0.03,
+  "maximum_unseen_growth_ratio": 5.0,
+  "minimum_unseen_contact_balanced_accuracy": 0.65,
+  "minimum_external_interval_coverage": 0.80,
+  "outputs": {
+    "checkpoint": "../checkpoints/round-87-conservative-anchor-v0_1.json",
+    "evidence": "../data/round-87-conservative-state-anchoring.json"
+  }
+}

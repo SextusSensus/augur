@@ -1,0 +1,20 @@
+{
+  "schema_version": "worldmodel-round94/1.0",
+  "round93_config": "round93_dimensioned_mechanism_bottleneck.json",
+  "round93_evidence": "../data/round-93-dimensioned-mechanism-bottleneck.json",
+  "round82_checkpoint": "../checkpoints/round-82-calibration-probe-v0_1.json",
+  "ridge_candidates": [0.01, 0.1, 1.0, 10.0, 100.0],
+  "confidence_threshold_candidates": [0.0, 0.25, 0.5, 1.0],
+  "minimum_source_retention": 0.25,
+  "minimum_source_tie_aware_agreement": 0.45,
+  "maximum_source_normalized_regret": 0.15,
+  "minimum_unseen_retention": 0.25,
+  "minimum_unseen_tie_aware_agreement": 0.45,
+  "maximum_unseen_normalized_regret": 0.15,
+  "minimum_unseen_spearman": 0.40,
+  "minimum_pair_error_ablation_degradation": 0.10,
+  "minimum_source_regret_ablation_degradation": 0.10,
+  "minimum_unseen_regret_ablation_degradation": 0.10,
+  "minimum_goal_interaction_pair_improvement": 0.02,
+  "outputs": {"checkpoint": "../checkpoints/round-94-authority-constrained-ranker-v0_1.json", "evidence": "../data/round-94-authority-constrained-selection.json"}
+}

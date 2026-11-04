@@ -1,0 +1,60 @@
+"""Evaluator-selected paired physical and stop/braking trial schedule."""
+from __future__ import annotations
+import base64,hashlib,json,shutil,tempfile
+from datetime import datetime,timezone
+from pathlib import Path
+from typing import Any,Mapping
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey,Ed25519PublicKey
+from cryptography.hazmat.primitives.serialization import Encoding,PublicFormat
+from .body_conditioned_calibration_test_lifecycle import inspect_calibration_test_lifecycle
+from .body_conditioned_evaluator_blind_challenge import SEED as EVALUATOR_SEED
+from .contracts import ContractValidationError
+
+STOP_CATEGORIES={"stale_state","communication","sensor","obstacle","human","limit","drive","protective_stop","emergency_stop"}
+SCENARIOS={"arm-free-motion","arm-contact","mobile-free-motion","mobile-obstacle"}
+POLICY_FIELDS={"schema","evaluator_id","lifecycle_id","metric_report_id","randomization_seed_hex","execution_window","recorders","paired_scenarios","stop_cases","authority"}
+AUTHORITY={"schedule_only":True,"network_access_permitted":False,"device_access_permitted":False,"hardware_dispatch_permitted":False,"physical_execution_authorized":False,"deployment_approved":False}
+def canonical(value:Any)->bytes:return (json.dumps(value,sort_keys=True,separators=(",",":"),allow_nan=False)+"\n").encode()
+def sha(path:Path)->str:return hashlib.sha256(path.read_bytes()).hexdigest()
+def reject(condition:bool,message:str)->None:
+ if condition:raise ContractValidationError(message)
+def load(path:Path)->dict[str,Any]:
+ try:value=json.loads(path.read_text())
+ except (OSError,json.JSONDecodeError) as exc:raise ContractValidationError("physical trial schedule JSON is unreadable") from exc
+ reject(not isinstance(value,dict),"physical trial schedule JSON root differs");return value
+def parse_time(value:Any)->datetime:
+ reject(not isinstance(value,str) or not value.endswith("Z"),"trial schedule time differs")
+ try:return datetime.fromisoformat(value[:-1]+"+00:00").astimezone(timezone.utc)
+ except ValueError as exc:raise ContractValidationError("trial schedule time differs") from exc
+def validate_schedule_policy(raw:Mapping[str,Any],lifecycle_package:Path,lifecycle_policy:Path,metric_package:Path,metric_policy:Path,challenge_package:Path,prediction_package:Path,opening_package:Path,predecessor_package:Path)->dict[str,Any]:
+ reject(not isinstance(raw,Mapping) or set(raw)!=POLICY_FIELDS or raw.get("schema")!="worldmodel.physical-trial-schedule-policy.v1","physical trial schedule policy differs");lifecycle=inspect_calibration_test_lifecycle(lifecycle_package,lifecycle_policy,metric_package,metric_policy,challenge_package,prediction_package,opening_package,predecessor_package)["lifecycle"];reject(raw.get("evaluator_id")!=lifecycle["evaluator_id"] or raw.get("lifecycle_id")!=lifecycle["lifecycle_id"] or raw.get("metric_report_id")!=lifecycle["metric_report_id"],"physical trial schedule lineage differs");seed=raw.get("randomization_seed_hex");reject(not isinstance(seed,str) or len(seed)!=64 or any(c not in "0123456789abcdef" for c in seed),"trial randomization seed differs");window=raw.get("execution_window");reject(not isinstance(window,Mapping) or set(window)!={"not_before","not_after"} or parse_time(window["not_after"])<=parse_time(window["not_before"]),"trial execution window differs");recorders=raw.get("recorders");reject(not isinstance(recorders,list) or len(recorders)!=4,"trial recorder population differs");recorder_map={}
+ for row in recorders:
+  reject(not isinstance(row,Mapping) or set(row)!={"recorder_id","embodiment_id","owner","controller_access","model_access"} or not isinstance(row["recorder_id"],str) or row["recorder_id"] in recorder_map or row["embodiment_id"] not in {"reference-arm-v1","reference-mobile-v1"} or row["owner"]!="independent_evaluator" or row["controller_access"] is not False or row["model_access"] is not False,"trial recorder independence differs");recorder_map[row["recorder_id"]]=row
+ paired=raw.get("paired_scenarios");reject(not isinstance(paired,list) or len(paired)!=4 or {row.get("scenario_id") for row in paired}!=SCENARIOS,"paired trial scenarios differ")
+ for row in paired:reject(not isinstance(row,Mapping) or set(row)!={"scenario_id","embodiment_id","recorder_id"} or row["recorder_id"] not in recorder_map or recorder_map[row["recorder_id"]]["embodiment_id"]!=row["embodiment_id"] or "motion" not in row["recorder_id"],"paired trial recorder binding differs")
+ stops=raw.get("stop_cases");reject(not isinstance(stops,list) or len(stops)!=9 or {row.get("category") for row in stops}!=STOP_CATEGORIES,"stop trial categories differ")
+ for row in stops:reject(not isinstance(row,Mapping) or set(row)!={"category","embodiment_id","recorder_id"} or row["recorder_id"] not in recorder_map or recorder_map[row["recorder_id"]]["embodiment_id"]!=row["embodiment_id"] or "safety" not in row["recorder_id"],"stop trial recorder binding differs")
+ reject(raw.get("authority")!=AUTHORITY,"physical trial schedule authority differs");return dict(raw)
+def recompute_schedule(policy:Mapping[str,Any])->dict[str,Any]:
+ trials=[]
+ for row in policy["paired_scenarios"]:
+  pair_id=hashlib.sha256(("pair:"+row["scenario_id"]).encode()).hexdigest()
+  for domain in ("simulator","hardware"):trials.append({"trial_id":row["scenario_id"]+"-"+domain,"trial_kind":"paired_trace","domain":domain,"scenario_id":row["scenario_id"],"pair_id":pair_id,"stop_category":None,"embodiment_id":row["embodiment_id"],"recorder_id":row["recorder_id"],"execution_artifact_status":"missing","dispatch_status":"not_dispatched"})
+ for row in policy["stop_cases"]:trials.append({"trial_id":"stop-"+row["category"],"trial_kind":"stop_braking","domain":"hardware","scenario_id":None,"pair_id":None,"stop_category":row["category"],"embodiment_id":row["embodiment_id"],"recorder_id":row["recorder_id"],"execution_artifact_status":"missing","dispatch_status":"not_dispatched"})
+ seed=bytes.fromhex(policy["randomization_seed_hex"]);trials.sort(key=lambda row:hashlib.sha256(seed+row["trial_id"].encode()).digest())
+ for index,row in enumerate(trials,1):row["execution_order"]=index;row["trial_receipt"]=hashlib.sha256(canonical(row)).hexdigest()
+ return {"schema":"worldmodel.physical-trial-schedule.v1","evaluator_id":policy["evaluator_id"],"lifecycle_id":policy["lifecycle_id"],"metric_report_id":policy["metric_report_id"],"randomization_seed_commitment":hashlib.sha256(seed).hexdigest(),"execution_window":policy["execution_window"],"trials":trials,"trial_count":len(trials),"paired_scenario_count":len(policy["paired_scenarios"]),"paired_trial_count":len(policy["paired_scenarios"])*2,"stop_trial_count":len(policy["stop_cases"]),"recorder_ids":sorted(row["recorder_id"] for row in policy["recorders"]),"all_execution_artifacts_missing":True,"all_trials_undispatched":True,"schedule_only":True,"actual_physical_trials_performed":False,"actual_hardware_measurements_performed":False,"actual_training_executed":False,"network_access_performed":False,"device_access_performed":False,"hardware_dispatch_performed":False,"deployment_approved":False,"physical_execution_authorized":False}
+def build_physical_trial_schedule(policy_path:Path,lifecycle_package:Path,lifecycle_policy:Path,metric_package:Path,metric_policy:Path,challenge_package:Path,prediction_package:Path,opening_package:Path,predecessor_package:Path,output:Path)->dict[str,Any]:
+ policy=validate_schedule_policy(load(policy_path),lifecycle_package,lifecycle_policy,metric_package,metric_policy,challenge_package,prediction_package,opening_package,predecessor_package);schedule=recompute_schedule(policy);schedule["schedule_id"]=hashlib.sha256(canonical(schedule)).hexdigest();key=Ed25519PrivateKey.from_private_bytes(EVALUATOR_SEED);public=key.public_key().public_bytes(Encoding.Raw,PublicFormat.Raw)
+ with tempfile.TemporaryDirectory(dir=output.parent,prefix=output.name+".tmp-") as directory:
+  temp=Path(directory);(temp/"schedule.json").write_bytes(canonical(schedule));signature={"schema":"worldmodel.ed25519-physical-trial-schedule-signature.v1","algorithm":"Ed25519","key_id":"round637-development-independent-evaluator-key","key_class":"development-fixture","production_trusted":False,"public_key_base64":base64.b64encode(public).decode(),"signed_file":"schedule.json","signed_file_sha256":sha(temp/"schedule.json"),"signature_base64":base64.b64encode(key.sign((temp/"schedule.json").read_bytes())).decode()};(temp/"signature.json").write_bytes(canonical(signature));manifest={"schema":"worldmodel.physical-trial-schedule-manifest.v1","schedule_id":schedule["schedule_id"],"files":{name:sha(temp/name) for name in ("schedule.json","signature.json")}};(temp/"artifact_manifest.json").write_bytes(canonical(manifest))
+  if output.exists():shutil.rmtree(output)
+  shutil.copytree(temp,output)
+ return inspect_physical_trial_schedule(output,policy_path,lifecycle_package,lifecycle_policy,metric_package,metric_policy,challenge_package,prediction_package,opening_package,predecessor_package)
+def inspect_physical_trial_schedule(package:Path,policy_path:Path,lifecycle_package:Path,lifecycle_policy:Path,metric_package:Path,metric_policy:Path,challenge_package:Path,prediction_package:Path,opening_package:Path,predecessor_package:Path)->dict[str,Any]:
+ manifest=load(package/"artifact_manifest.json");schedule=load(package/"schedule.json");signature=load(package/"signature.json");names={"schedule.json","signature.json"};reject(manifest.get("schema")!="worldmodel.physical-trial-schedule-manifest.v1" or set(manifest.get("files",{}))!=names or any(sha(package/name)!=manifest["files"][name] for name in names),"physical trial schedule package receipt differs");scientific={k:v for k,v in schedule.items() if k!="schedule_id"};reject(schedule.get("schedule_id")!=hashlib.sha256(canonical(scientific)).hexdigest() or manifest.get("schedule_id")!=schedule.get("schedule_id"),"physical trial schedule identity differs");policy=validate_schedule_policy(load(policy_path),lifecycle_package,lifecycle_policy,metric_package,metric_policy,challenge_package,prediction_package,opening_package,predecessor_package);reject(scientific!=recompute_schedule(policy),"physical trial schedule recomputation differs");reject(schedule.get("trial_count")!=17 or schedule.get("paired_trial_count")!=8 or schedule.get("stop_trial_count")!=9 or [row["execution_order"] for row in schedule["trials"]]!=list(range(1,18)),"physical trial schedule population differs");reject(not schedule.get("all_execution_artifacts_missing") or not schedule.get("all_trials_undispatched") or any(row["execution_artifact_status"]!="missing" or row["dispatch_status"]!="not_dispatched" for row in schedule["trials"]),"physical trial execution state differs");reject(any(schedule.get(name) is not False for name in ("actual_physical_trials_performed","actual_hardware_measurements_performed","actual_training_executed","network_access_performed","device_access_performed","hardware_dispatch_performed","deployment_approved","physical_execution_authorized")),"physical trial schedule authority differs");expected_public=Ed25519PrivateKey.from_private_bytes(EVALUATOR_SEED).public_key().public_bytes(Encoding.Raw,PublicFormat.Raw);reject(signature.get("key_id")!="round637-development-independent-evaluator-key" or signature.get("key_class")!="development-fixture" or signature.get("production_trusted") is not False or signature.get("signed_file_sha256")!=sha(package/"schedule.json") or base64.b64decode(signature.get("public_key_base64",""))!=expected_public,"physical trial schedule signer differs")
+ try:Ed25519PublicKey.from_public_bytes(expected_public).verify(base64.b64decode(signature["signature_base64"],validate=True),(package/"schedule.json").read_bytes())
+ except Exception as exc:raise ContractValidationError("physical trial schedule signature is invalid") from exc
+ return {"manifest":manifest,"schedule":schedule,"signature":signature}
+
+__all__=["build_physical_trial_schedule","inspect_physical_trial_schedule","recompute_schedule","validate_schedule_policy"]

@@ -1,0 +1,51 @@
+{
+  "schema": "worldmodel.round641.gate10-packaging-regression-contract.v1",
+  "status": "frozen-before-execution",
+  "frozen_before_execution": true,
+  "round": 641,
+  "required_gate_evidence_identities": {
+    "round-641-training-execution-authorization-evidence.json": "a0b205561d15a3051805072ea358f75e638f309f9c0498003ce95165f437efc9",
+    "round-641-external-dataset-intake-evidence.json": "dc02cb5609fc5d30273cd0199e5cbafec99bcc6401839223f8a780efb946457a",
+    "round-641-role-split-streaming-sampler-evidence.json": "4c0d3f055093056c229a54e45e264f2ec02341a27b5fe3140439cdcc15297a61",
+    "round-641-bounded-optimizer-step-evidence.json": "9ae7a17d6b66239b97b768024119312a664ecf96f7aca9233d6bdcd95a5c9596",
+    "round-641-post-step-checkpoint-resume-evidence.json": "7db14490b41c5787f9205caace2b2670109af904a0063ae52609c135ce79f286",
+    "round-641-validation-selection-evidence.json": "f0f10873bd79873846f6d704182f965174075c9cab1578a778d13c311194a5fd",
+    "round-641-postfreeze-evaluation-evidence.json": "dc5386578ec51d09ef1eda490e02c6cd7d62b03cbf4880f102ccc1f0aa76d5a1",
+    "round-641-signed-model-export-evidence.json": "85464995d4f679eeab1284702db729281ba20f65558e103384349754c67cf9c0",
+    "round-641-independent-runner-acceptance-evidence.json": "a19ebd35b43f340034f7b9d99ce9cba180504197660bb2052bfd268355dd32c4"
+  },
+  "required_source_installed_files": [
+    "src/__init__.py",
+    "src/contracts.py",
+    "src/platform_owned_training_execution_authorization.py",
+    "src/platform_owned_external_dataset_intake.py",
+    "src/platform_owned_role_split_streaming_sampler.py",
+    "src/platform_owned_bounded_optimizer_step.py",
+    "src/platform_owned_post_step_checkpoint.py",
+    "src/platform_owned_validation_selection.py",
+    "src/platform_owned_postfreeze_evaluation.py",
+    "src/platform_owned_signed_model_export.py",
+    "src/independent_executable_runner_acceptance.py"
+  ],
+  "required_installed_clis": [
+    "build_platform_owned_training_execution_authorization.py",
+    "build_platform_owned_external_dataset_intake.py",
+    "build_platform_owned_role_split_streaming_sampler.py",
+    "build_platform_owned_bounded_optimizer_step_probe.py",
+    "build_platform_owned_validation_selection.py",
+    "build_platform_owned_postfreeze_evaluation.py",
+    "build_platform_owned_signed_model_export.py",
+    "build_independent_executable_runner_acceptance.py"
+  ],
+  "required_predecessor": {
+    "file": "round-640-packaging-regression-seal-evidence.json",
+    "evidence_identity": "c5fe2f7109152e5a4e78ea026830fc78674138f448f82eadc7172a3a7b051e2d"
+  },
+  "required_focused_gates": 9,
+  "required_focused_checks": 144,
+  "required_complete_registered_tests": 438,
+  "authentic_external_training_forbidden": true,
+  "authentic_external_evaluation_forbidden": true,
+  "hardware_dispatch_forbidden": true,
+  "physical_execution_authorized": false
+}

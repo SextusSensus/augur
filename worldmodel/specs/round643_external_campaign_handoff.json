@@ -1,0 +1,14 @@
+{
+  "schema": "worldmodel.round643.external-campaign-handoff.v1",
+  "status": "frozen-before-implementation",
+  "round": 643,
+  "predecessor_round": 642,
+  "predecessor_evidence_identity": "bc25facffcfafc24d692b9c6472298c40bdfce9e151e7d73da2e9f271d365310",
+  "campaign_owner": "external-user-or-company",
+  "evaluation_owner_must_be_independent": true,
+  "repository_training_execution_forbidden": true,
+  "repository_hardware_dispatch_forbidden": true,
+  "self_asserted_authenticity_forbidden": true,
+  "physical_execution_authorized": false,
+  "seal_gates": 10
+}

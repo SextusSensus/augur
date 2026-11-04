@@ -1,0 +1,18 @@
+{
+  "schema": "worldmodel.round702.aggregated-multistep-training-preregistration.v1",
+  "round": 702,
+  "status": "frozen_before_training",
+  "target_manifest_id": "246a475696449a94c474b6b02da889d223a50d23bbeae91e62cd05fa7c80cdb5",
+  "sequence_count": 2808,
+  "architecture": "same shared four-node relational two-step residual model as Round700",
+  "change_from_round700": "4.57 times more sequences through 8-by-8 counterfactual action-pair coverage",
+  "ensemble_seeds": [70201, 70202, 70203],
+  "optimizer_steps_per_member": 6000,
+  "batch_sequences": 256,
+  "optimizer": "AdamW lr 3e-4 weight_decay 1e-4",
+  "loss_coefficients": {"masked_standardized_state_huber": 1.0, "actor_quaternion_geodesic": 1.0, "task_normalized_utility_huber": 1.0},
+  "checkpoint_selection": "fixed terminal only",
+  "evaluation_access_count": 0,
+  "round684_seeds_unopened": true,
+  "hardware_dispatch_count": 0
+}

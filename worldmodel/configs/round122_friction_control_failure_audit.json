@@ -1,0 +1,11 @@
+{
+  "schema_version": "worldmodel-round122/1.0",
+  "round121_evidence": "../data/round-121-calibrated-receding-horizon.json",
+  "expected_round121_evidence_sha256": "3b6e79e23032459d02d44ea5f559531a47c47558b32ff2ec6bcc8c7adfb4d4a3",
+  "partitions": ["source", "friction_external", "velocity_external", "joint_external"],
+  "policies": ["calibrated", "fixed"],
+  "expected_selected_prefix": 2,
+  "outputs": {
+    "evidence": "../data/round-122-friction-control-failure-audit.json"
+  }
+}

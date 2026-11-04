@@ -1,0 +1,23 @@
+{
+  "config_version": "1.0",
+  "experiment_id": "round-14-broad-evaluation-v0.1",
+  "frozen_package": "packages/round-12-transfer-v0_2",
+  "training_dataset": "data/round-11-cross-embodiment-v0_2",
+  "reference_simulator": "simulators/planar_external_sim.py",
+  "third_party_simulator": "simulators/pybullet_planar_bridge.py",
+  "runtime": "runtime/independent_runtime.py",
+  "fresh_evaluation_seeds": [1401, 1402, 1403, 1404, 1405],
+  "bootstrap_samples": 2000,
+  "maximum_reference_steps": 64,
+  "maximum_pybullet_steps": 120,
+  "success_tolerance_m": 0.045,
+  "pass_thresholds": {
+    "maximum_conditioned_to_unconditioned_rmse_ratio": 0.6,
+    "minimum_multiseed_interval_coverage": 0.7,
+    "minimum_reference_success_rate": 0.9,
+    "minimum_pybullet_success_rate": 0.8,
+    "minimum_pybullet_advantage_over_reactive": 0.25,
+    "minimum_geometry_descriptor_advantage": 0.1,
+    "maximum_nominal_safety_stops": 0
+  }
+}

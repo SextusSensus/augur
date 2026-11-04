@@ -1,0 +1,43 @@
+{
+  "schema": "worldmodel.round632.portable-graph-dataset-evaluation.v1",
+  "status": "frozen-before-implementation",
+  "frozen_before_implementation": true,
+  "protocol_identity": "round632-preregistered-2026-08-18",
+  "round": 632,
+  "record_schema": "worldmodel.body-conditioned-transition-record.v1",
+  "roles": ["train", "validation", "calibration", "test"],
+  "required_identity": [
+    "causal_group_id", "episode_id", "transition_index", "protocol_identity",
+    "embodiment_id", "capability_manifest_sha256", "session_id", "epoch",
+    "frame_id", "units"
+  ],
+  "required_payload": [
+    "pre_scene", "analytic_provider", "analytic_next_body", "post_scene", "event_targets"
+  ],
+  "analytic_next_body_shape": [16, 13],
+  "event_targets": {
+    "contact_mode": [32],
+    "body_contact": [16],
+    "constraint_violation": [16, 4],
+    "feasibility": [1]
+  },
+  "continuity": {
+    "pre_post_state_receipts_distinct": true,
+    "next_pre_receipt_equals_prior_post_receipt": true,
+    "strict_transition_index": true,
+    "strict_timestamp_increase": true
+  },
+  "split_isolation_keys": [
+    "causal_group_id", "episode_id", "session_id", "state_receipt"
+  ],
+  "model_family": "body-conditioned-physics-graph-core",
+  "serialization": ["canonical-jsonl", "safetensors"],
+  "seal_gates": 10,
+  "authority": {
+    "training_executed_in_round": false,
+    "evaluated": false,
+    "simulation_eligible": false,
+    "hardware_approved": false,
+    "physical_execution_authorized": false
+  }
+}

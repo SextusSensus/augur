@@ -1,0 +1,25 @@
+{
+  "schema":"worldmodel.round659.packaging-regression-contract.v1",
+  "status":"frozen-before-execution",
+  "frozen_before_execution":true,
+  "focused_checks":144,
+  "preseal_registered_tests":609,
+  "sealed_registered_tests":610,
+  "required_gate_evidence_identities":{
+    "round-659-external-aloha-source-evidence.json":"a066cd7cba486a7cdb5d65d010aee310feb7c06938be5ec8c29a7f649dfddcd0",
+    "round-659-external-aloha-trajectory-audit-evidence.json":"72c468ed6cbcf3e8bed3a4af21a27647a982b434f245d6b28d30435cf8cb946f",
+    "round-659-external-aloha-episode-split-evidence.json":"68d9dcece9448389bfb844872307edbed1f9084b1f53ebd91b9ec2f107ad8043",
+    "round-659-external-aloha-tensorization-evidence.json":"50a16820bb28ce9e35598cd6a30ebfa08c16628e146ce55971c2cd78f4bce4fa",
+    "round-659-external-aloha-training-objective-evidence.json":"c1ccff3e0a536a97646482b77cb2cd7a6900af94fa1766f8eb7a9a06ce784dda",
+    "round-659-external-aloha-neural-training-evidence.json":"f1785bdab7af78a66ba355daa62d2bde137761751c60a13e235c0127bff768e2",
+    "round-659-external-aloha-checkpoint-calibration-evidence.json":"2d783c67bbc1ae86d925cc7ac803b18423ff3c2174c2e06a2e88b171a348b4e0",
+    "round-659-external-aloha-blind-evaluation-evidence.json":"0c61ef6b224162605d9df12cb7a0f256ff471659416ccecd09b39efef90c09bc",
+    "round-659-external-aloha-learned-provider-evidence.json":"8a213a79af5ef4aa31937adb029f13e5a14e4bae111a81ee480db9cfc05fffe5"
+  },
+  "required_source_installed_files":["src/external_aloha_source.py","src/external_aloha_trajectory_audit.py","src/external_aloha_episode_split.py","src/external_aloha_tensorization.py","src/external_aloha_training_objective.py","src/external_aloha_neural_training.py","src/external_aloha_checkpoint_calibration.py","src/external_aloha_blind_evaluation.py","src/external_aloha_learned_provider.py"],
+  "required_installed_clis":["verify_external_aloha_source.py","audit_external_aloha_trajectories.py","materialize_external_aloha_episode_split.py","tensorize_external_aloha_transitions.py","compile_external_aloha_training_objective.py","train_external_aloha_neural_dynamics.py","calibrate_external_aloha_checkpoint.py","evaluate_external_aloha_blind_test.py","build_external_aloha_provider_package.py","run_external_aloha_learned_provider.py"],
+  "required_installed_templates":["round659_gate1_external_aloha_source_contract.json","round659_gate2_aloha_trajectory_audit_policy.json","round659_gate3_episode_split_commitment_policy.json","round659_gate4_causal_transition_tensorization_policy.json","round659_gate5_training_objective_policy.json","round659_gate7_checkpoint_calibration_policy.json","round659_gate8_blind_test_policy.json","round659_gate9_learned_provider_package_policy.json"],
+  "required_installed_examples":["provider-request.json","package/model.safetensors","package/normalization.json","package/uncertainty.json","package/interface.json","package/evaluation-summary.json","package/manifest.json"],
+  "required_predecessor":{"file":"round-658-packaging-regression-seal-evidence.json","evidence_identity":"ea099195af14bbab682969a4a149fb78eecab8b59803e7b9e779bfa72fd51a40"},
+  "score_revision":{"actual_training_validation_completion":65,"weighted_completion_percent":96.29,"public_shorthand_percent":96}
+}

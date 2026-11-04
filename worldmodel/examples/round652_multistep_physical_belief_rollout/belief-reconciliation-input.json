@@ -1,0 +1,67 @@
+{
+  "schema": "worldmodel.multistep-belief-reconciliation-input.v1",
+  "input_id": "round652-sequence43-root-with-depth2-fresh-correction",
+  "gate_1_evidence_identity": "1b9a083f1be5c3059dd6620d133b85530f2f199cfa54de02e06341c7e8961b32",
+  "root_state": {
+    "state_sequence": 43,
+    "timestamp_s": 12.502,
+    "deformable_position_m": {
+      "n0": [0.0000010975569722294357, 0.000002805558587540487, -0.0000012634412529969031],
+      "n1": [0.9985993174334662, -0.0013997877421180723, -0.0029008537197765688],
+      "n2": [-0.0008404397632893836, 0.9991600971506762, -0.0017405748253232056],
+      "n3": [-0.0005134566186179972, -0.0005131286262089539, 0.9989366167167641],
+      "n4": [0.9999993285771064, 1.000000183159549, 0.9999999319140473],
+      "n5": [-1.0000000750415778, 0.9999999250063328, 0.9999998449023466],
+      "n6": [-1.0000000569941994, -1.0000009111195096, 2.0000015909178344]
+    },
+    "deformable_velocity_m_s": {
+      "n0": [0.00007506528765013895, 0.00031465080295230515, -0.00034050858451539187],
+      "n1": [-0.29930203031626595, -0.29911081100737347, -0.6198630878250421],
+      "n2": [-0.17959252714883756, -0.1794777883374383, -0.371941273871729],
+      "n3": [-0.10972188003144455, -0.10965178746396814, -0.22723713992216507],
+      "n4": [-0.00010736290355823647, 0.000012567993442610705, -0.00003675217529443915],
+      "n5": [-0.000020223356283011387, -0.00002021044386361627, -0.00004180634672830499],
+      "n6": [-0.000015357851340026147, -0.00013517485321817716, 0.00020800063635537376]
+    },
+    "rigid_center_m": [0.501003, 0.499998, 0.16999999999999998],
+    "rigid_linear_velocity_m_s": [20.001, 19.999, -40.0],
+    "rigid_angular_velocity_rad_s": [-342.6594842999912, 342.9306250260964, 0.11742821854097685],
+    "rigid_orientation_quaternion_wxyz": [-0.9730058176751685, -0.16312196177607502, 0.16325103745962138, 0.00005590133136223631]
+  },
+  "root_state_lineage": {
+    "round_651_gate_8_evidence_identity": "2e568fb0aa382e845f12c0325cae754d9f8e624ef7021283addc1d2ce028c982",
+    "round_651_feedback_receipt_id": "99be9cbab7795d6ff059da6d8ea002cfd8ca1fe31eef14dcf3ff5f0a02b91bec",
+    "selected_branch_id": "hold"
+  },
+  "prediction_policy": "constant_velocity_prior_without_action_or_contact_claim",
+  "fresh_observations": [
+    {
+      "node_index": 7,
+      "state_sequence": 45,
+      "timestamp_s": 12.504,
+      "evaluation_timestamp_s": 12.5045,
+      "rigid_center_m": [0.541007, 0.539995, 0.09],
+      "rigid_linear_velocity_m_s": [20.002, 19.998, -40.0],
+      "center_half_width_m": [0.000005, 0.000005, 0.000005],
+      "linear_velocity_half_width_m_s": [0.005, 0.005, 0.005],
+      "valid": true
+    }
+  ],
+  "maximum_observation_age_s": 0.001,
+  "maximum_position_residual_norm_m": 0.00001,
+  "maximum_velocity_residual_norm_m_s": 0.01,
+  "modalities": {
+    "image_input": false,
+    "image_output": false,
+    "video_input": false,
+    "video_output": false
+  },
+  "authority": {
+    "state_validation_permitted": true,
+    "dynamics_execution_permitted": false,
+    "hardware_dispatch_permitted": false,
+    "safety_approval_permitted": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

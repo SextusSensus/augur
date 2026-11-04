@@ -1,0 +1,19 @@
+{
+  "schema":"worldmodel.round648.gate10-packaging-regression-contract.v1","status":"frozen-before-execution","frozen_before_execution":true,"round":648,
+  "required_gate_evidence_identities":{
+    "round-648-coupled-multicontact-scenario-contract-evidence.json":"051557b114229b50339de806063d720ab2e141a0c03c32295f361b0c88f00c62",
+    "round-648-multicontact-event-order-certificate-evidence.json":"2f464ce2277fa389ac59411e87f0d57e59d217fe3ced4ee360ff73def8468f9f",
+    "round-648-stacked-multicontact-jacobian-evidence.json":"ae85e0dbea4d89ffc94739ac407fabc6dac00a6625a45b1fd45c31b10fdc64c4",
+    "round-648-coupled-multicontact-delassus-evidence.json":"41da534e3f7f6b31889427ca37d35232cfaf37fe1f0c836a703f4e83f62346bf",
+    "round-648-monolithic-two-contact-coulomb-evidence.json":"6009c12ba1047616a41ef2343cf6348591cafd3e7f63906877edba2920398d6b",
+    "round-648-event-driven-implicit-multicontact-transition-evidence.json":"a8b508f7a0e9e60f47350925bb7e19b3682ee6851cfaf6a271361297de1a3e8c",
+    "round-648-multicontact-lifecycle-no-zeno-audit-evidence.json":"8e2e5d2b254724df7b10fbc88edf099e208b0c555c08f660bc4d0d8cbc5873c5",
+    "round-648-multicontact-uncertainty-refinement-audit-evidence.json":"0e61128ea0e574b83fab73e74c537b8750625fec5930e9895da0c0a7f5fc76fa",
+    "round-648-unified-coupled-multicontact-provider-evidence.json":"4c173f958b35d5f7909f670a82c5ebf3d353a62a3867c0722528a7d3568331ec"
+  },
+  "required_source_installed_files":["src/coupled_multicontact_scenario_contract.py","src/multicontact_event_order_certificate.py","src/stacked_multicontact_jacobian.py","src/coupled_multicontact_delassus.py","src/monolithic_two_contact_coulomb.py","src/event_driven_implicit_multicontact_transition.py","src/multicontact_lifecycle_no_zeno_audit.py","src/multicontact_uncertainty_refinement_audit.py","src/unified_coupled_multicontact_provider.py"],
+  "required_installed_clis":["build_coupled_multicontact_scenario_contract.py","build_multicontact_event_order_certificate.py","build_stacked_multicontact_jacobian.py","build_coupled_multicontact_delassus.py","build_monolithic_two_contact_coulomb.py","build_event_driven_implicit_multicontact_transition.py","build_multicontact_lifecycle_no_zeno_audit.py","build_multicontact_uncertainty_refinement_audit.py","run_unified_coupled_multicontact.py"],
+  "required_installed_templates":["nonlocal-tetrahedral-chain.json","two-contact-scenario.json","event-order-certificate-query.json","stacked-contact-jacobian-query.json","coupled-delassus-query.json","monolithic-two-contact-coulomb-query.json","event-driven-implicit-transition-query.json","contact-lifecycle-audit-query.json","uncertainty-refinement-query.json","unified-multicontact-transition-request.json"],
+  "required_predecessor":{"file":"round-647-packaging-regression-seal-evidence.json","evidence_identity":"8589fb44fd76127dbc6be747c71e0a1597b894415694cf2ced34a5aab6192da5"},
+  "required_focused_gates":9,"required_focused_checks":144,"required_complete_registered_tests":501,"visual_processing_forbidden":true,"training_execution_forbidden":true,"hardware_dispatch_forbidden":true,"deployment_approval_forbidden":true,"physical_execution_authorized":false
+}

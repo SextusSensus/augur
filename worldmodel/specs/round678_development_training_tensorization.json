@@ -1,0 +1,74 @@
+{
+  "schema": "worldmodel.round678.development-training-tensorization.v1",
+  "round": 678,
+  "status": "frozen_before_training_tensor_materialization_optimizer_or_training",
+  "source_transition_artifact": "data/round676-development-train/structured-transitions.npz",
+  "source_transition_sha256": "f642660ebde8700b35190adf1618fcf3f1218bd95302bcb6eea2cfc471508cc5",
+  "source_geometry_artifact": "data/round678-development-geometry/episode-geometry.npz",
+  "source_geometry_sha256": "c035fd5abe13737262350c7e7aba09c18bd28f6cafa210abb756976e964d0094",
+  "role": "development_train",
+  "episode_count": 120,
+  "transition_count": 11790,
+  "observation_width": 341,
+  "previous_action": {
+    "episode_start": "eight exact zeros",
+    "otherwise": "immediately preceding native action from the same episode",
+    "cross_episode_carry": false,
+    "next_observation_previous_action": "current native action"
+  },
+  "action_transform": {
+    "per_task": true,
+    "center": "componentwise (development_train_min + development_train_max)/2",
+    "half_range": "componentwise (development_train_max - development_train_min)/2",
+    "normalized_action": "(native_action-center)/half_range",
+    "expected_closed_interval": [-1.0, 1.0],
+    "constant_coordinate_policy": "variable-action mask false, half_range set to one, normalized value exactly zero, inverse fixed at empirical center",
+    "invertible": "exact on the empirical per-task action support"
+  },
+  "observation_normalization": {
+    "per_task": true,
+    "fit_role": "development_train only",
+    "continuous_blocks": ["masked_state_valid_coordinates", "edge_features", "valid_task_geometry", "previous_action"],
+    "unchanged_blocks": ["node_feature_mask", "task_geometry_mask", "embodiment_one_hot"],
+    "mean": "per-task population mean",
+    "scale": "per-task population standard deviation with constant-coordinate scale set to one",
+    "same_statistics_for_current_and_next_observation": true
+  },
+  "utility_target": {
+    "implementation": "src/round678_task_utility.py",
+    "input": "true development_train next_state evaluated prospectively from current state and current episode geometry",
+    "observed_success_reward_terminal_used": false,
+    "protected_outcome_used": false,
+    "interpretation": "development-only analytic task-progress reward target"
+  },
+  "output_arrays": {
+    "observation": [11790, 341],
+    "next_observation": [11790, 341],
+    "normalized_observation": [11790, 341],
+    "normalized_next_observation": [11790, 341],
+    "native_action": [11790, 8],
+    "normalized_action": [11790, 8],
+    "utility_target": [11790, 1],
+    "terminated": [11790, 1],
+    "task_index": [11790],
+    "episode_id": [11790],
+    "step_index": [11790],
+    "observation_mean": [3, 341],
+    "observation_scale": [3, 341],
+    "action_center": [3, 8],
+    "action_half_range": [3, 8]
+    ,"variable_action_mask": [3, 8]
+  },
+  "authorization": {
+    "tensor_materialization": true,
+    "normalization_fit": true,
+    "development_utility_target_materialization": true,
+    "optimizer_creation": false,
+    "training": false,
+    "calibration_access": false,
+    "protected_access": false,
+    "hardware_dispatch": false,
+    "deployment_approved": false,
+    "physical_execution": false
+  }
+}

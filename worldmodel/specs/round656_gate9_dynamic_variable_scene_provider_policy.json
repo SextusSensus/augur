@@ -1,0 +1,19 @@
+{
+  "schema":"worldmodel.round656.dynamic-variable-scene-provider-policy.v1",
+  "status":"frozen-before-execution",
+  "frozen_before_execution":true,
+  "round_656_gate8_evidence_identity":"42cfc45905375d7da0f559df90e1156d0653f75195fc49f3b8200994aa96a33e",
+  "round_656_gate8_receipt_id":"b70702cfe518df871d1850e04b29cdce2438a7d5f2114af4be06676a4e086447",
+  "previous_sequence":402,
+  "minimum_fresh_sequence":403,
+  "previous_source_time_ns":3020000000,
+  "permitted_operations":["add","update","delete"],
+  "required_recomputation":["scene_identity","relation_certificates","affordance_dispositions","goal_eligibility","selection_or_abstention"],
+  "supported_goals":{"resolve-door-state":"door_belief_refined","advance-through-aisle":"base_progresses","acquire-parcel":"create_attachment"},
+  "capabilities":{"arm-d":["manipulation"],"base-d":["locomotion","door_observation"]},
+  "geometry":{"arm_reach_bound_m":1.0,"maximum_payload_kg":2.0,"ray_occlusion_tolerance_m":0.01,"passage_horizon_s":0.5,"required_clearance_m":0.05},
+  "mandatory_abstention":["unsupported_goal","unknown_geometry","unresolved_identity","missing_capability","incomplete_reachable_scene","constraint_failure","insufficient_selection_margin","resource_budget_exhausted"],
+  "resource_bounds":{"maximum_entities":256,"maximum_operations":256,"maximum_relation_queries":4096,"maximum_action_candidates":1024},
+  "failure_policy":{"stale_sequence":"refuse","nonmonotone_time":"refuse","duplicate_operation_target":"refuse","add_existing_identity":"refuse","update_unknown_identity":"refuse","delete_unknown_identity":"refuse","type_change_on_update":"refuse","invalid_entity_schema":"refuse","nonfinite_interval":"refuse","raw_modality_field":"refuse","predecessor_mismatch":"refuse"},
+  "claim_policy":{"structured_recompute_is_not_raw_perception":true,"dynamic_selection_is_advisory_not_proposal":true,"selection_is_not_independent_safety_approval":true,"selection_is_not_dispatch":true,"bounded_fixture_only":true}
+}

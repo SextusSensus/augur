@@ -1,0 +1,34 @@
+{
+  "schema": "worldmodel.external-compute-envelope.v1",
+  "gate2_evidence_identity": "854003c991cbedd3b16ead71415cd94cc6f6b7ff6dabf157eb875b951589fb56",
+  "dataset_qualification_path": "",
+  "dataset_qualification_sha256": "",
+  "executor_owner": "",
+  "resource_provider": "",
+  "software_lock": {
+    "path": "",
+    "sha256": ""
+  },
+  "device": {
+    "type": "cpu",
+    "count": 1,
+    "memory_bytes": 0,
+    "availability_attested_by_owner": false
+  },
+  "limits": {
+    "wall_time_seconds": 0,
+    "storage_bytes": 0,
+    "cpu_threads": 1
+  },
+  "determinism": {
+    "seed": 643003,
+    "deterministic_algorithms": true,
+    "precision": "float32"
+  },
+  "authority": {
+    "network_access_permitted": false,
+    "hardware_dispatch_permitted": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

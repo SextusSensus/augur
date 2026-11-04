@@ -1,0 +1,49 @@
+#ifndef WORLDMODEL_STATE_RECONCILIATION_H
+#define WORLDMODEL_STATE_RECONCILIATION_H
+#include "worldmodel_robust_contact_tracking.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_STATE_RECONCILIATION_ABI_VERSION UINT32_C(22)
+typedef enum wm_reconciliation_disposition {WM_RECONCILIATION_ASSOCIATED=1,WM_RECONCILIATION_AMBIGUOUS=2,WM_RECONCILIATION_INCONSISTENT=3} wm_reconciliation_disposition;
+typedef enum wm_reconciliation_component {WM_RECON_COMPONENT_JOINT_POSITION=1,WM_RECON_COMPONENT_JOINT_VELOCITY=2,WM_RECON_COMPONENT_CONTACT=3,WM_RECON_COMPONENT_MODE=4,WM_RECON_COMPONENT_EXPOSURE=5,WM_RECON_COMPONENT_THERMAL=6,WM_RECON_COMPONENT_SOURCE=7} wm_reconciliation_component;
+typedef struct wm_state_reconciliation_request {
+ uint32_t struct_size,abi_version,time_unit,proposal_only;
+ uint64_t observation_id,candidate_id,model_identity,trajectory_identity,input_evidence_hash;
+ double joint_observation_timestamp_s,resource_observation_timestamp_s,timestamp_tolerance_s,ambiguity_margin;
+ double joint_position_tolerance,joint_velocity_tolerance,contact_state_tolerance;
+ double mode_dwell_tolerance,exposure_tolerance_s,thermal_tolerance_c;
+ double source_soc_tolerance,source_voltage_tolerance_v;
+} wm_state_reconciliation_request;
+typedef struct wm_state_reconciliation_inputs {
+ uint32_t struct_size,abi_version;
+ const wm_robust_contact_tracking_request*robust_request;
+ const wm_robust_contact_tracking_inputs*robust_inputs;
+ const wm_robust_contact_tracking_certificate*robust_certificate;
+ const wm_joint_dynamics_state*observed_joints;uint32_t joint_count,reserved0;
+ const wm_compliant_contact_state*observed_contacts;uint32_t contact_count,reserved1;
+ const wm_contact_mode_state*observed_modes;uint32_t mode_count,reserved2;
+ const wm_actuator_exposure_state*observed_exposures;uint32_t exposure_count,reserved3;
+ const wm_electrothermal_state*observed_thermal;uint32_t thermal_count,reserved4;
+ const wm_source_state*observed_sources;uint32_t source_count,reserved5;
+} wm_state_reconciliation_inputs;
+typedef struct wm_reconciliation_scenario_score {uint32_t struct_size,abi_version,consistent,limiting_component;uint64_t scenario_id,limiting_entity_id;double maximum_normalized_innovation;} wm_reconciliation_scenario_score;
+typedef struct wm_state_reconciliation_certificate {
+ uint32_t struct_size,abi_version,disposition,associated;
+ uint64_t observation_id,candidate_id,model_identity,trajectory_identity,input_evidence_hash;
+ uint64_t selected_scenario_id,second_scenario_id;
+ double best_score,second_score,association_margin;
+ uint32_t scenario_count,joint_count,contact_count,actuator_count,source_count,reserved0;
+ wm_reconciliation_scenario_score scenarios[WM_MAX_TRACKING_SCENARIOS];
+} wm_state_reconciliation_certificate;
+typedef struct wm_state_reconciliation_summary {
+ uint32_t struct_size,abi_version,status,disposition,associated,state_committed;
+ uint32_t scenario_count,proposal_only,runtime_active,hardware_approved,execution_authorized,reserved0;
+ uint64_t observation_id,candidate_id,model_identity,trajectory_identity,input_evidence_hash,selected_scenario_id;
+ double best_score,second_score,association_margin;
+} wm_state_reconciliation_summary;
+WM_KIN_API uint32_t wm_reconcile_observed_state(const wm_state_reconciliation_request*request,const wm_state_reconciliation_inputs*inputs,wm_state_reconciliation_certificate*certificate,wm_joint_dynamics_state*next_joints,uint32_t joint_capacity,wm_compliant_contact_state*next_contacts,uint32_t contact_capacity,wm_contact_mode_state*next_modes,uint32_t mode_capacity,wm_actuator_exposure_state*next_exposures,uint32_t exposure_capacity,wm_electrothermal_state*next_thermal,uint32_t thermal_capacity,wm_source_state*next_sources,uint32_t source_capacity,wm_state_reconciliation_summary*summary);
+#ifdef __cplusplus
+}
+#endif
+#endif

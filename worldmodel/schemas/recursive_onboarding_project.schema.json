@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "worldmodel-recursive-onboarding-project/1.0",
+  "title": "Worldmodel Recursive Dataset and Embodiment Onboarding",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "project", "resolved_recipe_plan", "dataset_manifest", "embodiment_manifest", "compute_profile", "action", "export"],
+  "properties": {
+    "schema_version": {"const": "worldmodel-recursive-onboarding-project/1.0"},
+    "project": {"type": "object"},
+    "resolved_recipe_plan": {"$ref": "#/$defs/artifact"},
+    "dataset_manifest": {"$ref": "#/$defs/artifact"},
+    "embodiment_manifest": {"$ref": "#/$defs/artifact"},
+    "compute_profile": {"enum": ["cpu", "single-gpu", "multi-gpu"]},
+    "action": {"const": "dry-run"},
+    "export": {"type": "object"}
+  },
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    }
+  }
+}

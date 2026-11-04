@@ -1,0 +1,16 @@
+{
+  "schema": "worldmodel.round652.gate8-robust-minimax-projection-contract.v1",
+  "status": "frozen-before-execution",
+  "frozen_before_execution": true,
+  "round": 652,
+  "gate": 8,
+  "required_gate_7_evidence_identity": "ab76fd77ad236b93d61d6acf4cb707e3e057050fa3fdc8cfe7bc57a7a1dd61bb",
+  "required_checks": 16,
+  "required_registered_test": 538,
+  "strict_abstention_must_block_execution": true,
+  "visual_processing_forbidden": true,
+  "training_execution_forbidden": true,
+  "hardware_dispatch_forbidden": true,
+  "deployment_approval_forbidden": true,
+  "physical_execution_authorized": false
+}

@@ -1,0 +1,17 @@
+{
+  "schema": "worldmodel.round652.gate6-bounded-uncertainty-pruning-contract.v1",
+  "status": "frozen-before-execution",
+  "frozen_before_execution": true,
+  "round": 652,
+  "gate": 6,
+  "required_gate_5_evidence_identity": "596ed87d2a360e409deca3f6559a55c8117c314cfa9dc7b5ad5c0f85dcd1a605",
+  "required_checks": 16,
+  "required_registered_test": 536,
+  "maximum_corners_per_node": 32,
+  "pruning_rule": "prune_only_on_explicit_hard_constraint_violation_at_a_declared_corner",
+  "visual_processing_forbidden": true,
+  "training_execution_forbidden": true,
+  "hardware_dispatch_forbidden": true,
+  "deployment_approval_forbidden": true,
+  "physical_execution_authorized": false
+}

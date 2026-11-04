@@ -1,0 +1,26 @@
+{
+  "schema": "worldmodel.round638.counterfactual-long-horizon-benchmark-spec.v1",
+  "round": 638,
+  "status": "frozen-before-implementation",
+  "date": "2026-08-18",
+  "predecessor_round": 637,
+  "gates": [
+    "causal_episode_manifest",
+    "blind_trajectory_commitment",
+    "controlled_trajectory_opening",
+    "counterfactual_effect_metrics",
+    "long_horizon_metrics",
+    "uncertainty_calibration",
+    "physics_consistency",
+    "lifecycle_subgroup_verdict",
+    "no_code_benchmark_workflow",
+    "packaging_and_regression"
+  ],
+  "authority": {
+    "repository_training_execution": false,
+    "repository_hardware_dispatch": false,
+    "physical_execution_authorized": false,
+    "deployment_approved": false
+  },
+  "score_policy": "No score for benchmark fixtures; authentic blind external evaluation is required."
+}

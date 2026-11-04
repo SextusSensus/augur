@@ -1,0 +1,18 @@
+#ifndef WORLDMODEL_ADMISSIBLE_RANKING_H
+#define WORLDMODEL_ADMISSIBLE_RANKING_H
+#include "worldmodel_candidate_partition.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_ADMISSIBLE_RANKING_ABI_VERSION UINT32_C(51)
+typedef struct wm_candidate_objective_score {uint32_t struct_size,abi_version,cost_unit,reserved0;uint64_t candidate_id,objective_id,action_space_id,provenance_hash;double cost;} wm_candidate_objective_score;
+typedef struct wm_admissible_ranking_request {uint32_t struct_size,abi_version,proposal_only,cost_unit;uint64_t ranking_evidence_hash,objective_id;const wm_candidate_partition_request*partition_request;} wm_admissible_ranking_request;
+typedef struct wm_admissible_ranking_inputs {uint32_t struct_size,abi_version;const wm_candidate_partition_inputs*partition_inputs;const wm_candidate_partition_certificate*partition_certificate;const wm_candidate_objective_score*scores;uint32_t score_count,reserved0;} wm_admissible_ranking_inputs;
+typedef struct wm_ranked_candidate {uint64_t candidate_id;double cost;} wm_ranked_candidate;
+typedef struct wm_admissible_ranking_certificate {uint32_t struct_size,abi_version,accepted,exact_ranked_count;uint32_t geometric_ranked_count,cost_unit,reserved0,reserved1;uint64_t ranking_evidence_hash,objective_id,action_space_id,provenance_hash;wm_ranked_candidate exact_ranking[WM_MAX_PARTITION_CANDIDATES],geometric_ranking[WM_MAX_PARTITION_CANDIDATES];wm_candidate_partition_certificate partition;} wm_admissible_ranking_certificate;
+typedef struct wm_admissible_ranking_summary {uint32_t struct_size,abi_version,status,accepted,exact_ranked_count,geometric_ranked_count,proposal_only,runtime_active,hardware_approved,execution_authorized;uint64_t ranking_evidence_hash,objective_id,action_space_id;} wm_admissible_ranking_summary;
+WM_KIN_API uint32_t wm_rank_admissible_candidates(const wm_admissible_ranking_request*,const wm_admissible_ranking_inputs*,wm_admissible_ranking_certificate*,wm_admissible_ranking_summary*);
+#ifdef __cplusplus
+}
+#endif
+#endif

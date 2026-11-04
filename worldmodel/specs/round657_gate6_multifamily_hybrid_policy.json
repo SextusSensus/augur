@@ -1,0 +1,13 @@
+{
+  "schema":"worldmodel.round657.multifamily-hybrid-policy.v1",
+  "status":"frozen-before-execution",
+  "round_657_gate5_evidence_identity":"c3c2de7128184e339fe088092bd8cd423ff0030509dbc52776ea75583b045a6c",
+  "round_657_gate5_receipt_id":"4503fd99df20532446bf333b79861f808eea9454118326adde2b8cf30a66a374",
+  "required_operator_families":["constitutive","contact","actuation","hybrid_guard_reset"],
+  "constitutive_obligations":{"damping_opposes_velocity":true,"dissipation_power_upper_nonpositive":true},
+  "contact_guard_semantics":{"contact":"gap_upper<=0","separated":"gap_lower>0","otherwise":"unresolved_modes_retained"},
+  "actuation_obligations":{"componentwise_limit_enclosure":true,"frame_and_component_order_preserved":true},
+  "hybrid_obligations":{"guard_precedes_reset":true,"unresolved_guard_retains_no_event_and_event":true,"restitution_interval_within_zero_one":true,"closing_velocity_required_for_impact":true,"reset_dimension_matches_state_dimension":true,"postimpact_velocity_separating":true},
+  "failure_policy":{"wrong_law_family":"refuse","constitutive_sign_violation":"refuse","positive_dissipation_possible":"refuse","stale_interval_receipt":"refuse","actuation_limit_violation":"refuse","invalid_restitution":"refuse","nonclosing_impact_input":"refuse","reset_dimension_mismatch":"refuse","dropped_hybrid_branch":"refuse","stale_predecessor":"refuse"},
+  "claim_policy":{"compiled_transition_is_conditional_not_observed_event":true,"retained_mode_is_not_selected_mode":true,"operator_certificate_is_not_safety_approval":true,"operator_certificate_is_not_dispatch":true}
+}

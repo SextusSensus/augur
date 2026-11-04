@@ -1,0 +1,81 @@
+{
+  "schema": "worldmodel.round678.baseline-training-campaign.v1",
+  "round": 678,
+  "status": "frozen_before_runner_implementation_preflight_optimizer_creation_or_training",
+  "training_tensor_artifact": "data/round678-development-training/training-tensors.npz",
+  "training_tensor_sha256": "7149889279473391875f1c1e909ebaa3be03a05931ac626ebea40e69927d73c3",
+  "training_tensorization_id": "5418201148f117b83caf3e5606def0328d80249b9d5346f2b35fe69669e69af0",
+  "checkpoint_policy": {
+    "terminal_checkpoint_only": true,
+    "best_loss_checkpoint_selection": false,
+    "calibration_or_test_checkpoint_selection": false,
+    "retry_after_any_protected_open": false,
+    "failed_run_preserved": true
+  },
+  "tdmpc2": {
+    "run_id": "tdmpc2_primary_seed_678401",
+    "seed": 678401,
+    "source_commit": "e9f59321933cbc8e11a002b842adc7d4ffae8ff1",
+    "model_size_label": 5,
+    "parameter_count": 5329710,
+    "optimizer_steps": 6000,
+    "batch_size": 256,
+    "sequence_horizon": 3,
+    "whole_episode_window_sampling": true,
+    "optimizer": "upstream Adam with learning_rate 0.0003 and encoder scale 0.3; separate upstream policy Adam learning_rate 0.0003",
+    "losses": {
+      "latent_consistency_coefficient": 20.0,
+      "utility_reward_coefficient": 0.1,
+      "value_coefficient": 0.1,
+      "policy_entropy_coefficient": 0.0001,
+      "temporal_weight_rho": 0.5
+    },
+    "discount": "upstream bounded episode-length heuristic using per-task lengths 50, 50, 100",
+    "action_input": "per-task normalized action",
+    "observation_input": "per-task normalized 341-value observation",
+    "pretrained_checkpoint": false,
+    "native_planner_training": true,
+    "primary_candidate_score": "mean decoded Q across all five Q networks"
+  },
+  "task_policies": {
+    "runs": [
+      {"run_id": "policy_pick_seed_678501", "task": "PickCube-v1", "seed": 678501, "optimizer_steps": 3000},
+      {"run_id": "policy_push_seed_678502", "task": "PushCube-v1", "seed": 678502, "optimizer_steps": 3000},
+      {"run_id": "policy_insertion_seed_678503", "task": "PegInsertionSide-v1", "seed": 678503, "optimizer_steps": 3000}
+    ],
+    "batch_size": 256,
+    "optimizer": "AdamW learning_rate 0.0003 weight_decay 0.00001 betas [0.9,0.999] epsilon 1e-8",
+    "loss": "mean squared error in per-task normalized action coordinates",
+    "fixed_action_coordinates": "target zero and decoded to empirical native center",
+    "observation_input": "per-task normalized 341-value observation",
+    "checkpoint_selection": "terminal only"
+  },
+  "sampling": {
+    "tdmpc2": "uniform eligible contiguous windows that do not cross episode or terminal boundaries; deterministic seeded permutations",
+    "task_policy": "uniform task-specific development transitions; deterministic seeded permutations",
+    "calibration_rows": false,
+    "protected_rows": false
+  },
+  "resource_accounting_required": [
+    "trainable_parameter_count", "optimizer_steps", "transition_examples_consumed", "accelerator_model", "accelerator_time_seconds", "wall_time_seconds", "peak_accelerator_memory_bytes", "terminal_checkpoint_bytes"
+  ],
+  "comparison_interpretation": {
+    "training_compute_equalized": false,
+    "training_data_roles_equal": true,
+    "reported_per_example_and_per_second": true,
+    "our_model_historical_training_cost_reported": true,
+    "tdmpc2_upstream_architecture_advantage_allowed": true,
+    "post_result_budget_change_forbidden": true
+  },
+  "authorization": {
+    "runner_implementation": true,
+    "zero_step_runner_preflight": true,
+    "optimizer_creation": false,
+    "training": false,
+    "calibration_access": false,
+    "protected_access": false,
+    "hardware_dispatch": false,
+    "deployment_approved": false,
+    "physical_execution": false
+  }
+}

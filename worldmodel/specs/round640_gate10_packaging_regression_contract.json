@@ -1,0 +1,51 @@
+{
+  "schema": "worldmodel.round640.gate10-packaging-regression-contract.v1",
+  "status": "frozen-before-execution",
+  "frozen_before_execution": true,
+  "round": 640,
+  "required_gate_evidence_identities": {
+    "round-640-builtin-architecture-contract-evidence.json": "0525e61e6c6f8ac9e8d5b4b2e9ea3540a9945944027187115fdbc235e4d240de",
+    "round-640-canonical-trajectory-tensorizer-evidence.json": "efe59bb94eab8ec66e292286bdfcb4e6b6aebfb588480d82fceb6e673d92de5f",
+    "round-640-builtin-physical-recurrent-model-evidence.json": "8e0d2ee75d0b8811a477e53f7f1b1daf6e4cb7911c4c9d551c526780a2f4460a",
+    "round-640-platform-owned-training-engine-evidence.json": "2c51d60deaa571587d776cc88ee3608a579c5a2c43c455280801684f6828e99b",
+    "round-640-platform-owned-initial-checkpoint-evidence.json": "b524dad9447a41deab914b7ea7ac8da66b68d3c456ec39bf2289a4838158bf4e",
+    "round-640-platform-owned-evaluation-lifecycle-evidence.json": "efcd03f131473322ec089131f12f9a5f6eb2b899bd827c50ab2a6b59b61bc7aa",
+    "round-640-platform-owned-compute-portability-evidence.json": "4ffec27d4cd5ebea874ec992725a4e43d7e87047ac7cd2cc0cdad4161fce508f",
+    "round-640-platform-owned-single-command-job-evidence.json": "bc8b4541992a94852a517b1b6cf44cee02596bcb743740eb74379f2e6c8d591f",
+    "round-640-independent-no-code-backend-acceptance-evidence.json": "bee3f15ff8ae346e16ebcec20163ca4040ec86de6d2d8e93daf26779a555dcc6"
+  },
+  "required_source_installed_files": [
+    "src/__init__.py",
+    "src/contracts.py",
+    "src/builtin_physical_recurrent_architecture.py",
+    "src/canonical_revision_trajectory_tensorizer.py",
+    "src/builtin_physical_recurrent_model.py",
+    "src/platform_owned_training_engine.py",
+    "src/platform_owned_initial_checkpoint.py",
+    "src/platform_owned_evaluation_lifecycle.py",
+    "src/platform_owned_compute_portability.py",
+    "src/platform_owned_single_command_job.py",
+    "src/independent_no_code_backend_acceptance.py"
+  ],
+  "required_installed_clis": [
+    "build_builtin_physical_recurrent_architecture.py",
+    "build_canonical_revision_trajectory_tensors.py",
+    "build_builtin_physical_recurrent_model_report.py",
+    "build_platform_owned_training_engine_report.py",
+    "build_platform_owned_initial_checkpoint.py",
+    "build_platform_owned_evaluation_lifecycle.py",
+    "build_platform_owned_compute_portability_report.py",
+    "build_platform_owned_single_command_job.py",
+    "build_independent_no_code_backend_acceptance.py"
+  ],
+  "required_predecessor": {
+    "file": "round-639-packaging-regression-seal-evidence.json",
+    "evidence_identity": "152cbfa5b3d5d3ef3fa64199f633dc36382e8a4ecd48f0e31b0beaa59e0572bc"
+  },
+  "required_focused_gates": 9,
+  "required_focused_checks": 144,
+  "required_complete_registered_tests": 429,
+  "training_execution_forbidden": true,
+  "hardware_dispatch_forbidden": true,
+  "physical_execution_authorized": false
+}

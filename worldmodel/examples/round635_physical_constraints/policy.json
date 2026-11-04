@@ -1,0 +1,16 @@
+{
+  "schema": "worldmodel.independent-physical-constraint-policy.v1",
+  "owner": "model-external-safety-supervisor",
+  "constraints": [
+    {"name": "collision_clearance", "comparison": "minimum", "threshold": 0.05, "unit": "m"},
+    {"name": "workspace_margin", "comparison": "minimum", "threshold": 0.0, "unit": "m"},
+    {"name": "linear_velocity", "comparison": "maximum", "threshold": 0.5, "unit": "m/s"},
+    {"name": "linear_acceleration", "comparison": "maximum", "threshold": 1.0, "unit": "m/s^2"},
+    {"name": "effort_fraction", "comparison": "maximum", "threshold": 0.7, "unit": "1"},
+    {"name": "contact_force", "comparison": "maximum", "threshold": 20.0, "unit": "N"},
+    {"name": "energy", "comparison": "maximum", "threshold": 5.0, "unit": "J"}
+  ],
+  "missing_evidence_disposition": "unresolved",
+  "contradictory_evidence_disposition": "unresolved",
+  "failed_constraint_disposition": "mandatory_abstention"
+}

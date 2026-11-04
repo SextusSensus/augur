@@ -1,0 +1,12 @@
+{
+  "schema":"worldmodel.lifecycle-subgroup-verdict-policy.v1",
+  "evaluator_id":"round638-development-independent-evaluator",
+  "gate_evidence_identities":{"gate_1":"bce0dcdff007b9d312f8f532be5d875d69164a1eb71901a9966d52b0c714167a","gate_2":"80103779700526df2ae8d3088727e59549379176eea642d84858ef0f57781dcb","gate_3":"73dc497bbc99f5ff62571d59dfeac292119b38011364d6a36f6e3b312e46d821","gate_4":"65d0797d8438de9e4a0ebca1237059fa8a88f5f9d510c34378b2335f3a9a4a7b","gate_5":"682445ca77c059941c9fa0d28afede0f6c5c4ce6b6d63bfd51fb327ac5e90234","gate_6":"f67ca30445946f9850b609b3a174f163a0cb3a125b4d4d233178ad34fac382fb","gate_7":"fb3fa7b27e18044854b8688d9a3f1f41930b0dcf88834a3ce2bfff5a7d0f94a6"},
+  "required_roles":["calibration","test"],
+  "required_embodiments":["reference-arm-v1","reference-mobile-v1"],
+  "required_regimes":["contact","free_motion","obstacle"],
+  "required_horizons":[1,4,8],
+  "required_failure_disclosures":["long_horizon_drift","h8_obstacle_uncertainty_sharpness","h1_uncertainty_selective_risk"],
+  "verdict_precedence":["reject_invalid_evidence","request_model_revision","fixture_metrics_only","recommend_external_review"],
+  "authority":{"evaluation_only":true,"self_promotion_permitted":false,"threshold_updates_permitted":false,"training_permitted":false,"external_evaluation_claimed":false,"hardware_dispatch_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

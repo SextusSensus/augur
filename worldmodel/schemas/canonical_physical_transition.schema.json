@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "worldmodel-canonical-physical-transition/1.0",
+  "title": "Canonical Structured Physical Transition",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["record_id", "program_id", "role", "branch_depth", "pre_robot_position_m", "pre_object_position_m", "pre_object_velocity_m_s", "action_vector_m_s", "duration_s", "post_robot_position_m", "post_object_position_m", "post_object_velocity_m_s", "contact_occurred", "normal_impulse_n_s", "mechanism_fingerprint"],
+  "properties": {
+    "record_id": {"type": "string", "minLength": 1},
+    "program_id": {"type": "string", "minLength": 1},
+    "role": {"enum": ["fit_observational", "fit_on_policy", "calibration", "test"]},
+    "branch_depth": {"type": "integer", "minimum": 1},
+    "pre_robot_position_m": {"$ref": "#/$defs/vector2"},
+    "pre_object_position_m": {"$ref": "#/$defs/vector2"},
+    "pre_object_velocity_m_s": {"$ref": "#/$defs/vector2"},
+    "action_vector_m_s": {"$ref": "#/$defs/vector2"},
+    "duration_s": {"type": "number", "exclusiveMinimum": 0},
+    "post_robot_position_m": {"$ref": "#/$defs/vector2"},
+    "post_object_position_m": {"$ref": "#/$defs/vector2"},
+    "post_object_velocity_m_s": {"$ref": "#/$defs/vector2"},
+    "contact_occurred": {"type": "boolean"},
+    "normal_impulse_n_s": {"type": "number", "minimum": 0},
+    "mechanism_fingerprint": {"type": "object", "minProperties": 1}
+  },
+  "$defs": {
+    "vector2": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}}
+  }
+}

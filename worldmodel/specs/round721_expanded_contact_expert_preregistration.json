@@ -1,0 +1,41 @@
+{
+  "schema": "worldmodel.round721.expanded-contact-expert-preregistration.v1",
+  "round": 721,
+  "status": "frozen_before_feature_materialization_or_training",
+  "hypothesis": "Adding verified on-policy Peg contact states to the existing training distribution will improve generalization of the observed-state contact residual expert while preserving the successful Pick/Push member-median regime.",
+  "features": {
+    "old_source": "480 Peg states from verified Round686 training-only features",
+    "new_source": "384 Peg states from verified Round720 on-policy training-only corpus",
+    "aggregate_state_count": 864,
+    "candidate_count": 8,
+    "full_audit_feature_width": 477,
+    "contact_expert_input_width": 227,
+    "predicted_successor_features_used_by_contact_expert": false,
+    "normalization_fit": "all 864 training-role Peg states only"
+  },
+  "training": {
+    "architecture": "unchanged Round719 contact residual set ranker",
+    "ensemble_seeds": [72101, 72102, 72103],
+    "optimizer_steps_per_member": 4000,
+    "batch_states": 64,
+    "optimizer": "AdamW",
+    "learning_rate": 0.0003,
+    "weight_decay": 0.0001,
+    "loss": "unchanged unit Huber residual plus unit all-pairs logistic ranking",
+    "checkpoint_selection": "fixed terminal; no calibration sweep"
+  },
+  "future_development": {
+    "seed_base": 721000,
+    "episodes_per_task": 12,
+    "acceptance_gates": "unchanged ten G4 development gates; all required",
+    "open_only_after_feature_and_training_verification": true
+  },
+  "firewall": {
+    "rejected_round719_development_records_used": false,
+    "round717_or_round718_records_used": false,
+    "round684_acceptance_seeds_unopened": true,
+    "hardware_dispatch_count": 0,
+    "image_video_or_3d_generation_used": false
+  }
+}
+

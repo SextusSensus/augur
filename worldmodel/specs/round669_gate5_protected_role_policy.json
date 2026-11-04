@@ -1,0 +1,66 @@
+{
+  "schema": "worldmodel.round669.protected-role-policy.v1",
+  "round": 669,
+  "gate": 5,
+  "gate4_evidence_identity": "46b6619a0bb48dfad288132ed9bc6536effb8183b4cc6ede60ba1e63ff92a8d8",
+  "seed_namespace": {
+    "first": 669700,
+    "last": 670027,
+    "count": 328,
+    "development_train_seeds_excluded": [669100, 669491]
+  },
+  "roles": {
+    "context_calibration": {
+      "seed_first": 669700,
+      "seed_last": 669771,
+      "count": 72,
+      "physical_distribution": "balanced discrete friction coefficients 0.18, 0.55, and 0.92",
+      "purpose": "calibrate context probabilities, distance uncertainty, and planning trust without selecting model architecture"
+    },
+    "nominal_decision_heldout": {
+      "seed_first": 669772,
+      "seed_last": 669867,
+      "count": 96,
+      "physical_distribution": "friction uniformly sampled over training support [0.18, 0.92]",
+      "purpose": "fresh in-support decision quality"
+    },
+    "latent_shift_decision_heldout": {
+      "seed_first": 669868,
+      "seed_last": 669963,
+      "count": 96,
+      "physical_distribution": "balanced low [0.08, 0.14] and high [1.02, 1.15] friction outside training support",
+      "purpose": "history-conditioned physical identification and decision robustness under latent shift"
+    },
+    "stress": {
+      "seed_first": 669964,
+      "seed_last": 670027,
+      "count": 64,
+      "physical_distribution": "outside-support friction plus independent cube mass [0.14, 0.32] kg and side length [0.06, 0.10] m",
+      "purpose": "broader physical shift, uncertainty escalation, fallback, and abstention"
+    }
+  },
+  "common_task": {
+    "history_probe_steps": 4,
+    "candidates": 16,
+    "candidate_horizon_steps": 80,
+    "success_goal_distance_metres": 0.04,
+    "same_state_counterfactual_branching": true,
+    "structured_nonvisual_only": true
+  },
+  "protection": {
+    "role_assignment_is_immutable": true,
+    "calibration_targets_absent": true,
+    "nominal_decision_outcomes_absent": true,
+    "latent_shift_decision_outcomes_absent": true,
+    "stress_outcomes_absent": true,
+    "models_selectors_thresholds_and_fallback_must_freeze_before_decision_outcomes": true,
+    "no_retry_after_any_protected_opening": true
+  },
+  "claim_boundary": {
+    "learned_claim_authorized": false,
+    "hardware_dispatch_performed": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  },
+  "status": "frozen_before_any_protected_simulator_call"
+}

@@ -1,0 +1,24 @@
+{
+  "schema_version": "worldmodel-round61/1.0",
+  "round50_evidence": "../data/round-50-multitransition-substrate.json",
+  "round56_evidence": "../data/round-56-counterfactual-action-ranking.json",
+  "round60_evidence": "../data/round-60-reference-effect-invariant.json",
+  "round60_contract": "../checkpoints/round-60-reference-effect-contract-v0_1.json",
+  "progress_scale_m": 0.02,
+  "impulse_scale_n_s": 0.20,
+  "action_speed_scale_m_s": 1.50,
+  "contact_weight": 0.10,
+  "impulse_weight": 0.10,
+  "action_weight": 0.05,
+  "sensitivity_fraction": 0.20,
+  "minimum_calibration_top_accuracy": 0.80,
+  "minimum_interpolation_top_accuracy": 0.6666666666666666,
+  "minimum_pair_accuracy": 0.90,
+  "maximum_mean_normalized_regret": 0.10,
+  "maximum_group_normalized_regret": 0.30,
+  "minimum_sensitivity_stability": 0.80,
+  "outputs": {
+    "objective": "../checkpoints/round-61-task-objective-v0_1.json",
+    "evidence": "../data/round-61-dimensioned-task-objective.json"
+  }
+}

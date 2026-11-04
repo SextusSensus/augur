@@ -1,0 +1,16 @@
+{
+  "schema": "worldmodel.round712.nested-fallback-threshold-preregistration.v1",
+  "round": 712,
+  "status": "frozen_before_threshold_search",
+  "source": "Round711 six leave-domain-out safety gates and training-only domains",
+  "threshold_grid": {"minimum": 0.1, "maximum": 0.95, "step": 0.05, "count": 18},
+  "outer_protocol": "For outer domain h, select a threshold using only out-of-domain predictions for the other five domains, then evaluate it once on h.",
+  "selection_feasibility": "Every one of the five selection domains must pass all five physical gates.",
+  "selection_objective": "Maximize the worst relative improvement across the three overall metrics over all selection domains; ties prefer the higher threshold.",
+  "outer_acceptance": "All six outer domains must pass all five physical gates before final training or fresh evaluation.",
+  "fallback": "Acceptance below the selected threshold produces the exact recursive state.",
+  "forbidden_inputs": ["round703 evaluation", "round705 evaluation", "round707 evaluation", "round709 evaluation", "round684 protected acceptance"],
+  "evaluation_tuning_forbidden": true,
+  "round684_seeds_opened": false,
+  "hardware_dispatch_count": 0
+}

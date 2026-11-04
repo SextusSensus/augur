@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+"""Gate-1 structured observation identity, semantics, and authority audit."""
+from __future__ import annotations
+import argparse,copy,hashlib,json,shutil,sys,tempfile
+from pathlib import Path
+from typing import Any,Callable
+ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
+from materialize_round634_observation_envelopes import inspect,materialize
+from src.body_conditioned_observation_ingress import create_structured_observation_envelope,validate_structured_observation_envelope
+from src.contracts import ContractValidationError
+P=ROOT/"packages/round-634-structured-observation-envelopes"
+def refused(fn:Callable[[],Any])->bool:
+ try:fn()
+ except (ContractValidationError,ValueError):return True
+ return False
+def rehash(x):x["envelope_id"]=hashlib.sha256(json.dumps({k:v for k,v in x.items() if k!="envelope_id"},sort_keys=True,separators=(",",":"),allow_nan=False).encode()).hexdigest();return x
+def main()->int:
+ ap=argparse.ArgumentParser();ap.add_argument("--output",type=Path);args=ap.parse_args();current=inspect(P);base=current["envelopes"][0];controls={}
+ attacks={"unknown_provider":lambda x:x["identity"].update(provider_class="camera"),"future_source":lambda x:x["sources"][0].update(timestamp_ns=x["identity"]["timestamp_ns"]+1),"duplicate_source":lambda x:x["sources"].append(copy.deepcopy(x["sources"][0])),"source_receipt_substitution":lambda x:x["observations"]["entities"][0].update(source_receipts=["0"*64]),"duplicate_entity":lambda x:x["observations"]["entities"].append(copy.deepcopy(x["observations"]["entities"][0])),"missing_observed_pose":lambda x:x["observations"]["entities"][0].update(pose=None),"nonunit_quaternion":lambda x:x["observations"]["entities"][0]["pose"].update(orientation_xyzw=[0,0,0,2]),"negative_variance":lambda x:x["observations"]["entities"][0]["uncertainty"].update(position_variance_m2=[-1,0,0]),"unknown_joint_entity":lambda x:x["observations"]["joints"][0].update(child_entity_id="missing"),"nonunit_joint_axis":lambda x:x["observations"]["joints"][0].update(joint_type="revolute",axis=[2,0,0]),"self_contact":lambda x:x["observations"]["contacts"][0].update(entity_b=x["observations"]["contacts"][0]["entity_a"]),"nonunit_contact_normal":lambda x:x["observations"]["contacts"][0].update(normal_unit=[0,0,2]),"unknown_goal_entity":lambda x:x["observations"]["goals"][0].update(entity_id="missing"),"snapshot_lie":lambda x:x["snapshot"].update(contains_estimates=True),"raw_modality_escalation":lambda x:x["snapshot"].update(raw_modalities_included=True),"training_escalation":lambda x:x["authority"].update(training_executed=True),"execution_escalation":lambda x:x["authority"].update(execution_authorized=True)}
+ for name,mutate in attacks.items():bad=copy.deepcopy(base);mutate(bad);rehash(bad);controls[name+"_refused"]=refused(lambda b=bad:validate_structured_observation_envelope(b))
+ bad=copy.deepcopy(base);bad["identity"]["sequence"]+=1;controls["unrehashed_tamper_refused"]=refused(lambda:validate_structured_observation_envelope(bad))
+ with tempfile.TemporaryDirectory(dir=ROOT,prefix="round634-envelope-") as td:
+  t=Path(td);a=materialize(t/"a");b=materialize(t/"b");deterministic=all((t/"a"/x.name).read_bytes()==(t/"b"/x.name).read_bytes()==(P/x.name).read_bytes() for x in (t/"a").iterdir());damaged=t/"damaged";shutil.copytree(P,damaged);(damaged/"envelopes.jsonl").write_text("{}\n");controls["package_tamper_refused"]=refused(lambda:inspect(damaged))
+ envs=current["envelopes"];checks={"four_provider_classes_covered":len(envs)==4 and len({x["identity"]["provider_class"] for x in envs})==4,"arm_and_mobile_embodiments_covered":{x["identity"]["embodiment_id"] for x in envs}=={"arm","mobile-manipulator"},"canonical_si_units_exact":all(x["units"]["length"]=="m" and x["units"]["angle"]=="rad" and x["units"]["time"]=="ns" for x in envs),"identity_environment_session_frame_time_bound":all(all(x["identity"][k] for k in ("provider_id","robot_id","embodiment_id","environment_id","session_id","frame_id")) for x in envs),"source_receipts_bound":all(x["sources"][0]["receipt"] in x["observations"]["entities"][0]["source_receipts"] for x in envs),"typed_entities_joints_contacts_goals":all(all(x["observations"][k] for k in ("entities","joints","contacts","goals")) for x in envs),"uncertainty_explicit":all("uncertainty" in e for x in envs for e in x["observations"]["entities"]),"missingness_lifecycle_declared":all(e["lifecycle"] in {"observed","estimated","occluded","unknown","deleted"} for x in envs for e in x["observations"]["entities"]),"raw_modalities_absent":all(not x["snapshot"]["raw_modalities_included"] for x in envs),"no_model_inference":all(not x["authority"]["model_inference_executed"] for x in envs),"no_training":all(not x["authority"]["training_executed"] for x in envs),"no_simulation_hardware_execution_authority":all(not any(x["authority"][k] for k in ("simulation_eligible","hardware_approved","execution_authorized")) for x in envs),"canonical_receipts_unique":len({x["envelope_id"] for x in envs})==4,"all_semantic_lineage_authority_attacks_refused":all(controls.values()),"byte_deterministic_package":deterministic}
+ if not all(checks.values()):raise AssertionError({k:v for k,v in checks.items() if not v})
+ result={"schema":"worldmodel.round634.structured-observation-envelope-evidence.v1","status":"pass","seal_gate":1,"seal_gate_closed":True,"package_envelope_ids":current["manifest"]["envelope_ids"],"controls":controls,"checks":checks,"checks_passed":sum(checks.values()),"checks_total":len(checks),"raw_modalities_processed":[],"actual_training_executed":False,"dataset_rows_consumed_for_training":0,"optimizer_steps":0,"physical_execution_authorized":False};result["evidence_identity"]=hashlib.sha256(json.dumps(result,sort_keys=True,separators=(",",":"),allow_nan=False).encode()).hexdigest();text=json.dumps(result,indent=2,sort_keys=True)+"\n"
+ if args.output:args.output.parent.mkdir(parents=True,exist_ok=True);args.output.write_text(text)
+ else:print(text,end="")
+ return 0
+if __name__=="__main__":raise SystemExit(main())

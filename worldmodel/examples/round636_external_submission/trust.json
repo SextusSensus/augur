@@ -1,0 +1,8 @@
+{
+  "schema": "worldmodel.external-submission-trust-anchor.v1",
+  "algorithm": "Ed25519",
+  "key_id": "round636-development-external-submission-key",
+  "key_class": "development-fixture",
+  "public_key_base64": "1/gJSrV+/zDDhkuzxVKG4LsvFldo6Lb8k5o37V7MLGc=",
+  "production_trusted": false
+}

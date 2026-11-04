@@ -1,0 +1,9 @@
+{
+  "schema":"worldmodel.round658.typed-calibrated-law-revision-request.v1",
+  "request_id":"round658-typed-calibrated-law-revision-v1",
+  "round657_base_bindings_file":"../round657_physical_law_compiler/interval-bindings.json",
+  "declared_prior_intervals":{"mass":[1.0,3.0],"damping":[0.0,1.5],"stiffness":[2.0,6.0],"coulomb_friction":[0.0,1.0],"normal_restitution":[0.0,1.0]},
+  "smooth_consequence_probe":{"position":[0.3,0.302],"velocity":[-0.101,-0.099],"force":[0.99,1.01],"time_step":[0.1,0.1]},
+  "contact_consequence_probe":{"closing_normal_speed":[1.49,1.51],"normal_impulse":[2.49,2.51]},
+  "purpose":"emit_validated_typed_parameter_revision_and_compare_consequences"
+}

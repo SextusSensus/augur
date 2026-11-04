@@ -1,0 +1,76 @@
+#ifndef WORLDMODEL_EXACT_COVERAGE_FLOOR_INVERSION_H
+#define WORLDMODEL_EXACT_COVERAGE_FLOOR_INVERSION_H
+#include "worldmodel_exact_binomial_replication_coverage_test.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_EXACT_COVERAGE_FLOOR_INVERSION_ABI_VERSION UINT32_C(160)
+#define WM_MAX_COVERAGE_FLOOR_GRID_POINTS UINT32_C(16)
+#define WM_COVERAGE_FLOOR_GRID_PRESEALED_INVERSION_CANDIDATE UINT32_C(1)
+#define WM_EXACT_COVERAGE_FLOOR_INVERSION_COMPLETE UINT32_C(1)
+#define WM_EXACT_COVERAGE_FLOOR_INVERSION_ABSTAINED UINT32_C(2)
+#define WM_EXACT_COVERAGE_FLOOR_INVERSION_ABSTAIN_REPLICATION_UNAVAILABLE UINT32_C(1)
+#define WM_EXACT_COVERAGE_FLOOR_INVERSION_ABSTAIN_INSUFFICIENT_TRIALS UINT32_C(2)
+#define WM_EXACT_COVERAGE_FLOOR_INVERSION_ABSTAIN_NO_PASSING_POINT UINT32_C(3)
+#define WM_EXACT_COVERAGE_FLOOR_INVERSION_ABSTAIN_CAPACITY UINT32_C(4)
+typedef struct wm_coverage_floor_grid_point{uint64_t numerator,denominator;}wm_coverage_floor_grid_point;
+typedef struct wm_presealed_coverage_floor_grid{
+ uint32_t struct_size,abi_version,proposal_only,grid_revision;
+ uint32_t role,point_count,reserved0,reserved1;
+ uint64_t grid_evidence_hash,grid_id,grid_provenance_hash,sealing_identity;
+ wm_coverage_floor_grid_point points[WM_MAX_COVERAGE_FLOOR_GRID_POINTS];
+}wm_presealed_coverage_floor_grid;
+typedef struct wm_exact_coverage_floor_grid_result{
+ uint32_t point_index,passes,tail_computed,reserved0;
+ uint64_t floor_numerator,floor_denominator;
+ wm_exact_binomial_big_uint tail_numerator,tail_denominator;
+}wm_exact_coverage_floor_grid_result;
+typedef struct wm_exact_coverage_floor_inversion_request{
+ uint32_t struct_size,abi_version,proposal_only,inversion_revision;
+ uint32_t stratum_index,minimum_trial_count,test_direction,equality_policy;
+ uint32_t arithmetic_limb_limit,reserved0,reserved1,reserved2;
+ uint64_t inversion_evidence_hash,inversion_id,inversion_provenance_hash;
+ uint64_t delta_numerator,delta_denominator;
+ uint64_t expected_replication_identity,expected_grid_identity;
+ const wm_independent_interventional_coverage_replication_audit_certificate* replication;
+ const wm_independent_interventional_coverage_replication_audit_summary* replication_summary;
+ const wm_presealed_coverage_floor_grid* grid;
+}wm_exact_coverage_floor_inversion_request;
+typedef struct wm_exact_coverage_floor_inversion_certificate{
+ uint32_t struct_size,abi_version,accepted,status,complete,abstained;
+ uint32_t inversion_revision,abstention_reason,stratum_index,point_count;
+ uint32_t passing_point_count,selected_point_index,covered_count,trial_count;
+ uint32_t minimum_trial_count,arithmetic_limb_limit,exact_integer_arithmetic;
+ uint32_t every_point_evaluated,monotone_decisions,finite_grid_floor_proven;
+ uint32_t continuous_optimality_proven,bernoulli_sampling_proven,independence_proven;
+ uint32_t identically_distributed_proven,population_representativeness_proven;
+ uint32_t future_coverage_proven,population_transport_proven;
+ uint32_t universal_causal_identification_proven,dynamics_model_truth_proven;
+ uint32_t objective_validity_proven,safety_proven,controller_authorized,runtime_active;
+ uint32_t hardware_approved,execution_authorized,policy_authorized,safety_authorized;
+ uint32_t reserved0,reserved1;
+ uint64_t inversion_evidence_hash,inversion_id,inversion_provenance_hash;
+ uint64_t replication_identity,replication_id,grid_identity,grid_id,sealing_identity;
+ uint64_t delta_numerator,delta_denominator;
+ uint64_t selected_floor_numerator,selected_floor_denominator;
+ wm_exact_coverage_floor_grid_result results[WM_MAX_COVERAGE_FLOOR_GRID_POINTS];
+}wm_exact_coverage_floor_inversion_certificate;
+typedef struct wm_exact_coverage_floor_inversion_summary{
+ uint32_t struct_size,abi_version,status,accepted,complete,abstained,proposal_only;
+ uint32_t abstention_reason,stratum_index,point_count,passing_point_count;
+ uint32_t selected_point_index,exact_integer_arithmetic,every_point_evaluated;
+ uint32_t monotone_decisions,finite_grid_floor_proven,continuous_optimality_proven;
+ uint32_t bernoulli_sampling_proven,independence_proven,identically_distributed_proven;
+ uint32_t population_representativeness_proven,future_coverage_proven;
+ uint32_t population_transport_proven,universal_causal_identification_proven;
+ uint32_t dynamics_model_truth_proven,objective_validity_proven,safety_proven;
+ uint32_t controller_authorized,runtime_active,hardware_approved,execution_authorized;
+ uint32_t policy_authorized,safety_authorized;
+ uint64_t inversion_id,replication_id,grid_id,delta_numerator,delta_denominator;
+ uint64_t selected_floor_numerator,selected_floor_denominator;
+}wm_exact_coverage_floor_inversion_summary;
+WM_KIN_API uint32_t wm_invert_exact_coverage_floor(const wm_exact_coverage_floor_inversion_request*,wm_exact_coverage_floor_inversion_certificate*,wm_exact_coverage_floor_inversion_summary*);
+#ifdef __cplusplus
+}
+#endif
+#endif

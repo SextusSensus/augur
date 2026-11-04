@@ -1,0 +1,47 @@
+{
+  "schema": "worldmodel.hardware-telemetry-batch.v1",
+  "source_mode": "repository_fixture",
+  "identity": {"robot_id": "fixture-panda-001", "embodiment_id": "franka-panda-7dof", "controller_id": "fixture-controller-v1"},
+  "frame": "robot_base_right_handed",
+  "units": {
+    "position": "metre",
+    "linear_velocity": "metre_per_second",
+    "joint_position": "radian",
+    "joint_velocity": "radian_per_second",
+    "joint_effort": "newton_metre",
+    "force": "newton",
+    "time": "nanosecond",
+    "quaternion": "xyzw"
+  },
+  "goal_position": [0.70, 0.01, 0.025],
+  "frames": [
+    {
+      "sequence": 100, "controller_time_ns": 1000000000, "receive_time_ns": 1001000000,
+      "joint": {"position": [0.0,-0.3,0.0,-2.2,0.0,2.0,0.8], "velocity": [0.0,0.0,0.0,0.0,0.0,0.0,0.0], "effort": [0.0,0.0,0.0,0.0,0.0,0.0,0.0]},
+      "end_effector": {"position": [0.47,0.0,0.035], "orientation_xyzw": [1.0,0.0,0.0,0.0]},
+      "target_object": {"object_id": "cube", "observed": true, "position": [0.56,0.0,0.025], "orientation_xyzw": [0.0,0.0,0.0,1.0], "linear_velocity": [0.0,0.0,0.0]},
+      "contact": {"in_contact": false, "normal_force": 0.0}, "applied_cartesian_delta": [0.0,0.0,0.0], "protective_stop": false, "emergency_stop": false
+    },
+    {
+      "sequence": 101, "controller_time_ns": 1010000000, "receive_time_ns": 1011000000,
+      "joint": {"position": [0.0,-0.3,0.0,-2.2,0.0,2.0,0.8], "velocity": [0.01,0.0,0.0,0.0,0.0,0.0,0.0], "effort": [0.1,0.0,0.0,0.0,0.0,0.0,0.0]},
+      "end_effector": {"position": [0.488,0.0,0.035], "orientation_xyzw": [1.0,0.0,0.0,0.0]},
+      "target_object": {"object_id": "cube", "observed": true, "position": [0.56,0.0,0.025], "orientation_xyzw": [0.0,0.0,0.0,1.0], "linear_velocity": [0.0,0.0,0.0]},
+      "contact": {"in_contact": false, "normal_force": 0.0}, "applied_cartesian_delta": [0.018,0.0,0.0], "protective_stop": false, "emergency_stop": false
+    },
+    {
+      "sequence": 102, "controller_time_ns": 1020000000, "receive_time_ns": 1021000000,
+      "joint": {"position": [0.001,-0.3,0.0,-2.2,0.0,2.0,0.8], "velocity": [0.01,0.0,0.0,0.0,0.0,0.0,0.0], "effort": [0.2,0.0,0.0,0.0,0.0,0.0,0.0]},
+      "end_effector": {"position": [0.506,0.0015,0.035], "orientation_xyzw": [1.0,0.0,0.0,0.0]},
+      "target_object": {"object_id": "cube", "observed": true, "position": [0.561,0.0002,0.025], "orientation_xyzw": [0.0,0.0,0.0,1.0], "linear_velocity": [0.01,0.002,0.0]},
+      "contact": {"in_contact": true, "normal_force": 2.4}, "applied_cartesian_delta": [0.018,0.0015,0.0], "protective_stop": false, "emergency_stop": false
+    },
+    {
+      "sequence": 103, "controller_time_ns": 1030000000, "receive_time_ns": 1031000000,
+      "joint": {"position": [0.002,-0.3,0.0,-2.2,0.0,2.0,0.8], "velocity": [0.01,0.0,0.0,0.0,0.0,0.0,0.0], "effort": [0.3,0.0,0.0,0.0,0.0,0.0,0.0]},
+      "end_effector": {"position": [0.524,0.0,0.035], "orientation_xyzw": [1.0,0.0,0.0,0.0]},
+      "target_object": {"object_id": "cube", "observed": true, "position": [0.566,0.0004,0.025], "orientation_xyzw": [0.0,0.0,0.0,1.0], "linear_velocity": [0.05,0.002,0.0]},
+      "contact": {"in_contact": true, "normal_force": 3.1}, "applied_cartesian_delta": [0.018,-0.0015,0.0], "protective_stop": false, "emergency_stop": false
+    }
+  ]
+}

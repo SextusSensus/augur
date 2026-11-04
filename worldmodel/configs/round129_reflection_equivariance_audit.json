@@ -1,0 +1,21 @@
+{
+  "schema_version":"worldmodel-round129/1.0",
+  "round128_evidence":"../data/round-128-residual-control-gap-audit.json",
+  "round127_evidence":"../data/round-127-passive-decay-receding-horizon.json",
+  "round126_checkpoint":"../checkpoints/round-126-passive-decay-transition-v0_1.json",
+  "round113_config":"round113_dynamic_state_transfer.json",
+  "round109_config":"round109_prephysics_state_intervention.json",
+  "round63_config":"round63_richer_physical_decision_substrate.json",
+  "round86_config":"round86_long_horizon_uncertainty.json",
+  "simulator":"../simulators/pybullet_dynamic_state_bridge.py",
+  "expected_round128_evidence_sha256":"278fd41dc1ef096f53170ff424093d5ab3593775de284d5d82416af5a5e9d71b",
+  "reflection_velocity_m_s":[0.0,0.06],
+  "reflection_goals_m":[[0.20,0.10],[0.20,-0.10]],
+  "substrate_horizon":4,
+  "position_scale_m":0.25,
+  "velocity_scale_m_s":1.0,
+  "velocity_weight":0.10,
+  "impulse_scale_n_s":1.0,
+  "impulse_weight":0.02,
+  "outputs":{"evidence":"../data/round-129-reflection-equivariance-audit.json"}
+}

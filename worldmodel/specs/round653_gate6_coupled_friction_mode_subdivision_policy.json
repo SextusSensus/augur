@@ -1,0 +1,22 @@
+{
+  "schema": "worldmodel.coupled-friction-mode-subdivision-policy.v1",
+  "policy_id": "round653-two-contact-coupled-coulomb-subdivision",
+  "gate_5_evidence_identity": "00205fabb74d43bf99fa8ee291e003e336266cb09f3c3a8ee3bc9a976db7fc91",
+  "normal_delassus": [[1.0, 0.2], [0.2, 1.2]],
+  "tangential_delassus": [[1.0, 0.3], [0.3, 0.9]],
+  "nominal_incoming_normal_velocity_m_s": [-1.0, -0.8],
+  "tangential_velocity_per_actuator_gain_m_s": [0.44, 0.088],
+  "friction_coefficients": [0.5, 0.5],
+  "uncertainty_axes": {
+    "rigid_center_x_offset_m": [-0.0000002, 0.0000002],
+    "rigid_center_y_offset_m": [-0.0000002, 0.0000002],
+    "rigid_center_z_offset_m": [-0.000000005, 0.000000005],
+    "rigid_normal_velocity_offset_m_s": [-0.0002, 0.0002],
+    "actuator_gain": [0.98, 1.02]
+  },
+  "normal_uncertainty_scale": "one_plus_rigid_normal_velocity_offset_m_s",
+  "subdivision": "three_actuator_gain_slabs_with_closed_overlapping_boundaries",
+  "boundary_policy": "ambiguous_band_carries_stick_and_slide_candidates",
+  "modalities": {"image_input": false, "image_output": false, "video_input": false, "video_output": false},
+  "authority": {"state_validation_permitted": true, "dynamics_execution_permitted": false, "hardware_dispatch_permitted": false, "safety_approval_permitted": false, "deployment_approved": false, "physical_execution_authorized": false}
+}

@@ -1,0 +1,13 @@
+string protocol_identity
+string manifest_identity
+string selection_identity
+string session_id
+string source_id
+string embodiment_id
+string vendor_id
+uint64 epoch
+uint64 cycle
+uint64 sequence
+int64 monotonic_time_ns
+int64 valid_until_ns
+bool physical_execution_authorized

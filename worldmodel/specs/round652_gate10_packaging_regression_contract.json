@@ -1,0 +1,61 @@
+{
+  "schema": "worldmodel.round652.packaging-regression-contract.v1",
+  "status": "frozen-before-execution",
+  "frozen_before_execution": true,
+  "required_gate_evidence_identities": {
+    "round-652-multistep-physical-belief-rollout-contract-evidence.json": "1b9a083f1be5c3059dd6620d133b85530f2f199cfa54de02e06341c7e8961b32",
+    "round-652-multistep-belief-reconciliation-evidence.json": "7d527ee96b0012b78e4eddf3dee601184de745faf30882227177b0f25c685063",
+    "round-652-multistep-geometry-jacobian-evidence.json": "6456b8f8dff9bb721305ebe761bb53c300ac1e44e6f274c71fafcc12a584b7c4",
+    "round-652-multistep-coupled-operator-evidence.json": "d445a4c1f5456df7b67c59ee6dfbae121eee5187598d9140d60a7731d34698fa",
+    "round-652-recursive-action-contact-transition-evidence.json": "596ed87d2a360e409deca3f6559a55c8117c314cfa9dc7b5ad5c0f85dcd1a605",
+    "round-652-recursive-bounded-uncertainty-pruning-evidence.json": "29944f09119fa86aa674b6e5e5f48c367fec6ff7c578906fa2bae43e04789911",
+    "round-652-multidepth-causal-path-cost-evidence.json": "ab76fd77ad236b93d61d6acf4cb707e3e057050fa3fdc8cfe7bc57a7a1dd61bb",
+    "round-652-multistep-robust-minimax-projection-evidence.json": "731a76bf044bf49d78435a6514fa13f54595b830607c6c4544520d1ad061c85d",
+    "round-652-dynamic-multistep-physical-provider-evidence.json": "c42dd1eb25895e5c24a9f46bd6b2b152beff8616c0e9935d2a24f7c48ea98a2d"
+  },
+  "required_source_installed_files": [
+    "src/multistep_physical_belief_rollout_contract.py",
+    "src/multistep_belief_reconciliation.py",
+    "src/multistep_geometry_jacobian_relinearization.py",
+    "src/multistep_coupled_operator_reconstruction.py",
+    "src/recursive_action_contact_transition.py",
+    "src/recursive_bounded_uncertainty_pruning.py",
+    "src/multidepth_causal_path_cost.py",
+    "src/multistep_robust_minimax_projection.py",
+    "src/dynamic_multistep_physical_provider.py"
+  ],
+  "required_installed_clis": [
+    "build_multistep_physical_belief_rollout_contract.py",
+    "build_multistep_belief_reconciliation.py",
+    "build_multistep_geometry_jacobian.py",
+    "build_multistep_coupled_operators.py",
+    "build_recursive_action_contact_transitions.py",
+    "build_recursive_bounded_uncertainty_pruning.py",
+    "build_multidepth_causal_path_cost.py",
+    "build_multistep_robust_minimax_projection.py",
+    "run_dynamic_multistep_physical_provider.py"
+  ],
+  "required_installed_templates": [
+    "rollout-contract.json",
+    "belief-reconciliation-input.json",
+    "geometry-jacobian-policy.json",
+    "coupled-operator-policy.json",
+    "recursive-transition-policy.json",
+    "uncertainty-pruning-policy.json",
+    "multidepth-causal-cost-policy.json",
+    "robust-minimax-projection-policy.json",
+    "dynamic-zero-code-provider-request.json"
+  ],
+  "required_predecessor": {
+    "file": "round-651-packaging-regression-seal-evidence.json",
+    "evidence_identity": "f841c8fff987ba6d4dee7504b922e289babd351839941de4c2d3a04888225d43"
+  },
+  "preseal_registered_tests": 539,
+  "sealed_registered_tests": 540,
+  "focused_checks": 144,
+  "visual_processing_forbidden": true,
+  "training_execution_forbidden": true,
+  "hardware_dispatch_forbidden": true,
+  "deployment_approval_forbidden": true,
+  "physical_execution_authorized": false
+}

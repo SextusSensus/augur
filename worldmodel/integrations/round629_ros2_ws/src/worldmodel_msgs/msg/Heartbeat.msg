@@ -1,0 +1,9 @@
+string protocol_identity
+string session_id
+string source_id
+uint64 epoch
+uint64 sequence
+int64 monotonic_time_ns
+int64 valid_until_ns
+bool healthy
+bool physical_execution_authorized

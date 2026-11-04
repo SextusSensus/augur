@@ -1,0 +1,15 @@
+{
+  "schema":"worldmodel.round664.virtual-xarm-push-semantic-lineage-policy.v1",
+  "status":"frozen-before-semantic-verdict",
+  "round":664,
+  "gate":2,
+  "gate1_evidence_identity":"486d6dadd0dc38feb1eab3d8300d36474f5ef222aaa903d7f3f037f098745d26",
+  "publisher_revision":"50352b1fd09fd7cb440a3f09c0c0f0b362e45876",
+  "raw_archive":{"url":"https://drive.google.com/uc?id=1nhxpykGtPDhmQKm-_B8zBSywVRdgeVya","last_modified":"2023-10-23T05:02:02Z","bytes":322652403,"sha256":"085ebf9713b53e3c76b87259b7f967408d8d7db801a5627033c14b31ad0dad32","push_buffer_path":"data/xarm_push_medium/buffer.pkl","push_buffer_bytes":847780643,"push_buffer_sha256":"a008308006bc6a4d10b9a0ea6834376c492e457f56c224fb2de111ea2cbc0acc"},
+  "converter":{"repository":"https://github.com/huggingface/lerobot","commit":"8d980940a2d5e859c9898f5f3058e0e95daf7c67","path":"download_and_upload_dataset.py","bytes":19701,"sha256":"993eab5281c156c5761b718918d68c51614b3b2a95c2148b26ce11f612fb7e5e","behavior":"copies observations.state and actions from buffer.pkl without semantic transformation; creates episode boundaries from dones and timestamps at 15 Hz"},
+  "candidate_environment":{"repository":"https://github.com/huggingface/gym-xarm","active_push_commit":"a3353413821c2358c3bae7f3655eb4bd85e64445","active_push_date":"2024-03-31T19:31:55+02:00","push_source_sha256":"da8ec77604063d481ae82efa0e7d0d6f997f6914498dee55eb68fc3f05d7f56a","base_source_sha256":"cd1ceabf1678b5d984fe5cccd5a00885ef8839b4f621e37e9102483246032168","push_returned_state":"eef_minus_center_of_table_xyz","push_returned_state_dimension":3,"base_robot_state":"eef_world_xyz_plus_gripper_angle","base_robot_state_dimension":4,"base_required_action":"xyz_increment_plus_gripper_command","base_action_dimension":4,"deprecation_commit":"0eb8d27d85e5500186451f9dc694c4a8ab461a44","deprecation_date":"2024-04-06T11:17:12+02:00"},
+  "published_interface":{"state_dimension":4,"action_dimension":3,"feature_names_generic":true,"state_names":["motor_0","motor_1","motor_2","motor_3"],"action_names":["motor_0","motor_1","motor_2"]},
+  "required_semantics":["state coordinate meaning","action coordinate meaning","state coordinate frame","action coordinate frame","state units","action units","control interpretation","sample/action timing"],
+  "qualification_rule":"all required semantics must be linked through an authoritative dataset-generation wrapper or manifest; dimensional resemblance and trajectory correlation are insufficient",
+  "claim_boundary":{"structured_nonvisual_only":true,"split_materialized":false,"prediction_targets_materialized":false,"test_targets_opened":false,"training_executed":false,"continuation_only_if_semantics_qualified":true}
+}

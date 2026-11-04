@@ -1,0 +1,34 @@
+{
+  "schema": "worldmodel.environment-affordance-reasoning-contract.v1",
+  "contract_id": "round655-structured-scene-conditional-physical-affordances",
+  "round_654_seal_evidence_identity": "2bd8ce3cf469fed1b40060405e9f6078463f62cdf216fb86de055552cca94ecf",
+  "round_634_environment_bridge_seal_evidence_identity": "039383721b5ffb4b1b4700759e06859866d811e4f4c8f5cadcd178caf81d2280",
+  "scene_entity_types": ["robot_body", "rigid_object", "support_surface", "obstacle", "articulated_fixture", "agent"],
+  "relation_types": ["supports", "contacts", "contains", "blocks", "reachable_from", "occludes", "attached_to", "depends_on"],
+  "affordance_families": ["push", "grasp", "place", "traverse", "open"],
+  "required_affordance_fields": ["actor_id", "target_id", "action_family", "required_capability", "reference_frame", "state_sequence", "uncertainty", "causal_evidence", "predicted_consequence", "constraint_verdict", "validity", "failure_reason"],
+  "physical_evidence_requirements": {
+    "push": ["contact_geometry", "friction_or_resistance", "force_capability", "free_motion_or_blocking"],
+    "grasp": ["reachable_grasp_geometry", "closure_or_attachment", "payload_capability", "collision_clearance"],
+    "place": ["support_geometry", "stability", "release_clearance", "post_release_contact"],
+    "traverse": ["swept_clearance", "support_or_free_space", "kinematic_capability", "moving_obstacle_uncertainty"],
+    "open": ["articulation_axis", "joint_limits", "handle_or_contact_geometry", "effort_capability"]
+  },
+  "decision_obligations": {
+    "matched_initial_scene_required": true,
+    "joint_scene_reachable_consequences_required": true,
+    "every_reachable_scene_requires_constraint_verdict": true,
+    "robust_selection_margin": 0.01,
+    "fresh_state_sequence_required": true
+  },
+  "mandatory_abstention": ["unknown_geometry", "unresolved_identity", "missing_capability", "stale_observation", "incomplete_reachable_scene", "constraint_failure", "insufficient_selection_margin", "resource_budget_exhausted"],
+  "claim_policy": {
+    "affordance_is_conditional_not_object_label": true,
+    "contract_materialization_is_not_affordance_inference": true,
+    "affordance_inference_is_not_action_selection": true,
+    "proposal_is_not_dispatch": true,
+    "bounded_fixture_only": true
+  },
+  "modalities": {"image_input": false, "image_output": false, "video_input": false, "video_output": false},
+  "authority": {"state_validation_permitted": true, "dynamics_execution_permitted": false, "hardware_dispatch_permitted": false, "safety_approval_permitted": false, "deployment_approved": false, "physical_execution_authorized": false}
+}

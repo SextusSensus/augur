@@ -1,0 +1,39 @@
+{
+  "schema": "worldmodel.body-conditioned-training-recipe.v1",
+  "recipe_id": "body-conditioned-full-v1",
+  "model": {
+    "family": "body-conditioned-physics-graph-core",
+    "binding_id": "a42f46de803424bc537cc327d30d28b9ba7e2a41b52aa43b8ea5e361ac4cfcbc",
+    "initialized_checkpoint_sha256": "79a80413135406f58de2572e19300024e58bcfb80565a143d3c6504106871b03",
+    "parameter_count": 893476,
+    "trainable_scope": "all-model-parameters",
+    "analytic_proposal_required": true
+  },
+  "loss": {
+    "schema": "worldmodel.body-conditioned-supervised-loss.v1",
+    "config_sha256": "12762d9746da365d6ddc4e06c033b1cc6796d0176287a3dcdf68912d4a04147b",
+    "terms": {
+      "position_mse": 1.0,
+      "orientation_sign_invariant": 1.0,
+      "linear_velocity_mse": 0.5,
+      "angular_velocity_mse": 0.5,
+      "heteroscedastic_residual_nll": 0.25,
+      "body_contact_cross_entropy": 0.25,
+      "contact_mode_cross_entropy": 0.25,
+      "constraint_binary_cross_entropy": 0.25,
+      "feasibility_binary_cross_entropy": 0.25
+    },
+    "quaternion_sign_invariant": true,
+    "mask_reduction": "mean_over_valid_elements"
+  },
+  "optimizer": {"id": "adamw", "learning_rate": 0.0003, "betas": [0.9, 0.999], "epsilon": 1e-8, "weight_decay": 0.0001, "gradient_norm_clip": 1.0},
+  "schedule": {"id": "linear-warmup-cosine", "warmup_steps": 500, "total_optimizer_steps": 10000, "minimum_learning_rate_ratio": 0.05},
+  "batching": {"microbatch_rows": 32, "gradient_accumulation_steps": 4, "shuffle": true, "drop_last": false},
+  "determinism": {"initialization_seed": 631, "sampler_seed": 633, "torch_deterministic_algorithms": true},
+  "checkpoint": {"every_optimizer_steps": 250, "keep_last": 4, "atomic": true, "resume_exact": true},
+  "selection": {"role": "validation", "metric": "position_rmse_m", "direction": "minimize", "tie_break": "lowest-step-then-checkpoint-sha256", "targets_exposed": false},
+  "calibration": {"role": "calibration", "method": "temperature-and-aleatoric-scale", "after_selection_only": true, "may_change_model_weights": false, "targets_exposed": false},
+  "final_test": {"role": "test", "single_use": true, "after_calibration_only": true, "may_change_selection": false, "may_change_hyperparameters": false, "targets_exposed": false},
+  "export": {"weights": "safetensors", "optimizer_state_included": false, "model_card_required": true, "runtime_manifest_required": true, "hardware_authority_granted": false},
+  "authority": {"training_executed": false, "evaluated": false, "simulation_eligible": false, "hardware_approved": false, "execution_authorized": false}
+}

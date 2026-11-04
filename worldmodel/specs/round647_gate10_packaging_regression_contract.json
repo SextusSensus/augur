@@ -1,0 +1,59 @@
+{
+  "schema": "worldmodel.round647.gate10-packaging-regression-contract.v1",
+  "status": "frozen-before-execution",
+  "frozen_before_execution": true,
+  "round": 647,
+  "required_gate_evidence_identities": {
+    "round-647-nonlocal-tetrahedral-chain-contract-evidence.json": "7f7e1512f421f23ee6d0aaf308d792b4a256a79da3b6d30b60617e883abf6133",
+    "round-647-nonlocal-vertex-triangle-closest-point-evidence.json": "162f817ea05de9c6186383d389162a8c4e97c67f82d808803f86f7e8322b79ad",
+    "round-647-swept-nonlocal-vertex-face-ccd-evidence.json": "cfa9935102c9fffcad38599f457f7d414612806c1d13015f4a10bc6636655bb4",
+    "round-647-nonlocal-contact-frame-jacobian-evidence.json": "df27a167443dc916b67801e7d97030d6f957f120dda0b45859e3c706ecb2db6a",
+    "round-647-monolithic-nonlocal-coulomb-impulse-evidence.json": "1b77f37b4939fcf950cf36557c171d0419d6bfe8f0eec57ea9fca5710a2e702c",
+    "round-647-coupled-implicit-nonlocal-contact-transition-evidence.json": "4725360a880918bc74e39b11ab4916414769d2363c09ab54a73919086491488d",
+    "round-647-nonlocal-contact-solver-convergence-audit-evidence.json": "2291554c14cb0ffde5efd9eb3dd2a5a5e9bcb7fd9b7b5a3a2735306da1a86139",
+    "round-647-nonlocal-self-contact-uncertainty-refinement-evidence.json": "2c7ca38773b16705b1bd3723bfd3b00231fbb8ffd23abc86594150add92b7e86",
+    "round-647-unified-nonlocal-self-contact-provider-evidence.json": "a8e13817517f02effdeb854ff7bc14c35c8081d7ae8d8b0fb865e0677a23a855"
+  },
+  "required_source_installed_files": [
+    "src/nonlocal_tetrahedral_chain_contract.py",
+    "src/nonlocal_vertex_triangle_closest_point.py",
+    "src/swept_nonlocal_vertex_face_ccd.py",
+    "src/nonlocal_contact_frame_jacobian.py",
+    "src/monolithic_nonlocal_coulomb_impulse.py",
+    "src/coupled_implicit_nonlocal_contact_transition.py",
+    "src/nonlocal_contact_solver_convergence_audit.py",
+    "src/nonlocal_self_contact_uncertainty_refinement.py",
+    "src/unified_nonlocal_self_contact_provider.py"
+  ],
+  "required_installed_clis": [
+    "build_nonlocal_tetrahedral_chain_contract.py",
+    "build_nonlocal_vertex_triangle_closest_points.py",
+    "build_swept_nonlocal_vertex_face_ccd.py",
+    "build_nonlocal_contact_frame_jacobian.py",
+    "build_monolithic_nonlocal_coulomb_impulse.py",
+    "build_coupled_implicit_nonlocal_contact_transition.py",
+    "build_nonlocal_contact_solver_convergence_audit.py",
+    "build_nonlocal_self_contact_uncertainty_refinement.py",
+    "run_unified_nonlocal_self_contact.py"
+  ],
+  "required_installed_templates": [
+    "nonlocal-tetrahedral-chain.json",
+    "folded-nonlocal-query.json",
+    "swept-nonlocal-ccd-query.json",
+    "contact-jacobian-query.json",
+    "monolithic-coulomb-impulse-query.json",
+    "coupled-implicit-transition-query.json",
+    "solver-convergence-audit-query.json",
+    "uncertainty-refinement-query.json",
+    "unified-self-contact-transition-request.json"
+  ],
+  "required_predecessor": {"file":"round-646-packaging-regression-seal-evidence.json","evidence_identity":"424fdb3b35ce1dcdce54c65d3af3f9db9e4e91a42d1b3a67f9b8372749189cd2"},
+  "required_focused_gates": 9,
+  "required_focused_checks": 144,
+  "required_complete_registered_tests": 492,
+  "visual_processing_forbidden": true,
+  "training_execution_forbidden": true,
+  "hardware_dispatch_forbidden": true,
+  "deployment_approval_forbidden": true,
+  "physical_execution_authorized": false
+}

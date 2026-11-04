@@ -1,0 +1,14 @@
+{
+  "schema":"worldmodel.round667.preoutcome-selection-authorization-policy.v1",
+  "status":"frozen_before_model_selection_or_simulator_outcomes",
+  "round":667,"gate":9,
+  "gate8_evidence_identity":"a3d3a9d4ead63f72a8c0c939963312d4cf240035293a1295575de02da2648b47",
+  "training_calibration_receipt_id":"31830c129fe2965bb58069fa29d953ad6b42b01ca4acbfb2c6d00a93878ffe71",
+  "selection_source_sha256":"73528a7adcba3326f2fd52ffb6775ec3c1b4fe8e001013f68a163f44643c58a7",
+  "decision_input_sha256":"af0b122e25dbf188b4b2ecd01469cd77f83805320118f9bffe6afaee2330692f",
+  "scene_count":64,"candidate_count":9,"candidate_horizon":10,
+  "selection_models":["bounded_gated_hybrid","analytic_prior","learned_only","persistence","random_choice"],
+  "cost_terms":["predicted_final_cube_goal_xy_distance","analytic_disagreement_uncertainty_proxy","predicted_constraint_violation"],
+  "all_selections_content_addressed":true,"simulator_import_forbidden":true,"decision_outcomes_must_not_exist":true,
+  "claim_boundary":{"model_selections_executed":false,"prediction_heldout_targets_opened":false,"stress_targets_opened":false,"decision_outcomes_materialized":false,"decision_outcomes_opened":false,"learned_claim_authorized":false,"hardware_dispatch_performed":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

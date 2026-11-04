@@ -1,0 +1,10 @@
+{
+  "schema":"worldmodel.round672.positive-step-failure-intake-policy.v1","round":672,"gate":6,"run_id":"primary-member-1",
+  "authorization":{"path":"data/round-672-development-training-authorization.json","sha256":"14db8414cc4d55beef6d2b004e6906fd3619f3501f4200df0e27599ab165dab7","authorization_id":"45648e6b9c72b2728980604efec40f93c50188399547f5cddeb4f2e0bf4c0e27"},
+  "output_receipt":{"path":"data/round672-development-training/primary-member-1/authorization-consumed.json","sha256":"bc2ab436a4d202867698a3ad04434b45d9527050891974e022b02cf52e1d19d8"},
+  "registry_receipt":{"path":"data/round672-development-training/authorization-consumption/primary-member-1.json","sha256":"bc2ab436a4d202867698a3ad04434b45d9527050891974e022b02cf52e1d19d8"},
+  "metrics":{"path":"data/round672-development-training/primary-member-1/metrics.jsonl","sha256":"c70485ee7737338dbf25b5802c3d45bff6bbccc472a87583ed5778cb2b4fe8a2","expected_rows":1},
+  "initial_parameter_digest":"7fb86c6289cc1552d404e7471a38ebc4cadf0da62b82cc9b4231fa1a44328786",
+  "failure":{"attempted_step":2,"completed_optimizer_steps":1,"exception_type":"RuntimeError","exception_signature":"one of the variables needed for gradient computation has been modified by an inplace operation","tensor_context":"torch.cuda.FloatTensor[128] AsStridedBackward0 version mismatch","stage":"loss.backward before optimizer step 2","suspected_scope":"GPU wrapped-coordinate in-place composition; diagnosis only, not a Round 672 retuning authorization"},
+  "required_verdict":"failed_after_positive_step_preserved_no_retry","remaining_authorized_runs_must_not_execute":true,"new_round_required_for_correction":true,"hardware_dispatch_performed":false,"deployment_approved":false,"physical_execution_authorized":false,"progress_change_allowed":false,"status":"frozen-for-failure-intake"
+}

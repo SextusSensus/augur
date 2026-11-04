@@ -1,0 +1,18 @@
+{
+  "schema":"worldmodel.round672.failure-requirement-audit-policy.v1","round":672,"gate":1,
+  "predecessor_seal":{"path":"data/round-671-negative-completion-seal-evidence.json","sha256":"96c9a3961d4e9185b374b30a832d3cdc2e77713389bdbd2ea2e2431b230ac267","evidence_identity":"49259b406431dfb2eff2d0d6812f3597597e3e66e91c953766386f47a67fe3ff"},
+  "sealed_results":[
+    {"id":"within_domain","path":"data/round-671-within-domain-protected-evaluation.json","sha256":"abb7426da8334817b13ed33e006921f71359962920e31297344944d0338ec6a4","required_status":"rejected_preserved"},
+    {"id":"whole_task","path":"data/round-671-whole-task-protected-evaluation.json","sha256":"dcc0463877bf4ebab2b1fd086b6041f69d6694b94ef479f4b3a63dc7e7b531aa","required_status":"rejected_preserved"},
+    {"id":"whole_embodiment","path":"data/round-671-whole-embodiment-protected-evaluation.json","sha256":"8bcf342308cde6f4e820b1f3a2c3c66dd1d9facf12399e616c0c64373581ab26","required_status":"rejected_preserved"},
+    {"id":"stress","path":"data/round-671-stress-protected-evaluation.json","sha256":"f89b97f7c28b38f80c477def36e7ece5e60358c349f5fd8ef901c5eae3b8ed40","required_status":"execution_failed_preserved_no_retry"},
+    {"id":"decision","path":"data/round-671-panda-protected-decision-evaluation.json","sha256":"d2c21c34b3df5e38c4266d1d1997ae6817b299b803b33ed31863b5d358311aa9","required_status":"rejected_preserved"}
+  ],
+  "required_failure_ids":["uncertainty_coverage","zero_shot_task_transfer","zero_shot_embodiment_transfer","long_horizon_decision_eligibility","protected_schema_composition","partial_stress_transaction"],
+  "required_retained_signal_ids":["within_task_action_conditioning","raw_nominal_decision_ranking"],
+  "required_requirement_fields":["requirement_id","source_failure_ids","scientific_requirement","mathematical_contract","implementation_change","acceptance_test","forbidden_shortcuts","owning_gates"],
+  "minimum_requirement_count":8,
+  "fresh_external_evidence_required":true,
+  "progress_change_allowed":false,"target_opening_allowed":false,"trajectory_value_reading_allowed":false,"model_inference_allowed":false,"training_allowed":false,"model_selection_allowed":false,
+  "hardware_dispatch_performed":false,"deployment_approved":false,"physical_execution_authorized":false,"status":"frozen-before-failure-requirement-audit"
+}

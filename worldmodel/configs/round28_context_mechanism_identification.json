@@ -1,0 +1,22 @@
+{
+  "schema_version": "worldmodel-round28/1.0",
+  "simulator": "../simulators/pybullet_mechanism_bridge.py",
+  "round27_evidence": "../data/round-27-mechanism-substrate.json",
+  "seed": 280028,
+  "source_counts": {
+    "fit": 180,
+    "selection": 40,
+    "risk_reference": 40,
+    "calibration": 40
+  },
+  "heldout_episodes_per_regime": 30,
+  "context_steps": 4,
+  "forecast_horizon": 8,
+  "ridge_candidates": [0.000001, 0.0001, 0.01, 1.0, 100.0],
+  "local_neighbors": 16,
+  "alpha": 0.10,
+  "outputs": {
+    "checkpoint": "../checkpoints/round-28-context-mechanism-v0_1.json",
+    "evidence": "../data/round-28-context-mechanism-identification.json"
+  }
+}

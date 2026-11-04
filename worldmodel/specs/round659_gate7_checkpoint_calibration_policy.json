@@ -1,0 +1,14 @@
+{
+  "schema":"worldmodel.round659.checkpoint-calibration-policy.v1",
+  "status":"frozen-before-gate7-calibration",
+  "round":659,
+  "gate":7,
+  "gate6_evidence_identity":"f1785bdab7af78a66ba355daa62d2bde137761751c60a13e235c0127bff768e2",
+  "training_receipt_id":"c3e3c1b93b6ab91dd64b7391832f29f200b9bc88562c5439e3b2bde0d9d39702",
+  "selected_checkpoint_sha256":"f466acf27c3e7e25dc22aea954af6157df5161efe722980900a824efe792770f",
+  "calibration":{"residual":"absolute_native_coordinate_error","coordinate_count":14,"miscoverage_alpha":0.1,"simultaneous_correction":"bonferroni_14","finite_sample_order_statistic":"ceil((n+1)*(1-alpha/14))","clip_order_to_n":true},
+  "selection_reuse_boundary":{"same_calibration_role_used_for_seed_selection":true,"untouched_split_conformal_guarantee":false,"permitted_label":"post_selection_empirical_calibration","independent_calibration_required_for_formal_guarantee":true},
+  "required_outputs":["normalization","coordinate_radii","coordinate_empirical_coverage","simultaneous_empirical_coverage","calibration_error_summary","checkpoint_identity"],
+  "resource_bounds":{"calibration_rows":2793,"maximum_checkpoint_bytes":2000000,"maximum_output_bytes":100000},
+  "claim_boundary":{"external_simulated_joint_dynamics_only":true,"test_rows_forbidden":true,"test_targets_remain_unopened":true,"visual_processing_forbidden":true,"hardware_dispatch_authorized":false,"deployment_authorized":false,"physical_execution_authorized":false}
+}

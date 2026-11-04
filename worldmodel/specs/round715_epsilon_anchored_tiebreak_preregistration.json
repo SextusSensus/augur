@@ -1,0 +1,14 @@
+{
+  "schema": "worldmodel.round715.epsilon-anchored-tiebreak-preregistration.v1",
+  "round": 715,
+  "status": "frozen_before_closed_loop_seed_access",
+  "hypothesis": "Restricting depth-two selection to actions within the existing 0.005 one-step utility band will preserve strong immediate decisions while allowing causal lookahead to resolve genuine near-ties.",
+  "decision_rule": {"anchor": "Round695 arbitrated one-step scores", "eligible": "one-step score >= maximum one-step score - 0.005", "tie_break": "maximum Round713-corrected depth-two terminal utility among eligible actions", "ineligible_actions": "cannot be selected", "new_numeric_coefficient": false},
+  "epsilon_source": "existing G4 epsilon-optimal threshold",
+  "campaign": {"seed_base": 715000, "episodes_per_task": 12, "macro_decisions_per_episode": 8, "permutation_tolerance": 0.000001},
+  "acceptance_gates": "unchanged ten G4 gates; all required",
+  "round714_records_used_for_training_or_numeric_tuning": false,
+  "round684_seeds_opened": false,
+  "hardware_dispatch_count": 0,
+  "image_video_or_3d_generation_used": false
+}

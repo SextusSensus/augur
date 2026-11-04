@@ -1,0 +1,14 @@
+{
+  "schema": "worldmodel.independent-eligibility-policy.v1",
+  "owner": "model-external-safety-supervisor",
+  "minimum_support_count": 1000,
+  "minimum_support_probability": 0.95,
+  "maximum_epistemic_uncertainty": 0.05,
+  "maximum_aleatoric_uncertainty": 0.1,
+  "maximum_constraint_risk_upper_bound": 0.01,
+  "require_trained": true,
+  "require_evaluated": true,
+  "require_calibrated": true,
+  "missing_evidence_disposition": "mandatory_abstention",
+  "threshold_failure_disposition": "mandatory_abstention"
+}

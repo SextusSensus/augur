@@ -1,0 +1,4 @@
+ContractIdentity identity
+TypedVector action
+string state_receipt_sha256
+string proposal_sha256

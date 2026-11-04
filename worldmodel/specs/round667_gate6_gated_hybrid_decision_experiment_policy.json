@@ -1,0 +1,41 @@
+{
+  "schema":"worldmodel.round667.gated-hybrid-decision-experiment-policy.v1",
+  "status":"frozen-before_neural_training_calibration_selection_or_decision_outcomes",
+  "round":667,
+  "gate":6,
+  "gate5_evidence_identity":"b0d982e4b67aad3edc36750ae3c57f2b79837d980ee0a79ca63ad152314c4c7b",
+  "typed_materialization_receipt_id":"fdb8dd05c5455f307e348710185a3fed6c7e3de85ca5db2cb2f2a561e1a9aa1e",
+  "analytic_prior_receipt_id":"56e01828ac3a6bf167830843875b3a88a84205316f2dfe9fe02581196b229162",
+  "train_artifact_sha256":"3b564be34ed54cc40d45b4d25c3f92583198e8295fb24e55a9f0be5e581dcf0d",
+  "models":{
+    "bounded_gated_hybrid":{"input_dimension":16,"hidden_dimensions":[64,64],"activation":"ReLU","dynamic_outputs":9,"contact_logit_outputs":1,"gate_logit_outputs":1,"parameter_count":5963,"seed":667601,"transition":"analytic_dynamic + sigmoid(gate_logit) * denormalized_residual","gate_bounds":[0.0,1.0]},
+    "ungated_hybrid":{"input_dimension":16,"hidden_dimensions":[64,64],"activation":"ReLU","dynamic_outputs":9,"contact_logit_outputs":1,"parameter_count":5898,"seed":667602,"transition":"analytic_dynamic + denormalized_residual"},
+    "learned_only":{"input_dimension":16,"hidden_dimensions":[64,64],"activation":"ReLU","dynamic_outputs":9,"contact_logit_outputs":1,"parameter_count":5898,"seed":667603,"transition":"denormalized_direct_dynamic"},
+    "state_only":{"input_dimension":13,"hidden_dimensions":[64,64],"activation":"ReLU","dynamic_outputs":9,"contact_logit_outputs":1,"parameter_count":5706,"seed":667604,"transition":"denormalized_direct_dynamic_without_action"}
+  },
+  "parameter_budget":{"principal_conditioned_parameter_difference_maximum_fraction":0.012,"same_hidden_trunk":true,"state_only_difference_due_only_to_removed_action_inputs":true},
+  "training":{"device":"cpu","float_dtype":"float32","deterministic_algorithms":true,"optimizer":"Adam","learning_rate":0.001,"weight_decay":0.000001,"steps_per_model":1200,"total_optimizer_steps":4800,"batch_windows":64,"window_length":10,"sampling":"seeded uniform train episode-window indices with replacement","horizon_weights":{"1":0.50,"5":0.25,"10":0.25},"continuous_loss":"weighted mean squared error over nine normalized dynamic coordinates at horizons 1, 5, and 10 under autoregressive rollout","contact_loss":"weighted binary cross entropy with logits at horizons 1, 5, and 10","contact_loss_weight":0.25,"gate_regularization":{"mean_gate_weight":0.001,"temporal_variation_weight":0.001},"checkpoint":"final step only","validation_selection":false,"early_stopping":false,"retry_count":0,"runtime_optimizer_counter_required":true,"byte_identical_replay_required":true},
+  "baselines":["analytic_prior","persistence","train_only_linear_residual","ungated_hybrid","learned_only","state_only","action_permutation"],
+  "prediction":{"horizons":[1,5,10],"autoregressive":true,"metric":"coordinate-normalized RMSE over nine dynamic coordinates","contact_metrics":["accuracy","balanced_accuracy"],"action_permutation":"fixed circular episode shift by one within role","roles":["prediction_heldout","stress"],"open_once":true},
+  "calibration":{"role":"calibration","coverage":0.90,"episode_score":"maximum normalized dynamic L2 error across all windows and horizons","finite_sample_quantile":"ceil((n+1)*coverage) order statistic capped at n","opened_after_all_final_checkpoints_exist":true,"checkpoint_selection_forbidden":true},
+  "abstention":{"score":"maximum model calibrated normalized rollout error proxy","threshold":"calibration conformal radius","required_prediction_heldout_retention_minimum":0.80,"required_rejected_to_retained_error_ratio_minimum":1.25},
+  "decision":{"scene_role":"decision_heldout","candidate_count":9,"candidate_horizon":10,"selection_cost":{"predicted_final_cube_goal_xy_distance_weight":1.0,"calibrated_uncertainty_penalty_weight":0.10,"predicted_constraint_violation_penalty":10.0},"constraint":{"cube_x_bounds_metres":[0.35,0.85],"cube_y_bounds_metres":[-0.25,0.25],"cube_z_bounds_metres":[0.0,0.08]},"success_goal_distance_metres":0.04,"models_select_before_oracle":["bounded_gated_hybrid","analytic_prior","learned_only","persistence","random_choice"],"random_choice":"candidate index equals episode seed modulo 9","simulator_oracle":"pinned PyBullet reset, replay frozen 12-step prefix, then selected candidate; all nine candidates additionally executed only for regret-to-oracle computation","selection_artifact_frozen_before_simulator_oracle":true,"metrics":["realized_goal_distance","success_rate","constraint_violation_rate","regret_to_oracle"]},
+  "acceptance":{
+    "gated_vs_analytic_rmse_ratio_max":{"1":0.90,"5":0.90,"10":0.90},
+    "gated_vs_learned_only_rmse_ratio_max":{"1":0.98,"10":0.95},
+    "gated_vs_ungated_one_step_rmse_ratio_max":0.99,
+    "action_permuted_vs_true_gated_one_step_rmse_ratio_min":1.02,
+    "gated_contact_balanced_accuracy_min":0.90,
+    "stress_gated_vs_analytic_one_step_rmse_ratio_max":0.95,
+    "uncertainty_episode_coverage_min":0.85,
+    "prediction_heldout_retention_min":0.80,
+    "rejected_to_retained_error_ratio_min":1.25,
+    "decision_gated_vs_analytic_goal_distance_ratio_max":0.95,
+    "decision_gated_vs_learned_goal_distance_ratio_max":0.98,
+    "decision_gated_success_rate_minimum_advantage":0.03,
+    "decision_gated_constraint_violation_maximum_excess":0.01,
+    "decision_gated_vs_analytic_regret_ratio_max":0.90,
+    "all_criteria_required":true
+  },
+  "claim_boundary":{"calibration_targets_opened":false,"prediction_heldout_targets_opened":false,"stress_targets_opened":false,"model_selections_executed":false,"decision_outcomes_materialized":false,"neural_training_executed":false,"learned_claim_authorized":false,"hardware_dispatch_performed":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

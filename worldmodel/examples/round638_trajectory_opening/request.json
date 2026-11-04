@@ -1,0 +1,9 @@
+{
+  "schema":"worldmodel.controlled-trajectory-opening-request.v1",
+  "benchmark_manifest_identity":"167e6900f9b2db535d4ea2aa1935132fc8ee03f6297493ce9f813b82ce40f5ed",
+  "trajectory_commitment_id":"cf6d93b5770aef83c9bbb879c11cb7158c196ee38593fa1b5e995683f7aafa3a",
+  "evaluator_id":"round638-development-independent-evaluator",
+  "opened_at":"2026-08-18T13:00:00Z",
+  "purpose":"blind_counterfactual_long_horizon_evaluation",
+  "authority":{"evaluation_only":true,"prediction_replacement_permitted":false,"training_permitted":false,"external_evaluation_claimed":false,"hardware_dispatch_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

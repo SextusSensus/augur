@@ -1,0 +1,25 @@
+{
+  "schema": "worldmodel.round670.nondispatching-shadow-proposal-policy.v1",
+  "round": 670,
+  "gate": 3,
+  "gate2_evidence_identity": "0cea598e559712e1a14ab005f6f3ed538a1a327f89648159e2031417efaf40f5",
+  "round669_evaluation_receipt_id": "5a46ea9ea93cc50dd0a8522dd447d30d3f928ef7231d4cc78536475bbccf6ea6",
+  "round669_calibration_receipt_id": "ebc1778429a76a65852733b33fb0edeff28634b54b3d58619be547cedea54229",
+  "checkpoint_sha256": [
+    "248a9497448437a683fd3654177eab42e2fef0df2adb3811c781b5e674f5bd60",
+    "989002fa707bf47e1989ff8c854f6061e787419cf6a3a4f3929d5079f5f1f9da",
+    "7f2d93c4341be464daccf82275e2953405ad15c707f94dc37640aeb494aae138"
+  ],
+  "candidate_count": 16,
+  "candidate_horizon": 80,
+  "decision_modes": ["learned_shadow_proposal", "analytic_shadow_proposal", "hold_required"],
+  "source_mode_does_not_change_model_selection": true,
+  "repository_fixture_is_external_evidence": false,
+  "proposal_is_not_a_command": true,
+  "transport_or_actuator_dependency_forbidden": true,
+  "latency_acceptance_deferred_to_gate6": true,
+  "hardware_dispatch_performed": false,
+  "deployment_approved": false,
+  "physical_execution_authorized": false,
+  "status": "frozen-before-implementation"
+}

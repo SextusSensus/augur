@@ -1,0 +1,61 @@
+{
+  "schema": "worldmodel.round653.packaging-regression-contract.v1",
+  "status": "frozen-before-execution",
+  "frozen_before_execution": true,
+  "required_gate_evidence_identities": {
+    "round-653-continuous-hybrid-reachability-contract-evidence.json": "fe992f84423ab503419096ebe56cf3b4c0fef0bd55959309e2be34eb8a970c47",
+    "round-653-validated-interval-dependency-kernel-evidence.json": "cb4fdbb5847339e3c73a30f5086ede01f96b2436b4f3e82006c0edb0b859c13d",
+    "round-653-smooth-separated-taylor-flow-evidence.json": "d0da3a202aa41b3c683d9b2e95c59194e7bd6dd448e7eaf825bcab2c98e82285",
+    "round-653-environment-contact-guard-reset-evidence.json": "0a0367fe9b9081a1c013c77ab8acf1a2e6ba7a297736f06b3ad933d51e5ed48c",
+    "round-653-interbody-contact-guard-reset-evidence.json": "00205fabb74d43bf99fa8ee291e003e336266cb09f3c3a8ee3bc9a976db7fc91",
+    "round-653-coupled-friction-mode-subdivision-evidence.json": "860056bf23ed3f977be333a4073df1005fc6ad663c91704c5635e44315759913",
+    "round-653-adaptive-hybrid-cell-subdivision-evidence.json": "0b4a4c9ab55d7038b13b13abe23d5a364e1f88c626df37e36ad7f87018315eb1",
+    "round-653-multidepth-continuous-reachable-set-evidence.json": "6e7bb6d047319cd144ab9cec2d767bc3c4c9033d2a435670c56740994127ca74",
+    "round-653-dynamic-continuous-reachability-provider-evidence.json": "6e2d4885d86451ffa055d3b14fd4c35d9963695b4131ba79a473205af5de254d"
+  },
+  "required_source_installed_files": [
+    "src/continuous_hybrid_reachability_contract.py",
+    "src/validated_interval_dependency_kernel.py",
+    "src/smooth_separated_taylor_flow.py",
+    "src/environment_contact_guard_reset.py",
+    "src/interbody_contact_guard_reset.py",
+    "src/coupled_friction_mode_subdivision.py",
+    "src/adaptive_hybrid_cell_subdivision.py",
+    "src/multidepth_continuous_reachable_set.py",
+    "src/dynamic_continuous_reachability_provider.py"
+  ],
+  "required_installed_clis": [
+    "build_continuous_hybrid_reachability_contract.py",
+    "build_validated_interval_dependency_kernel.py",
+    "build_smooth_separated_taylor_flow.py",
+    "build_environment_contact_guard_reset.py",
+    "build_interbody_contact_guard_reset.py",
+    "build_coupled_friction_mode_subdivision.py",
+    "build_adaptive_hybrid_cell_subdivision.py",
+    "build_multidepth_continuous_reachable_set.py",
+    "run_dynamic_continuous_reachability_provider.py"
+  ],
+  "required_installed_templates": [
+    "round653_gate1_continuous_hybrid_reachability_contract.json",
+    "round653_gate2_validated_interval_dependency_kernel_policy.json",
+    "round653_gate3_smooth_separated_taylor_flow_policy.json",
+    "round653_gate4_environment_guard_reset_policy.json",
+    "round653_gate5_interbody_guard_reset_policy.json",
+    "round653_gate6_coupled_friction_mode_subdivision_policy.json",
+    "round653_gate7_adaptive_cell_subdivision_policy.json",
+    "round653_gate8_multidepth_reachable_set_policy.json",
+    "round653_gate9_dynamic_reachability_request.json"
+  ],
+  "required_predecessor": {
+    "file": "round-652-packaging-regression-seal-evidence.json",
+    "evidence_identity": "ba89646f39c349592edf378ddd53729ac3f528448928a0471522a66602c56fd1"
+  },
+  "preseal_registered_tests": 549,
+  "sealed_registered_tests": 550,
+  "focused_checks": 144,
+  "visual_processing_forbidden": true,
+  "training_execution_forbidden": true,
+  "hardware_dispatch_forbidden": true,
+  "deployment_approval_forbidden": true,
+  "physical_execution_authorized": false
+}

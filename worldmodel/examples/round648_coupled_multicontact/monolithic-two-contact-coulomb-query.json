@@ -1,0 +1,14 @@
+{
+  "schema":"worldmodel.monolithic-two-contact-coulomb-query.v1",
+  "query_id":"round648-monolithic-two-contact-coulomb",
+  "gate4_evidence_identity":"41da534e3f7f6b31889427ca37d35232cfaf37fe1f0c836a703f4e83f62346bf",
+  "gate4_receipt_id":"0b6015c0b612592dcc3bd744de17fee1e797ba9c647c61f61a3fe56516af7308",
+  "equality_constraints":{"kind":"fixed_nodal_velocity","node_ids":["n1","n2"],"axes":["x","y","z"]},
+  "normal_impact_law":{"restitution":0.0,"both_contacts_active_required":true},
+  "friction_coefficients":{"environment:n3--moving-plane":0.2,"self:n0--n4-n5-n6":0.25},
+  "friction_law":"coulomb_disk_maximum_dissipation",
+  "expected_regimes":{"environment:n3--moving-plane":"sticking","self:n0--n4-n5-n6":"sliding"},
+  "angular_grid_count":256,
+  "angular_refinement_iterations":96,
+  "authority":{"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

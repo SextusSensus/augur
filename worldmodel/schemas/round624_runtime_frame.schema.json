@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://worldmodel.local/schemas/round624-runtime-frame.schema.json",
+  "title": "Round 624 independent runtime safety frame",
+  "oneOf": [
+    {"$ref": "#/$defs/sensor"},
+    {"$ref": "#/$defs/proposal"},
+    {"$ref": "#/$defs/decision"},
+    {"$ref": "#/$defs/acknowledgement"},
+    {"$ref": "#/$defs/outcome"},
+    {"$ref": "#/$defs/reset"}
+  ],
+  "$defs": {
+    "number": {"type": "number"},
+    "vector2": {"type": "array", "items": {"$ref": "#/$defs/number"}, "minItems": 2, "maxItems": 2},
+    "vector3": {"type": "array", "items": {"$ref": "#/$defs/number"}, "minItems": 3, "maxItems": 3},
+    "identity": {
+      "type": "object",
+      "properties": {
+        "protocol_version": {"const": "worldmodel.runtime-safety.v2"},
+        "protocol_identity": {"const": "round624-preregistered-2026-08-17"},
+        "session_id": {"type": "string", "minLength": 1},
+        "embodiment_id": {"const": "round623-floating-articulated-virtual-body"},
+        "model_identity": {"const": "worldmodel-native-abi269"},
+        "sequence": {"type": "integer", "minimum": 0},
+        "timestamp_s": {"$ref": "#/$defs/number"},
+        "payload_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      },
+      "required": ["protocol_version", "protocol_identity", "session_id", "embodiment_id", "model_identity", "sequence", "timestamp_s", "payload_digest"]
+    },
+    "sensor": {
+      "allOf": [{"$ref": "#/$defs/identity"}],
+      "properties": {
+        "frame_type": {"const": "sensor"},
+        "joint_position": {"$ref": "#/$defs/vector2"},
+        "joint_velocity": {"$ref": "#/$defs/vector2"},
+        "joint_effort": {"$ref": "#/$defs/vector2"},
+        "base_linear_velocity_m_s": {"$ref": "#/$defs/vector3"},
+        "base_angular_velocity_rad_s": {"$ref": "#/$defs/vector3"},
+        "end_effector_position_world_m": {"$ref": "#/$defs/vector3"},
+        "maximum_contact_impulse_n_s": {"$ref": "#/$defs/number"},
+        "friction_coefficient": {"$ref": "#/$defs/number"},
+        "kinetic_energy_j": {"$ref": "#/$defs/number"},
+        "cumulative_work_j": {"$ref": "#/$defs/number"},
+        "uncertainty_radius": {"$ref": "#/$defs/number"},
+        "protective_stop": {"type": "boolean"},
+        "emergency_stop": {"type": "boolean"},
+        "sensors_valid": {"type": "boolean"}
+      },
+      "required": ["frame_type", "joint_position", "joint_velocity", "joint_effort", "base_linear_velocity_m_s", "base_angular_velocity_rad_s", "end_effector_position_world_m", "maximum_contact_impulse_n_s", "friction_coefficient", "kinetic_energy_j", "cumulative_work_j", "uncertainty_radius", "protective_stop", "emergency_stop", "sensors_valid"],
+      "unevaluatedProperties": false
+    },
+    "proposal": {
+      "allOf": [{"$ref": "#/$defs/identity"}],
+      "properties": {
+        "frame_type": {"const": "proposal"},
+        "sensor_sequence": {"type": "integer", "minimum": 0},
+        "command_id": {"type": "string", "minLength": 1},
+        "command_family": {"enum": ["hold", "joint_effort"]},
+        "joint_effort": {"$ref": "#/$defs/vector2"},
+        "predicted_work_j": {"$ref": "#/$defs/number"},
+        "uncertainty_radius": {"$ref": "#/$defs/number"},
+        "analysis_only": {"const": true},
+        "execution_authorized": {"const": false}
+      },
+      "required": ["frame_type", "sensor_sequence", "command_id", "command_family", "joint_effort", "predicted_work_j", "uncertainty_radius", "analysis_only", "execution_authorized"],
+      "unevaluatedProperties": false
+    },
+    "decision": {
+      "allOf": [{"$ref": "#/$defs/identity"}],
+      "properties": {
+        "frame_type": {"const": "decision"},
+        "decision_id": {"type": "string", "minLength": 1},
+        "mode": {"enum": ["shadow", "virtual_active"]},
+        "permitted": {"type": "boolean"},
+        "virtual_dispatch_authorized": {"type": "boolean"},
+        "physical_execution_authorized": {"const": false},
+        "protective_stop_request": {"type": "boolean"},
+        "latched": {"type": "boolean"},
+        "hazards": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+        "command_family": {"enum": ["hold", "joint_effort"]},
+        "joint_effort": {"$ref": "#/$defs/vector2"},
+        "previous_audit_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "audit_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      },
+      "required": ["frame_type", "decision_id", "mode", "permitted", "virtual_dispatch_authorized", "physical_execution_authorized", "protective_stop_request", "latched", "hazards", "command_family", "joint_effort", "previous_audit_hash", "audit_hash"],
+      "unevaluatedProperties": false
+    },
+    "acknowledgement": {
+      "allOf": [{"$ref": "#/$defs/identity"}],
+      "properties": {
+        "frame_type": {"const": "acknowledgement"},
+        "decision_id": {"type": "string", "minLength": 1},
+        "decision_sequence": {"type": "integer", "minimum": 0},
+        "accepted": {"type": "boolean"},
+        "command_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      },
+      "required": ["frame_type", "decision_id", "decision_sequence", "accepted", "command_digest"],
+      "unevaluatedProperties": false
+    },
+    "outcome": {
+      "allOf": [{"$ref": "#/$defs/identity"}],
+      "properties": {
+        "frame_type": {"const": "outcome"},
+        "decision_id": {"type": "string", "minLength": 1},
+        "ack_sequence": {"type": "integer", "minimum": 0},
+        "joint_position": {"$ref": "#/$defs/vector2"},
+        "joint_velocity": {"$ref": "#/$defs/vector2"},
+        "joint_effort": {"$ref": "#/$defs/vector2"},
+        "base_linear_velocity_m_s": {"$ref": "#/$defs/vector3"},
+        "base_angular_velocity_rad_s": {"$ref": "#/$defs/vector3"},
+        "end_effector_position_world_m": {"$ref": "#/$defs/vector3"},
+        "maximum_contact_impulse_n_s": {"$ref": "#/$defs/number"},
+        "friction_coefficient": {"$ref": "#/$defs/number"},
+        "kinetic_energy_j": {"$ref": "#/$defs/number"},
+        "cumulative_work_j": {"$ref": "#/$defs/number"},
+        "uncertainty_radius": {"$ref": "#/$defs/number"}
+      },
+      "required": ["frame_type", "decision_id", "ack_sequence", "joint_position", "joint_velocity", "joint_effort", "base_linear_velocity_m_s", "base_angular_velocity_rad_s", "end_effector_position_world_m", "maximum_contact_impulse_n_s", "friction_coefficient", "kinetic_energy_j", "cumulative_work_j", "uncertainty_radius"],
+      "unevaluatedProperties": false
+    },
+    "reset": {
+      "allOf": [{"$ref": "#/$defs/identity"}],
+      "properties": {
+        "frame_type": {"const": "reset"},
+        "authority_id": {"const": "round624-reset-authority"},
+        "observed_latch_audit_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      },
+      "required": ["frame_type", "authority_id", "observed_latch_audit_hash"],
+      "unevaluatedProperties": false
+    }
+  }
+}

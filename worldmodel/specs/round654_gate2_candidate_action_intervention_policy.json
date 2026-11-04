@@ -1,0 +1,33 @@
+{
+  "schema": "worldmodel.candidate-action-intervention-policy.v1",
+  "policy_id": "round654-shared-world-matched-affine-actions",
+  "round_654_gate1_evidence_identity": "eb2843c793a80a8e841f62a3840adb9414fbf9a26f138daa950a56a6073e9904",
+  "round_653_domain_evidence_identity": "fe992f84423ab503419096ebe56cf3b4c0fef0bd55959309e2be34eb8a970c47",
+  "shared_initial_domain": {
+    "source_contract_id": "round653-five-axis-continuous-contact-mode-inclusion",
+    "base_actuator_symbol": "initial_actuator_gain",
+    "all_nonaction_symbols_shared": true,
+    "initial_world_must_be_byte_identical_across_actions": true
+  },
+  "action_interventions": [
+    {"id": "reverse", "noise_symbol": "action_delta_reverse", "command": "actuator_gain_delta", "unit": "1", "lower": -0.02, "upper": -0.01},
+    {"id": "hold", "noise_symbol": "action_delta_hold", "command": "actuator_gain_delta", "unit": "1", "lower": 0.0, "upper": 0.0},
+    {"id": "forward", "noise_symbol": "action_delta_forward", "command": "actuator_gain_delta", "unit": "1", "lower": 0.01, "upper": 0.02}
+  ],
+  "affine_application": {
+    "equation": "applied_actuator_gain=initial_actuator_gain+action_delta",
+    "rounding": "outward_directed",
+    "base_and_action_dependencies_remain_distinct": true
+  },
+  "causal_matching": {
+    "only_action_symbol_may_differ": true,
+    "matched_intervention_required": true,
+    "cross_action_state_substitution": "reject"
+  },
+  "claim_policy": {
+    "intervention_materialization_is_not_dynamics": true,
+    "intervention_materialization_is_not_selection": true,
+    "proposal_is_not_dispatch": true,
+    "bounded_fixture_only": true
+  }
+}

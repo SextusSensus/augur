@@ -1,0 +1,47 @@
+{
+  "schema": "worldmodel.body-conditioned-training-job.v1",
+  "job_id": "round631-body-conditioned-core",
+  "model": {
+    "family": "body-conditioned-physics-graph-core",
+    "hidden_dimension": 128,
+    "message_layers": 3,
+    "type_count": 256,
+    "epistemic_member_id": 0,
+    "analytic_proposal_required": true
+  },
+  "tensor_contract": {
+    "bodies": 16,
+    "relations": 64,
+    "joints": 32,
+    "contacts": 32,
+    "action_channels": 32,
+    "goal_channels": 16,
+    "body_features": 24,
+    "relation_features": 13,
+    "joint_features": 10,
+    "contact_features": 14
+  },
+  "loss": {
+    "next_state": "masked_mean_squared_error",
+    "contact_mode": "masked_cross_entropy",
+    "constraint": "masked_binary_cross_entropy",
+    "aleatoric": "heteroscedastic_scale_regularizer"
+  },
+  "optimizer": {
+    "id": "adamw",
+    "learning_rate": 0.0003,
+    "betas": [0.9, 0.999],
+    "epsilon": 1e-8,
+    "weight_decay": 0.0001,
+    "gradient_norm_clip": 1.0
+  },
+  "determinism": {"initialization_seed": 631},
+  "serialization": "safetensors",
+  "authority": {
+    "training_executed": false,
+    "evaluated": false,
+    "simulation_eligible": false,
+    "hardware_approved": false,
+    "execution_authorized": false
+  }
+}

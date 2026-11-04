@@ -1,0 +1,89 @@
+{
+  "schema": "worldmodel.round680.integrated-decision-head-preregistration.v1",
+  "round": 680,
+  "status": "frozen_before_counterfactual_dataset_generation_or_training",
+  "failure_being_repaired": {
+    "round679_objective_sweep_report_id": "85627f53401851fcdf42984539179f94ad145171b7dd68c02b302bd5dcb5a5d8",
+    "new_seed_preflight_report_id": "95fcdf98c71602d98697e7cf4ec1d33be19229dc857f3cb41f33e69eeea07ca7",
+    "pooled_epsilon_optimal_rate": 0.9629629629629629,
+    "pooled_mean_selected_true_advantage": 0.008519485961566117,
+    "pickcube_mean_oracle_regret": 0.03232499711591933,
+    "failed_requirement": "maximum_per_task_mean_oracle_regret_0.005",
+    "failure_mechanism": "the frozen dynamics ensemble and hand-written terminal utility do not reliably rank actions when a meaningful object interaction first occurs"
+  },
+  "architecture": {
+    "single_model_system": true,
+    "frozen_dynamics_ensemble_retained": true,
+    "new_component": "shared_goal_conditioned_action_value_head",
+    "task_specific_heads_forbidden": true,
+    "inputs": [
+      "structured_current_state",
+      "bounded_state_history",
+      "goal_geometry_and_mask",
+      "embodiment_id",
+      "candidate_action",
+      "frozen_ensemble_predicted_successor_statistics",
+      "frozen_ensemble_uncertainty"
+    ],
+    "outputs": [
+      "predicted_realized_utility",
+      "predicted_success_probability_when_available",
+      "decision_uncertainty"
+    ],
+    "selection": "maximize calibrated lower-confidence action value with explicit abstention",
+    "visual_inputs": false,
+    "video_or_3d_generation": false
+  },
+  "development_dataset": {
+    "source": "new simulator counterfactual branches from development-only reset seeds",
+    "tasks": ["PickCube-v1", "PushCube-v1", "PegInsertionSide-v1"],
+    "minimum_start_states_per_task": 120,
+    "candidate_actions_per_state": 8,
+    "simulator_control_ticks_per_candidate": 8,
+    "whole_episode_split": true,
+    "train_fraction": 0.75,
+    "calibration_fraction": 0.125,
+    "development_test_fraction": 0.125,
+    "round679_sweep_seeds_excluded_from_model_selection": true,
+    "fresh_g4_seeds_forbidden": true
+  },
+  "training_objective": {
+    "utility_regression": "Huber loss on realized eight-tick prospective task utility",
+    "pairwise_ranking": "logistic loss for utility-ordered candidate pairs outside the 0.005 equivalence band",
+    "success_classification": "masked binary cross entropy where simulator success is available",
+    "uncertainty": "deep ensemble or evidential head calibrated only on the calibration split",
+    "dynamics_consistency": "frozen Round 676 dynamics outputs are features and cannot be silently replaced during this campaign"
+  },
+  "frozen_training_configuration": {
+    "architecture": "shared MLP 477 -> 256 -> 128 -> 1 with LayerNorm, GELU, and no task-specific parameters",
+    "ensemble_seeds": [68001, 68002, 68003],
+    "optimizer": "AdamW",
+    "learning_rate": 0.0003,
+    "weight_decay": 0.0001,
+    "batch_states": 64,
+    "optimizer_steps_per_member": 3000,
+    "gradient_norm_ceiling": 1.0,
+    "huber_delta_in_task_normalized_utility": 1.0,
+    "pairwise_ranking_weight": 0.5,
+    "pairwise_equivalence_band_raw_utility": 0.005,
+    "utility_normalization": "per-task mean and standard deviation fit on training episodes only",
+    "checkpoint_selection": "fixed terminal checkpoint only",
+    "development_test_access_during_training": false,
+    "success_loss_policy": "disable when the training role has no positive success labels; report the absence rather than train a trivial classifier",
+    "robust_selection_score": "calibrated ensemble mean minus 0.25 times calibrated ensemble standard deviation",
+    "integrated_head_candidate_permutation_maximum_score_error": 0.000001,
+    "live_candidate_evaluation": "candidate-wise shared-head inference to remove batch-order numerical dependence"
+  },
+  "development_acceptance": {
+    "epsilon_optimal_regret_threshold": 0.005,
+    "minimum_epsilon_optimal_rate": 0.95,
+    "maximum_per_task_mean_oracle_regret": 0.005,
+    "mean_selected_true_advantage_must_be_positive": true,
+    "all_tasks_must_have_nonconstant_actions": true,
+    "invalid_output_rate": 0.0,
+    "candidate_permutation_consistency_required": true
+  },
+  "claim_boundary": "Passing development permits, but does not satisfy, the untouched 90-episode Round 679 G4 campaign.",
+  "hardware_required": false,
+  "next_step": "implement and preflight the counterfactual decision dataset compiler"
+}

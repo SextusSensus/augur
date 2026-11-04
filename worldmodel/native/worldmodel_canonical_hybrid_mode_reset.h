@@ -1,0 +1,32 @@
+#ifndef WORLDMODEL_CANONICAL_HYBRID_MODE_RESET_H
+#define WORLDMODEL_CANONICAL_HYBRID_MODE_RESET_H
+#include "worldmodel_canonical_nonlinear_residual_tube.h"
+#include "worldmodel_hybrid_mode_reset.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_CANONICAL_HYBRID_MODE_RESET_ABI_VERSION UINT32_C(84)
+#define WM_CANONICAL_HYBRID_MODE_RESET_SCHEMA UINT32_C(1)
+#define WM_CANONICAL_KIND_NONLINEAR_RESIDUAL_TUBE UINT32_C(14)
+#define WM_CANONICAL_HYBRID_MODE_RESET_BASE_BYTES UINT32_C(192)
+#define WM_MAX_CANONICAL_HYBRID_MODE_RESET_BYTES UINT32_C(19136)
+typedef struct wm_canonical_hybrid_mode_reset_certificate {
+ uint32_t struct_size,abi_version,accepted,status,valid,abstained,dimension,reset_revision;
+ uint64_t transition_evidence_hash,transition_id,reset_model_id,reset_provenance_hash,event_sample_id,clock_domain_id,event_time,embodiment_id,state_sample_id,source_mode_id,target_mode_id,candidate_id,action_space_id;
+ uint32_t source_kind,source_logical_abi,source_canonical_abi,reserved0;uint64_t source_digest;
+ uint32_t target_kind,target_logical_abi,target_canonical_abi,reserved1;uint64_t target_digest;
+ uint64_t channel_ids[WM_MAX_ACTION_INTENT_AXES];
+ double guard_position_radius[WM_MAX_ACTION_INTENT_AXES],guard_rate_radius[WM_MAX_ACTION_INTENT_AXES],guard_force_radius[WM_MAX_ACTION_INTENT_AXES];
+ double reset_lower[WM_MAX_ACTION_INTENT_AXES][WM_MAX_ACTION_INTENT_AXES],reset_upper[WM_MAX_ACTION_INTENT_AXES][WM_MAX_ACTION_INTENT_AXES];
+ double position_reset_residual[WM_MAX_ACTION_INTENT_AXES],rate_reset_residual[WM_MAX_ACTION_INTENT_AXES],force_reset_residual[WM_MAX_ACTION_INTENT_AXES];
+ double reset_position_radius[WM_MAX_ACTION_INTENT_AXES],reset_rate_radius[WM_MAX_ACTION_INTENT_AXES],reset_force_radius[WM_MAX_ACTION_INTENT_AXES];
+} wm_canonical_hybrid_mode_reset_certificate;
+WM_KIN_API uint32_t wm_canonical_hybrid_mode_reset_size(const wm_hybrid_mode_reset_certificate*,size_t*);
+WM_KIN_API uint32_t wm_encode_canonical_hybrid_mode_reset(const wm_hybrid_mode_reset_certificate*,unsigned char*,size_t,size_t*);
+WM_KIN_API uint32_t wm_decode_canonical_hybrid_mode_reset(const unsigned char*,size_t,wm_canonical_hybrid_mode_reset_certificate*);
+WM_KIN_API uint32_t wm_digest_canonical_hybrid_mode_reset(const wm_hybrid_mode_reset_certificate*,uint64_t*);
+WM_KIN_API uint32_t wm_resolve_canonical_hybrid_mode_reset(const wm_canonical_hybrid_mode_reset_certificate*,const wm_nonlinear_residual_tube_certificate*,const wm_nonlinear_residual_tube_certificate*,wm_hybrid_mode_reset_certificate*);
+#ifdef __cplusplus
+}
+#endif
+#endif

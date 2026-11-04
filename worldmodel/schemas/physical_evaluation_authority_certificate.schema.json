@@ -1,0 +1,5 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema","$id":"worldmodel-physical-evaluation-authority-certificate/1.0","type":"object","additionalProperties":false,
+ "required":["schema_version","lineage","premises","blockers","decision","certificate_id"],
+ "properties":{"schema_version":{"const":"worldmodel-physical-evaluation-authority-certificate/1.0"},"lineage":{"type":"object"},"premises":{"type":"object","minProperties":11,"maxProperties":11},"blockers":{"const":["trust_anchor_governance_verified","physical_source_kind","physical_trials_attested","physical_cluster_independence_verified"]},"decision":{"const":{"physical_evaluation_authority_granted":false,"bounded_statistical_result_available":true,"deployment_coverage_authority":false,"training_authority":false,"simulation_eligible":false,"hardware_approved":false,"safety_approved":false}},"certificate_id":{"type":"string","pattern":"^[0-9a-f]{16}$"}}
+}

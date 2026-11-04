@@ -1,0 +1,11 @@
+{
+  "schema":"worldmodel.round672.training-runner-zero-step-preflight-policy.v1","round":672,"gate":6,
+  "predecessor":{"path":"data/round-672-rollout-training-semantics-evidence.json","sha256":"7822d9e7cdc5e0d8e13925bd15e2988f200ee398bd9e9a83a2099985fb804f06","evidence_identity":"1e56f8d1f56f8db744cd07392e7d3c2bf6d65cf5a16b7c1f08521e7fc967ceb9"},
+  "runner_source":{"path":"src/round672_development_training_runner.py","sha256":"242e20b688af1d51e53a989e651736a7a824f24acd1426bd386368675f560d93"},
+  "architecture_source":{"path":"src/hierarchical_relational_dynamics_v1.py","sha256":"87507a81f836365a39f91536985210c2327a37c4be7b86bb868e33a54b6a2c46"},
+  "semantics_policy":"specs/round672_gate6_rollout_training_semantics.json",
+  "expected":{"tasks":3,"parameters_per_model":545540,"gradient_parameter_tensors":65,"horizons":[1,2,5,10,25],"modes":["teacher_forced","closed_loop"],"variants":["primary","state_only","one_step_only","no_body_adapter","no_task_adapter","no_relations","specialist"],"schedule_cycle_steps":300,"source_steps_each":100,"checkpoint_format":"safetensors","optimizer_objects_allowed":0,"optimizer_steps_allowed":0},
+  "probes":{"schedule_frequency":true,"episode_block_sampler_determinism":true,"same_seed_initialization":true,"different_seed_initialization":true,"all_tasks_both_modes":true,"closed_loop_horizon_25":true,"all_neural_variants":true,"finite_forward_backward":true,"parameter_immutability_after_backward":true,"dynamic_panda_proposal":true,"wrapped_droid_composition":true,"checkpoint_round_trip":true},
+  "runtime":{"python":"3.13.7","torch":"2.9.1+cu126","cuda_runtime":"12.6","numpy":"2.2.6","safetensors":"0.6.2","zero_step_device":"cpu","positive_step_device":"cuda:0","positive_step_device_name":"NVIDIA GeForce RTX 4060 Laptop GPU"},
+  "training_allowed":false,"optimizer_constructed":false,"optimizer_steps_completed":0,"checkpoints_persisted":0,"external_seed_committed":false,"targets_created":false,"targets_opened":false,"hardware_dispatch_performed":false,"deployment_approved":false,"physical_execution_authorized":false,"progress_change_allowed":false,"status":"frozen-for-zero-step-runner-preflight"
+}

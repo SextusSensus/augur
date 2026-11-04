@@ -1,0 +1,33 @@
+{
+  "schema": "worldmodel.round670.hardware-telemetry-contract.v1",
+  "round": 670,
+  "gate": 2,
+  "gate1_evidence_identity": "6d1b38239f3ba8158afe36610fb533e936a18177d6b106a65e715e89bf2252a6",
+  "batch_schema": "worldmodel.hardware-telemetry-batch.v1",
+  "history_frames": 4,
+  "joint_count": 7,
+  "maximum_age_ns": 50000000,
+  "maximum_interframe_gap_ns": 100000000,
+  "quaternion_norm_tolerance": 0.000001,
+  "required_frame": "robot_base_right_handed",
+  "units": {
+    "position": "metre",
+    "linear_velocity": "metre_per_second",
+    "joint_position": "radian",
+    "joint_velocity": "radian_per_second",
+    "joint_effort": "newton_metre",
+    "force": "newton",
+    "time": "nanosecond",
+    "quaternion": "xyzw"
+  },
+  "source_modes": ["repository_fixture", "offline_real", "hardware_in_the_loop", "live_robot"],
+  "shared_decision_state": ["end_effector_position_3", "target_object_position_3", "target_object_linear_velocity_3", "goal_position_3", "contact_boolean_1"],
+  "shared_history_frame": ["joint_position_7", "joint_velocity_7", "end_effector_position_3", "target_object_position_3", "target_object_linear_velocity_3", "contact_boolean_1", "contact_normal_force_1", "applied_cartesian_delta_3"],
+  "missing_semantics": "target object must be explicitly observed; absent or unobserved target data is rejected rather than imputed",
+  "repository_fixture_is_external_evidence": false,
+  "telemetry_contract_authorizes_dispatch": false,
+  "hardware_dispatch_performed": false,
+  "deployment_approved": false,
+  "physical_execution_authorized": false,
+  "status": "frozen-before-implementation"
+}

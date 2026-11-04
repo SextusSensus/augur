@@ -1,0 +1,26 @@
+#ifndef WORLDMODEL_CONSTRAINT_CONJUNCTION_H
+#define WORLDMODEL_CONSTRAINT_CONJUNCTION_H
+#include "worldmodel_interval_margin_query.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_CONSTRAINT_CONJUNCTION_ABI_VERSION UINT32_C(49)
+#define WM_MAX_CONJUNCTIVE_CONSTRAINTS UINT32_C(16)
+#define WM_CONJUNCTION_SATISFIED UINT32_C(1)
+#define WM_CONJUNCTION_VIOLATED UINT32_C(2)
+#define WM_CONJUNCTION_INDETERMINATE UINT32_C(3)
+#define WM_CONJUNCTION_NO_DECISION UINT32_C(4)
+typedef struct wm_constraint_conjunction_request {uint32_t struct_size,abi_version,proposal_only,reserved0;uint64_t conjunction_evidence_hash;const wm_interval_margin_query_request*query_request;} wm_constraint_conjunction_request;
+typedef struct wm_constraint_conjunction_item {uint32_t struct_size,abi_version,result_index,reserved0;uint64_t constraint_id;} wm_constraint_conjunction_item;
+typedef struct wm_constraint_conjunction_inputs {uint32_t struct_size,abi_version;const wm_interval_margin_query_inputs*query_inputs;const wm_interval_margin_query_certificate*query_certificate;const wm_constraint_conjunction_item*items;uint32_t item_count,reserved0;} wm_constraint_conjunction_inputs;
+typedef struct wm_constraint_conjunction_certificate {uint32_t struct_size,abi_version,accepted,outcome;uint32_t source_status,semantic_loss,item_count,missing_count;uint64_t conjunction_evidence_hash,state_id,partition_id,sensor_id,contact_id,provenance_hash;uint64_t constraint_ids[WM_MAX_CONJUNCTIVE_CONSTRAINTS],missing_constraint_ids[WM_MAX_CONJUNCTIVE_CONSTRAINTS];wm_interval_margin_query_certificate queries;} wm_constraint_conjunction_certificate;
+typedef struct wm_constraint_conjunction_summary {uint32_t struct_size,abi_version,status,accepted,outcome,source_status,semantic_loss,item_count,missing_count,proposal_only,runtime_active,hardware_approved,execution_authorized,reserved0;uint64_t conjunction_evidence_hash,state_id;} wm_constraint_conjunction_summary;
+WM_KIN_API uint32_t wm_conjoin_interval_constraints(const wm_constraint_conjunction_request*,const wm_constraint_conjunction_inputs*,wm_constraint_conjunction_certificate*,wm_compliant_contact_input*,uint32_t,wm_constraint_conjunction_summary*);
+WM_KIN_API uint32_t wm_conjoin_margin_results(
+ const wm_interval_margin_result*,uint32_t,
+ const wm_constraint_conjunction_item*,uint32_t,
+ uint64_t,wm_constraint_conjunction_certificate*);
+#ifdef __cplusplus
+}
+#endif
+#endif

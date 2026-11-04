@@ -1,0 +1,58 @@
+{
+  "schema": "worldmodel.round678.fresh-simulator-collection.v1",
+  "round": 678,
+  "status": "frozen_before_collector_preflight_authorization_or_real_collection",
+  "simulator": {
+    "package": "mani_skill",
+    "version": "3.0.1",
+    "obs_mode": "none",
+    "control_mode": "pd_joint_pos",
+    "num_envs": 1,
+    "reconfiguration_freq": 1
+  },
+  "tasks": ["PickCube-v1", "PushCube-v1", "PegInsertionSide-v1"],
+  "episodes_per_task": 30,
+  "seed_schedule": {
+    "base": 67881000,
+    "formula": "base + 100 * task_index + local_episode_index",
+    "historical_reset_seed_overlap_required": 0
+  },
+  "candidate_construction": {
+    "count": 8,
+    "source": "development-only native_action rows from the same task",
+    "source_artifact": "data/round678-development-training/training-tensors.npz",
+    "source_sha256": "7149889279473391875f1c1e909ebaa3be03a05931ac626ebea40e69927d73c3",
+    "selection": "without replacement using SeedSequence([67881000, task_index, local_episode_index])",
+    "protected_outcomes_used": false
+  },
+  "branching": {
+    "one_step_per_candidate": true,
+    "fresh_same_seed_reset_before_every_candidate": true,
+    "complete_simulator_start_state_exact_equality_required": true,
+    "identical_controller_history": "fresh reset with no prior action",
+    "candidate_order_preserved": true
+  },
+  "public_output": {
+    "one_request_npz_per_episode": true,
+    "manifest_schema": "worldmodel.round678.fresh-comparison-inputs.v1",
+    "future_state_reward_success_forbidden": true
+  },
+  "custodian_output": {
+    "artifact_schema": "worldmodel.round678.opened-candidate-outcomes.v1",
+    "candidate_successor_states_retained": true,
+    "candidate_utilities_retained": true,
+    "candidate_successes_retained": true,
+    "must_be_held_separately_until_choice_freeze": true
+  },
+  "authority": {
+    "collector_implementation": true,
+    "development_only_preflight": true,
+    "real_collection": false,
+    "training": false,
+    "choice_execution": false,
+    "protected_outcome_open": false,
+    "hardware_dispatch": false,
+    "deployment_approved": false,
+    "physical_execution": false
+  }
+}

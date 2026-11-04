@@ -1,0 +1,22 @@
+{
+  "schema_version": "worldmodel-round68/1.0",
+  "round67_evidence": "../data/round-67-three-transition-planning-substrate.json",
+  "horizon": 3,
+  "impulse_scale_n_s": 0.20,
+  "action_speed_scale_m_s": 1.50,
+  "tasks": {
+    "hold": {"target_displacement_m": 0.00, "target_terminal_velocity_m_s": 0.00, "error_scale_m": 0.01, "overshoot_scale_m": 0.01, "velocity_scale_m_s": 0.10, "progress_scale_m": 0.02, "overshoot_weight": 1.00, "terminal_velocity_weight": 1.00, "progress_weight": 1.00, "contact_weight": 1.00, "impulse_weight": 1.00, "action_weight": 0.50},
+    "micro_delivery": {"target_displacement_m": 0.04, "target_terminal_velocity_m_s": 0.00, "error_scale_m": 0.015, "overshoot_scale_m": 0.015, "velocity_scale_m_s": 0.15, "progress_scale_m": 0.03, "overshoot_weight": 0.75, "terminal_velocity_weight": 0.50, "progress_weight": 0.40, "contact_weight": 0.20, "impulse_weight": 0.40, "action_weight": 0.15},
+    "precision_delivery": {"target_displacement_m": 0.10, "target_terminal_velocity_m_s": 0.00, "error_scale_m": 0.02, "overshoot_scale_m": 0.02, "velocity_scale_m_s": 0.20, "progress_scale_m": 0.05, "overshoot_weight": 0.75, "terminal_velocity_weight": 0.60, "progress_weight": 0.50, "contact_weight": 0.10, "impulse_weight": 0.25, "action_weight": 0.10},
+    "controlled_delivery": {"target_displacement_m": 0.18, "target_terminal_velocity_m_s": 0.00, "error_scale_m": 0.03, "overshoot_scale_m": 0.03, "velocity_scale_m_s": 0.25, "progress_scale_m": 0.07, "overshoot_weight": 0.50, "terminal_velocity_weight": 0.50, "progress_weight": 0.35, "contact_weight": 0.10, "impulse_weight": 0.20, "action_weight": 0.08},
+    "rapid_delivery": {"target_displacement_m": 0.30, "target_terminal_velocity_m_s": 0.30, "error_scale_m": 0.05, "overshoot_scale_m": 0.05, "velocity_scale_m_s": 0.30, "progress_scale_m": 0.10, "overshoot_weight": 0.20, "terminal_velocity_weight": 0.25, "progress_weight": 0.60, "contact_weight": 0.05, "impulse_weight": 0.05, "action_weight": 0.02},
+    "gentle_delivery": {"target_displacement_m": 0.14, "target_terminal_velocity_m_s": 0.00, "error_scale_m": 0.03, "overshoot_scale_m": 0.03, "velocity_scale_m_s": 0.20, "progress_scale_m": 0.06, "overshoot_weight": 1.00, "terminal_velocity_weight": 0.75, "progress_weight": 0.30, "contact_weight": 0.50, "impulse_weight": 1.00, "action_weight": 0.15}
+  },
+  "maximum_dominant_first_action_fraction": 0.70,
+  "minimum_unique_margin": 0.02,
+  "minimum_margin_fraction": 0.75,
+  "outputs": {
+    "suite": "../checkpoints/round-68-horizon-task-suite-v0_1.json",
+    "evidence": "../data/round-68-horizon-scale-task-contract.json"
+  }
+}

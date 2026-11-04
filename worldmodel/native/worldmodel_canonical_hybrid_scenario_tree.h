@@ -1,0 +1,29 @@
+#ifndef WORLDMODEL_CANONICAL_HYBRID_SCENARIO_TREE_H
+#define WORLDMODEL_CANONICAL_HYBRID_SCENARIO_TREE_H
+#include "worldmodel_canonical_hybrid_branch_coverage.h"
+#include "worldmodel_hybrid_scenario_tree.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_CANONICAL_HYBRID_SCENARIO_TREE_ABI_VERSION UINT32_C(87)
+#define WM_CANONICAL_HYBRID_SCENARIO_TREE_SCHEMA UINT32_C(1)
+#define WM_CANONICAL_KIND_HYBRID_BRANCH_COVERAGE UINT32_C(16)
+#define WM_CANONICAL_HYBRID_SCENARIO_TREE_BASE_BYTES UINT32_C(160)
+#define WM_MAX_CANONICAL_HYBRID_SCENARIO_TREE_BYTES UINT32_C(992)
+typedef struct wm_canonical_hybrid_scenario_tree_certificate {
+ uint32_t struct_size,abi_version,accepted,status,valid,abstained,tree_revision,node_count,edge_count,leaf_count,maximum_depth,observed_depth;
+ uint64_t tree_evidence_hash,tree_id,tree_provenance_hash,root_node_id,clock_domain_id,embodiment_id,candidate_id,action_space_id,first_event_time,last_event_time,total_horizon;
+ uint32_t child_kind,child_logical_abi,child_canonical_abi,reserved0;
+ uint64_t node_ids[WM_MAX_HYBRID_TREE_NODES],parent_node_ids[WM_MAX_HYBRID_TREE_NODES],parent_transition_ids[WM_MAX_HYBRID_TREE_NODES];
+ uint32_t depths[WM_MAX_HYBRID_TREE_NODES],node_reserved[WM_MAX_HYBRID_TREE_NODES];
+ uint64_t child_digests[WM_MAX_HYBRID_TREE_NODES],edge_transition_ids[WM_MAX_HYBRID_TREE_EDGES],leaf_transition_ids[WM_MAX_HYBRID_TREE_EDGES];
+} wm_canonical_hybrid_scenario_tree_certificate;
+WM_KIN_API uint32_t wm_canonical_hybrid_scenario_tree_size(const wm_hybrid_scenario_tree_certificate*,size_t*);
+WM_KIN_API uint32_t wm_encode_canonical_hybrid_scenario_tree(const wm_hybrid_scenario_tree_certificate*,unsigned char*,size_t,size_t*);
+WM_KIN_API uint32_t wm_decode_canonical_hybrid_scenario_tree(const unsigned char*,size_t,wm_canonical_hybrid_scenario_tree_certificate*);
+WM_KIN_API uint32_t wm_digest_canonical_hybrid_scenario_tree(const wm_hybrid_scenario_tree_certificate*,uint64_t*);
+WM_KIN_API uint32_t wm_resolve_canonical_hybrid_scenario_tree(const wm_canonical_hybrid_scenario_tree_certificate*,const wm_hybrid_branch_coverage_certificate*,size_t,wm_hybrid_scenario_tree_certificate*);
+#ifdef __cplusplus
+}
+#endif
+#endif

@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "worldmodel-recursive-dataset-manifest/1.5",
+  "title": "Resolution-Grounded Causally Split Physical Dataset Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "record_schema", "trajectory_contract", "split_contract", "measurement_resolution", "near_duplicate_contract", "dataset", "contract", "required_fields", "roles", "coverage", "artifacts"],
+  "properties": {
+    "schema_version": {"const": "worldmodel-recursive-dataset-manifest/1.5"},
+    "record_schema": {"const": "worldmodel-canonical-grouped-physical-transition/1.0"},
+    "trajectory_contract": {"type": "object"}, "split_contract": {"type": "object"},
+    "measurement_resolution": {
+      "type": "object", "additionalProperties": false,
+      "required": ["position_m", "velocity_m_s", "action_m_s", "time_s", "impulse_n_s"],
+      "properties": {
+        "position_m": {"type": "number", "exclusiveMinimum": 0}, "velocity_m_s": {"type": "number", "exclusiveMinimum": 0},
+        "action_m_s": {"type": "number", "exclusiveMinimum": 0}, "time_s": {"type": "number", "exclusiveMinimum": 0},
+        "impulse_n_s": {"type": "number", "exclusiveMinimum": 0}
+      }
+    },
+    "near_duplicate_contract": {
+      "type": "object", "additionalProperties": false,
+      "required": ["comparison_scope", "initial_state_metric", "trajectory_metric", "exclusion_threshold_resolution_units", "categorical_mismatch"],
+      "properties": {
+        "comparison_scope": {"const": "cross-role-same-mechanism"}, "initial_state_metric": {"const": "maximum-component-normalized-linf"},
+        "trajectory_metric": {"const": "maximum-component-normalized-linf"}, "exclusion_threshold_resolution_units": {"const": 1.0},
+        "categorical_mismatch": {"const": "infinite-distance"}
+      }
+    },
+    "dataset": {"type": "object"}, "contract": {"type": "object"}, "required_fields": {"type": "array"},
+    "roles": {"type": "object"}, "coverage": {"type": "object"},
+    "artifacts": {"type": "array", "minItems": 2, "items": {"type": "object", "additionalProperties": false, "required": ["role", "path", "sha256"], "properties": {"role": {"enum": ["fit_observational", "fit_on_policy", "calibration", "test"]}, "path": {"type": "string", "minLength": 1}, "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}}}
+  }
+}

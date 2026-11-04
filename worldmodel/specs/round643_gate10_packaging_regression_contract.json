@@ -1,0 +1,38 @@
+{
+  "schema": "worldmodel.round643.gate10-packaging-regression-contract.v1",
+  "status": "frozen-before-execution",
+  "frozen_before_execution": true,
+  "round": 643,
+  "required_gate_evidence_identities": {
+    "round-643-external-campaign-readiness-evidence.json": "e600d386d38594b0c02a0efa9024bec09b1d51affa33caddbf14c75a8ea8860a",
+    "round-643-external-dataset-semantic-qualification-evidence.json": "854003c991cbedd3b16ead71415cd94cc6f6b7ff6dabf157eb875b951589fb56",
+    "round-643-external-compute-execution-envelope-evidence.json": "6dabe80bb215a09c711973e5797d69527032a924bed8d37e8271a7c562a3c5f7",
+    "round-643-external-blind-evaluation-reservation-evidence.json": "baa8449357881485794b79a22f87cdf9cd8145aaaf1f05b95335ba13afe1bd1f",
+    "round-643-external-signed-execution-authorization-evidence.json": "8d73aec7f6aa37fcb12ee7b68fa4d599d80ffca075eef747e862b0348852e49f",
+    "round-643-external-run-checkpoint-intake-evidence.json": "c19cea7d4f54c02c400846351dd2d5992ca06c0610c9042622da73043c94afc2",
+    "round-643-external-independent-evaluation-request-evidence.json": "cba51756a44aee166f88b50518b1737375f0d3da2617917cd2c2d3527d216dac",
+    "round-643-external-simulator-hardware-evidence-request-evidence.json": "0fc09af2bd20b5f4c0931a8e4490b3fe0e18dcffbbd889f746ca8cce2045ae54",
+    "round-643-external-zero-code-campaign-acceptance-evidence.json": "c5311de074c75d9bafdfbde95bab86df794efde8e11414c66af8b06ba00b5aa1"
+  },
+  "required_source_installed_files": [
+    "src/external_training_campaign_readiness.py",
+    "src/external_dataset_semantic_qualification.py",
+    "src/external_compute_execution_envelope.py",
+    "src/external_blind_evaluation_reservation.py",
+    "src/external_signed_execution_authorization.py",
+    "src/external_run_checkpoint_intake.py",
+    "src/external_independent_evaluation_request.py",
+    "src/external_simulator_hardware_evidence_request.py",
+    "src/external_zero_code_campaign_acceptance.py"
+  ],
+  "required_installed_clis": ["prepare_external_training_campaign.py", "qualify_external_training_dataset.py", "build_external_compute_envelope.py", "build_external_blind_reservation.py", "build_external_execution_authorization.py", "intake_external_training_run.py", "build_external_independent_evaluation_request.py", "build_external_simulator_hardware_evidence_request.py", "build_external_zero_code_campaign_acceptance.py"],
+  "required_installed_templates": ["campaign.json", "dataset-qualification.json", "compute-envelope.json", "blind-reservation.json", "blind-reservation-signature.json", "execution-authorization.json", "execution-authorization-signature.json", "external-run-receipt.json", "external-run-signature.json", "independent-evaluation-request.json", "independent-evaluation-request-signature.json", "simulator-hardware-evidence-request.json", "simulator-hardware-evidence-request-signature.json", "zero-code-acceptance-journey.json"],
+  "required_predecessor": {"file": "round-642-packaging-regression-seal-evidence.json", "evidence_identity": "bc25facffcfafc24d692b9c6472298c40bdfce9e151e7d73da2e9f271d365310"},
+  "required_focused_gates": 9,
+  "required_focused_checks": 144,
+  "required_complete_registered_tests": 456,
+  "authentic_external_training_forbidden": true,
+  "authentic_external_evaluation_forbidden": true,
+  "hardware_evidence_acceptance_forbidden": true,
+  "physical_execution_authorized": false
+}

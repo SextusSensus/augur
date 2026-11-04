@@ -1,0 +1,35 @@
+{
+  "schema": "worldmodel.platform-owned-training-execution-request.v1",
+  "request_id": "external-user-training-request-v1",
+  "runner_id": "platform-owned-physical-recurrent-runner-v1",
+  "round640_seal_identity": "c5fe2f7109152e5a4e78ea026830fc78674138f448f82eadc7172a3a7b051e2d",
+  "dataset": {
+    "path": "",
+    "sha256": "",
+    "bytes": 0,
+    "declared_external": false,
+    "repository_fixture": false
+  },
+  "training": {
+    "maximum_optimizer_steps": 100000,
+    "microbatch_size": 32,
+    "gradient_accumulation_steps": 4,
+    "job_seed": 641003,
+    "compute_device": "cpu"
+  },
+  "output_directory": "training-output",
+  "authorization": {
+    "requested_by": "",
+    "accepted_at_utc": "",
+    "phrase": "",
+    "permit_optimizer_steps": false,
+    "permit_checkpoint_writes": false,
+    "permit_blind_test": false
+  },
+  "authority": {
+    "network_access_permitted": false,
+    "hardware_dispatch_permitted": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

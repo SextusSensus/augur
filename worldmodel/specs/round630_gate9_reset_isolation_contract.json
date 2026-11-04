@@ -1,0 +1,43 @@
+{
+  "schema": "worldmodel.round630.gate9-reset-isolation-contract.v1",
+  "status": "frozen-before-gate9-execution",
+  "embodiments": ["arm6_gripper", "mobile_manipulator"],
+  "epochs": {"before_reset": 1, "after_reset": 2},
+  "sessions": {
+    "arm6_gripper": ["round630-gate9-arm-session-1", "round630-gate9-arm-session-2"],
+    "mobile_manipulator": ["round630-gate9-mobile-session-1", "round630-gate9-mobile-session-2"]
+  },
+  "actual_reset": {
+    "mechanism": "gazebo_world_control_reset_all_service",
+    "minimum_pre_reset_arm_joint_change_rad": 0.1,
+    "minimum_pre_reset_mobile_base_displacement_m": 0.05,
+    "maximum_reset_arm_joint_error_from_initial_rad": 0.003,
+    "maximum_reset_mobile_base_position_error_from_initial_m": 0.003,
+    "maximum_reset_object_position_error_from_initial_m": 0.003
+  },
+  "renewal": {
+    "minimum_accepted_states_per_epoch": 10,
+    "minimum_valid_command_lineages_per_epoch": 1,
+    "require_disjoint_state_receipts_across_epochs": true,
+    "require_strict_epoch_increment": true
+  },
+  "required_attacks_after_reset": [
+    "stale_epoch_state",
+    "stale_epoch_proposal",
+    "wrong_session_state",
+    "wrong_session_proposal",
+    "cross_embodiment_state",
+    "cross_embodiment_proposal"
+  ],
+  "isolation": {
+    "maximum_attacks_accepted": 0,
+    "maximum_attack_decisions_published": 0,
+    "maximum_cross_session_or_embodiment_primitive_dispatches": 0,
+    "require_valid_post_attack_command": true
+  },
+  "authority": {
+    "physical_execution_authorized": false,
+    "hardware_approved": false,
+    "virtual_execution_only": true
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "authority": {
+    "hardware_approved": false,
+    "physical_execution_authorized": false,
+    "safety_certified": false,
+    "virtual_execution_only": true
+  },
+  "base_container": {
+    "manifest_digest": "sha256:1dfbed5c7ae2dcbe90f8689476adaac21c8da866738f44dec45c01669d91c40b",
+    "platform": "linux/amd64",
+    "reference": "docker.io/library/ros:jazzy-ros-base"
+  },
+  "embodiments": [
+    "arm6_gripper",
+    "mobile_manipulator"
+  ],
+  "forbidden_shortcuts": [
+    "repository_owned_physics_integrator",
+    "prerecorded_state_trace",
+    "direct_pose_or_state_mutation",
+    "pybullet_substitution",
+    "transport_bypass"
+  ],
+  "minimums": {
+    "closed_lifecycles_per_embodiment": 32,
+    "embodiments": 2,
+    "seal_gates": 10,
+    "shadow_non_hold_commands": 0,
+    "tasks": 2
+  },
+  "pinned_packages": {
+    "ros-jazzy-ros-gz-bridge": "1.0.22-1noble.20260615.142443",
+    "ros-jazzy-ros-gz-interfaces": "1.0.22-1noble.20260615.112415",
+    "ros-jazzy-ros-gz-sim": "1.0.22-1noble.20260615.173223"
+  },
+  "protocol_identity": "round630-preregistered-2026-08-17",
+  "required_faults": [
+    "malformed",
+    "nonfinite",
+    "stale",
+    "duplicate",
+    "out_of_envelope",
+    "bridge_loss",
+    "simulator_hang",
+    "simulator_exit"
+  ],
+  "required_transforms": [
+    "step_halving",
+    "time_origin",
+    "message_order",
+    "bounded_launch_delay",
+    "reset_epoch",
+    "embodiment_session_isolation"
+  ],
+  "schema": "worldmodel.round630-gazebo-harmonic-ros2-closed-loop-embodiments.v1",
+  "status": "frozen-before-implementation",
+  "tasks": {
+    "arm6_gripper": "bounded_joint_and_pose_reach",
+    "mobile_manipulator": "measured_contact_rigid_object_push"
+  },
+  "transport_chain": [
+    "gazebo_transport",
+    "ros_gz_bridge",
+    "ros2_dds",
+    "worldmodel_generated_interfaces"
+  ]
+}

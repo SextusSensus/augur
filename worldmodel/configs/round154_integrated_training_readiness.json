@@ -1,0 +1,10 @@
+{
+  "schema_version": "worldmodel-integrated-readiness-project/1.0",
+  "project": {"name": "round154-integrated-readiness", "owner": "worldmodel research project", "purpose": "Resolve record-derived learning support and bounded runtime authority without training"},
+  "resolved_recipe_plan": {"path": "../packages/round-150-resolved-training-plan-v0_1/resolved_training_plan.json", "sha256": "40d092f299421a977ebc36aa86ff6bbff69c1678f0fa046da4f2c42af5ff5048"},
+  "record_derived_dataset_manifest": {"path": "../data/round-152-record-derived-dataset-manifest.json", "sha256": "313b906f2ed8833da20a7844ea390423301f3555ef6eadc8956f4a7f619e4327"},
+  "envelope_policy_manifest": {"path": "../data/round-153-out-of-envelope-policy-manifest.json", "sha256": "989f543c13abf59fdcfd2689459106185f99ffec7cdb31071aeb4f7e7d8d082b"},
+  "embodiment_manifest": {"path": "../examples/round151_recursive_onboarding/embodiment_manifest.json", "sha256": "0cbca825817c27dcedfd57abe36996556fbaad81da82af6ddb37c98423efbff4"},
+  "action": "resolve-readiness-only",
+  "export": {"directory": "../packages/round-154-integrated-readiness-v0_1", "overwrite": false}
+}

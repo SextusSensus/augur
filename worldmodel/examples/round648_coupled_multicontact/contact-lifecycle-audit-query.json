@@ -1,0 +1,21 @@
+{
+  "schema":"worldmodel.multicontact-lifecycle-audit-query.v1",
+  "query_id":"round648-create-persist-release-no-zeno",
+  "gate6_evidence_identity":"a8b508f7a0e9e60f47350925bb7e19b3682ee6851cfaf6a271361297de1a3e8c",
+  "gate6_receipt_id":"f7060bec803a2a31f01df2a12d2230c82439bbe9449d05fdea40bb3fe0f342db",
+  "activation_gap_m":0.0,
+  "release_gap_m":0.0002,
+  "minimum_release_speed_m_s":0.1,
+  "minimum_dwell_time_s":0.0002,
+  "minimum_event_separation_s":0.0001,
+  "maximum_transitions_per_contact":2,
+  "observations":[
+    {"time_s":0.0089,"gaps_m":{"environment:n3--moving-plane":0.0014091402563227687,"self:n0--n4-n5-n6":0.0006360299683905},"normal_relative_speeds_m_s":{"environment:n3--moving-plane":-11.077624690300814,"self:n0--n4-n5-n6":-5.0}},
+    {"time_s":0.0090272059936781,"gaps_m":{"environment:n3--moving-plane":0.0,"self:n0--n4-n5-n6":0.0},"normal_relative_speeds_m_s":{"environment:n3--moving-plane":-11.077624690300814,"self:n0--n4-n5-n6":-5.0}},
+    {"time_s":0.01,"gaps_m":{"environment:n3--moving-plane":1.2434497875801753e-14,"self:n0--n4-n5-n6":-2.71612539357452e-05},"normal_relative_speeds_m_s":{"environment:n3--moving-plane":0.0,"self:n0--n4-n5-n6":0.0}},
+    {"time_s":0.01025,"gaps_m":{"environment:n3--moving-plane":0.0001,"self:n0--n4-n5-n6":0.00008},"normal_relative_speeds_m_s":{"environment:n3--moving-plane":0.5,"self:n0--n4-n5-n6":0.4}},
+    {"time_s":0.0105,"gaps_m":{"environment:n3--moving-plane":0.0003,"self:n0--n4-n5-n6":0.00025},"normal_relative_speeds_m_s":{"environment:n3--moving-plane":0.8,"self:n0--n4-n5-n6":0.6}},
+    {"time_s":0.011,"gaps_m":{"environment:n3--moving-plane":0.001,"self:n0--n4-n5-n6":0.0008},"normal_relative_speeds_m_s":{"environment:n3--moving-plane":1.0,"self:n0--n4-n5-n6":0.9}}
+  ],
+  "authority":{"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

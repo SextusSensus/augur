@@ -1,0 +1,18 @@
+{
+  "schema":"worldmodel.round659.causal-transition-tensorization-policy.v1",
+  "status":"frozen-before-tensorization",
+  "round":659,
+  "gate":4,
+  "gate3_evidence_identity":"68d9dcece9448389bfb844872307edbed1f9084b1f53ebd91b9ec2f107ad8043",
+  "episode_split_commitment_receipt_id":"33fe2863a85c9bb8b0db68b71c39d938edbc1b6bf4e09a18c973616a376ea703",
+  "data_content_sha256":"4c74dc47dd06f33105116031d9024abaa1080847dbff99629be01a2d6367e441",
+  "row_order":"ascending episode_index then ascending source frame_index",
+  "input":{"dtype":"little-endian float32","shape":[null,42],"features":["state_t[14]","action_t[14]","action_minus_state[14]"]},
+  "target":{"dtype":"little-endian float32","shape":[null,14],"meaning":"state_t_plus_1_minus_state_t"},
+  "metadata":{"dtype":"little-endian int32","shape":[null,2],"fields":["episode_index","source_frame_index"]},
+  "role_outputs":{"train":["input","target","metadata"],"calibration":["input","target","metadata"],"test":["input","metadata"]},
+  "forbidden_outputs":["test-target.npy","test-next-state.npy","test-metrics.json"],
+  "invariants":{"same_episode_successor":true,"terminal_source_excluded":true,"test_input_commitment_reverified":true,"test_target_commitment_not_opened":true,"no_normalization_or_fitting":true,"no_visual_features":true},
+  "resource_bounds":{"maximum_rows":20000,"maximum_input_dimension":42,"maximum_target_dimension":14,"maximum_bundle_bytes":10000000},
+  "claim_boundary":{"tensorization_is_not_training":true,"test_target_secrecy_not_claimed":true,"test_target_nonuse_enforced":true,"physical_execution_authorized":false}
+}

@@ -1,0 +1,9 @@
+{
+  "schema":"worldmodel.round672.training-execution-zero-step-preflight-policy.v1","round":672,"gate":6,
+  "predecessor":{"path":"data/round-672-training-runner-zero-step-preflight-evidence.json","sha256":"c97c0594ae6614feb77a0afdbf444266c6da66e1f10953f6526f8ababfb49d48","evidence_identity":"78be638801370af452de083673eaceb67cb2ae53eddc0949dab550e08a1e86c5"},
+  "training_core":{"path":"src/round672_development_training_runner.py","sha256":"242e20b688af1d51e53a989e651736a7a824f24acd1426bd386368675f560d93"},
+  "execution_source":{"path":"src/round672_development_training_execution.py","sha256":"33ffc69caa0fc4d4be99b2515deaaed4b7c5f7d687fafe61a3c29f91b7c6afbf"},
+  "expected":{"optimizer":"AdamW","learning_rate":0.0003,"weight_decay":0.00001,"warmup_steps":200,"cosine_floor_fraction":0.1,"gradient_clip_norm":1.0,"checkpoint_interval":500,"model_format":"safetensors","optimizer_tensor_format":"safetensors","metadata_format":"canonical_json","metrics_format":"canonical_jsonl","atomic_checkpoint":"temporary_directory_then_atomic_rename","planned_resume_only_at_checkpoint_boundary":true,"unexpected_positive_step_failure_final":true},
+  "probes":{"scheduler_boundaries":true,"initialized_optimizer_transaction":true,"model_restore_exact":true,"optimizer_restore_exact":true,"manifest_recomputation":true,"payload_tamper_rejection":true,"missing_authorization_rejection":true,"unknown_run_rejection":true,"source_step_call_confined_to_execute_run":true},
+  "optimizer_constructed_for_zero_step_transaction":true,"optimizer_steps_completed":0,"training_executed":false,"checkpoints_persisted":0,"external_seed_committed":false,"targets_created":false,"targets_opened":false,"hardware_dispatch_performed":false,"deployment_approved":false,"physical_execution_authorized":false,"progress_change_allowed":false,"status":"frozen-for-zero-step-execution-preflight"
+}

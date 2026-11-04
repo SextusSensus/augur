@@ -1,0 +1,26 @@
+#ifndef WORLDMODEL_CANONICAL_FRESH_RECOMMENDATION_H
+#define WORLDMODEL_CANONICAL_FRESH_RECOMMENDATION_H
+#include "worldmodel_canonical_exact_recommendation.h"
+#include "worldmodel_fresh_recommendation.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_CANONICAL_FRESH_RECOMMENDATION_ABI_VERSION UINT32_C(73)
+#define WM_CANONICAL_FRESH_RECOMMENDATION_SCHEMA UINT32_C(1)
+#define WM_CANONICAL_KIND_EXACT_RECOMMENDATION UINT32_C(3)
+#define WM_CANONICAL_FRESH_RECOMMENDATION_BYTES UINT32_C(168)
+typedef struct wm_canonical_fresh_recommendation_certificate {
+ uint32_t struct_size,abi_version,accepted,status,current,abstained,time_unit,reserved0;
+ uint32_t child_kind,child_logical_abi,child_canonical_abi,reserved1;
+ uint64_t freshness_evidence_hash,episode_id,state_hash,observation_id,clock_domain_id;
+ uint64_t observation_time,evaluation_time,validity_horizon,age;
+ uint64_t candidate_id,objective_id,action_space_id,provenance_hash,child_digest;
+} wm_canonical_fresh_recommendation_certificate;
+WM_KIN_API uint32_t wm_encode_canonical_fresh_recommendation(const wm_fresh_recommendation_certificate*,unsigned char*,size_t,size_t*);
+WM_KIN_API uint32_t wm_decode_canonical_fresh_recommendation(const unsigned char*,size_t,wm_canonical_fresh_recommendation_certificate*);
+WM_KIN_API uint32_t wm_digest_canonical_fresh_recommendation(const wm_fresh_recommendation_certificate*,uint64_t*);
+WM_KIN_API uint32_t wm_resolve_canonical_fresh_recommendation(const wm_canonical_fresh_recommendation_certificate*,const wm_exact_recommendation_certificate*,wm_fresh_recommendation_certificate*);
+#ifdef __cplusplus
+}
+#endif
+#endif

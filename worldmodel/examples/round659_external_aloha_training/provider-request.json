@@ -1,0 +1,13 @@
+{
+  "schema":"worldmodel.nonvisual-physical-transition-request.v1",
+  "request_id":"round659-learned-aloha-provider-probe",
+  "provider":{"provider_id":"builtin.round659.learned_aloha_joint_dynamics","interface":"worldmodel.nonvisual-physical-transition-provider.v1","mode":"learned_external_simulated_joint_dynamics"},
+  "operation":"predict_joint_transition",
+  "input":{"state":[0.0,-0.9599999785423279,1.159999966621399,0.0,-0.30000001192092896,0.0,0.09984833002090454,0.0,-0.9599999785423279,1.159999966621399,0.0,-0.30000001192092896,0.0,0.09984833002090454],"action":[0.0,-0.9599999785423279,1.159999966621399,0.0,-0.30000001192092896,0.0,0.0,0.0,-0.9599999785423279,1.159999966621399,0.0,-0.30000001192092896,0.0,0.0]},
+  "output":{"include_residual":true,"include_empirical_interval":true},
+  "modalities":{"structured_state_input":true,"structured_state_output":true,"image_input":false,"image_output":false,"video_input":false,"video_output":false},
+  "user_code_files":[],
+  "callbacks":[],
+  "network_access":"disabled",
+  "authority":{"proposal_only":true,"hardware_dispatch_authorized":false,"deployment_authorized":false,"physical_execution_authorized":false}
+}

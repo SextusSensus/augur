@@ -1,0 +1,13 @@
+{
+  "schema":"worldmodel.round657.energy-derivative-policy.v1",
+  "status":"frozen-before-execution",
+  "round_657_gate3_evidence_identity":"753cbc208056863bda28e2e6f5d4f7105aeb516f7abe915de1a03aca7ad14fa8",
+  "round_657_gate3_receipt_id":"b1dc5b333c09b6018e5751f17e1d806448a43f7f69579a003a86bb61c11d3997",
+  "derivative_order":2,
+  "force_convention":"negative_gradient_of_potential_energy_with_respect_to_position",
+  "tangent_convention":"derivative_of_force_equals_negative_energy_hessian",
+  "required_checks":["same_expression_dag_lineage","scalar_energy_output","position_derivative_variable","gradient_dimensions_are_force","hessian_dimensions_are_stiffness","hessian_symmetry","finite_difference_gradient","finite_difference_hessian","interval_derivative_enclosure"],
+  "finite_difference":{"gradient_step_m":0.000001,"hessian_step_m":0.0001,"maximum_gradient_absolute_error_n":0.000001,"maximum_hessian_absolute_error_n_m":0.00001},
+  "nonsmooth_policy":{"absolute_value":"refuse","minimum":"refuse","maximum":"refuse","clamp":"refuse","piecewise":"refuse"},
+  "claim_policy":{"symbolic_derivative_is_not_identified_physics":true,"force_operator_is_not_calibrated":true,"fixture_certificate_is_not_runtime_safety_approval":true,"operator_is_not_dispatched":true}
+}

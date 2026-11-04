@@ -1,0 +1,30 @@
+{
+  "schema": "worldmodel.round634.structured-environment-reasoning-bridge.v1",
+  "status": "frozen-before-implementation",
+  "round": 634,
+  "predecessors": {
+    "model_round": 631,
+    "data_round": 632,
+    "training_protocol_round": 633,
+    "round633_seal_identity": "500fad59c8b94e069759a336b4116f7ce9aa986ef65446c17c4e44f77118c9fc"
+  },
+  "accepted_upstream_classes": [
+    "robot-structured-sensors",
+    "external-perception-stack",
+    "simulator-state-provider",
+    "virtual-experience-state-provider"
+  ],
+  "raw_modalities_processed": [],
+  "canonical_length_unit": "m",
+  "canonical_angle_unit": "rad",
+  "canonical_time_unit": "ns",
+  "canonical_frame_required": true,
+  "explicit_missingness_required": true,
+  "uncertainty_required": true,
+  "direct_actuation_forbidden": true,
+  "training_execution_forbidden": true,
+  "dataset_rows_consumed_for_training": 0,
+  "optimizer_steps": 0,
+  "physical_execution_authorized": false,
+  "seal_gates": 10
+}

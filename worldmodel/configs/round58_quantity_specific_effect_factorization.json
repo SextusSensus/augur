@@ -1,0 +1,35 @@
+{
+  "schema_version": "worldmodel-round58/1.0",
+  "round50_evidence": "../data/round-50-multitransition-substrate.json",
+  "round51_evidence": "../data/round-51-temporal-transition-model.json",
+  "round51_checkpoint": "../checkpoints/round-51-temporal-transition-v0_1.json",
+  "round54_evidence": "../data/round-54-conditional-impulse-model.json",
+  "round54_checkpoint": "../checkpoints/round-54-conditional-impulse-v0_1.json",
+  "round55_evidence": "../data/round-55-closed-endogenous-history-rollout.json",
+  "round55_adapter": "../checkpoints/round-55-endogenous-history-adapter-v0_1.json",
+  "round56_evidence": "../data/round-56-counterfactual-action-ranking.json",
+  "round57_evidence": "../data/round-57-causal-effect-factorization.json",
+  "threshold_candidates": {
+    "position_x": [0, 0.0025, 0.005, 0.01, 0.015, 0.02],
+    "velocity_x": [0, 0.05, 0.1, 0.2, 0.3, 0.4],
+    "contact": [0.5, 0.6, 0.7, 0.8, 0.9, 0.95],
+    "impulse": [0, 0.01, 0.025, 0.05, 0.1, 0.15]
+  },
+  "reference_action": "idle",
+  "effect_tolerance": 1e-9,
+  "minimum_effect_balanced_accuracy": 0.90,
+  "maximum_false_effect_rate": 0.10,
+  "minimum_pair_accuracy": 0.90,
+  "minimum_calibration_top_accuracy": 0.80,
+  "minimum_interpolation_top_accuracy": 0.6666666666666666,
+  "maximum_tied_separation": {
+    "position_x": 0.02,
+    "velocity_x": 0.30,
+    "contact": 0.30,
+    "impulse": 0.10
+  },
+  "outputs": {
+    "adapter": "../checkpoints/round-58-quantity-effect-adapter-v0_1.json",
+    "evidence": "../data/round-58-quantity-specific-effect-factorization.json"
+  }
+}

@@ -1,0 +1,5 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema","$id":"worldmodel-bootstrap-coverage-report/1.0","type":"object","additionalProperties":false,
+ "required":["schema_version","protocol_sha256","protocol","results","calibrated_authority","accepted_method","bootstrap_index_sha256","status","audit_id"],
+ "properties":{"schema_version":{"const":"worldmodel-bootstrap-coverage-report/1.0"},"protocol_sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"},"protocol":{"type":"object"},"results":{"type":"object","required":["symmetric_gaussian","skewed_exponential","heteroscedastic_gaussian"]},"calibrated_authority":{"const":{"percentile":false,"bca":false}},"accepted_method":{"type":"null"},"bootstrap_index_sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"},"status":{"const":{"coverage_calibrated":false,"training_access_allowed":false,"training_started":false,"simulation_eligible":false,"hardware_approved":false}},"audit_id":{"type":"string","pattern":"^[0-9a-f]{16}$"}}
+}

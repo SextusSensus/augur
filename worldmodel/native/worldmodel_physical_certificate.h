@@ -1,0 +1,35 @@
+#ifndef WORLDMODEL_PHYSICAL_CERTIFICATE_H
+#define WORLDMODEL_PHYSICAL_CERTIFICATE_H
+#include "worldmodel_rate_feasibility.h"
+#include "worldmodel_electrothermal.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_PHYSICAL_CERTIFICATE_ABI_VERSION UINT32_C(12)
+typedef enum wm_physical_block {WM_PHYS_BLOCK_EXTERNAL=1,WM_PHYS_BLOCK_SELF=2,WM_PHYS_BLOCK_RATE=4,WM_PHYS_BLOCK_DYNAMICS=8,WM_PHYS_BLOCK_ACTUATOR=16,WM_PHYS_BLOCK_CURRENT=32,WM_PHYS_BLOCK_VOLTAGE=64,WM_PHYS_BLOCK_WINDING=128,WM_PHYS_BLOCK_CASE=256} wm_physical_block;
+typedef struct wm_physical_request {uint32_t struct_size,abi_version,proposal_only,reserved0;uint64_t candidate_id,model_identity,trajectory_identity;double timestamp_s;uint64_t input_evidence_hash;} wm_physical_request;
+typedef struct wm_physical_inputs {
+ uint32_t struct_size,abi_version;
+ const wm_kinematics_config*kinematics_config;const wm_cover_request*cover_request;const wm_filter_config*filter_config;
+ const wm_kinematic_joint*joints;uint32_t joint_count;const wm_kinematic_link*links;uint32_t link_count;
+ const wm_joint_trajectory_endpoint*trajectory;uint32_t trajectory_count;const wm_obstacle_belief*obstacles;uint32_t obstacle_count;
+ const wm_link_pair_exemption*exemptions;uint32_t exemption_count;const wm_rate_request*rate_request;const wm_joint_rate_limit*rate_limits;uint32_t rate_limit_count;
+ const wm_dynamics_config*dynamics_config;const wm_rigid_body*bodies;uint32_t body_count;const wm_joint_dynamics_state*dynamics_states;uint32_t dynamics_state_count;
+ const wm_body_external_wrench*external_wrenches;uint32_t external_wrench_count;
+ const wm_actuator_model*actuator_models;uint32_t actuator_count;const wm_actuator_exposure_state*prior_exposure_states;uint32_t prior_exposure_count;
+ const wm_electrothermal_model*electrothermal_models;uint32_t electrothermal_model_count;const wm_electrical_bus_bound*buses;uint32_t bus_count;
+ const wm_electrothermal_input*ambient_inputs;uint32_t ambient_input_count;const wm_electrothermal_state*prior_thermal_states;uint32_t prior_thermal_count;
+} wm_physical_inputs;
+typedef struct wm_physical_certificate {
+ uint32_t struct_size,abi_version,feasible,blocking_domains;uint64_t candidate_id,model_identity,trajectory_identity,input_evidence_hash;
+ wm_unified_geometric_certificate geometry;wm_unified_certificate_summary geometry_summary;wm_joint_rate_certificate rate;
+ wm_joint_effort_result dynamics_results[WM_MAX_DYNAMICS_BODIES];wm_inverse_dynamics_summary dynamics_summary;
+ wm_actuator_result actuator_results[WM_MAX_ACTUATORS];wm_actuator_summary actuator_summary;
+ wm_electrothermal_result electrothermal_results[WM_MAX_ACTUATORS];wm_electrothermal_summary electrothermal_summary;
+} wm_physical_certificate;
+typedef struct wm_physical_summary {uint32_t struct_size,abi_version,status,feasible,blocking_domains,domains_evaluated,proposal_only,runtime_active,hardware_approved,execution_authorized;uint64_t candidate_id,model_identity,trajectory_identity,input_evidence_hash;} wm_physical_summary;
+WM_KIN_API uint32_t wm_certify_physical_feasibility(const wm_physical_request*request,const wm_physical_inputs*inputs,wm_physical_certificate*certificate,wm_actuator_exposure_state*next_exposure_states,uint32_t exposure_capacity,wm_electrothermal_state*next_thermal_states,uint32_t thermal_capacity,wm_physical_summary*summary);
+#ifdef __cplusplus
+}
+#endif
+#endif

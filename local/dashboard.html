@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Augur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+  /* Sixth Sense Labs theme (sixthsenselabs.xyz): dark only. */
+  :root {
+    --bg: #0c0d0e; --panel: #131517; --raised: #23262a; --warm: #2e2c2a;
+    --line: #23262a; --line-strong: #34312e; --line-stronger: #4a4744;
+    --text: #f0f1f2; --muted: #9ca0a6; --dim: #5a5e64;
+    --accent: #d99668; --accent-text: #0c0d0e; --ok: #8fa390; --info: #7ea5c4; --bad: #d9776b;
+    --sans: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: "Geist Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+    --r-control: 8px; --r-panel: 16px;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 400 15px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+  header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px;
+           padding: 28px clamp(16px, 4vw, 40px) 20px; border-bottom: 1px solid var(--line); }
+  .brand { display: grid; gap: 6px; }
+  .wordmark { margin: 0; font-size: clamp(36px, 7vw, 56px); line-height: 0.95; font-weight: 500; letter-spacing: -0.045em; }
+  .label, h2 { font: 500 11px/1.4 var(--mono); text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); }
+  h2 { margin: 0 0 16px; }
+  main { display: grid; gap: 20px; padding: 24px clamp(16px, 4vw, 40px); max-width: 1320px; margin: 0 auto;
+         grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 1000px) { main { grid-template-columns: 380px minmax(0, 1fr); align-items: start; } }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-panel); padding: 20px; min-width: 0; }
+  .stack { display: grid; gap: 20px; align-content: start; min-width: 0; }
+  label { display: block; font: 500 11px/1.4 var(--mono); text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin: 0 0 6px; }
+  .hint { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
+  input, select, textarea, button { font: inherit; color: inherit; }
+  input[type=password], input[type=number], input[type=file], select, textarea {
+    width: 100%; padding: 9px 12px; border: 1px solid var(--line-strong); border-radius: var(--r-control); background: var(--bg); }
+  input[type=file] { color: var(--muted); }
+  input[type=file]::file-selector-button { font: 500 13px var(--sans); color: var(--text); background: var(--raised);
+    border: 1px solid var(--line-strong); border-radius: 6px; padding: 6px 10px; margin-right: 10px; cursor: pointer; }
+  textarea { min-height: 120px; font: 13px/1.5 var(--mono); resize: vertical; }
+  .field { margin-bottom: 14px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .spread { justify-content: space-between; }
+  button { min-height: 40px; padding: 8px 16px; border-radius: var(--r-control); border: 1px solid var(--line-strong);
+           background: var(--raised); cursor: pointer; font-weight: 500; }
+  button:hover:not(:disabled) { border-color: var(--line-stronger); }
+  button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+  button.primary:hover:not(:disabled) { filter: brightness(1.06); border-color: var(--accent); }
+  button.danger { color: var(--bad); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .muted { color: var(--muted); } .dim { color: var(--dim); }
+  .mono { font-family: var(--mono); }
+  .health { margin: 0; color: var(--muted); font: 12px/1.4 var(--mono); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; background: var(--dim); }
+  .dot.ok { background: var(--ok); } .dot.bad { background: var(--bad); }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 10px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th { font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); }
+  tr[aria-current="true"] td { background: var(--raised); }
+  td a { font-family: var(--mono); }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font: 500 12px var(--mono);
+           background: var(--raised); color: var(--muted); white-space: nowrap; }
+  .badge.complete, .badge.yes { color: var(--ok); } .badge.error { color: var(--bad); }
+  .badge.running { color: var(--accent); } .badge.queued { color: var(--info); }
+  .badge.cancelled, .badge.cancelling, .badge.no { color: var(--dim); }
+  progress { width: 100%; max-width: 160px; height: 6px; accent-color: var(--accent); }
+  .wide-only { display: none; }
+  @media (min-width: 640px) { .wide-only { display: table-cell; } }
+  .skeleton { height: 14px; border-radius: 4px; background: var(--raised); }
+  @media (prefers-reduced-motion: no-preference) {
+    .skeleton { animation: pulse 1.2s ease-in-out infinite; }
+    @keyframes pulse { 50% { opacity: 0.5; } }
+  }
+  .empty, .error-box { padding: 20px 8px; text-align: center; color: var(--muted); }
+  .error-box { color: var(--bad); }
+  .message { overflow-wrap: anywhere; }
+  .name { overflow-wrap: anywhere; font: 13px var(--mono); }
+  pre { margin: 0; padding: 12px; background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-control);
+        overflow: auto; max-height: 360px; font: 12px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .preview { margin-top: 12px; }
+  .preview img, .preview video { max-width: 100%; border-radius: var(--r-control); border: 1px solid var(--line); }
+  details summary { cursor: pointer; padding: 6px 0; font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0 0 14px; }
+  .kv dt { color: var(--muted); font: 12px var(--mono); } .kv dd { margin: 0; overflow-wrap: anywhere; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .drop { border: 1px dashed var(--line-stronger); border-radius: var(--r-control); padding: 16px; background: var(--bg); }
+  .drop.over { border-color: var(--accent); background: var(--warm); }
+  .upload-bar { width: 100%; max-width: none; margin-top: 12px; }
+  .captures { display: grid; gap: 12px; margin-top: 18px; }
+  .capture { border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: var(--bg); display: grid; gap: 10px; }
+  .capture-title { font-weight: 500; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+  .facts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .problems { margin: 0; padding-left: 18px; color: var(--accent); font-size: 13px; }
+  .frames-input { width: 84px !important; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="label">Sixth Sense Labs</span>
+    <h1 class="wordmark">Augur</h1>
+  </div>
+  <p class="health" id="health" role="status" aria-live="polite"><span class="dot"></span>Checking server…</p>
+</header>
+
+<main>
+  <div class="stack">
+    <section aria-labelledby="key-title" id="key-section">
+      <h2 id="key-title">API key</h2>
+      <form id="key-form">
+        <label for="key" class="sr-only">AUGUR_API_KEY</label>
+        <div class="row">
+          <input id="key" type="password" autocomplete="off" placeholder="AUGUR_API_KEY" style="flex:1; min-width:0">
+          <button type="submit">Use key</button>
+        </div>
+        <p class="hint" id="key-hint">Kept for this tab only. Find it in local/.env.</p>
+      </form>
+    </section>
+
+    <section aria-labelledby="captures-title">
+      <h2 id="captures-title">Captures</h2>
+      <form id="capture-form">
+        <div class="drop" id="drop">
+          <label for="capture-file">Capture run (.zip)</label>
+          <input id="capture-file" type="file" accept=".zip,application/zip" aria-describedby="capture-hint">
+          <p class="hint" id="capture-hint">Drop a zipped run folder here. On the iPhone: Files › On My iPhone › Capture › Runs, long-press the run, Compress, then AirDrop or copy the .zip.</p>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button type="submit" class="primary" id="capture-upload">Upload</button>
+          <span class="hint mono" id="capture-size" style="margin:0"></span>
+        </div>
+        <progress class="upload-bar" id="capture-progress" max="100" value="0" hidden aria-label="Upload progress"></progress>
+        <p class="hint message" id="capture-status" role="status" aria-live="polite"></p>
+      </form>
+      <div class="captures" id="captures" aria-live="polite"></div>
+    </section>
+
+    <section aria-labelledby="new-title">
+      <h2 id="new-title">New job</h2>
+      <form id="job-form">
+        <div class="field">
+          <label for="kind">Kind</label>
+          <select id="kind">
+            <option value="spatial">spatial: photos to 3D Gaussian world</option>
+            <option value="cinematic">cinematic: camera move from a spatial job</option>
+            <option value="panorama">panorama: text to 360° image</option>
+            <option value="worldgen">worldgen: panorama to 3D world</option>
+            <option value="object">object: text or image to 3D model</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="request">Request (JSON)</label>
+          <textarea id="request" spellcheck="false"></textarea>
+          <p class="hint" id="kind-hint"></p>
+        </div>
+        <div class="field">
+          <label for="files">Files</label>
+          <input id="files" type="file" multiple>
+        </div>
+        <div class="row">
+          <button type="submit" class="primary" id="submit">Submit job</button>
+        </div>
+        <p class="hint" id="submit-result" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section aria-labelledby="jobs-title">
+      <div class="row spread">
+        <h2 id="jobs-title">Jobs</h2>
+        <span class="hint mono" id="jobs-updated" style="margin:0 0 16px"></span>
+      </div>
+      <div id="jobs"></div>
+    </section>
+
+    <section aria-labelledby="detail-title" id="detail" hidden>
+      <div class="row spread" style="margin-bottom:12px">
+        <h2 id="detail-title" tabindex="-1" style="margin:0">Job</h2>
+        <div class="row">
+          <button type="button" id="cancel" class="danger">Cancel job</button>
+          <a href="#" id="close">Close</a>
+        </div>
+      </div>
+      <dl class="kv" id="detail-kv"></dl>
+      <progress id="detail-progress" max="100" value="0" aria-label="Job progress"></progress>
+      <p class="message" id="detail-message"></p>
+      <h2>Artifacts</h2>
+      <div id="artifacts"></div>
+      <div class="preview" id="preview" aria-live="polite"></div>
+      <details id="log">
+        <summary>Worker log</summary>
+        <pre id="log-text">Loading…</pre>
+      </details>
+    </section>
+  </div>
+</main>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const TEMPLATES = {
+  spatial: [{}, "Attach 8 or more overlapping photos of one scene, or use Captures above."],
+  cinematic: [{ source_job_id: "", preset: "orbit", duration: 8 }, "source_job_id: a complete spatial job. Presets: orbit, dolly, crane, drone."],
+  panorama: [{ prompt: "a sunlit reading room with oak shelves" }, "On 8-12 GB cards this runs 40-75 minutes and needs ~32 GB of system RAM."],
+  worldgen: [{ panorama_url: "/outputs/<panorama job id>-panorama-8k.png" }, "Use the image_url from a complete panorama job, or attach one 2:1 panorama."],
+  object: [{ mode: "text", prompt: "a brass desk lamp", quality: "high" }, "Modes: text, image (attach one image), scan (12-240 photos or one video)."],
+};
+const TERMINAL = new Set(["complete", "error", "cancelled"]);
+const PREVIEWABLE = /\.(png|jpe?g|webp|gif|mp4|webm|json|log|txt)$/i;
+
+// The key lives in sessionStorage (this tab only). Storage can be blocked; the page then keeps it in memory.
+let apiKey = "";
+try { apiKey = sessionStorage.getItem("augur-key") || ""; } catch {}
+let keyRejected = false;
+let authMode = null;  // from /health: true = the server wants a key, false = open, null = not known yet
+let lastJobs = null, jobsError = "", refreshToken = 0, previewUrl = null;
+let lastCaptures = null, capturesError = "";
+const locked = () => authMode !== false && (!apiKey || keyRejected);
+const authHeaders = () => apiKey && authMode !== false ? { Authorization: `Bearer ${apiKey}` } : {};
+
+async function api(path, options = {}) {
+  const response = await fetch(path, { ...options, headers: { ...(options.headers || {}), ...authHeaders() } });
+  if (response.status === 401) { keyRejected = true; renderKeyHint(); throw new Error("The server rejected this API key."); }
+  if (!response.ok) {
+    let detail = `${response.status} ${response.statusText}`;
+    try { detail = (await response.json()).error || detail; } catch {}
+    throw new Error(detail);
+  }
+  return response;
+}
+
+function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) {
+    if (key === "class") node.className = value;
+    else if (key in node) node[key] = value;
+    else node.setAttribute(key, value);
+  }
+  for (const child of children) if (child != null) node.append(child);  // strings become text nodes: no HTML injection
+  return node;
+}
+
+const bytes = (n) => n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(1)} KB` : n < 1073741824 ? `${(n / 1048576).toFixed(1)} MB` : `${(n / 1073741824).toFixed(2)} GB`;
+function ago(seconds) {
+  const s = Math.max(0, Date.now() / 1000 - seconds);
+  return s < 60 ? "just now" : s < 3600 ? `${Math.floor(s / 60)} min ago` : s < 86400 ? `${Math.floor(s / 3600)} h ago` : new Date(seconds * 1000).toLocaleDateString();
+}
+const progressOf = (job) => Number(job.status?.progress ?? (job.state === "complete" ? 100 : 0)) || 0;
+const messageOf = (job) => job.state === "queued" ? `Queued, position ${job.queue_position + 1}` : (job.status?.message || "");
+const selectedId = () => (location.hash.match(/^#job=([0-9a-f]{32})$/) || [])[1] || null;
+
+function renderKeyHint() {
+  $("key-section").hidden = authMode === false;
+  $("key-hint").textContent = keyRejected ? "That key was rejected. Check AUGUR_API_KEY in local/.env."
+    : apiKey ? "Key set for this tab." : "Kept for this tab only. Find it in local/.env.";
+  $("key-hint").style.color = keyRejected ? "var(--bad)" : "";
+}
+
+async function refreshHealth() {
+  const target = $("health");
+  try {
+    const health = await (await fetch("/health")).json();
+    if (authMode !== (health.auth !== false)) { authMode = health.auth !== false; renderKeyHint(); }
+    const gpu = health.gpus?.[0];
+    const running = health.running ? `running ${health.running.kind}` : "idle";
+    target.replaceChildren(el("span", { class: "dot ok" }),
+      `${gpu ? `${gpu.name} · ${gpu.memory_total}` : "no GPU visible"} · ${running} · ${health.queue_length} queued${authMode ? "" : " · open (no key)"}`);
+  } catch {
+    target.replaceChildren(el("span", { class: "dot bad" }), "Server unreachable. Is the augur container running?");
+  }
+}
+
+const skeletonRows = (cols) => el("table", { "aria-busy": "true" }, el("tbody", {},
+  ...[0, 1, 2].map(() => el("tr", {}, ...Array.from({ length: cols }, () => el("td", {}, el("div", { class: "skeleton" })))))));
+
+function renderJobs() {
+  const box = $("jobs");
+  if (locked()) return box.replaceChildren(el("p", { class: "empty" }, "Enter the API key to see jobs."));
+  if (jobsError && !lastJobs) return box.replaceChildren(el("div", { class: "error-box" }, `Couldn't load jobs: ${jobsError} `, el("button", { type: "button", onclick: refresh }, "Retry")));
+  if (!lastJobs) return box.replaceChildren(skeletonRows(4));
+  if (!lastJobs.length) return box.replaceChildren(el("p", { class: "empty" }, "No jobs yet. Upload a capture or submit one with the New job form."));
+  const current = selectedId();
+  const rows = lastJobs.map((job) => el("tr", { "aria-current": String(job.job_id === current) },
+    el("td", {}, el("a", { href: `#job=${job.job_id}`, title: job.job_id }, job.job_id.slice(0, 8))),
+    el("td", {}, job.kind),
+    el("td", {}, el("span", { class: `badge ${job.state}` }, job.state)),
+    el("td", {}, el("progress", { max: 100, value: progressOf(job), "aria-label": `${job.kind} ${progressOf(job)}%` })),
+    el("td", { class: "wide-only muted", title: new Date(job.submitted_at * 1000).toLocaleString() }, ago(job.submitted_at))));
+  box.replaceChildren(el("table", {},
+    el("thead", {}, el("tr", {}, el("th", {}, "Job"), el("th", {}, "Kind"), el("th", {}, "State"), el("th", {}, "Progress"), el("th", { class: "wide-only" }, "Submitted"))),
+    el("tbody", {}, ...rows)));
+  $("jobs-updated").textContent = jobsError ? `Update failed: ${jobsError}` : `Updated ${new Date().toLocaleTimeString()}`;
+}
+
+async function refreshDetail(token) {
+  const id = selectedId();
+  $("detail").hidden = !id;
+  if (!id || locked()) return;
+  let job;
+  try { job = await (await api(`/jobs/${id}`)).json(); }
+  catch (error) { if (token === refreshToken) $("detail-message").textContent = `Couldn't load this job: ${error.message}`; return; }
+  if (token !== refreshToken || id !== selectedId()) return;  // a newer refresh or another job took over
+  $("detail-title").textContent = `Job ${id.slice(0, 8)}`;
+  $("detail-kv").replaceChildren(
+    el("dt", {}, "ID"), el("dd", { class: "name" }, id),
+    el("dt", {}, "Kind"), el("dd", {}, job.kind),
+    el("dt", {}, "State"), el("dd", {}, el("span", { class: `badge ${job.state}` }, job.state)),
+    el("dt", {}, "Submitted"), el("dd", {}, new Date(job.submitted_at * 1000).toLocaleString()));
+  $("detail-progress").value = progressOf(job);
+  $("detail-message").textContent = messageOf(job);
+  $("cancel").disabled = TERMINAL.has(job.state);
+  const list = job.artifacts || [];
+  $("artifacts").replaceChildren(list.length ? el("table", {}, el("tbody", {}, ...list.map((item) => el("tr", {},
+    el("td", { class: "name" }, item.name.split("/").slice(2).join("/") || item.name),
+    el("td", { class: "muted wide-only mono" }, bytes(item.bytes)),
+    el("td", {}, el("div", { class: "row", style: "justify-content:flex-end" },
+      PREVIEWABLE.test(item.name) ? el("button", { type: "button", onclick: () => preview(item) }, "View") : null,
+      el("button", { type: "button", onclick: () => download(item) }, "Download"))))))) :
+    el("p", { class: "empty" }, "No files yet."));
+  if ($("log").open) {
+    const log = list.find((item) => item.name.endsWith("/worker.log"));
+    if (log) {
+      try {
+        const text = await (await api(log.url)).text();
+        if (token === refreshToken) $("log-text").textContent = text.split("\n").slice(-300).join("\n") || "(empty)";
+      } catch (error) { $("log-text").textContent = `Couldn't load the log: ${error.message}`; }
+    } else $("log-text").textContent = "No log yet.";
+  }
+}
+
+async function preview(item) {
+  const box = $("preview");
+  box.replaceChildren(el("p", { class: "muted" }, `Loading ${item.name.split("/").pop()}…`));
+  try {
+    const blob = await (await api(item.url)).blob();
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
+    const name = item.name.split("/").pop();
+    if (/\.(json|log|txt)$/i.test(name)) return box.replaceChildren(el("h2", {}, name), el("pre", {}, await blob.text()));
+    // Only image and video types reach an object URL, and the browser sniffs nothing (server sends nosniff).
+    const type = /\.(mp4|webm)$/i.test(name) ? `video/${name.split(".").pop().toLowerCase()}` : blob.type.startsWith("image/") && blob.type !== "image/svg+xml" ? blob.type : null;
+    if (!type) return box.replaceChildren(el("p", { class: "muted" }, "This file can't be previewed; use Download."));
+    previewUrl = URL.createObjectURL(new Blob([blob], { type }));
+    box.replaceChildren(el("h2", {}, name), type.startsWith("video/")
+      ? el("video", { src: previewUrl, controls: true, playsInline: true })
+      : el("img", { src: previewUrl, alt: name }));
+  } catch (error) { box.replaceChildren(el("p", { class: "error-box" }, `Couldn't load preview: ${error.message}`)); }
+}
+
+async function download(item) {
+  try {
+    const blob = await (await api(item.url)).blob();
+    const url = URL.createObjectURL(new Blob([blob], { type: "application/octet-stream" }));  // never rendered here
+    el("a", { href: url, download: item.name.split("/").pop() }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  } catch (error) { $("preview").replaceChildren(el("p", { class: "error-box" }, `Download failed: ${error.message}`)); }
+}
+
+async function refresh() {
+  const token = ++refreshToken;
+  await refreshHealth();
+  if (!locked()) {
+    try { const data = await (await api("/jobs")).json(); if (token === refreshToken) { lastJobs = data.jobs; jobsError = ""; } }
+    catch (error) { if (token === refreshToken) jobsError = error.message; }
+  }
+  if (token === refreshToken) { renderJobs(); refreshDetail(token); }
+}
+
+// ---- Captures --------------------------------------------------------------------------------
+const yesNo = (flag, text) => el("span", { class: `badge ${flag ? "yes" : "no"}` }, `${text} ${flag ? "✓" : "–"}`);
+function duration(s) { return s == null ? "length unknown" : s < 90 ? `${s.toFixed(1)} s` : `${Math.floor(s / 60)} min ${Math.round(s % 60)} s`; }
+
+function renderCaptures() {
+  const box = $("captures");
+  if (locked()) return box.replaceChildren(el("p", { class: "empty" }, "Enter the API key to see captures."));
+  if (capturesError && !lastCaptures) return box.replaceChildren(el("div", { class: "error-box" }, `Couldn't load captures: ${capturesError} `, el("button", { type: "button", onclick: loadCaptures }, "Retry")));
+  if (!lastCaptures) return box.replaceChildren(el("div", { class: "capture", "aria-busy": "true" }, el("div", { class: "skeleton" }), el("div", { class: "skeleton", style: "width:60%" })));
+  if (!lastCaptures.length) return box.replaceChildren(el("p", { class: "empty" }, "No captures yet. Upload a run zip above."));
+  box.replaceChildren(...lastCaptures.map(captureCard));
+}
+
+function captureCard(capture) {
+  const s = capture.summary || {};
+  const video = s.video || {};
+  const framesId = `frames-${capture.capture_id}`;
+  const result = el("p", { class: "hint message", role: "status", "aria-live": "polite" });
+  const frames = el("input", { id: framesId, type: "number", min: 3, max: 100, value: 24, class: "frames-input" });
+  const make = el("button", { type: "button", class: "primary", disabled: video.frames < 3 }, "Make 3D world");
+  make.addEventListener("click", () => makeWorld(capture, Number(frames.value), make, result));
+  return el("article", { class: "capture", "aria-label": capture.name },
+    el("div", { class: "row spread" },
+      el("span", { class: "capture-title" }, capture.name),
+      el("span", { class: "hint mono", style: "margin:0", title: new Date(capture.uploaded_at * 1000).toLocaleString() }, `${bytes(capture.bytes)} · ${ago(capture.uploaded_at)}`)),
+    el("div", { class: "mono muted", style: "font-size:12px" },
+      [duration(s.duration_s), `${video.frames ?? 0} frames`, video.width ? `${video.width}×${video.height}` : null,
+       video.segments > 1 ? `${video.segments} segments` : null, s.device].filter(Boolean).join(" · ")),
+    el("div", { class: "facts" }, yesNo(video.frames > 0, "video"), yesNo(s.has_poses, "poses"),
+      yesNo(s.has_intrinsics, "intrinsics"), yesNo(s.has_depth, "depth"), yesNo(s.imu_samples > 0, "imu"), yesNo(s.has_mesh, "mesh")),
+    s.problems?.length ? el("ul", { class: "problems", "aria-label": "Problems found" }, ...s.problems.map((p) => el("li", {}, p))) : null,
+    el("div", { class: "row" },
+      el("label", { for: framesId, style: "margin:0" }, "Photos"), frames, make,
+      ...(capture.jobs || []).map((id) => el("a", { href: `#job=${id}`, class: "mono", title: id }, id.slice(0, 8)))),
+    result);
+}
+
+async function makeWorld(capture, count, button, result) {
+  if (!(count >= 3 && count <= 100)) { result.textContent = "Pick 3 to 100 photos."; return; }
+  button.disabled = true;
+  button.setAttribute("aria-busy", "true");
+  result.textContent = "Sampling sharp, well-spread frames from the video…";
+  try {
+    const job = await (await api(`/captures/${capture.capture_id}/jobs/spatial`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ frames: count }) })).json();
+    result.textContent = `Spatial job ${job.job_id.slice(0, 8)} from ${job.frames.length} photos; ${job.poses ? "ARKit poses passed to the model" : `poses not used (${job.poses_note})`}.`;
+    location.hash = `job=${job.job_id}`;
+    loadCaptures();
+  } catch (error) { result.textContent = `Couldn't make the job: ${error.message}`; }
+  finally { button.disabled = false; button.removeAttribute("aria-busy"); }
+}
+
+async function loadCaptures() {
+  if (locked()) return renderCaptures();
+  try { lastCaptures = (await (await api("/captures")).json()).captures; capturesError = ""; }
+  catch (error) { capturesError = error.message; }
+  renderCaptures();
+}
+
+function safeName(name) {
+  const cleaned = name.replace(/[^A-Za-z0-9._-]/g, "_").replace(/^[^A-Za-z0-9]+/, "").slice(0, 128);
+  return cleaned || "capture.zip";
+}
+
+function chosenCapture(file) {
+  $("capture-size").textContent = file ? bytes(file.size) : "";
+  $("capture-status").textContent = file && !/\.zip$/i.test(file.name) ? "That isn't a .zip. Zip the run folder first." : "";
+}
+
+function uploadCapture(file) {
+  const status = $("capture-status"), bar = $("capture-progress"), button = $("capture-upload");
+  const xhr = new XMLHttpRequest();  // fetch has no upload progress; the body streams straight from disk
+  xhr.open("PUT", `/captures/${encodeURIComponent(safeName(file.name))}`);
+  for (const [name, value] of Object.entries(authHeaders())) xhr.setRequestHeader(name, value);
+  xhr.setRequestHeader("Content-Type", "application/zip");
+  bar.hidden = false; bar.value = 0; button.disabled = true;
+  status.textContent = `Uploading ${file.name}…`;
+  xhr.upload.onprogress = (event) => {
+    if (!event.lengthComputable) return;
+    bar.value = (100 * event.loaded) / event.total;
+    status.textContent = `Uploading ${file.name}: ${bytes(event.loaded)} of ${bytes(event.total)}`;
+  };
+  xhr.upload.onload = () => { bar.removeAttribute("value"); status.textContent = "Uploaded. Unpacking and checking the run…"; };
+  const done = (message) => { status.textContent = message; bar.hidden = true; button.disabled = false; };
+  xhr.onerror = () => done("Upload failed: the connection dropped (is the file over the server's size cap?).");
+  xhr.onload = () => {
+    let body = {};
+    try { body = JSON.parse(xhr.responseText); } catch {}
+    if (xhr.status === 401) { keyRejected = true; renderKeyHint(); return done("The server rejected this API key."); }
+    if (xhr.status !== 201) return done(`Upload failed: ${body.error || `${xhr.status} ${xhr.statusText}`}`);
+    const problems = body.summary?.problems?.length || 0;
+    done(`Uploaded ${body.name}${problems ? `; ${problems} problem(s) found, listed below` : ""}.`);
+    $("capture-file").value = ""; $("capture-size").textContent = "";
+    loadCaptures();
+  };
+  xhr.send(file);
+}
+
+$("capture-file").addEventListener("change", () => chosenCapture($("capture-file").files[0]));
+$("capture-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const file = $("capture-file").files[0];
+  if (locked()) { $("capture-status").textContent = "Enter the API key first."; return; }
+  if (!file) { $("capture-status").textContent = "Choose a run .zip first."; $("capture-file").focus(); return; }
+  uploadCapture(file);
+});
+const drop = $("drop");
+drop.addEventListener("dragover", (event) => { event.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", (event) => {
+  event.preventDefault();
+  drop.classList.remove("over");
+  const file = event.dataTransfer.files[0];
+  if (!file) return;
+  const list = new DataTransfer();  // put the dropped file into the picker so Upload and the size line see it
+  list.items.add(file);
+  $("capture-file").files = list.files;
+  chosenCapture(file);
+});
+
+// ---- Key, jobs form, routing ---------------------------------------------------------------
+$("key-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  apiKey = $("key").value.trim();
+  keyRejected = false;
+  try { apiKey ? sessionStorage.setItem("augur-key", apiKey) : sessionStorage.removeItem("augur-key"); } catch {}
+  $("key").value = "";
+  lastJobs = null; lastCaptures = null;
+  renderKeyHint();
+  refresh().then(loadCaptures);
+});
+
+function applyTemplate() {
+  const [request, hint] = TEMPLATES[$("kind").value];
+  $("request").value = JSON.stringify(request, null, 2);
+  $("kind-hint").textContent = hint;
+}
+$("kind").addEventListener("change", applyTemplate);
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(",", 2)[1] || "");
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+}
+
+$("job-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const result = $("submit-result");
+  if (locked()) { result.textContent = "Enter the API key first."; return; }
+  let request;
+  try { request = JSON.parse($("request").value || "{}"); }
+  catch (error) { result.textContent = `Request isn't valid JSON: ${error.message}`; $("request").focus(); return; }
+  const chosen = [...$("files").files];
+  const total = chosen.reduce((sum, file) => sum + file.size, 0);
+  if (total > 180 * 1048576) { result.textContent = `Files total ${bytes(total)}; the server accepts about 190 MB per job once encoded. Upload big captures under Captures.`; return; }
+  $("submit").disabled = true;
+  result.textContent = chosen.length ? `Encoding ${chosen.length} file(s)…` : "Submitting…";
+  try {
+    const files = {};
+    for (const file of chosen) files[file.name.replace(/[^A-Za-z0-9._-]/g, "_").replace(/^[._-]+/, "f")] = await fileToBase64(file);
+    const response = await api(`/jobs/${$("kind").value}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ request, files }) });
+    const job = await response.json();
+    result.textContent = `Submitted ${job.kind} job ${job.job_id.slice(0, 8)}.`;
+    $("files").value = "";
+    location.hash = `job=${job.job_id}`;
+  } catch (error) { result.textContent = `Submit failed: ${error.message}`; }
+  finally { $("submit").disabled = false; refresh(); }
+});
+
+$("cancel").addEventListener("click", async () => {
+  const id = selectedId();
+  if (!id || !confirm("Cancel this job? A running job is stopped and its partial output is kept.")) return;
+  try { await api(`/jobs/${id}/cancel`, { method: "POST" }); } catch (error) { $("detail-message").textContent = `Cancel failed: ${error.message}`; }
+  refresh();
+});
+$("close").addEventListener("click", (event) => { event.preventDefault(); history.replaceState(null, "", location.pathname); onRoute(); });
+$("log").addEventListener("toggle", () => { if ($("log").open) refresh(); });
+
+function onRoute() {
+  $("preview").replaceChildren();
+  $("log").open = false;
+  $("log-text").textContent = "Loading…";
+  renderJobs();
+  refresh();
+  if (selectedId()) { $("detail").hidden = false; $("detail").scrollIntoView({ block: "nearest" }); $("detail-title").focus(); }
+}
+window.addEventListener("hashchange", onRoute);
+
+applyTemplate();
+renderKeyHint();
+renderJobs();
+renderCaptures();
+refresh().then(loadCaptures);
+setInterval(() => { if (document.visibilityState === "visible") refresh(); }, 2500);
+</script>
+</body>
+</html>

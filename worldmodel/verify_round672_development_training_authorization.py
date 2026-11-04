@@ -1,0 +1,20 @@
+from __future__ import annotations
+import hashlib,json,tempfile
+from pathlib import Path
+from src.round672_development_training_execution import Round672TrainingExecutionError,execute_run
+from src.variable_scene_reasoning_contract import canonical
+ROOT=Path(__file__).resolve().parent;AUTH=ROOT/"data/round-672-development-training-authorization.json";OUT=ROOT/"data/round-672-development-training-authorization-evidence.json"
+def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
+def main():
+ auth=json.loads(AUTH.read_text());unsigned=dict(auth);identity=unsigned.pop("authorization_id");checks=[]
+ def check(name,passed,detail):checks.append({"name":name,"passed":bool(passed),"detail":detail})
+ check("authorization_identity",identity==hashlib.sha256(canonical(unsigned)).hexdigest(),identity);check("schema_status",auth["schema"]=="worldmodel.round672.development-training-authorization.v1" and auth["status"]=="authorized-one-use-before-step-one","authorized")
+ for key in ("predecessor","training_core","execution_source","runner_preflight_evidence","gate5_policy"):check(f"{key}_custody",sha(ROOT/auth[key]["path"])==auth[key]["sha256"],auth[key]["sha256"])
+ check("semantics_custody",sha(ROOT/auth["semantics_policy"])==auth["semantics_policy_sha256"],auth["semantics_policy_sha256"]);runs=auth["runs"]
+ check("run_count",len(runs)==11,len(runs));check("total_budget",sum(x["steps"] for x in runs.values())==auth["maximum_total_steps"]==38000,38000);check("unique_seeds",len({x["seed"] for x in runs.values()})==11,11);check("primary_budget",sum(x["steps"] for k,x in runs.items() if k.startswith("primary-member"))==12000,12000);check("ablation_budget",sum(x["steps"] for k,x in runs.items() if k in {"state-only","one-step-only","no-body-adapter","no-task-adapter","no-relations"})==20000,20000);check("specialist_budget",sum(x["steps"] for k,x in runs.items() if k.startswith("specialist"))==6000,6000);check("specialist_source_isolation",[runs[f"specialist-{name}"]["source_index"] for name in ("aloha","droid","panda")]==[0,1,2],[0,1,2]);outputs=[x["output"] for x in runs.values()];check("fixed_unique_outputs",len(set(outputs))==11 and all(x.startswith("data/round672-development-training/") for x in outputs),len(outputs));check("outputs_absent",not any((ROOT/x).exists() for x in outputs),"absent");check("registry_absent",not (ROOT/auth["central_one_use_registry"]).exists(),"absent");check("zero_consumption",auth["authorization_consumptions"]==auth["optimizer_steps_completed"]==0 and not auth["training_executed"],0);check("protected_closed",not auth["external_seed_committed"] and not auth["targets_created"] and not auth["targets_opened"] and auth["protected_roles_allowed"]==[],"closed");check("authority_closed",not auth["hardware_dispatch_performed"] and not auth["deployment_approved"] and not auth["physical_execution_authorized"],"closed")
+ with tempfile.TemporaryDirectory(prefix="round672-alternate-output-") as td:
+  try:execute_run(ROOT,AUTH,"primary-member-1",Path(td)/"alternate");rejected=False
+  except Round672TrainingExecutionError:rejected=True
+ check("alternate_output_rejected",rejected,"before consumption");check("alternate_probe_no_consumption",not (ROOT/auth["central_one_use_registry"]).exists(),"absent")
+ passed=sum(x["passed"] for x in checks);e={"schema":"worldmodel.round672.development-training-authorization-evidence.v1","round":672,"gate":6,"status":"pass" if passed==len(checks) else "fail","authorization_path":"data/round-672-development-training-authorization.json","authorization_sha256":sha(AUTH),"authorization_id":identity,"checks_passed":passed,"checks_total":len(checks),"checks":checks,"authorized_runs":11,"authorized_optimizer_steps":38000,"authorization_consumptions":0,"optimizer_steps_completed":0,"training_executed":False,"progress_change_allowed":False};e["evidence_identity"]=hashlib.sha256(canonical(e)).hexdigest();OUT.write_bytes(canonical(e));print(json.dumps(e,indent=2));return 0 if e["status"]=="pass" else 1
+if __name__=="__main__":raise SystemExit(main())

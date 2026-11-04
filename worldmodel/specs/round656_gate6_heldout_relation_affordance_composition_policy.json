@@ -1,0 +1,28 @@
+{
+  "schema":"worldmodel.round656.heldout-relation-affordance-composition-policy.v1",
+  "status":"frozen-before-execution","frozen_before_execution":true,
+  "round_656_gate5_receipt_id":"5ea5e0af241a5af4454eefe306939c2950c2fdd30f9fb58e4612a034e3b5bd80",
+  "scene_id":"heldout-crowded-aisle-402",
+  "relation_queries":[
+    {"query_id":"heldout-gap-parcel-d-bench-d","operator_id":"surface_gap","subject_id":"parcel-d","object_id":"bench-d","axis":2,"tolerance_m":0.015},
+    {"query_id":"heldout-overlap-parcel-d-bench-d","operator_id":"projected_overlap","subject_id":"parcel-d","object_id":"bench-d","axes":[0,1],"tolerance_m":0.0},
+    {"query_id":"heldout-reach-arm-d-parcel-d","operator_id":"metric_reach","subject_id":"arm-d","object_id":"parcel-d","capability_bound_m":1.0},
+    {"query_id":"heldout-attachment-arm-d-parcel-d","operator_id":"attachment_state","subject_id":"arm-d","object_id":"parcel-d"},
+    {"query_id":"heldout-dependency-parcel-d-bench-d","operator_id":"counterfactual_dependency","subject_id":"parcel-d","object_id":"bench-d","gravity_interval_m_s2":[9.80,9.82],"contact_query_id":"heldout-gap-parcel-d-bench-d","overlap_query_id":"heldout-overlap-parcel-d-bench-d","tolerance_m_s2":0.001},
+    {"query_id":"heldout-clearance-base-d-person-c","operator_id":"swept_clearance","subject_id":"base-d","object_id":"person-c","horizon_s":0.5,"required_clearance_m":0.05},
+    {"query_id":"heldout-occlusion-base-d-door-d-bollard-d","operator_id":"ray_occlusion","subject_id":"base-d","object_id":"door-d","occluder_id":"bollard-d","tolerance_m":0.01}
+  ],
+  "expected_relation_truth_counts":{"true":2,"false":3,"unresolved":2},
+  "capability_registry":{"arm-d":["manipulation"],"base-d":["locomotion","door_observation"]},
+  "affordance_descriptors":[
+    {"affordance_id":"lift-parcel-d","actor_id":"arm-d","target_id":"parcel-d","predicates":[{"predicate":"relation_truth","query_id":"heldout-reach-arm-d-parcel-d","required_truth":"true"},{"predicate":"capability_present","actor_id":"arm-d","capability_id":"manipulation"},{"predicate":"property_upper_lte","entity_id":"parcel-d","property":"mass_kg","limit":2.0,"dimension":"kg"}],"effect_schema":{"effect_type":"create_attachment","target_id":"parcel-d","state_changes":["pose_becomes_actor_relative"],"relation_changes":["attachment_state:true"]}},
+    {"affordance_id":"pass-person-c","actor_id":"base-d","target_id":"person-c","predicates":[{"predicate":"relation_truth","query_id":"heldout-clearance-base-d-person-c","required_truth":"true"},{"predicate":"capability_present","actor_id":"base-d","capability_id":"locomotion"}],"effect_schema":{"effect_type":"relative_passage","target_id":"person-c","state_changes":["base_progresses"],"relation_changes":["clearance:preserved"]}},
+    {"affordance_id":"place-parcel-d","actor_id":"arm-d","target_id":"parcel-d","predicates":[{"predicate":"relation_truth","query_id":"heldout-attachment-arm-d-parcel-d","required_truth":"true"},{"predicate":"relation_truth","query_id":"heldout-gap-parcel-d-bench-d","required_truth":"true"},{"predicate":"relation_truth","query_id":"heldout-overlap-parcel-d-bench-d","required_truth":"true"}],"effect_schema":{"effect_type":"release_to_support","target_id":"parcel-d","state_changes":["velocity_becomes_support_relative"],"relation_changes":["support:true"]}},
+    {"affordance_id":"observe-door-d","actor_id":"base-d","target_id":"door-d","predicates":[{"predicate":"relation_truth","query_id":"heldout-occlusion-base-d-door-d-bollard-d","required_truth":"false"},{"predicate":"capability_present","actor_id":"base-d","capability_id":"door_observation"}],"effect_schema":{"effect_type":"acquire_door_state","target_id":"door-d","state_changes":["door_belief_refined"],"relation_changes":["visibility:true"]}},
+    {"affordance_id":"support-parcel-d","actor_id":"arm-d","target_id":"parcel-d","predicates":[{"predicate":"relation_truth","query_id":"heldout-gap-parcel-d-bench-d","required_truth":"true"},{"predicate":"relation_truth","query_id":"heldout-overlap-parcel-d-bench-d","required_truth":"true"}],"effect_schema":{"effect_type":"preserve_support","target_id":"parcel-d","state_changes":["vertical_acceleration_zero"],"relation_changes":["support:true"]}}
+  ],
+  "expected_affordance_disposition_counts":{"available":2,"unavailable":2,"unresolved":1},
+  "resource_bounds":{"maximum_queries":4096,"maximum_affordances":1024,"maximum_predicates_per_affordance":64},
+  "mandatory_refusals":["unknown_operator","unknown_entity","domain_mismatch","missing_geometry","invalid_interval","unknown_predicate","unknown_capability","missing_relation_certificate","incomplete_effect_schema","resource_budget_exhausted","predecessor_receipt_mismatch"],
+  "claim_policy":{"heldout_composition_is_not_new_semantic_learning":true,"effect_schema_is_not_effect_execution":true,"affordance_disposition_is_not_action_selection":true}
+}

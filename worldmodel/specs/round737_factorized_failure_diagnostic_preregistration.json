@@ -1,0 +1,29 @@
+{
+  "schema": "worldmodel.round737.factorized-failure-diagnostic-preregistration.v1",
+  "round": 737,
+  "status": "frozen_after_calibration_rejection_before_post_opening_diagnostic",
+  "purpose": "Identify the physical and statistical structure of the non-epsilon-optimal Round736 decisions without selecting or authorizing a repair.",
+  "diagnostics": [
+    "count and regret mass of decisions exceeding 0.01 regret",
+    "failure rate by episode step and contact-state indicators",
+    "member action agreement and utility-score margin on pass versus failure states",
+    "analytic action versus learned action outcomes on failure states",
+    "posterior transition error on pass versus failure states",
+    "counterfactual action displacement and true utility span on pass versus failure states"
+  ],
+  "interpretation": {
+    "ranking_margin_failure": "failures concentrate at low score margin or member disagreement",
+    "physical_regime_failure": "failures concentrate by step or contact indicators despite confident agreement",
+    "mixed_failure": "both statistical confidence and physical-regime concentration are material"
+  },
+  "authority": {
+    "opened_roles": ["round736 selection", "round736 calibration"],
+    "new_targets": false,
+    "model_selection_forbidden": true,
+    "percentage_credit": 0,
+    "outer_collection_permission": "denied",
+    "fresh_closed_loop_permission": "denied",
+    "round684_seeds_opened": false,
+    "hardware_dispatch_count": 0
+  }
+}

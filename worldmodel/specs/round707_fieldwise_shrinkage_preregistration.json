@@ -1,0 +1,11 @@
+{
+  "schema": "worldmodel.round707.fieldwise-shrinkage-preregistration.v1",
+  "round": 707,
+  "status": "frozen_before_gate_training",
+  "hypothesis": "separate quaternion and non-quaternion correction strengths will preserve orientation while retaining state and utility gains",
+  "source_oof_training_result_id": "254e37abb9d9f0a7680855df084760613f9f3f01f7595cbf3596182e11b09d66",
+  "source_oof_predictions": "same fold-excluded Round705 corrections; no new base correction training",
+  "gate": {"inputs": "same 45 leakage-free Round705 features", "hidden_width": 64, "outputs": "eight sigmoid strengths: non-quaternion and quaternion strength for each of four nodes", "quaternion_fields": [3,4,5,6], "other_fields": "all remaining valid fields", "seeds": [70701,70702,70703], "optimizer_steps": 4000, "loss_coefficients": {"state": 1.0, "quaternion": 1.0, "utility": 1.0}, "checkpoint_selection": "fixed terminal only"},
+  "evaluation": {"fresh_seed_base": 707500, "same_five_physical_gates": true, "closed_loop_only_after_pass": true},
+  "firewall": {"Round705_evaluation_forbidden": true, "round684_seeds_unopened": true, "hardware_dispatch_count": 0}
+}

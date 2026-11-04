@@ -1,0 +1,33 @@
+{
+  "schema": "worldmodel.round720.on-policy-contact-corpus-preregistration.v1",
+  "round": 720,
+  "status": "frozen_before_collection",
+  "hypothesis": "The remaining Peg tail errors arise from contact states absent from the current training distribution; new on-policy training trajectories under the frozen Round719 system will cover those states without using rejected evaluation outcomes.",
+  "collection": {
+    "task": "PegInsertionSide-v1",
+    "trajectory_policy": "frozen Round719 contact hybrid planner",
+    "seed_base": 720000,
+    "training_episodes": 48,
+    "macro_decisions_per_episode": 8,
+    "candidate_actions_per_state": 8,
+    "control_ticks_per_candidate": 8,
+    "role": "train",
+    "all_candidates_labeled_by_exact_causal_replay": true
+  },
+  "required_integrity": {
+    "state_count": 384,
+    "candidate_outcome_count": 3072,
+    "exact_reset_and_live_replay": true,
+    "decision_frozen_before_outcome": true,
+    "independent_verification_required": true
+  },
+  "firewall": {
+    "round719_development_records_used": false,
+    "round717_or_round718_records_used": false,
+    "round684_acceptance_seeds_unopened": true,
+    "hardware_dispatch_count": 0,
+    "image_video_or_3d_generation_used": false
+  },
+  "next_step_if_verified": "materialize observed-only contact features, aggregate with the existing 480 Peg training states, retrain fixed terminal contact experts, then use new fresh development seeds"
+}
+

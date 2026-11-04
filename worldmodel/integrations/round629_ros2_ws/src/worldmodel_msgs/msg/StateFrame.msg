@@ -1,0 +1,4 @@
+ContractIdentity identity
+TypedVector state
+string frame_id
+string receipt_sha256

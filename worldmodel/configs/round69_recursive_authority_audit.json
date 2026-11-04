@@ -1,0 +1,20 @@
+{
+  "schema_version": "worldmodel-round69/1.0",
+  "round63_evidence": "../data/round-63-richer-physical-decision-substrate.json",
+  "round65_evidence": "../data/round-65-goal-conditioned-predicted-selection.json",
+  "round65_checkpoint": "../checkpoints/round-65-physical-outcome-model-v0_1.json",
+  "round66_evidence": "../data/round-66-geometric-no-interaction-invariant.json",
+  "round66_contract": "../checkpoints/round-66-no-interaction-contract-v0_1.json",
+  "round67_evidence": "../data/round-67-three-transition-planning-substrate.json",
+  "round68_evidence": "../data/round-68-horizon-scale-task-contract.json",
+  "range_expansion_fraction": 0.25,
+  "constant_feature_tolerance": 0.000000001,
+  "minimum_recursive_coverage": {"calibration": 0.80, "interpolation_test": 0.70},
+  "maximum_displacement_rmse_m": {"calibration": 0.04, "interpolation_test": 0.05},
+  "maximum_impulse_rmse_n_s": {"calibration": 0.15, "interpolation_test": 0.18},
+  "minimum_contact_balanced_accuracy": {"calibration": 0.75, "interpolation_test": 0.65},
+  "outputs": {
+    "support": "../checkpoints/round-69-recursive-support-v0_1.json",
+    "evidence": "../data/round-69-recursive-authority-audit.json"
+  }
+}

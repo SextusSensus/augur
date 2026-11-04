@@ -1,0 +1,9 @@
+{
+  "schema_version":"worldmodel-unified-training-job/1.0",
+  "project":{"name":"round577-learned","owner":"example external user","purpose":"Compile learned physical transition training job without source edits"},
+  "dataset_manifest":{"path":"dataset_manifest.json","sha256":"b90a4912f37584a324e4a5e665a9d97136f2bbd9b4b0125b18af8ec30224018f"},
+  "embodiment_manifest":{"path":"embodiment_manifest.json","sha256":"01bf180f1bf75a8b4bd5d5b82d39a92e26bc006e76c21281e2b8056d701be26f"},
+  "recipe":{"id":"learned-physical-transition","version":"1.0.0"},
+  "execution":{"action":"plan-only","compute_profile":"cpu","random_seeds":[17,29],"maximum_wall_hours":2,"maximum_memory_gb":8},
+  "export":{"directory":"../../packages/round-577-learned-plan","overwrite":false}
+}

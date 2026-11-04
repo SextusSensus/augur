@@ -1,0 +1,48 @@
+{
+  "schema": "worldmodel.round632.gate10-packaging-regression-contract.v1",
+  "status": "frozen-before-execution",
+  "frozen_before_execution": true,
+  "round": 632,
+  "required_gate_evidence_identities": {
+    "round-632-transition-record-contract-evidence.json": "5c12788f507d8d45915e9a8058b0147417762a7fbaee38e91e7c3f7bfcae3234",
+    "round-632-company-mapping-evidence.json": "6c4843b5df79c963c4a8d6e2ab7deb66e38e865cdef320df5c4d26db3f2facc1",
+    "round-632-portable-jsonl-ingestion-evidence.json": "901fba858f4900af6d3539c888520bc33c0263e6266dd3844344c28926742783",
+    "round-632-causal-split-continuity-evidence.json": "035e6a327b4eedc6e2b7fb32c09520ca3c57bbb2843e618e4101223d015d6760",
+    "round-632-analytic-target-materialization-evidence.json": "a98b34e6a04e46e80f3b7c1267e671dcf11cabfbf513acc0a1ea9968ea80e321",
+    "round-632-graph-batch-collation-evidence.json": "673b0f27687b56ffe52a3f31d1cc530a4f3a57791ccd825a2dd94a53e6a20845",
+    "round-632-zero-step-loss-conformance-evidence.json": "8e110b339aa95ce6708750d08c2ea9438fd515df4758e09ae66668eb7370daa3",
+    "round-632-heldout-evaluation-boundary-evidence.json": "11c67c0881284ce3e9ecca1142366850855a1cb99dcc2813a1c50e0faf086016",
+    "round-632-no-code-onboarding-evidence.json": "7cbee2cc56c9b1b2c207a49d4ab8181d77df9c4c6fb5447f914691f1e4f02721"
+  },
+  "required_source_installed_files": [
+    "src/__init__.py",
+    "src/contracts.py",
+    "src/body_conditioned_physics_core.py",
+    "src/body_conditioned_physics_graph.py",
+    "src/body_conditioned_dataset.py",
+    "src/body_conditioned_company_mapping.py",
+    "src/body_conditioned_dataset_package.py",
+    "src/body_conditioned_split_audit.py",
+    "src/body_conditioned_target_materialization.py",
+    "src/body_conditioned_batch_collation.py",
+    "src/body_conditioned_supervised_loss.py",
+    "src/body_conditioned_heldout_evaluation.py",
+    "src/body_conditioned_onboarding.py"
+  ],
+  "required_installed_clis": [
+    "compile_body_conditioned_mapping.py",
+    "package_body_conditioned_dataset.py",
+    "materialize_body_conditioned_targets.py",
+    "collate_body_conditioned_batches.py",
+    "prepare_body_conditioned_onboarding.py"
+  ],
+  "required_predecessor": {
+    "file": "round-631-packaging-regression-seal-evidence.json",
+    "evidence_identity": "dcc0b74716528aa405f40954b39ffc9e1801e109706e19f9f098a65bd61b5d64"
+  },
+  "required_focused_gates": 9,
+  "required_focused_checks": 133,
+  "required_complete_registered_tests": 393,
+  "training_execution_forbidden": true,
+  "physical_execution_authorized": false
+}

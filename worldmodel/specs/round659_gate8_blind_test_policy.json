@@ -1,0 +1,18 @@
+{
+  "schema":"worldmodel.round659.blind-test-policy.v1",
+  "status":"frozen-before-test-target-opening",
+  "round":659,
+  "gate":8,
+  "gate7_evidence_identity":"2d783c67bbc1ae86d925cc7ac803b18423ff3c2174c2e06a2e88b171a348b4e0",
+  "calibration_receipt_id":"f80cb184c7afeb373ea2ff74f85917385dcaf2cf9377dd54dbf4cbd9c09999d1",
+  "test_target_commitment_sha256":"43126f3859e627472accce247e6a6946dc8adad895edb01270b631a988a94511",
+  "dataset_content_sha256":"4c74dc47dd06f33105116031d9024abaa1080847dbff99629be01a2d6367e441",
+  "test_episode_ids":[6,8,17,20,33,37,42,47],
+  "one_step":{"target":"state_t_plus_1_minus_state_t","comparators":["persistence","train_only_per_coordinate_servo_gain","selected_state_only_ablation"],"metric":"native_coordinate_rmse","conditioned_maximum_fraction_of_persistence":0.8,"conditioned_maximum_fraction_of_servo":0.98,"conditioned_maximum_fraction_of_ablation":0.95},
+  "rollout":{"action_source":"recorded_test_actions_open_loop","state_source_after_step_zero":"model_prediction","horizons":[1,5,10,25],"metric":"terminal_native_coordinate_state_rmse","horizon10_conditioned_maximum_fraction_of_persistence":0.95},
+  "subgroups":{"left_arm":[0,1,2,3,4,5],"left_gripper":[6],"right_arm":[7,8,9,10,11,12],"right_gripper":[13]},
+  "uncertainty":{"radii_source":"gate7_post_selection_empirical_calibration","report_coordinate_and_simultaneous_test_coverage":true,"formal_coverage_claim_forbidden":true},
+  "opening":{"maximum_open_count":1,"raw_test_target_artifact_emission_forbidden":true,"per_episode_aggregate_reporting":true,"retuning_after_open_forbidden":true},
+  "resource_bounds":{"test_transitions":3192,"maximum_horizon":25,"maximum_output_bytes":200000},
+  "claim_boundary":{"external_simulated_native_joint_coordinates_only":true,"object_dynamics_not_evaluated":true,"real_robot_quality_not_claimed":true,"visual_processing_forbidden":true,"hardware_dispatch_authorized":false,"deployment_authorized":false,"physical_execution_authorized":false}
+}

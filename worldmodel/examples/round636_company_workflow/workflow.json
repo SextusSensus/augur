@@ -1,0 +1,18 @@
+{
+  "schema":"worldmodel.external-company-qualification-workflow.v1",
+  "company_id":"round636-example-company",
+  "workflow_id":"round636-offline-qualification",
+  "inputs":{
+    "submission":"packages/round-636-external-evidence-submission",
+    "checkpoint":"packages/round-636-external-checkpoint-qualification",
+    "role_isolation":"packages/round-636-external-role-isolation",
+    "heldout_dynamics":"packages/round-636-external-heldout-dynamics",
+    "calibration_support":"packages/round-636-external-calibration-support",
+    "paired_traces":"packages/round-636-external-paired-traces",
+    "stop_braking":"packages/round-636-external-stop-braking",
+    "qualification_verdict":"packages/round-636-external-qualification-verdict"
+  },
+  "operations":{"validate":true,"package":true,"prepare_offline_submission":true,"report_gaps":true},
+  "submission":{"mode":"offline-package-only","network_endpoint":null,"external_send_authorized":false},
+  "authority":{"training_execution_requested":false,"hardware_dispatch_requested":false,"deployment_requested":false,"physical_execution_authorized":false}
+}

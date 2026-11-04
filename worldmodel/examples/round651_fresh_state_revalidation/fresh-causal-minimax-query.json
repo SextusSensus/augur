@@ -1,0 +1,22 @@
+{
+  "schema":"worldmodel.fresh-causal-robust-minimax-query.v1",
+  "query_id":"round651-sequence-42-causal-robust-minimax",
+  "gate_6_evidence_identity":"d0b9bc410b17fc6d7288bc2e21f531a8954ac45bb934068c24aa310c1690ada3",
+  "treatment_variable":"command_scale",
+  "matched_branch_ids":{"negative":"reverse","baseline":"hold","positive":"forward"},
+  "causal_decomposition":"odd_action_effect_plus_even_contact_interaction",
+  "goal":{"target_rigid_center_m":[0.481,0.48,0.21],"target_rigid_linear_velocity_m_s":[20.0,20.0,-40.0],"position_scale_m":0.00001,"velocity_scale_m_s":0.01},
+  "cost_weights":{"position":1.0,"velocity":0.1,"control_effort":0.05,"contact_impulse":0.02,"angular_velocity_change":0.01},
+  "cost_scales":{"contact_impulse_n_s":0.01,"angular_velocity_change_rad_s":0.1},
+  "hard_constraints":{"minimum_element_volume_m3":0.1,"minimum_interbody_gap_m":0.0001,"minimum_environment_gap_m":-0.000002,"maximum_rigid_linear_speed_m_s":50.0,"maximum_rigid_angular_speed_rad_s":600.0,"maximum_orientation_norm_error":1e-12},
+  "uncertainty":{"target_center_x_interval_m":[0.480998,0.481002],"target_center_y_interval_m":[0.479998,0.480002],"position_weight_interval":[0.9,1.1],"control_effort_weight_interval":[0.04,0.06],"terminal_environment_gap_error_interval_m":[-0.000001,0.000001]},
+  "corner_policy":"exhaustive_cartesian_endpoints",
+  "selection_policy":"minimum_worst_case_cost_over_robust_feasible_branches",
+  "minimum_selection_margin":0.05,
+  "maximum_selected_worst_case_cost":0.2,
+  "strict_abstention_minimum_margin":1.0,
+  "expected_selected_branch_id":"hold",
+  "maximum_causal_decomposition_residual":1e-12,
+  "minimum_rigid_center_odd_effect_norm_m":1e-9,
+  "authority":{"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

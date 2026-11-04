@@ -1,0 +1,14 @@
+{
+  "schema_version":"worldmodel-round133/1.0",
+  "round132_evidence":"../data/round-132-balanced-lateral-velocity-audit.json",
+  "round130_checkpoint":"../checkpoints/round-130-reflection-closed-programs-v0_1.json",
+  "round109_config":"round109_prephysics_state_intervention.json",
+  "round63_config":"round63_richer_physical_decision_substrate.json",
+  "simulator":"../simulators/pybullet_dynamic_state_bridge.py",
+  "simulator_core":"../simulators/pybullet_mechanism_bridge.py",
+  "expected_round132_evidence_sha256":"35c5c6d96e6d76a270f3266adbed17212b562110dddf9307a9de4417440b9a98",
+  "lateral_velocity_m_s":0.06,
+  "primary_programs":["speed_ramp","idle_constant","retract_constant"],
+  "solver":{"fixed_time_step_s":0.004166666666666667,"num_solver_iterations":150,"deterministic_overlapping_pairs":1,"enable_cone_friction":1,"runtime_configurations_exposed":1},
+  "outputs":{"evidence":"../data/round-133-contact-asymmetry-localization.json"}
+}

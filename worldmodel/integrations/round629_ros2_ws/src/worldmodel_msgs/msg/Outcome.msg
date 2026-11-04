@@ -1,0 +1,6 @@
+ContractIdentity identity
+string device_receipt_sha256
+TypedVector observed_state
+string outcome_sha256
+bool completed
+string reason

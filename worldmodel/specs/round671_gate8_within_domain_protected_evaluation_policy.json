@@ -1,0 +1,18 @@
+{
+  "schema":"worldmodel.round671.within-domain-protected-evaluation-policy.v1",
+  "round":671,"gate":8,
+  "calibration_evidence_identity":"bdb5d68cf930f7449258752f7bae17f41ae4fe1dcecd7772cdcaeaef43ac132b",
+  "calibration_certificate_sha256":"128b1f17b925e7e38be62e1d60b25a5e81cc41cabf7e7937699042f5656205a6",
+  "role":"within_domain_replay_test","episode_count":64,"example_count":8773,"open_count":1,
+  "sources":[
+    {"task_id":"aloha-transfer-cube","data":"data/external-cache/lerobot-aloha-transfer-cube-scripted-c5467ba/data/chunk-000/file-000.parquet","data_sha256":"4c74dc47dd06f33105116031d9024abaa1080847dbff99629be01a2d6367e441","roles":"data/round-659-external-aloha-episode-split-certificate.json","roles_sha256":"436d6dd173bf64fe33e44a8f13e0428d42125953f9a1f58d6eea2910e90e5c23","source_role":"test","episode_count":8,"example_count":3192,"input_commitment":"1f2aa0e1233239767a6e726ca6334024f5492e9746892e84cb84f0e335b0aedb","target_commitment":"43126f3859e627472accce247e6a6946dc8adad895edb01270b631a988a94511","action_permutation_shift":17,"rollout_horizons":[1,5,10,25]},
+    {"task_id":"droid-instruction-conditioned","data":"data/external-cache/lerobot-droid-100-87301a2/data/chunk-000/file-000.parquet","data_sha256":"8ce5831e998d9e9b1d743fe42f91dbb654e4172069354de50aa0de874b3bebc8","episodes":"data/external-cache/lerobot-droid-100-87301a2/meta/episodes/chunk-000/file-000.parquet","episodes_sha256":"a22cd872be7140555b7f8dfa6c34ff64642b0308d933c9aa658a89b69746fbbb","roles":"data/round-661-droid-task-role-commitment.json","roles_sha256":"e4fab90ca530baa27861a69ee5e6aba04ef356c2eb932ffdae8ee8b6cf44eaf1","source_role":"heldout_task_test","episode_count":8,"example_count":2509,"target_commitment":"d194f4626d6807d7b880963b3f7000e09ee95721b941f16c53f1dded3fac950e","action_permutation_shift":17,"rollout_horizons":[1,5,10,25]},
+    {"task_id":"panda-contact-push","data":"data/round-665-panda-push-trajectories.npz","data_sha256":"4dca483f44a54bb46c93e9c3ff2ed14ab6876ea905915fe573c0c0027bad7c8c","roles":"data/round-665-panda-push-episode-role-commitment.json","roles_sha256":"1afabea80c348215cde4c484e588ceb4ed66e757a9126dcb19fdc926a0e14502","source_role":"heldout","episode_count":48,"example_count":3072,"target_commitment":"a3edad87212ca1b0b6095b0df7b4d914059d36a17f7972498bf5a4ef0243d3d3","commitment_horizons":[1,5,10],"action_permutation_shift":11,"rollout_horizons":[1,5,10,20]}
+  ],
+  "models":["primary ensemble","shared state-only","matched task specialist","persistence","action-permuted primary","panda analytic where applicable"],
+  "acceptance":{"shared_rmse_fraction_of_persistence_max":0.95,"action_permutation_rmse_increase_min":0.01,"panda_shared_rmse_fraction_of_analytic_max":0.95,"conformal_episode_coverage_min":0.80,"all_tasks_conjunctive":true},
+  "raw_target_artifact_forbidden":true,"retuning_forbidden":true,"retry_forbidden":true,
+  "whole_task_holdout_opening_allowed":false,"whole_embodiment_holdout_opening_allowed":false,"stress_opening_allowed":false,
+  "hardware_dispatch_performed":false,"deployment_approved":false,"physical_execution_authorized":false,
+  "status":"frozen-before-within-domain-protected-open"
+}

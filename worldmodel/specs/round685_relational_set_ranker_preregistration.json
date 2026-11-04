@@ -1,0 +1,60 @@
+{
+  "schema": "worldmodel.round685.relational-set-ranker-preregistration.v1",
+  "round": 685,
+  "status": "frozen_before_training_or_new_development_collection",
+  "failure_repaired": {
+    "round683_evaluation_result_id": "564902563564eb11e0db2ae2fb8b20df64accfbd3bbb0706df5fb657e55801e3",
+    "round683_verification_evidence_id": "5cb28c708f7f19a76df9074715593a27d68e8b7798feadc8e2b4b8df6cb49d34",
+    "mechanism": "candidate-independent scalar scoring lacks learned relational context across the feasible action set"
+  },
+  "architecture": {
+    "single_shared_model": true,
+    "task_specific_parameters": false,
+    "input_shape": [8, 477],
+    "candidate_encoder": "477-256-128 with LayerNorm and GELU",
+    "symmetric_context": "elementwise maximum across eight candidate encodings",
+    "score_head": "concatenated candidate and symmetric context 256-128-1",
+    "output_shape": [8],
+    "exact_inference": "candidate-wise encoder and score-head calls with symmetric max context",
+    "permutation_equivariance_required": true,
+    "visual_inputs": false,
+    "hardware_required": false
+  },
+  "training": {
+    "feature_manifest_id": "064b4ebd2afe0a41b62f5f014bb8b4acfd4928cb305bd603f68d10e03f0c57d8",
+    "roles_allowed": ["train"],
+    "training_state_count": 864,
+    "ensemble_seeds": [68501, 68502, 68503],
+    "optimizer": "AdamW",
+    "learning_rate": 0.0003,
+    "weight_decay": 0.0001,
+    "batch_states": 64,
+    "optimizer_steps_per_member": 4000,
+    "gradient_norm_ceiling": 1.0,
+    "loss_weights": {"huber": 1.0, "pairwise_logistic": 0.5, "listwise_soft_cross_entropy": 0.5},
+    "listwise_temperature_normalized_utility": 0.25,
+    "pairwise_raw_utility_equivalence_band": 0.005,
+    "checkpoint_selection": "fixed terminal checkpoint"
+  },
+  "data_firewall": {
+    "round682_campaign_data_forbidden": true,
+    "round683_development_test_forbidden": true,
+    "round685_new_development_seed_base": 685000,
+    "round685_development_episodes_per_task": 12,
+    "round685_development_seeds_open_only_after_training_and_calibration_freeze": true,
+    "round684_acceptance_seeds_remain_unopened": true
+  },
+  "development_acceptance": {
+    "closed_loop_on_policy": true,
+    "epsilon_optimal_regret_threshold": 0.005,
+    "minimum_epsilon_optimal_rate": 0.95,
+    "maximum_per_task_mean_oracle_regret": 0.005,
+    "pooled_mean_selected_advantage_positive": true,
+    "each_task_mean_selected_advantage_nonnegative": true,
+    "all_episodes_nonconstant_actions": true,
+    "invalid_output_rate": 0.0,
+    "maximum_permutation_error": 0.000001
+  },
+  "permission_rule": "only an independently verified Round 685 development acceptance permits the one-use Round 684 fresh G4 campaign",
+  "claim_boundary": "structured-state simulation decision system; no hardware, images, video, or 3D generation"
+}

@@ -1,0 +1,21 @@
+{
+  "schema":"worldmodel.round663.external-xarm-source-contract.v1",
+  "status":"frozen-after-source-screening-before-round663-split-target-opening-inference-or-training",
+  "round":663,
+  "gate":1,
+  "predecessor":{"file":"round-662-ur5-semantic-trajectory-audit-evidence.json","evidence_identity":"cde709ae006b397efeb94f6f1ec92ea18938ace68c715e66da3014c7f08479e5","verdict":"audit_verified_semantic_training_blocked"},
+  "screening_boundary":{"source_metadata_and_trajectory_semantics_screened":true,"formal_round663_test_targets_opened":false,"formal_round663_inference_executed":false,"formal_round663_training_executed":false},
+  "dataset":{"id":"lerobot/utokyo_xarm_pick_and_place","revision":"da56c23e1b6d32c101c300b85dc54288b53ea63c","license":"apache-2.0","public":true,"gated":false,"source_family":"UTokyo xArm Pick and Place","physical_platform":"UFACTORY xArm robot manipulator","collection_domain":"offline real-robot pick-and-place","publisher_robot_type_field":"unknown"},
+  "primary_provenance":{"tfds_catalog":"https://www.tensorflow.org/datasets/catalog/utokyo_xarm_pick_and_place_converted_externally_to_rlds","oxe_repository":"https://github.com/google-deepmind/open_x_embodiment","lerobot_dataset":"https://huggingface.co/datasets/lerobot/utokyo_xarm_pick_and_place"},
+  "required_files":[
+    {"path":"README.md","bytes":5090,"sha256":"5dce44b55e9d64a726639654cc08227bdedc9c270ae7c2dffc3d051fad4cca36","kind":"dataset_card"},
+    {"path":"data/chunk-000/file-000.parquet","bytes":490843,"sha256":"ed10e1502943630fe05da0732c0d8e11f356af746222ca1a8bb047281a0e2a23","kind":"structured_data"},
+    {"path":"meta/episodes/chunk-000/file-000.parquet","bytes":180862,"sha256":"ad3eaa1dd9dd2647145ad9fde9f92e0c83b42b15b4e823458c77d04abe5aa22e","kind":"episode_metadata"},
+    {"path":"meta/info.json","bytes":4202,"sha256":"1d7025337b511301878f28103f124ffb350cd68b28df1c8c2e2bb42c82b5b864","kind":"dataset_metadata"},
+    {"path":"meta/stats.json","bytes":8177,"sha256":"f17408ee1486d0d5ffa4e837c58c8c9cebb2577c817dfba609b7f8a24862d3cd","kind":"publisher_statistics"},
+    {"path":"meta/tasks.parquet","bytes":2272,"sha256":"7d48ce7734d239a8a79e646c54b81d85ddb909d4ccd75d42240d2965b033a102","kind":"task_metadata"}
+  ],
+  "expected":{"file_count":6,"total_bytes":691446,"data_shard_count":1,"total_episodes":102,"total_frames":7490,"total_tasks":1,"fps":10,"state_dimension":8,"action_dimension":7,"video_stream_count_in_publisher_schema":3},
+  "semantic_qualification_required":{"gate":2,"converted_state_component_meanings_required":true,"padding_mask_required":true,"action_component_meanings_required":true,"absolute_or_delta_action_resolution_required":true,"angular_topology_required":true,"command_response_delay_audit_required":true,"training_before_qualification_forbidden":true},
+  "forbidden":{"path_prefixes":["videos/"],"extensions":[".mp4",".avi",".mov",".mkv",".webm",".jpg",".jpeg",".png"],"visual_processing":true,"split_materialization":true,"target_opening":true,"inference":true,"training":true,"hardware_dispatch":true,"deployment":true,"physical_execution":true}
+}

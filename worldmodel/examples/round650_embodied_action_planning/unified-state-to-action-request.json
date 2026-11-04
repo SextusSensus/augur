@@ -1,0 +1,34 @@
+{
+  "schema": "worldmodel.unified-state-to-action-request.v1",
+  "request_id": "round650-zero-code-embodied-reasoning",
+  "provider_id": "worldmodel.builtin.nonvisual-state-to-action.v1",
+  "gate_8_evidence_identity": "c9a1c456dcaaeb7e2aaa28be37ae837c8876807ad08f55e6ce0f127926ce9bde",
+  "evidence_files": {
+    "gate1":"round-650-multibody-actuator-action-injection-evidence.json",
+    "gate2":"round-650-action-conditioned-multibody-event-timing-evidence.json",
+    "gate3":"round-650-action-conditioned-coupled-transition-evidence.json",
+    "gate4":"round-650-matched-action-causal-effect-attribution-evidence.json",
+    "gate5":"round-650-physical-goal-cost-constraint-evaluation-evidence.json",
+    "gate6":"round-650-robust-physical-action-minimax-evidence.json",
+    "gate7":"round-650-fresh-state-receding-horizon-evidence.json",
+    "gate8":"round-650-canonical-embodiment-action-mapping-evidence.json"
+  },
+  "inputs": {
+    "world_request":"round649_multibody_contact_graph/unified-multibody-reasoning-request.json",
+    "action":"round650_embodied_action_planning/actuator-action.json",
+    "event_query":"round650_embodied_action_planning/action-conditioned-event-query.json",
+    "transition_query":"round650_embodied_action_planning/action-conditioned-coupled-transition-query.json",
+    "attribution_query":"round650_embodied_action_planning/causal-effect-attribution-query.json",
+    "evaluation_query":"round650_embodied_action_planning/physical-goal-cost-constraint-query.json",
+    "minimax_query":"round650_embodied_action_planning/robust-minimax-selection-query.json",
+    "replan_query":"round650_embodied_action_planning/fresh-state-replanning-query.json",
+    "mapping_query":"round650_embodied_action_planning/embodiment-action-mapping-query.json"
+  },
+  "selected_embodiment_id": "yaw90-mounted-si",
+  "output": {"include_reasoning_trace":true,"include_alternative_action_mappings":true},
+  "user_code_files": [],
+  "callbacks": [],
+  "network_access": false,
+  "modalities": {"image_input":false,"image_output":false,"video_input":false,"video_output":false},
+  "authority": {"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

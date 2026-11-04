@@ -1,0 +1,12 @@
+{
+  "schema_version": "worldmodel-round31/1.0",
+  "round30_config": "round30_quantity_authority.json",
+  "round30_evidence": "../data/round-30-quantity-authority.json",
+  "invariant_std_threshold": 0.00000001,
+  "scale_floor": 0.000000001,
+  "selection_quantile": 0.99,
+  "calibration_quantile": 0.95,
+  "outputs": {
+    "evidence": "../data/round-31-invariant-support.json"
+  }
+}

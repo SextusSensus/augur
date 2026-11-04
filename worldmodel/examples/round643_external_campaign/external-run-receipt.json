@@ -1,0 +1,39 @@
+{
+  "schema": "worldmodel.external-training-run-receipt.v1",
+  "gate5_evidence_identity": "8d73aec7f6aa37fcb12ee7b68fa4d599d80ffca075eef747e862b0348852e49f",
+  "execution_authorization_receipt_id": "",
+  "run_id": "",
+  "campaign_owner": "",
+  "started_at_utc": "",
+  "completed_at_utc": "",
+  "status": "completed",
+  "optimizer_steps_completed": 0,
+  "training_examples_consumed": 0,
+  "checkpoint": {
+    "path": "",
+    "sha256": "",
+    "bytes": 0,
+    "format": "safetensors",
+    "parameter_count": 539698,
+    "sequence": 0,
+    "parent_checkpoint_id": ""
+  },
+  "optimizer_state": {
+    "path": "",
+    "sha256": "",
+    "bytes": 0,
+    "format": "json"
+  },
+  "run_log": {
+    "path": "",
+    "sha256": "",
+    "bytes": 0,
+    "format": "jsonl"
+  },
+  "evidence_origin": "external_owner_submission_unverified",
+  "authority": {
+    "hardware_dispatch_permitted": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

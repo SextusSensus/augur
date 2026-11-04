@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "worldmodel-training-project/1.0",
+  "title": "Worldmodel Training Project",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "project", "dataset", "recipe", "training", "evaluation", "export"],
+  "properties": {
+    "schema_version": {"const": "worldmodel-training-project/1.0"},
+    "project": {
+      "type": "object", "additionalProperties": false,
+      "required": ["name", "purpose", "owner"],
+      "properties": {"name": {"type": "string", "minLength": 1}, "purpose": {"type": "string", "minLength": 1}, "owner": {"type": "string", "minLength": 1}}
+    },
+    "dataset": {
+      "type": "object", "additionalProperties": false,
+      "required": ["directory", "source_embodiments", "target_embodiment"],
+      "properties": {"directory": {"type": "string", "minLength": 1}, "source_embodiments": {"type": "array", "minItems": 2, "uniqueItems": true, "items": {"type": "string", "minLength": 1}}, "target_embodiment": {"type": "string", "minLength": 1}}
+    },
+    "recipe": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "version", "mode"],
+      "properties": {"id": {"const": "structured-transfer-residual-ridge"}, "version": {"const": "1.0.0"}, "mode": {"const": "from-scratch-compact"}}
+    },
+    "training": {
+      "type": "object", "additionalProperties": false, "required": ["ridge_candidates"],
+      "properties": {"ridge_candidates": {"type": "array", "minItems": 1, "items": {"type": "number", "minimum": 0}}}
+    },
+    "evaluation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["maximum_target_rmse_m", "maximum_conditioned_ratio", "minimum_interval_coverage", "maximum_action_speed_m_s", "workspace_bounds_m"],
+      "properties": {
+        "maximum_target_rmse_m": {"type": "number", "minimum": 0},
+        "maximum_conditioned_ratio": {"type": "number", "minimum": 0},
+        "minimum_interval_coverage": {"type": "number", "minimum": 0, "maximum": 1},
+        "maximum_action_speed_m_s": {"type": "number", "exclusiveMinimum": 0},
+        "workspace_bounds_m": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}}}
+      }
+    },
+    "export": {
+      "type": "object", "additionalProperties": false, "required": ["directory", "overwrite"],
+      "properties": {"directory": {"type": "string", "minLength": 1}, "overwrite": {"const": false}}
+    }
+  }
+}

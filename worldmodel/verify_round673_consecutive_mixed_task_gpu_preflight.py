@@ -1,0 +1,14 @@
+from __future__ import annotations
+import copy,hashlib,json,tempfile
+from pathlib import Path
+from experiments.round673_consecutive_mixed_task_gpu_harness import Round673MixedTaskPreflightError,audit
+from src.variable_scene_reasoning_contract import canonical
+ROOT=Path(__file__).resolve().parent;POLICY=ROOT/"specs/round673_gate2_consecutive_mixed_task_gpu_preflight.json";CERT=ROOT/"data/round-673-consecutive-mixed-task-gpu-preflight.json";OUT=ROOT/"data/round-673-consecutive-mixed-task-gpu-preflight-evidence.json"
+def main():
+ c=json.loads(CERT.read_text());u=dict(c);receipt=u.pop("mixed_task_preflight_receipt_id");p=json.loads(POLICY.read_text());replay=audit(ROOT,POLICY);checks=[{"name":"certificate_receipt","passed":receipt==hashlib.sha256(canonical(u)).hexdigest(),"detail":receipt},{"name":"all_matrix_checks","passed":c["checks_passed"]==c["checks_total"]==14,"detail":"14/14"},{"name":"primary_record_count","passed":sum(len(x) for x in c["primary_records"].values())==60,"detail":60},{"name":"variant_record_count","passed":len(c["variant_records"])==21,"detail":21},{"name":"deterministic_replay","passed":replay["mixed_task_preflight_receipt_id"]==receipt,"detail":replay["mixed_task_preflight_receipt_id"]},{"name":"functional_source_bound","passed":c["functional_source_sha256"]==p["functional_source"]["sha256"],"detail":c["functional_source_sha256"]},{"name":"zero_steps","passed":c["optimizer_steps_completed"]==0 and not c["training_executed"],"detail":0},{"name":"authority_closed","passed":not c["hardware_dispatch_performed"] and not c["deployment_approved"] and not c["physical_execution_authorized"],"detail":"closed"}];mutation=copy.deepcopy(p);mutation["functional_source"]["sha256"]="0"*64
+ with tempfile.TemporaryDirectory(prefix="round673-matrix-mutation-") as td:
+  path=Path(td)/"policy.json";path.write_bytes(canonical(mutation))
+  try:audit(ROOT,path);rejected=False
+  except Round673MixedTaskPreflightError:rejected=True
+ checks.append({"name":"functional_source_substitution_rejected","passed":rejected,"detail":"hash mutation"});passed=sum(x["passed"] for x in checks);e={"schema":"worldmodel.round673.consecutive-mixed-task-gpu-preflight-evidence.v1","round":673,"gate":2,"status":"pass" if passed==len(checks) else "fail","policy_path":"specs/round673_gate2_consecutive_mixed_task_gpu_preflight.json","policy_sha256":hashlib.sha256(POLICY.read_bytes()).hexdigest(),"certificate_path":"data/round-673-consecutive-mixed-task-gpu-preflight.json","certificate_sha256":hashlib.sha256(CERT.read_bytes()).hexdigest(),"certificate_receipt_id":receipt,"checks_passed":passed,"checks_total":len(checks),"checks":checks,"optimizer_steps_completed":0,"training_executed":False,"progress_change_allowed":False};e["evidence_identity"]=hashlib.sha256(canonical(e)).hexdigest();OUT.write_bytes(canonical(e));print(json.dumps(e,indent=2));return 0 if e["status"]=="pass" else 1
+if __name__=="__main__":raise SystemExit(main())

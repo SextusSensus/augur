@@ -1,0 +1,14 @@
+{
+  "schema":"worldmodel.round673.gpu-autograd-scale-correction-policy.v1","round":673,"gate":1,
+  "predecessor":{"path":"data/round-672-positive-step-training-failure-evidence.json","sha256":"bae6ee8db299c419914eb572e8f73f85da92c189f4e779da916ee5269cd8f5fd","evidence_identity":"400d4b41d97880c944ce467d6d8d671147531caf79619741a9586880fd8e0428"},
+  "frozen_round672_core":{"path":"src/round672_development_training_runner.py","sha256":"242e20b688af1d51e53a989e651736a7a824f24acd1426bd386368675f560d93"},
+  "corrected_source":{"path":"src/round673_functional_rollout.py","sha256":"2e889400806556bcf80a6027b7d0b9be73ebe018b35cb46dd7076d73fe46a912"},
+  "tensor_manifest":{"path":"data/round672-development-tensors/manifest.json","sha256":"e614d4378617e020361473e4ff48730d426392de7aa459fcefa9ee1053008b75"},
+  "defects":[
+    {"id":"wrapped_error_inplace_autograd","reproduction":"DROID seed 672501 batch ordinal 1 horizon 1 teacher_forced batch 128 on cuda:0","old_outcome":"CosBackward0 AsStridedBackward0 version mismatch","cause":"differentiable view overwritten by wrapped-coordinate slice assignment","correction":"functional column stack and concatenation for native state, proposal, prediction, and wrapped error"},
+    {"id":"degenerate_iqr_sparse_gripper","coordinate":"DROID state index 6","old_iqr_scale":0.000001,"development_residual_std":0.02717776,"old_batch_loss":10493795.0,"old_gradient_norm":127558280.0,"correction":"when and only when development-train residual IQR equals the declared floor, replace with max(development residual standard deviation, floor)"}
+  ],
+  "invariants":{"datasets_roles_horizons_actions_targets_architecture_parameters_seeds_budgets_unchanged":true,"physics_proposals_numerically_equal":true,"wrapped_value_meaning_unchanged":true,"fallback_uses_development_train_only":true,"nondegenerate_scales_byte_equal":true,"round672_state_reuse_forbidden":true,"round672_retry_forbidden":true},
+  "required_probes":["old_cuda_failure_reproduced_without_optimizer","corrected_cpu_backward","corrected_cuda_backward","cpu_cuda_loss_agreement","parameter_immutability","functional_source_has_no_differentiable_subscript_store","scale_guard_exact_scope","proposal_equivalence"],
+  "optimizer_steps_allowed":0,"training_allowed":false,"external_seed_committed":false,"targets_opened":false,"round672_checkpoint_or_parameter_import_allowed":false,"hardware_dispatch_performed":false,"deployment_approved":false,"physical_execution_authorized":false,"progress_change_allowed":false,"status":"frozen-for-zero-step-correction-audit"
+}

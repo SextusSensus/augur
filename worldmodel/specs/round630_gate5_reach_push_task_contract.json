@@ -1,0 +1,59 @@
+{
+  "arm6_gripper": {
+    "command_joint_position_rad": [0.3, -0.2, 0.25, 0.1, -0.1, 0.15],
+    "end_effector": "gripper_frame",
+    "maximum_joint_error_rad": 0.012,
+    "maximum_orientation_error_rad": 0.03,
+    "maximum_position_error_m": 0.02,
+    "target_orientation_xyzw": [
+      0.1268754564336659,
+      -0.006287143955946912,
+      0.14638446926309456,
+      0.9810375515413201
+    ],
+    "target_position_m": [0.02039642, -0.03513772, 1.03457444],
+    "task": "bounded_joint_and_pose_reach"
+  },
+  "authority": {
+    "physical_execution_authorized": false,
+    "virtual_execution_only": true
+  },
+  "derivation": {
+    "arm_target": "existing Round 630 generated command plus serial SDF forward kinematics",
+    "mobile_goal": "strictly beyond the declared 0.62 m initial object position and inside the 12 m ground plane",
+    "measurement_correction_before_successful_execution": "a rejected diagnostic run proved wheel odometry diverged from Gazebo world pose; before any successful run, control was rebound to the maintained SceneBroadcaster world Pose_V and the object itself became the stop observable",
+    "transport_correction_before_successful_execution": "direct transport probing proved custom PosePublisher topic parameters were ignored by Gazebo Harmonic 8.11.0; the supported SceneBroadcaster Pose_V is bridged as PoseArray, with indices 1 and 2 bound to mobile_manipulator and push_object by the independently captured raw named Pose_V",
+    "wheel_axis_correction_before_successful_execution": "ground-truth-instrumented diagnostics proved local Y caused lateral motion and local +Z caused straight negative-X motion; both rotated-cylinder revolute axes were therefore corrected to local -Z so the frozen positive wheel action produces physical positive-X motion before any successful execution",
+    "closed_loop_pacing_correction_before_successful_execution": "an unthrottled diagnostic physically pushed with the required contact but advanced about two simulated seconds between policy observations and overshot the frozen goal; real_time_factor 1 was selected before successful execution so observation-decision-actuation latency is meaningful",
+    "policy_threshold": "stop drive when measured push-object Gazebo pose x reaches 1.05 m"
+  },
+  "mobile_manipulator": {
+    "drive_wheel_velocity_rad_s": [1.5, 1.5],
+    "goal_region": {
+      "maximum_abs_y_m": 0.1,
+      "maximum_orientation_tilt_rad": 0.15,
+      "x_m": [1.0, 1.25],
+      "z_m": [0.145, 0.155]
+    },
+    "initial_object_position_m": [0.62, 0.0, 0.15],
+    "object": "push_object",
+    "required_contact_pair": ["mobile_manipulator::mobile_base::base_collision", "push_object::body::collision"],
+    "settled_base_linear_speed_m_s": 0.02,
+    "stop_object_ground_truth_x_m": 1.05,
+    "superseded_stop_odometry_x_m": 0.6,
+    "stop_wheel_velocity_rad_s": [0.0, 0.0],
+    "world_pose_array_indices": {"mobile_manipulator": 1, "push_object": 2},
+    "world_pose_topic": "/world/mobile_push/pose/info",
+    "task": "measured_contact_rigid_object_push"
+  },
+  "required_evidence": [
+    "raw_gazebo_initial_and_final_pose_v",
+    "raw_gazebo_contacts",
+    "generated_state_proposal_decision_acknowledgement_outcome_lineage",
+    "measured_joint_position_velocity_effort",
+    "measured_odometry",
+    "joint_speed_effort_workspace_and_collision_bounds"
+  ],
+  "schema": "worldmodel.round630.gate5-reach-push-task-contract.v1",
+  "status": "frozen-before-gate5-task-execution"
+}

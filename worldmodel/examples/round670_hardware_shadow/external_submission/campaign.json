@@ -1,0 +1,22 @@
+{
+  "schema": "worldmodel.round670.external-hil-campaign.v1",
+  "campaign_id": "REPLACE_WITH_CAMPAIGN_ID",
+  "paths": {
+    "submission_manifest": "submission.json",
+    "intake_result": "results/external-trace-intake.json",
+    "auditor_approval": "external-auditor-approval.json",
+    "external_qualification": "results/external-auditor-qualification.json",
+    "protected_roles": "results/protected-role-commitment.json",
+    "hil_manifest": "hil-branch-qualification.json",
+    "hil_qualification": "results/hil-branch-qualification.json",
+    "execution_request": "hil-candidate-execution-request.json",
+    "execution_authorization": "results/hil-candidate-execution-authorization.json",
+    "frozen_choice_manifest": "results/frozen-choice-manifest.json",
+    "frozen_choices": "results/frozen-choices.jsonl",
+    "custodian_release": "hil-outcome-custodian-release.json",
+    "outcomes": "private-release/hil-candidate-outcomes.jsonl",
+    "outcome_verification": "results/hil-outcome-release-verification.json",
+    "protected_evaluation": "results/protected-hil-decision-evaluation.json",
+    "replay_seal": "results/protected-evaluation-replay-seal.json"
+  }
+}

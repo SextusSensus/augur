@@ -1,0 +1,58 @@
+{
+  "schema": "worldmodel.round645.gate10-packaging-regression-contract.v1",
+  "status": "frozen-before-execution",
+  "frozen_before_execution": true,
+  "round": 645,
+  "required_gate_evidence_identities": {
+    "round-645-deformable-physical-state-contract-evidence.json": "1edc834c86157765d1d8ea8a72b2a62c1404b11213c11b6b121fa2946b9212af",
+    "round-645-objective-tetrahedral-deformation-evidence.json": "3f5f6bcaf208ff9aac8ef4c1826ed696457a23496ace950be816b32f2abb5969",
+    "round-645-hyperelastic-energy-stress-evidence.json": "fb196bdd8d6e34285a68c37093252e2ddbcb73c131f2d4a8a520438980656566",
+    "round-645-tetrahedral-internal-force-tangent-evidence.json": "c83f487a1aee7ffe553d2bbba1f596e8e72fedebf8f081165ccd90fe0d9d2b5b",
+    "round-645-implicit-deformable-integration-evidence.json": "2b2625c05641f560963f4774310913b6e7e35eba92b38fec4e1dec034fc0b8c6",
+    "round-645-deformable-contact-friction-evidence.json": "fc7e8cc45bff058d4695b963500d28fa0c69b6c7a84a0c83c089465cb946ac65",
+    "round-645-holonomic-closed-chain-evidence.json": "1d901269582acec3e3ab99393e759ec754ff0a2c005e329ba806ffafc4bd2f1c",
+    "round-645-coupled-constrained-uncertainty-evidence.json": "b4207a801ba1e1c3527480b40a9d688f98740f93bf8c9d723696d78cd285d786",
+    "round-645-unified-deformable-transition-provider-evidence.json": "610c26a4b606d8e6265730f8c9fdbea108e46e15df1f1614ed35443689069f06"
+  },
+  "required_source_installed_files": [
+    "src/deformable_physical_state_contract.py",
+    "src/objective_tetrahedral_deformation.py",
+    "src/hyperelastic_energy_stress.py",
+    "src/tetrahedral_internal_force_tangent.py",
+    "src/implicit_deformable_integration.py",
+    "src/deformable_contact_friction.py",
+    "src/holonomic_closed_chain.py",
+    "src/coupled_constrained_uncertainty.py",
+    "src/unified_deformable_transition_provider.py"
+  ],
+  "required_installed_clis": [
+    "build_deformable_physical_state_contract.py",
+    "build_objective_tetrahedral_deformation.py",
+    "build_hyperelastic_energy_stress.py",
+    "build_tetrahedral_internal_force_tangent.py",
+    "build_implicit_deformable_integration.py",
+    "build_deformable_contact_friction.py",
+    "build_holonomic_closed_chain.py",
+    "build_coupled_constrained_uncertainty.py",
+    "run_unified_deformable_transition.py"
+  ],
+  "required_installed_templates": [
+    "tetrahedral-state.json",
+    "contact-plane.json",
+    "closed-chain-state.json",
+    "coupled-constraint-uncertainty.json",
+    "unified-transition-request.json"
+  ],
+  "required_predecessor": {
+    "file": "round-644-packaging-regression-seal-evidence.json",
+    "evidence_identity": "a3e8963503fad6f4ce5aa1bf3158dadfd1b5764db63e96f05bf5a30aaf0ccf38"
+  },
+  "required_focused_gates": 9,
+  "required_focused_checks": 144,
+  "required_complete_registered_tests": 474,
+  "visual_processing_forbidden": true,
+  "training_execution_forbidden": true,
+  "hardware_dispatch_forbidden": true,
+  "deployment_approval_forbidden": true,
+  "physical_execution_authorized": false
+}

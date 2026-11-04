@@ -1,0 +1,44 @@
+{
+  "schema": "worldmodel.round693.graph-physical-dynamics-preregistration.v1",
+  "round": 693,
+  "status": "frozen_before_graph-model training",
+  "hypothesis": "explicit relational message passing over robot, manipulated object, target, and workspace nodes will improve contact-rich successor prediction beyond a flat residual MLP",
+  "training_corpus": {
+    "manifest_id": "e888d582f6224aabffc6de863cef879a4fb922d00819205c12c33ce456d966c0",
+    "state_count": 2016,
+    "candidate_transition_count": 16128,
+    "roles": "training_only"
+  },
+  "architecture": {
+    "nodes": 4,
+    "node_input": ["31 structured state fields", "31 field-mask bits", "candidate action", "goal geometry", "task one-hot"],
+    "directed_edges": 12,
+    "edge_input": "six relative position/velocity fields",
+    "node_width": 128,
+    "message_passing_rounds": 2,
+    "message_aggregation": "sum of incoming shared edge messages",
+    "output": "shared 31-field residual per node",
+    "task_specific_parameters": false,
+    "actor_quaternion_normalization": true,
+    "invalid_padded_fields_forced_zero": true
+  },
+  "training": {
+    "ensemble_seeds": [69301, 69302, 69303],
+    "optimizer_steps_per_member": 6000,
+    "batch_candidate_transitions": 512,
+    "losses": ["masked standardized successor Huber", "quaternion geodesic loss", "task-normalized utility Huber"],
+    "checkpoint_selection": "fixed terminal only"
+  },
+  "evaluation": {
+    "new_transition_seed_base": 693500,
+    "new_closed_loop_seed_base": 694000,
+    "episodes_per_task": 12,
+    "must_first_outperform_flat_residual_model_on_disjoint_physical_metrics": true,
+    "closed_loop_gates_unchanged": true
+  },
+  "firewall": {
+    "all_prior_evaluation_states_forbidden_from_training": true,
+    "round684_acceptance_seeds_unopened": true,
+    "hardware_dispatch_count": 0
+  }
+}

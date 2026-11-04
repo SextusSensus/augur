@@ -1,0 +1,10 @@
+{
+  "schema": "worldmodel.external-simulator-hardware-evidence-request-signature.v1",
+  "algorithm": "Ed25519",
+  "key_id": "",
+  "key_owner": "",
+  "public_key_base64": "",
+  "signature_base64": "",
+  "signed_request_sha256": "",
+  "production_trusted": false
+}

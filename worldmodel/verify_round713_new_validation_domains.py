@@ -1,0 +1,26 @@
+from __future__ import annotations
+import json
+from pathlib import Path
+import numpy as np
+from evaluate_round700_multistep_consistency import metrics
+from src.round678_comparison_providers import TASKS
+from src.round680_decision_head import canonical_id,sha256
+NAMES=("masked_terminal_state_mae","absolute_terminal_utility_error","actor_quaternion_geodesic_error")
+def close(a,b):return abs(float(a)-float(b))<=1e-12
+def calculate(task,masks,recursive,ru,candidate,cu,truth,tu):
+ systems={"recursive":(recursive,ru),"corrected":(candidate,cu)};overall={k:metrics(s,u,truth,tu,masks) for k,(s,u) in systems.items()};per={};counts={}
+ for ti,name in enumerate(TASKS):
+  ix=task==ti;per[name]={k:metrics(s[ix],u[ix],truth[ix],tu[ix],masks[ix]) for k,(s,u) in systems.items()};counts[name]=int(sum(per[name]["corrected"][metric]<per[name]["recursive"][metric] for metric in NAMES))
+ gates={"overall_state_mae":overall["corrected"][NAMES[0]]<overall["recursive"][NAMES[0]],"overall_utility_error":overall["corrected"][NAMES[1]]<overall["recursive"][NAMES[1]],"overall_quaternion_error":overall["corrected"][NAMES[2]]<overall["recursive"][NAMES[2]],"each_task_improves_two_of_three":all(v>=2 for v in counts.values()),"finite":all(np.isfinite(x).all() for x in (candidate,cu))};return overall,per,counts,{k:bool(v) for k,v in gates.items()}
+def main()->None:
+ root=Path(__file__).resolve().parent;d=root/"data/round713-new-domain-validation";r=json.loads((d/"evaluation-result.json").read_text());training=json.loads((root/"build-round713-fieldwise-fallback-training/training-result.json").read_text());tv=json.loads((root/"build-round713-fieldwise-fallback-training/training-verification.json").read_text());pp=d/"predictions.npz"
+ with np.load(pp,allow_pickle=False) as s:a={k:s[k].copy() for k in s.files}
+ candidate=a["candidate_members"].mean(0);cu=a["candidate_member_utilities"].mean(0);overall,per,counts,gates=calculate(a["task_index"],a["node_feature_mask"],a["recursive_terminal"],a["recursive_utility"],candidate,cu,a["true_terminal"],a["true_utility"]);metric_match=all(close(r["overall"][system][metric],overall[system][metric]) for system in ("recursive","corrected") for metric in NAMES) and all(close(r["per_task"][task][system][metric],per[task][system][metric]) for task in TASKS for system in ("recursive","corrected") for metric in NAMES);domains_match=True
+ for domain in (6,7,8):
+  ix=a["domain_index"]==domain;o,p,c,g=calculate(a["task_index"][ix],a["node_feature_mask"][ix],a["recursive_terminal"][ix],a["recursive_utility"][ix],candidate[ix],cu[ix],a["true_terminal"][ix],a["true_utility"][ix]);row=r["per_domain"][str(domain)];domains_match &= all(close(row["overall"][system][metric],o[system][metric]) for system in ("recursive","corrected") for metric in NAMES) and row["task_improvement_counts"]==c and row["gates"]==g and row["gates_passed"]==sum(g.values())==5
+ bindings=True
+ for row in r["domain_bindings"]:
+  domain=row["domain_index"];m=json.loads((root/f"data/round713-validation-domain-{domain}/manifest.json").read_text());v=json.loads((root/f"data/round713-validation-domain-{domain}/verification.json").read_text());bindings &= row=={"domain_index":domain,"manifest_id":m["manifest_id"],"verification_evidence_id":v["evidence_id"],"tensor_sha256":m["tensor_sha256"]} and m["tensor_sha256"]==sha256(root/f"data/round713-validation-domain-{domain}/action-pairs.npz")
+ accepted=all(gates.values()) and domains_match;checks={"result_identity":r.get("result_id")==canonical_id({k:v for k,v in r.items() if k!="result_id"}),"training_binding":r.get("training_result_id")==training["result_id"] and r.get("training_verification_evidence_id")==tv["evidence_id"],"metric_freeze":r.get("metric_freeze_sha256")==sha256(root/"specs/round713_new_domain_validation_metric_freeze.json"),"domain_bindings":bindings,"domain_inventory":[x["domain_index"] for x in r["domain_bindings"]]==[6,7,8],"prediction_identity":r.get("prediction_sha256")==sha256(pp),"prediction_inventory":a["candidate_members"].shape==(3,6912,4,31) and a["acceptances"].shape==(3,6912,2),"metrics_recomputed":metric_match,"task_counts_recomputed":r.get("task_improvement_counts")==counts,"gates_recomputed":r.get("gates")==gates and r.get("gates_passed")==sum(gates.values())==5,"domains_recomputed":domains_match,"verdict":r.get("status")==(("accepted_for_round714_closed_loop") if accepted else "rejected_no_closed_loop"),"firewall":r.get("validation_data_used_for_training") is False and r.get("round684_access_count")==0,"no_hardware":r.get("hardware_dispatch_count")==0,"finite":all(np.isfinite(x).all() for x in a.values())};checks={k:bool(v) for k,v in checks.items()};e={"schema":"worldmodel.round713.new-domain-validation-verification.v1","round":713,"status":"passed" if all(checks.values()) else "failed","checks_passed":sum(checks.values()),"checks_total":len(checks),"checks":checks,"evaluation_result_id":r["result_id"],"round714_closed_loop_authorized":all(checks.values()) and accepted,"round684_seeds_opened":False,"hardware_dispatch_count":0};e["evidence_id"]=canonical_id(e);(d/"evaluation-verification.json").write_text(json.dumps(e,indent=2)+"\n");print(json.dumps(e,indent=2));
+ if not all(checks.values()):raise SystemExit(1)
+if __name__=="__main__":main()

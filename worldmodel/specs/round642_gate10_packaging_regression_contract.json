@@ -1,0 +1,43 @@
+{
+  "schema": "worldmodel.round642.gate10-packaging-regression-contract.v1",
+  "status": "frozen-before-execution",
+  "frozen_before_execution": true,
+  "round": 642,
+  "required_gate_evidence_identities": {
+    "round-642-single-command-job-preflight-evidence.json": "dbcc4c6ef1b6d5e9c69a49f9ab4644bda7dc4e929ae2c827772fa5d9b5dc8661",
+    "round-642-transactional-stage-orchestration-evidence.json": "6ce871a17930efb7969710686ede7f4aeff81476b3cbf43db6d0493601eb5e2d",
+    "round-642-bounded-multistep-optimizer-loop-evidence.json": "9673d33888db8c115e688b62f9196668f0320508a9ca0650f60aa941df21b94d",
+    "round-642-periodic-checkpoint-exact-resume-evidence.json": "3f58b6557aa95817330954f1e514b932436f7e8e591db7f7866044f25c3a30e9",
+    "round-642-scheduled-validation-early-stop-evidence.json": "8425d0d22c1b7e2d58ff192c377e6fb3941a884025de07866ac3a86672127281",
+    "round-642-frozen-calibration-blind-test-evidence.json": "1d6cd7c8b099cae231a46b6f61113eff8daa24d8531ae4a79cf4daedd9e5139a",
+    "round-642-signed-export-terminal-status-evidence.json": "64d796dedeae374ed945b5e8f20c46f740c9c94911390383a378ab56533e7a12",
+    "round-642-fault-recovery-audit-idempotence-evidence.json": "49c7717a58fbbac0968e010ab38aa170e2d842ca2eb785b7fbffd2abc0b41226",
+    "round-642-independent-clean-installed-journey-evidence.json": "8ba09daecb18df4615e707532207f9cd986062d2fbf3c22f9c82bed343d90512"
+  },
+  "required_source_installed_files": [
+    "src/__init__.py",
+    "src/contracts.py",
+    "src/platform_owned_training_job_runner.py",
+    "src/platform_owned_transactional_orchestrator.py",
+    "src/platform_owned_multistep_training_loop.py",
+    "src/platform_owned_job_checkpoint_resume.py",
+    "src/platform_owned_scheduled_validation.py",
+    "src/platform_owned_frozen_blind_evaluation.py",
+    "src/platform_owned_orchestrated_signed_export.py",
+    "src/platform_owned_fault_recovery_audit.py",
+    "src/independent_round642_journey_acceptance.py"
+  ],
+  "required_installed_clis": ["run_platform_owned_training_job.py"],
+  "required_runtime_files": ["builtin_architecture.json", "revision_objective.json", "tensorizer.json"],
+  "required_predecessor": {
+    "file": "round-641-packaging-regression-seal-evidence.json",
+    "evidence_identity": "a32c3010ede3c46d08778b0178e5cda59bed6c29cfe4e9126d33da2b1dd85396"
+  },
+  "required_focused_gates": 9,
+  "required_focused_checks": 144,
+  "required_complete_registered_tests": 447,
+  "authentic_external_training_forbidden": true,
+  "authentic_external_evaluation_forbidden": true,
+  "hardware_dispatch_forbidden": true,
+  "physical_execution_authorized": false
+}

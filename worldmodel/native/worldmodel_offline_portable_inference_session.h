@@ -1,0 +1,144 @@
+#ifndef WORLDMODEL_OFFLINE_PORTABLE_INFERENCE_SESSION_H
+#define WORLDMODEL_OFFLINE_PORTABLE_INFERENCE_SESSION_H
+#include "worldmodel_embodiment_adapter_conformance.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_OFFLINE_INFERENCE_SESSION_ABI_VERSION UINT32_C(187)
+#define WM_OFFLINE_INFERENCE_MAX_VALUES UINT32_C(8)
+#define WM_OFFLINE_INFERENCE_MAX_STEPS UINT32_C(4)
+#define WM_OFFLINE_INFERENCE_NUMERICAL_BINARY64 UINT32_C(1)
+#define WM_OFFLINE_INFERENCE_LAYOUT_DENSE_ROW_MAJOR UINT32_C(1)
+#define WM_OFFLINE_INFERENCE_COMPLETE UINT32_C(1)
+#define WM_OFFLINE_INFERENCE_ABSTAINED UINT32_C(2)
+#define WM_OFFLINE_INFERENCE_ABSTAIN_ARTIFACT_UNAVAILABLE UINT32_C(1)
+#define WM_OFFLINE_INFERENCE_ABSTAIN_CAPACITY UINT32_C(2)
+
+typedef struct wm_presealed_offline_model_provider_manifest {
+ uint32_t struct_size,abi_version,proposal_only,revision;
+ uint32_t provider_available,immutable_content_addressed,offline_only,deterministic_required;
+ uint32_t state_dimension,action_dimension,memory_dimension,numerical_mode;
+ uint32_t tensor_layout,network_access,device_access,actuator_access;
+ uint32_t controller_access,hardware_access,reserved0,reserved1;
+ uint64_t evidence_hash,manifest_id,provenance_hash,sealing_identity;
+ uint64_t registration_certificate_identity,model_artifact_manifest_identity;
+ uint64_t adapter_manifest_identity,adapter_conformance_certificate_identity;
+ uint64_t runtime_provider_identity,model_loader_identity,tensor_layout_identity;
+ uint64_t numerical_mode_identity,model_input_schema_identity,model_output_schema_identity;
+} wm_presealed_offline_model_provider_manifest;
+
+typedef struct wm_offline_inference_provider_input {
+ uint32_t struct_size,state_dimension,memory_dimension,step_index;
+ double canonical_state[WM_OFFLINE_INFERENCE_MAX_VALUES];
+ double memory_in[WM_OFFLINE_INFERENCE_MAX_VALUES];
+} wm_offline_inference_provider_input;
+
+typedef struct wm_offline_inference_provider_output {
+ uint32_t struct_size,status,action_dimension,memory_dimension;
+ uint32_t reserved0,reserved1,reserved2,reserved3;
+ double canonical_action[WM_OFFLINE_INFERENCE_MAX_VALUES];
+ double memory_out[WM_OFFLINE_INFERENCE_MAX_VALUES];
+} wm_offline_inference_provider_output;
+
+typedef uint32_t (*wm_offline_inference_provider_fn)(
+ const wm_offline_inference_provider_input*,wm_offline_inference_provider_output*);
+
+typedef struct wm_presealed_offline_inference_step {
+ uint32_t step_index,reserved0,reserved1,reserved2;
+ uint64_t source_state_snapshot_identity;
+ double source_state[WM_OFFLINE_INFERENCE_MAX_VALUES];
+ double expected_canonical_state[WM_OFFLINE_INFERENCE_MAX_VALUES];
+ double expected_memory_in[WM_OFFLINE_INFERENCE_MAX_VALUES];
+ double expected_canonical_action[WM_OFFLINE_INFERENCE_MAX_VALUES];
+ double expected_memory_out[WM_OFFLINE_INFERENCE_MAX_VALUES];
+ double expected_target_action[WM_OFFLINE_INFERENCE_MAX_VALUES];
+} wm_presealed_offline_inference_step;
+
+typedef struct wm_presealed_offline_inference_transcript_suite {
+ uint32_t struct_size,abi_version,proposal_only,revision;
+ uint32_t step_count,state_dimension,action_dimension,memory_dimension;
+ uint32_t target_class,reserved0,reserved1,reserved2;
+ uint64_t evidence_hash,suite_id,provenance_hash,sealing_identity;
+ uint64_t provider_manifest_identity,adapter_manifest_identity;
+ uint64_t tensor_layout_identity,numerical_mode_identity;
+ wm_presealed_offline_inference_step steps[WM_OFFLINE_INFERENCE_MAX_STEPS];
+} wm_presealed_offline_inference_transcript_suite;
+
+typedef struct wm_offline_portable_inference_session_request {
+ uint32_t struct_size,abi_version,proposal_only,evaluation_revision;
+ uint32_t certificate_step_capacity,reserved0,reserved1,reserved2;
+ uint64_t evaluation_evidence_hash,evaluation_id,evaluation_provenance_hash;
+ uint64_t expected_registration_certificate_identity,expected_registration_summary_identity;
+ uint64_t expected_model_artifact_manifest_identity,expected_adapter_manifest_identity;
+ uint64_t expected_adapter_conformance_certificate_identity;
+ uint64_t expected_adapter_conformance_summary_identity;
+ uint64_t expected_provider_manifest_identity,expected_transcript_suite_identity;
+ uint64_t expected_runtime_provider_identity,expected_model_loader_identity;
+ uint64_t expected_tensor_layout_identity,expected_numerical_mode_identity;
+ const wm_promoted_model_artifact_registration_certificate* registration_certificate;
+ const wm_promoted_model_artifact_registration_summary* registration_summary;
+ const wm_presealed_portable_model_artifact_manifest* model_artifact_manifest;
+ const wm_presealed_embodiment_adapter_manifest* adapter_manifest;
+ const wm_embodiment_adapter_conformance_certificate* adapter_conformance_certificate;
+ const wm_embodiment_adapter_conformance_summary* adapter_conformance_summary;
+ const wm_presealed_offline_model_provider_manifest* provider_manifest;
+ const wm_presealed_offline_inference_transcript_suite* transcript_suite;
+ wm_offline_inference_provider_fn provider;
+} wm_offline_portable_inference_session_request;
+
+typedef struct wm_offline_inference_step_result {
+ uint32_t step_index,state_mapping_valid,memory_chain_valid,provider_invoked;
+ uint32_t provider_shape_valid,provider_finite,provider_deterministic;
+ uint32_t canonical_output_valid,target_mapping_valid,bounds_respected,step_valid;
+ uint32_t reserved0;
+ double canonical_state[WM_OFFLINE_INFERENCE_MAX_VALUES];
+ double canonical_action[WM_OFFLINE_INFERENCE_MAX_VALUES];
+ double memory_out[WM_OFFLINE_INFERENCE_MAX_VALUES];
+ double target_action[WM_OFFLINE_INFERENCE_MAX_VALUES];
+} wm_offline_inference_step_result;
+
+typedef struct wm_offline_portable_inference_session_certificate {
+ uint32_t struct_size,abi_version,accepted,status,complete,abstained;
+ uint32_t evaluation_revision,abstention_reason,target_class,step_count;
+ uint32_t evaluated_step_count,passed_step_count,failed_step_count;
+ uint32_t candidate_registered,adapter_conformant,identity_consistent;
+ uint32_t dimensions_consistent,provider_contract_valid,transcript_valid;
+ uint32_t deterministic_replay_valid,memory_chain_valid,offline_session_valid;
+ uint32_t valid_positive_session,valid_negative_session;
+ uint32_t semantic_physical_correctness_proven,causal_sufficiency_proven;
+ uint32_t realtime_guarantee_proven,safety_proven,deployment_authorized;
+ uint32_t controller_authorized,runtime_active,model_loaded,hardware_approved;
+ uint32_t execution_authorized,policy_authorized,safety_authorized;
+ uint32_t network_accessed,device_accessed,actuator_accessed,reserved0,reserved1;
+ uint64_t evaluation_evidence_hash,evaluation_id,evaluation_provenance_hash;
+ uint64_t registration_certificate_identity,registration_evaluation_id;
+ uint64_t model_artifact_manifest_identity,adapter_manifest_identity;
+ uint64_t adapter_conformance_certificate_identity,provider_manifest_identity;
+ uint64_t provider_manifest_id,transcript_suite_identity,transcript_suite_id;
+ uint64_t runtime_provider_identity,model_loader_identity,tensor_layout_identity;
+ uint64_t numerical_mode_identity,sealing_identity;
+ uint32_t failure_indices[WM_OFFLINE_INFERENCE_MAX_STEPS];
+ wm_offline_inference_step_result results[WM_OFFLINE_INFERENCE_MAX_STEPS];
+} wm_offline_portable_inference_session_certificate;
+
+typedef struct wm_offline_portable_inference_session_summary {
+ uint32_t struct_size,abi_version,status,accepted,complete,abstained,proposal_only;
+ uint32_t abstention_reason,target_class,step_count,evaluated_step_count;
+ uint32_t passed_step_count,failed_step_count,candidate_registered,adapter_conformant;
+ uint32_t provider_contract_valid,deterministic_replay_valid,memory_chain_valid;
+ uint32_t offline_session_valid,valid_positive_session,valid_negative_session;
+ uint32_t semantic_physical_correctness_proven,causal_sufficiency_proven;
+ uint32_t realtime_guarantee_proven,safety_proven,deployment_authorized;
+ uint32_t execution_authorized,network_accessed,device_accessed,actuator_accessed;
+ uint64_t evaluation_id,registration_evaluation_id,provider_manifest_id;
+ uint64_t transcript_suite_id,runtime_provider_identity,model_loader_identity;
+} wm_offline_portable_inference_session_summary;
+
+WM_KIN_API uint32_t wm_run_offline_portable_inference_session(
+ const wm_offline_portable_inference_session_request*,
+ wm_offline_portable_inference_session_certificate*,
+ wm_offline_portable_inference_session_summary*);
+#ifdef __cplusplus
+}
+#endif
+#endif

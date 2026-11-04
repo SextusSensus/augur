@@ -1,0 +1,18 @@
+{
+  "schema": "worldmodel.matched-action-causal-effect-attribution-query.v1",
+  "query_id": "round650-reverse-hold-forward-causal-effects",
+  "gate_3_evidence_identity": "5a5227f12c3c83f9449a311a22ce1d979b62c423f2b1aa16b1fafb310c0bc6c7",
+  "treatment_variable": "command_scale",
+  "baseline_branch_id": "hold",
+  "negative_treatment_branch_id": "reverse",
+  "positive_treatment_branch_id": "forward",
+  "matched_initial_state_required": true,
+  "matched_solver_and_horizon_required": true,
+  "outcome_channels": ["rigid_center_m","rigid_linear_velocity_m_s","rigid_angular_velocity_rad_s","deformable_position_m","deformable_velocity_m_s","redetected_interbody_event_time_s","environment_impulse_n_s","coupled_impulse_n_s"],
+  "decomposition": "odd_action_effect_plus_even_nonlinear_interaction",
+  "minimum_rigid_position_effect_norm_m": 1e-8,
+  "minimum_deformable_position_effect_norm_m": 1e-10,
+  "minimum_event_time_effect_s": 1e-8,
+  "maximum_algebraic_decomposition_residual": 1e-12,
+  "authority": {"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

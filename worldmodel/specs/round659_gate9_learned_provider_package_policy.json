@@ -1,0 +1,14 @@
+{
+  "schema":"worldmodel.round659.learned-provider-package-policy.v1",
+  "status":"frozen-before-package-export",
+  "round":659,
+  "gate":9,
+  "gate8_evidence_identity":"0c61ef6b224162605d9df12cb7a0f256ff471659416ccecd09b39efef90c09bc",
+  "blind_evaluation_receipt_id":"d1c526ef4eccd426687dd91910011a4939fdc6c0e9bcd47c6448d0ef5b0370ee",
+  "selected_checkpoint_sha256":"f466acf27c3e7e25dc22aea954af6157df5161efe722980900a824efe792770f",
+  "provider":{"provider_id":"builtin.round659.learned_aloha_joint_dynamics","interface":"worldmodel.nonvisual-physical-transition-provider.v1","mode":"learned_external_simulated_joint_dynamics","operation":"predict_joint_transition"},
+  "interface":{"state_dimension":14,"action_dimension":14,"output_dimension":14,"coordinate_system":"publisher_native_unspecified_units","prediction":"state_t_plus_1","uncertainty":"post_selection_empirical_coordinate_radius"},
+  "required_artifacts":["model.safetensors","normalization.json","uncertainty.json","interface.json","evaluation-summary.json"],
+  "resource_bounds":{"maximum_package_bytes":500000,"maximum_model_bytes":2000000,"maximum_batch_rows":4096},
+  "claim_boundary":{"nonvisual_only":true,"external_simulated_joint_dynamics_only":true,"object_dynamics_not_supported":true,"real_robot_quality_not_claimed":true,"formal_coverage_claim_forbidden":true,"network_access":"disabled","hardware_dispatch_authorized":false,"deployment_authorized":false,"physical_execution_authorized":false}
+}

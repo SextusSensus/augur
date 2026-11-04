@@ -1,0 +1,22 @@
+{
+  "schema_version": "worldmodel-round80/1.0",
+  "round67_evidence": "../data/round-67-three-transition-planning-substrate.json",
+  "round75_evidence": "../data/round-75-constrained-joint-velocity-selection.json",
+  "round79_evidence": "../data/round-79-held-context-on-policy-selection.json",
+  "duration_s": 0.20,
+  "impulse_stabilizer_n_s": 0.01,
+  "action_squared_stabilizer_m2_s2": 0.01,
+  "action_speed_stabilizer_m_s": 0.05,
+  "speed_stabilizer_m_s": 0.01,
+  "ridge_candidates": [0.01,0.1,1.0,10.0,100.0],
+  "shuffle_seed": 805,
+  "maximum_source_worst_absolute_error": 0.30,
+  "maximum_source_mean_absolute_error": 0.20,
+  "maximum_unseen_mean_absolute_error": 0.25,
+  "maximum_unseen_absolute_error": 0.40,
+  "minimum_spearman_rho": 0.80,
+  "minimum_shuffle_error_increase": 0.50,
+  "minimum_ablation_error_increase": 0.20,
+  "minimum_geometry_error_increase": 0.20,
+  "outputs": {"evidence": "../data/round-80-observable-episode-physics-latent.json"}
+}

@@ -1,0 +1,130 @@
+#ifndef WORLDMODEL_OFFLINE_SHARED_LIBRARY_PLUGIN_LOADER_H
+#define WORLDMODEL_OFFLINE_SHARED_LIBRARY_PLUGIN_LOADER_H
+#include "worldmodel_portable_model_provider_plugin_conformance.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_OFFLINE_PLUGIN_LOADER_ABI_VERSION UINT32_C(189)
+#define WM_OFFLINE_PLUGIN_PATH_BYTES UINT32_C(512)
+#define WM_OFFLINE_PLUGIN_SYMBOL_BYTES UINT32_C(64)
+#define WM_OFFLINE_PLUGIN_SHA256_BYTES UINT32_C(32)
+#define WM_OFFLINE_PLUGIN_MAX_DEPENDENCIES UINT32_C(8)
+#define WM_OFFLINE_PLUGIN_MAX_EVENTS UINT32_C(6)
+#define WM_OFFLINE_PLUGIN_PLATFORM_WINDOWS UINT32_C(1)
+#define WM_OFFLINE_PLUGIN_PLATFORM_LINUX UINT32_C(2)
+#define WM_OFFLINE_PLUGIN_ARCH_X86_64 UINT32_C(1)
+#define WM_OFFLINE_PLUGIN_CALL_CDECL UINT32_C(1)
+#define WM_OFFLINE_PLUGIN_EVENT_LOAD UINT32_C(1)
+#define WM_OFFLINE_PLUGIN_EVENT_RESOLVE UINT32_C(2)
+#define WM_OFFLINE_PLUGIN_EVENT_TABLE UINT32_C(3)
+#define WM_OFFLINE_PLUGIN_EVENT_SMOKE UINT32_C(4)
+#define WM_OFFLINE_PLUGIN_EVENT_RELEASE UINT32_C(5)
+#define WM_OFFLINE_PLUGIN_EVENT_UNLOAD UINT32_C(6)
+#define WM_OFFLINE_PLUGIN_COMPLETE UINT32_C(1)
+#define WM_OFFLINE_PLUGIN_ABSTAINED UINT32_C(2)
+#define WM_OFFLINE_PLUGIN_ABSTAIN_LIBRARY_UNAVAILABLE UINT32_C(1)
+#define WM_OFFLINE_PLUGIN_ABSTAIN_CAPACITY UINT32_C(2)
+
+typedef struct wm_presealed_offline_plugin_bundle_manifest {
+ uint32_t struct_size,abi_version,proposal_only,revision;
+ uint32_t library_available,immutable_during_session,platform,architecture;
+ uint32_t calling_convention,plugin_api_major,plugin_api_minor,dependency_count;
+ uint32_t directory_search_disabled,environment_resolution_disabled;
+ uint32_t network_access,device_access,actuator_access,controller_access;
+ uint32_t hardware_access,execution_access,reserved0,reserved1;
+ uint64_t evidence_hash,bundle_id,provenance_hash,sealing_identity;
+ uint64_t plugin_conformance_certificate_identity,plugin_descriptor_identity;
+ uint64_t plugin_binary_identity,function_table_identity,dependency_manifest_identity;
+ uint64_t dependency_allowlist_identity,loader_implementation_identity;
+ uint64_t loader_toolchain_identity,operating_system_policy_identity,file_length;
+ uint64_t dependency_identities[WM_OFFLINE_PLUGIN_MAX_DEPENDENCIES];
+ uint64_t allowlisted_dependency_identities[WM_OFFLINE_PLUGIN_MAX_DEPENDENCIES];
+ unsigned char library_sha256[WM_OFFLINE_PLUGIN_SHA256_BYTES];
+ char canonical_bundle_root[WM_OFFLINE_PLUGIN_PATH_BYTES];
+ char relative_library_path[WM_OFFLINE_PLUGIN_PATH_BYTES];
+ char entry_symbol[WM_OFFLINE_PLUGIN_SYMBOL_BYTES];
+} wm_presealed_offline_plugin_bundle_manifest;
+
+typedef uint32_t (*wm_provider_plugin_get_table_v1_fn)(
+ const wm_portable_model_provider_plugin_function_table**);
+
+typedef struct wm_offline_plugin_loader_request {
+ uint32_t struct_size,abi_version,proposal_only,evaluation_revision;
+ uint32_t receipt_capacity,reserved0,reserved1,reserved2;
+ uint64_t evaluation_evidence_hash,evaluation_id,evaluation_provenance_hash;
+ uint64_t expected_plugin_conformance_certificate_identity;
+ uint64_t expected_plugin_conformance_summary_identity;
+ uint64_t expected_session_certificate_identity,expected_session_summary_identity;
+ uint64_t expected_provider_manifest_identity,expected_transcript_suite_identity;
+ uint64_t expected_plugin_descriptor_identity,expected_bundle_manifest_identity;
+ uint64_t expected_plugin_binary_identity,expected_function_table_identity;
+ uint64_t expected_dependency_manifest_identity,expected_dependency_allowlist_identity;
+ uint64_t expected_loader_implementation_identity,expected_loader_toolchain_identity;
+ uint64_t expected_operating_system_policy_identity;
+ const wm_portable_model_provider_plugin_conformance_certificate* plugin_conformance_certificate;
+ const wm_portable_model_provider_plugin_conformance_summary* plugin_conformance_summary;
+ const wm_offline_portable_inference_session_certificate* session_certificate;
+ const wm_offline_portable_inference_session_summary* session_summary;
+ const wm_presealed_offline_model_provider_manifest* provider_manifest;
+ const wm_presealed_offline_inference_transcript_suite* transcript_suite;
+ const wm_presealed_portable_model_provider_plugin_descriptor* plugin_descriptor;
+ const wm_presealed_offline_plugin_bundle_manifest* bundle_manifest;
+} wm_offline_plugin_loader_request;
+
+typedef struct wm_offline_plugin_event_receipt {
+ uint32_t sequence,event_type,succeeded,reserved0;
+ uint64_t bundle_id,function_table_identity,event_identity;
+} wm_offline_plugin_event_receipt;
+
+typedef struct wm_offline_plugin_loader_certificate {
+ uint32_t struct_size,abi_version,accepted,status,complete,abstained;
+ uint32_t evaluation_revision,abstention_reason,target_class,event_count;
+ uint32_t predecessor_plugin_conformant,identity_consistent,bundle_manifest_valid;
+ uint32_t path_policy_valid,canonical_root_valid,root_containment_valid;
+ uint32_t no_indirection_valid,platform_valid,architecture_valid,calling_convention_valid;
+ uint32_t dependency_policy_valid,before_length_valid,before_sha256_valid;
+ uint32_t library_loaded,symbol_resolved,table_identity_valid,smoke_conformance_valid;
+ uint32_t table_released,library_unloaded,unload_exactly_once_valid;
+ uint32_t post_unload_table_use_denied,after_length_valid,after_sha256_valid;
+ uint32_t file_unchanged,valid_positive_load,valid_negative_load;
+ uint32_t sandboxing_proven,process_isolation_proven,trained_model_quality_proven;
+ uint32_t semantic_physical_correctness_proven,causal_sufficiency_proven;
+ uint32_t realtime_guarantee_proven,safety_proven,deployment_authorized;
+ uint32_t controller_authorized,runtime_active,model_loaded,hardware_approved;
+ uint32_t execution_authorized,policy_authorized,safety_authorized;
+ uint32_t network_accessed,device_accessed,actuator_accessed,reserved0,reserved1;
+ uint64_t evaluation_evidence_hash,evaluation_id,evaluation_provenance_hash;
+ uint64_t plugin_conformance_certificate_identity,plugin_conformance_evaluation_id;
+ uint64_t session_certificate_identity,provider_manifest_identity;
+ uint64_t transcript_suite_identity,plugin_descriptor_identity,bundle_manifest_identity;
+ uint64_t bundle_id,plugin_binary_identity,function_table_identity;
+ uint64_t dependency_manifest_identity,dependency_allowlist_identity;
+ uint64_t loader_implementation_identity,loader_toolchain_identity;
+ uint64_t operating_system_policy_identity,sealing_identity;
+ unsigned char before_sha256[WM_OFFLINE_PLUGIN_SHA256_BYTES];
+ unsigned char after_sha256[WM_OFFLINE_PLUGIN_SHA256_BYTES];
+ wm_offline_plugin_event_receipt events[WM_OFFLINE_PLUGIN_MAX_EVENTS];
+} wm_offline_plugin_loader_certificate;
+
+typedef struct wm_offline_plugin_loader_summary {
+ uint32_t struct_size,abi_version,status,accepted,complete,abstained,proposal_only;
+ uint32_t abstention_reason,target_class,event_count,predecessor_plugin_conformant;
+ uint32_t bundle_manifest_valid,path_policy_valid,platform_valid,dependency_policy_valid;
+ uint32_t before_sha256_valid,library_loaded,symbol_resolved,table_identity_valid;
+ uint32_t smoke_conformance_valid,library_unloaded,file_unchanged;
+ uint32_t valid_positive_load,valid_negative_load,sandboxing_proven;
+ uint32_t process_isolation_proven,trained_model_quality_proven;
+ uint32_t semantic_physical_correctness_proven,realtime_guarantee_proven;
+ uint32_t safety_proven,deployment_authorized,execution_authorized;
+ uint32_t network_accessed,device_accessed,actuator_accessed;
+ uint64_t evaluation_id,plugin_conformance_evaluation_id,bundle_id;
+ uint64_t plugin_binary_identity,function_table_identity,loader_implementation_identity;
+} wm_offline_plugin_loader_summary;
+
+WM_KIN_API uint32_t wm_load_offline_shared_library_plugin(
+ const wm_offline_plugin_loader_request*,wm_offline_plugin_loader_certificate*,
+ wm_offline_plugin_loader_summary*);
+#ifdef __cplusplus
+}
+#endif
+#endif

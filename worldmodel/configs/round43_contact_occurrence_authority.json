@@ -1,0 +1,18 @@
+{
+  "schema_version": "worldmodel-round43/1.0",
+  "round40_evidence": "../data/round-40-contact-substrate.json",
+  "round41_evidence": "../data/round-41-force-bearing-contact.json",
+  "round42_evidence": "../data/round-42-probabilistic-contact.json",
+  "round42_checkpoint": "../checkpoints/round-42-probabilistic-contact-v0_1.json",
+  "authority_thresholds": {
+    "source_min_auroc": 0.9,
+    "source_min_brier_improvement": 0.3,
+    "source_max_ece": 0.15,
+    "interpolation_min_auroc": 0.9,
+    "interpolation_min_brier_improvement": 0.2,
+    "interpolation_max_ece": 0.15
+  },
+  "outputs": {
+    "evidence": "../data/round-43-contact-occurrence-authority.json"
+  }
+}

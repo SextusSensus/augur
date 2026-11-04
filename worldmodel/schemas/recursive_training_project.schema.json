@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "worldmodel-recursive-training-project/1.0",
+  "title": "Worldmodel Recursive Physical Training Project",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "project", "recipe", "inputs", "execution", "export"],
+  "properties": {
+    "schema_version": {"const": "worldmodel-recursive-training-project/1.0"},
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "owner", "purpose"],
+      "properties": {
+        "name": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"},
+        "owner": {"type": "string", "minLength": 1, "maxLength": 128},
+        "purpose": {"type": "string", "minLength": 1, "maxLength": 256}
+      }
+    },
+    "recipe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version", "mode"],
+      "properties": {
+        "id": {"const": "recursive-physical-transition"},
+        "version": {"const": "1.0.0"},
+        "mode": {"const": "source-on-policy-repair"}
+      }
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["round144_population", "round145_manifest", "round146_checkpoint", "round149_population", "round149_evidence"],
+      "properties": {
+        "round144_population": {"$ref": "#/$defs/artifact"},
+        "round145_manifest": {"$ref": "#/$defs/artifact"},
+        "round146_checkpoint": {"$ref": "#/$defs/artifact"},
+        "round149_population": {"$ref": "#/$defs/artifact"},
+        "round149_evidence": {"$ref": "#/$defs/artifact"}
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "compute_profile", "random_seeds"],
+      "properties": {
+        "action": {"const": "resolve-only"},
+        "compute_profile": {"enum": ["cpu", "single-gpu", "multi-gpu"]},
+        "random_seeds": {"type": "array", "minItems": 2, "uniqueItems": true, "items": {"type": "integer", "minimum": 0}}
+      }
+    },
+    "export": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["directory", "overwrite"],
+      "properties": {
+        "directory": {"type": "string", "minLength": 1},
+        "overwrite": {"const": false}
+      }
+    }
+  },
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    }
+  }
+}

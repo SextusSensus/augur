@@ -1,0 +1,51 @@
+{
+  "schema": "worldmodel.capability-conditioned-affordance-policy.v1",
+  "policy_id": "round655-five-family-conditional-affordance-certificates",
+  "round_655_gate3_evidence_identity": "6efdbb8623a8f7f8d94acda3a998d5666f6f01ed29356fe5972aeb9b2d19e50d",
+  "round_655_gate3_relation_receipt_id": "1bfbbda377cfab73c7a1e486a4b10ed9c83b0fdc764ca8219f59ef29676bf80f",
+  "actor": {
+    "actor_id": "robot",
+    "capability_receipt": "robot-cap-655",
+    "maximum_push_force_n": 30.0,
+    "maximum_payload_kg": 2.0,
+    "maximum_gripper_aperture_m": 0.12,
+    "body_swept_half_width_m": 0.25,
+    "maximum_opening_torque_nm": 8.0,
+    "manipulation_reach_radius_m": 0.8
+  },
+  "candidates": [
+    {"action_family":"push","target_id":"cube","direction_world":[0,1,0],"displacement_interval_m":[0.08,0.10],"expected_validity":"valid"},
+    {"action_family":"grasp","target_id":"cube","approach_axis_world":[0,0,-1],"expected_validity":"valid"},
+    {"action_family":"place","target_id":"table","carried_object_id":"cube","placement_center_world_m":[0.61,0.20,0.55],"expected_validity":"valid"},
+    {"action_family":"traverse","target_id":"person","path_start_id":"robot","path_end_id":"person","expected_validity":"invalid"},
+    {"action_family":"open","target_id":"door","handle_offset_world_m":[-0.35,0,0],"required_torque_interval_nm":[4.0,6.0],"expected_validity":"invalid"}
+  ],
+  "mathematics": {
+    "gravity_interval_m_s2": [9.8,9.82],
+    "push_resistance_model": "mass_times_gravity_times_friction_interval",
+    "grasp_width_axis": "x",
+    "clearance_tolerance_m": 0.001,
+    "traverse_requires_all_uncertain_segments_clear": true,
+    "open_requires_all_handle_distance_endpoints_within_reach": true
+  },
+  "completeness": {
+    "exactly_one_certificate_per_family": true,
+    "all_twenty_physical_evidence_requirements_present": true,
+    "all_twelve_grounding_fields_present": true,
+    "invalid_is_not_unknown": true
+  },
+  "failure_policy": {
+    "missing_relation_certificate": "refuse",
+    "stale_or_mismatched_scene": "refuse",
+    "missing_capability": "abstain",
+    "unresolved_physical_bound": "abstain",
+    "nonfinite_math": "refuse"
+  },
+  "claim_policy": {
+    "affordance_is_conditional_not_object_label": true,
+    "invalid_affordance_is_a_bounded_certificate": true,
+    "affordance_inference_is_not_action_selection": true,
+    "proposal_is_not_dispatch": true,
+    "bounded_fixture_only": true
+  }
+}

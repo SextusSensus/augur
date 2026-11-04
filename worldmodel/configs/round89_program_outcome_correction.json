@@ -1,0 +1,25 @@
+{
+  "schema_version": "worldmodel-round89/1.0",
+  "round84_checkpoint": "../checkpoints/round-84-factorized-latent-transition-v0_1.json",
+  "round86_evidence": "../data/round-86-long-horizon-uncertainty.json",
+  "round87_checkpoint": "../checkpoints/round-87-conservative-anchor-v0_1.json",
+  "round88_config": "round88_uncertainty_aware_program_ranking.json",
+  "round88_evidence": "../data/round-88-uncertainty-aware-program-ranking.json",
+  "ridge_candidates": [0.01,0.1,1.0,10.0,100.0],
+  "confidence_threshold_candidates": [0.0,0.25,0.5,1.0],
+  "near_tie_quantile": 0.10,
+  "maximum_near_tie_margin": 0.05,
+  "minimum_source_retention": 0.25,
+  "minimum_source_tie_aware_agreement": 0.45,
+  "maximum_source_normalized_regret": 0.15,
+  "minimum_unseen_retention": 0.25,
+  "minimum_unseen_tie_aware_agreement": 0.45,
+  "maximum_unseen_normalized_regret": 0.15,
+  "minimum_unseen_spearman": 0.40,
+  "minimum_regret_improvement_over_direct": 0.20,
+  "minimum_latent_ablation_degradation": 0.10,
+  "outputs": {
+    "checkpoint": "../checkpoints/round-89-program-outcome-v0_1.json",
+    "evidence": "../data/round-89-program-outcome-correction.json"
+  }
+}

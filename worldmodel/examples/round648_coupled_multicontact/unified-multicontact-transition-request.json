@@ -1,0 +1,22 @@
+{
+  "schema":"worldmodel.unified-multicontact-transition-request.v1",
+  "request_id":"round648-unified-coupled-multicontact-transition",
+  "provider":{"provider_id":"builtin.round648.coupled_multicontact","interface":"worldmodel.nonvisual-physical-transition-provider.v1","mode":"analytical_repository_fixture"},
+  "operation":"predict_coupled_multicontact_transition",
+  "inputs":{"mesh":"nonlocal-tetrahedral-chain.json","scenario":"two-contact-scenario.json","event_query":"event-order-certificate-query.json","jacobian_query":"stacked-contact-jacobian-query.json","delassus_query":"coupled-delassus-query.json","solve_query":"monolithic-two-contact-coulomb-query.json","transition_query":"event-driven-implicit-transition-query.json","lifecycle_query":"contact-lifecycle-audit-query.json","uncertainty_query":"uncertainty-refinement-query.json"},
+  "predecessor_evidence":{"file":"round-647-packaging-regression-seal-evidence.json","evidence_identity":"8589fb44fd76127dbc6be747c71e0a1597b894415694cf2ced34a5aab6192da5"},
+  "required_evidence":[
+    {"gate":1,"file":"round-648-coupled-multicontact-scenario-contract-evidence.json","schema":"worldmodel.round648.coupled-multicontact-scenario-contract-evidence.v1","evidence_identity":"051557b114229b50339de806063d720ab2e141a0c03c32295f361b0c88f00c62"},
+    {"gate":2,"file":"round-648-multicontact-event-order-certificate-evidence.json","schema":"worldmodel.round648.multicontact-event-order-certificate-evidence.v1","evidence_identity":"2f464ce2277fa389ac59411e87f0d57e59d217fe3ced4ee360ff73def8468f9f"},
+    {"gate":3,"file":"round-648-stacked-multicontact-jacobian-evidence.json","schema":"worldmodel.round648.stacked-multicontact-jacobian-evidence.v1","evidence_identity":"ae85e0dbea4d89ffc94739ac407fabc6dac00a6625a45b1fd45c31b10fdc64c4"},
+    {"gate":4,"file":"round-648-coupled-multicontact-delassus-evidence.json","schema":"worldmodel.round648.coupled-multicontact-delassus-evidence.v1","evidence_identity":"41da534e3f7f6b31889427ca37d35232cfaf37fe1f0c836a703f4e83f62346bf"},
+    {"gate":5,"file":"round-648-monolithic-two-contact-coulomb-evidence.json","schema":"worldmodel.round648.monolithic-two-contact-coulomb-evidence.v1","evidence_identity":"6009c12ba1047616a41ef2343cf6348591cafd3e7f63906877edba2920398d6b"},
+    {"gate":6,"file":"round-648-event-driven-implicit-multicontact-transition-evidence.json","schema":"worldmodel.round648.event-driven-implicit-multicontact-transition-evidence.v1","evidence_identity":"a8b508f7a0e9e60f47350925bb7e19b3682ee6851cfaf6a271361297de1a3e8c"},
+    {"gate":7,"file":"round-648-multicontact-lifecycle-no-zeno-audit-evidence.json","schema":"worldmodel.round648.multicontact-lifecycle-no-zeno-audit-evidence.v1","evidence_identity":"8e2e5d2b254724df7b10fbc88edf099e208b0c555c08f660bc4d0d8cbc5873c5"},
+    {"gate":8,"file":"round-648-multicontact-uncertainty-refinement-audit-evidence.json","schema":"worldmodel.round648.multicontact-uncertainty-refinement-audit-evidence.v1","evidence_identity":"0e61128ea0e574b83fab73e74c537b8750625fec5930e9895da0c0a7f5fc76fa"}
+  ],
+  "output":{"contract":"worldmodel.unified-nonvisual-multicontact-transition.v1","include_event":true,"include_contact":true,"include_lifecycle":true,"include_uncertainty":true},
+  "modalities":{"structured_state_input":true,"structured_state_output":true,"image_input":false,"image_output":false,"video_input":false,"video_output":false},
+  "user_code_files":[],"callbacks":[],"network_access":"disabled",
+  "authority":{"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

@@ -1,0 +1,71 @@
+{
+  "schema": "worldmodel.round678.prospective-task-utility.v1",
+  "round": 678,
+  "status": "frozen_before_real_adapter_execution_training_or_protected_collection",
+  "source": {
+    "repository": "https://github.com/haosulab/ManiSkill.git",
+    "commit": "a4a4f9272ad64b1564035874b605ceb687b63ed8",
+    "tree": "dc931fb9ea2f7c039623d1d419767fae56f217ae",
+    "task_files": [
+      "mani_skill/envs/tasks/tabletop/pick_cube.py",
+      "mani_skill/envs/tasks/tabletop/pick_cube_cfgs.py",
+      "mani_skill/envs/tasks/tabletop/push_cube.py",
+      "mani_skill/envs/tasks/tabletop/peg_insertion_side.py"
+    ]
+  },
+  "state_semantics": {
+    "node_order": ["robot", "manipulated_object", "target_or_fixture", "workspace"],
+    "actor_position": [0, 3],
+    "actor_quaternion_wxyz": [3, 7],
+    "actor_linear_velocity": [7, 10],
+    "actor_angular_velocity": [10, 13],
+    "panda_arm_qvelocity": [22, 29]
+  },
+  "task_geometry": {
+    "shape": [6],
+    "PickCube-v1": {
+      "values": [0.025, 0.2, 0.02, 0.0, 0.0, 0.0],
+      "mask": [true, true, true, false, false, false],
+      "semantics": ["goal_distance_threshold_m", "arm_qvelocity_norm_threshold", "cube_half_size_m", "unused", "unused", "unused"]
+    },
+    "PushCube-v1": {
+      "values": [0.1, 0.025, 0.02, 0.0, 0.0, 0.0],
+      "mask": [true, true, true, false, false, false],
+      "semantics": ["xy_goal_radius_m", "maximum_cube_center_z_m", "cube_half_size_m", "unused", "unused", "unused"]
+    },
+    "PegInsertionSide-v1": {
+      "values": "episode_specific",
+      "mask": [true, true, true, true, true, true],
+      "semantics": ["peg_half_length_m", "peg_radius_m", "hole_local_y_offset_m", "hole_local_z_offset_m", "hole_radius_m", "minimum_peg_head_x_in_hole_frame_m"],
+      "bounds": [[0.085, 0.125], [0.015, 0.025], [-0.055, 0.055], [-0.055, 0.055], [0.018, 0.028], [-0.015, -0.015]]
+    }
+  },
+  "utility_equations": {
+    "higher_is_better": true,
+    "PickCube-v1": "-||p_object_next-p_goal_current||_2/goal_threshold - max(||qvel_arm_next||_2-static_threshold,0)/static_threshold - static_anchor_drift",
+    "PushCube-v1": "-||p_object_next_xy-p_goal_current_xy||_2/goal_radius - max(p_object_next_z-maximum_z,0)/0.005 - static_anchor_drift",
+    "PegInsertionSide-v1": "-[max(x_min-x_head_in_hole,0)/0.015 + |y_head_in_hole|/hole_radius + |z_head_in_hole|/hole_radius] - static_anchor_drift",
+    "static_anchor_drift": "(||p_target_next-p_target_current||_2 + ||p_workspace_next-p_workspace_current||_2)/0.01",
+    "peg_rigid_transform": "head_world = T_peg_next*[half_length,0,0]; hole_world = T_box_current*[0,hole_offset_y,hole_offset_z]; head_in_hole = inverse(T_hole_world)*head_world",
+    "quaternion_policy": "normalize every quaternion; q and -q produce identical rotations; zero-norm or nonfinite quaternion causes abstention"
+  },
+  "scope": {
+    "prospective_only": true,
+    "observed_next_state_forbidden": true,
+    "reward_success_or_terminal_input_forbidden": true,
+    "protected_outcome_input_forbidden": true,
+    "same_equations_for_all_learned_successor_providers": true,
+    "utility_is_task_progress_not_a_safety_certificate": true,
+    "one_step_primary_track_only": true
+  },
+  "authority": {
+    "utility_implementation_and_zero_step_audit_authorized": true,
+    "real_adapter_execution_authorized": false,
+    "optimizer_creation_authorized": false,
+    "training_authorized": false,
+    "protected_collection_authorized": false,
+    "hardware_dispatch_authorized": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

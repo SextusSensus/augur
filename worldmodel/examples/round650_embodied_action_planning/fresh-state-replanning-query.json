@@ -1,0 +1,21 @@
+{
+  "schema": "worldmodel.fresh-state-receding-horizon-query.v1",
+  "query_id": "round650-fresh-observation-replan",
+  "gate_6_evidence_identity": "439142fd34e786a5970a440bd5ecbb29d38060125aa10d6d276178177bd21ac6",
+  "prior_plan": {"state_sequence": 40, "selected_branch_id": "forward"},
+  "fresh_observation": {
+    "state_sequence": 41,
+    "sensor_timestamp_s": 12.5,
+    "rigid_center_m": [0.461, 0.460, 0.250],
+    "rigid_linear_velocity_m_s": [20.0, 20.0, -40.0],
+    "valid": true
+  },
+  "feedback_update": "fresh_state_plus_branch_increment_relative_to_hold",
+  "replan_policy": "repeat_gate6_exhaustive_minimax_on_feedback_updated_candidates",
+  "expected_replanned_branch_id": "hold",
+  "minimum_revision_margin": 0.05,
+  "maximum_observation_age_s": 0.02,
+  "evaluation_timestamp_s": 12.51,
+  "execute_first_action_only": true,
+  "authority": {"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

@@ -1,0 +1,32 @@
+{
+  "schema": "worldmodel.round678.research-to-product-state-machine.v1",
+  "round": 678,
+  "ordered_gates": [
+    "authorize_and_verify_four_training_runs",
+    "verify_completed_training_campaign",
+    "authorize_and_collect_fresh_simulator_campaign",
+    "authorize_and_freeze_360_choices",
+    "authorize_one_open_and_verify_protected_result",
+    "declare_target_and_prepare_external_hil_handoff",
+    "accept_external_safety_timing_and_product_evidence"
+  ],
+  "terminal_requirements": {
+    "verified_training_run_count": 4,
+    "fresh_episode_count": 90,
+    "frozen_choice_count": 360,
+    "protected_outcome_open_count": 1,
+    "external_evidence_accepted": true,
+    "independent_safety_timing_accepted": true,
+    "deployment_acceptance_passed": true
+  },
+  "authority": {
+    "read_only_inspection": true,
+    "training": false,
+    "collection": false,
+    "choice_execution": false,
+    "protected_outcome_open": false,
+    "hardware_dispatch": false,
+    "deployment_approval": false,
+    "physical_execution": false
+  }
+}

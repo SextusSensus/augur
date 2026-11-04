@@ -1,0 +1,28 @@
+{
+  "schema": "worldmodel.body-conditioned-company-mapping.v1",
+  "mapping_name": "example-arm-v1",
+  "company": "example robotics company",
+  "protocol_identity": "round632-preregistered-2026-08-18",
+  "embodiment_id": "arm",
+  "capability_manifest_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "frame_id": "world",
+  "units": {"length":"m","velocity":"m/s","angle":"rad","angular_velocity":"rad/s","mass":"kg","force":"N","effort":"N*m","impulse":"N*s","time":"s"},
+  "capacities": {"bodies":16,"relations":64,"joints":32,"contacts":32,"action_channels":32,"goal_channels":16},
+  "taxonomies": {
+    "body_types": {"base":0,"arm_link":1,"gripper":2,"object":3},
+    "relation_types": {"kinematic":0,"spatial":1},
+    "joint_types": {"fixed":0,"revolute":1,"prismatic":2},
+    "contact_modes": {"separate":0,"stick":1,"slip":2}
+  },
+  "action_channels": [
+    {"index":0,"name":"shoulder_effort","semantic":"joint_effort","unit":"N*m","frame":"joint-local","lower":-80.0,"upper":80.0,"required_capability":"arm.shoulder.effort","enabled":true},
+    {"index":1,"name":"elbow_effort","semantic":"joint_effort","unit":"N*m","frame":"joint-local","lower":-50.0,"upper":50.0,"required_capability":"arm.elbow.effort","enabled":true},
+    {"index":2,"name":"gripper_position","semantic":"gripper_position","unit":"m","frame":"body-local","lower":0.0,"upper":0.08,"required_capability":"gripper.position","enabled":true}
+  ],
+  "goal_channels": [
+    {"index":0,"name":"target_x","semantic":"target_position","unit":"m","frame":"world","tolerance_min":0.001,"enabled":true},
+    {"index":1,"name":"target_y","semantic":"target_position","unit":"m","frame":"world","tolerance_min":0.001,"enabled":true},
+    {"index":2,"name":"target_z","semantic":"target_position","unit":"m","frame":"world","tolerance_min":0.001,"enabled":true}
+  ],
+  "authority": {"training_executed":false,"evaluated":false,"simulation_eligible":false,"hardware_approved":false,"execution_authorized":false}
+}

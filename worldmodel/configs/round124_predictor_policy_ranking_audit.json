@@ -1,0 +1,20 @@
+{
+  "schema_version": "worldmodel-round124/1.0",
+  "round123_evidence": "../data/round-123-matched-commitment-audit.json",
+  "round121_evidence": "../data/round-121-calibrated-receding-horizon.json",
+  "round120_checkpoint": "../checkpoints/round-120-closed-residual-gain-v0_1.json",
+  "round113_checkpoint": "../checkpoints/round-113-dynamic-state-transfer-v0_1.json",
+  "round113_config": "round113_dynamic_state_transfer.json",
+  "round109_config": "round109_prephysics_state_intervention.json",
+  "round63_config": "round63_richer_physical_decision_substrate.json",
+  "round86_config": "round86_long_horizon_uncertainty.json",
+  "simulator": "../simulators/pybullet_dynamic_state_bridge.py",
+  "expected_round123_evidence_sha256": "dc0b5e5ae0e470d012de73f628ed87287f27aba984be71e88f961dac410ac2fd",
+  "expected_round121_evidence_sha256": "3b6e79e23032459d02d44ea5f559531a47c47558b32ff2ec6bcc8c7adfb4d4a3",
+  "position_scale_m": 0.25,
+  "velocity_scale_m_s": 1.0,
+  "velocity_weight": 0.10,
+  "impulse_scale_n_s": 1.0,
+  "impulse_weight": 0.02,
+  "outputs": {"evidence": "../data/round-124-predictor-policy-ranking-audit.json"}
+}

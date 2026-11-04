@@ -1,0 +1,9 @@
+{
+  "schema":"worldmodel.round658.hybrid-contact-identification-request.v1",
+  "request_id":"round658-hybrid-contact-identification-v1",
+  "contact_evidence_file":"hybrid-contact-evidence.json",
+  "contact_evidence_sha256":"6cb09a6cc85cd56d42145408ac2ba59d1a1c03e2fd6a05f7ae47da91baf387ac",
+  "prior_parameter_intervals":{"coulomb_friction":[0.0,1.0],"normal_restitution":[0.0,1.0]},
+  "parameter_dimensions":{"coulomb_friction":[0,0,0,0,0,0,0],"normal_restitution":[0,0,0,0,0,0,0]},
+  "purpose":"identify_contact_parameter_outer_intervals_with_mode_ambiguity"
+}

@@ -1,0 +1,11 @@
+{
+  "schema": "worldmodel.round678.baseline-run-authorization.v1",
+  "authorized": false,
+  "one_use": true,
+  "run_id": "REPLACE_WITH_FROZEN_RUN_ID",
+  "maximum_optimizer_steps": 0,
+  "campaign_sha256": "9bab948986b5a8682f4cd6e1a79db5455dc4427b7820282c4d97c5d644e9514e",
+  "runner_sha256": "14e20a17821337d8299b8a3df791ba5d24dd70b121e764d1f3feec23014f8ea5",
+  "preflight_evidence_id": "2d20cbde453cbea97b33370ef8792dd08ea15f0071ae185ee8835b050da52135",
+  "training_tensor_sha256": "7149889279473391875f1c1e909ebaa3be03a05931ac626ebea40e69927d73c3"
+}

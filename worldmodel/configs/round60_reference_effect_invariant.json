@@ -1,0 +1,23 @@
+{
+  "schema_version": "worldmodel-round60/1.0",
+  "round50_evidence": "../data/round-50-multitransition-substrate.json",
+  "round57_evidence": "../data/round-57-causal-effect-factorization.json",
+  "round58_evidence": "../data/round-58-quantity-specific-effect-factorization.json",
+  "round59_evidence": "../data/round-59-paired-effect-classifier.json",
+  "round59_checkpoint": "../checkpoints/round-59-paired-effect-classifiers-v0_1.json",
+  "reference_action": "idle",
+  "reference_action_vector_m_s": [0.0, 0.0],
+  "minimum_auroc": 0.90,
+  "minimum_balanced_accuracy": 0.90,
+  "maximum_false_effect_rate": 0.10,
+  "minimum_brier_improvement": 0.20,
+  "maximum_ece": 0.20,
+  "minimum_pair_accuracy": 0.90,
+  "minimum_calibration_top_accuracy": 0.80,
+  "minimum_interpolation_top_accuracy": 0.6666666666666666,
+  "maximum_tied_separation": {"position_x": 0.02, "velocity_x": 0.30, "contact": 0.30, "impulse": 0.10},
+  "outputs": {
+    "contract": "../checkpoints/round-60-reference-effect-contract-v0_1.json",
+    "evidence": "../data/round-60-reference-effect-invariant.json"
+  }
+}

@@ -1,0 +1,6172 @@
+cmake_minimum_required(VERSION 3.21)
+project(WorldModelActionFilter VERSION 2.28.0 LANGUAGES C CXX)
+include(GNUInstallDirs)
+include(CMakePackageConfigHelpers)
+include(CTest)
+find_package(Python3 COMPONENTS Interpreter REQUIRED)
+
+# Every C++ target uses standard exception handling. Declare it globally so a fresh
+# MSVC warnings-as-errors build cannot depend on inherited developer-shell flags.
+if(MSVC)
+  add_compile_options($<$<COMPILE_LANGUAGE:CXX>:/EHsc>)
+endif()
+
+add_library(worldmodel_action_filter SHARED
+  native/worldmodel_action_filter.cpp
+  native/worldmodel_action_filter.h
+  native/worldmodel_kinematics.cpp
+  native/worldmodel_kinematics.h
+  native/worldmodel_trajectory_cover.cpp
+  native/worldmodel_trajectory_cover.h
+  native/worldmodel_trajectory_filter.cpp
+  native/worldmodel_trajectory_filter.h
+  native/worldmodel_self_collision.cpp
+  native/worldmodel_self_collision.h
+  native/worldmodel_unified_certificate.cpp
+  native/worldmodel_unified_certificate.h
+  native/worldmodel_rate_feasibility.cpp
+  native/worldmodel_rate_feasibility.h
+  native/worldmodel_inverse_dynamics.cpp
+  native/worldmodel_inverse_dynamics.h
+  native/worldmodel_actuator_feasibility.cpp
+  native/worldmodel_actuator_feasibility.h
+  native/worldmodel_electrothermal.cpp
+  native/worldmodel_electrothermal.h
+  native/worldmodel_physical_certificate.cpp
+  native/worldmodel_physical_certificate.h
+  native/worldmodel_shared_bus.cpp
+  native/worldmodel_shared_bus.h
+  native/worldmodel_floating_contact.cpp
+  native/worldmodel_floating_contact.h
+  native/worldmodel_floating_physical_certificate.cpp
+  native/worldmodel_floating_physical_certificate.h
+  native/worldmodel_contact_mode.cpp
+  native/worldmodel_contact_mode.h
+  native/worldmodel_coupled_impact.cpp
+  native/worldmodel_coupled_impact.h
+  native/worldmodel_compliant_contact.cpp
+  native/worldmodel_compliant_contact.h
+  native/worldmodel_contact_load_pipeline.cpp
+  native/worldmodel_contact_load_pipeline.h
+  native/worldmodel_contact_tracking.cpp
+  native/worldmodel_contact_tracking.h
+  native/worldmodel_robust_contact_tracking.cpp
+  native/worldmodel_robust_contact_tracking.h
+  native/worldmodel_state_reconciliation.cpp
+  native/worldmodel_state_reconciliation.h
+  native/worldmodel_time_aligned_propagation.cpp
+  native/worldmodel_time_aligned_propagation.h
+  native/worldmodel_contact_sensor_evidence.cpp
+  native/worldmodel_contact_sensor_evidence.h
+  native/worldmodel_asynchronous_contact_evidence.cpp
+  native/worldmodel_asynchronous_contact_evidence.h
+  native/worldmodel_rotating_contact_frame_evidence.cpp
+  native/worldmodel_rotating_contact_frame_evidence.h
+  native/worldmodel_contact_point_kinematics.cpp
+  native/worldmodel_contact_point_kinematics.h
+  native/worldmodel_geometry_gap_integration.cpp
+  native/worldmodel_geometry_gap_integration.h
+  native/worldmodel_varying_geometry_residual.cpp
+  native/worldmodel_varying_geometry_residual.h
+  native/worldmodel_geometry_taylor_remainder.cpp
+  native/worldmodel_geometry_taylor_remainder.h
+  native/worldmodel_taylor_time_partition.cpp
+  native/worldmodel_taylor_time_partition.h
+  native/worldmodel_partition_consistency.cpp
+  native/worldmodel_partition_consistency.h
+  native/worldmodel_joint_residual_set.cpp
+  native/worldmodel_joint_residual_set.h
+  native/worldmodel_generator_order_reduction.cpp
+  native/worldmodel_generator_order_reduction.h
+  native/worldmodel_reduced_transition_containment.cpp
+  native/worldmodel_reduced_transition_containment.h
+  native/worldmodel_multistep_uncertainty_growth.cpp
+  native/worldmodel_multistep_uncertainty_growth.h
+  native/worldmodel_adaptive_partition_refinement.cpp
+  native/worldmodel_adaptive_partition_refinement.h
+  native/worldmodel_refined_mesh_replay.cpp
+  native/worldmodel_refined_mesh_replay.h
+  native/worldmodel_iterative_refinement.cpp
+  native/worldmodel_iterative_refinement.h
+  native/worldmodel_novel_representation_loss.cpp
+  native/worldmodel_novel_representation_loss.h
+  native/worldmodel_lineage_generator_budget.cpp
+  native/worldmodel_lineage_generator_budget.h
+  native/worldmodel_full_lineage_reconstruction.cpp
+  native/worldmodel_full_lineage_reconstruction.h
+  native/worldmodel_nine_axis_projection.cpp
+  native/worldmodel_nine_axis_projection.h
+  native/worldmodel_semantic_uncertainty.cpp
+  native/worldmodel_semantic_uncertainty.h
+  native/worldmodel_semantic_transition.cpp
+  native/worldmodel_semantic_transition.h
+  native/worldmodel_bounded_curvature_transition.cpp
+  native/worldmodel_bounded_curvature_transition.h
+  native/worldmodel_interval_materialization.cpp
+  native/worldmodel_interval_materialization.h
+  native/worldmodel_interval_margin_query.cpp
+  native/worldmodel_interval_margin_query.h
+  native/worldmodel_constraint_conjunction.cpp
+  native/worldmodel_constraint_conjunction.h
+  native/worldmodel_candidate_partition.cpp
+  native/worldmodel_candidate_partition.h
+  native/worldmodel_admissible_ranking.cpp
+  native/worldmodel_admissible_ranking.h
+  native/worldmodel_exact_recommendation.cpp
+  native/worldmodel_exact_recommendation.h
+  native/worldmodel_fresh_recommendation.cpp
+  native/worldmodel_fresh_recommendation.h
+  native/worldmodel_live_state_revalidation.cpp
+  native/worldmodel_live_state_revalidation.h
+  native/worldmodel_typed_action_intent.cpp
+  native/worldmodel_typed_action_intent.h
+  native/worldmodel_embodiment_axis_mapping.cpp
+  native/worldmodel_embodiment_axis_mapping.h
+  native/worldmodel_calibrated_axis_transform.cpp
+  native/worldmodel_calibrated_axis_transform.h
+  native/worldmodel_temporal_channel_envelope.cpp
+  native/worldmodel_temporal_channel_envelope.h
+  native/worldmodel_dynamic_envelope_coupling.cpp
+  native/worldmodel_dynamic_envelope_coupling.h
+  native/worldmodel_continuous_actuator_derating.cpp
+  native/worldmodel_continuous_actuator_derating.h
+  native/worldmodel_transient_energy_budget.cpp
+  native/worldmodel_transient_energy_budget.h
+  native/worldmodel_closed_loop_error_tube.cpp
+  native/worldmodel_closed_loop_error_tube.h
+  native/worldmodel_nonlinear_residual_tube.cpp
+  native/worldmodel_nonlinear_residual_tube.h
+  native/worldmodel_hybrid_mode_reset.cpp
+  native/worldmodel_hybrid_mode_reset.h
+  native/worldmodel_hybrid_sequence.cpp
+  native/worldmodel_hybrid_sequence.h
+  native/worldmodel_hybrid_branch_coverage.cpp
+  native/worldmodel_hybrid_branch_coverage.h
+  native/worldmodel_hybrid_scenario_tree.cpp
+  native/worldmodel_hybrid_scenario_tree.h
+  native/worldmodel_certificate_arena.cpp
+  native/worldmodel_certificate_arena.h
+  native/worldmodel_canonical_certificate.cpp
+  native/worldmodel_canonical_certificate.h
+  native/worldmodel_canonical_candidate_partition.cpp
+  native/worldmodel_canonical_candidate_partition.h
+  native/worldmodel_canonical_admissible_ranking.cpp
+  native/worldmodel_canonical_admissible_ranking.h
+  native/worldmodel_canonical_exact_recommendation.cpp
+  native/worldmodel_canonical_exact_recommendation.h
+  native/worldmodel_canonical_fresh_recommendation.cpp
+  native/worldmodel_canonical_fresh_recommendation.h
+  native/worldmodel_canonical_live_state_revalidation.cpp
+  native/worldmodel_canonical_live_state_revalidation.h
+  native/worldmodel_canonical_typed_action_intent.cpp
+  native/worldmodel_canonical_typed_action_intent.h
+  native/worldmodel_canonical_embodiment_axis_mapping.cpp
+  native/worldmodel_canonical_embodiment_axis_mapping.h
+  native/worldmodel_canonical_calibrated_axis_transform.cpp
+  native/worldmodel_canonical_calibrated_axis_transform.h
+  native/worldmodel_canonical_temporal_channel_envelope.cpp
+  native/worldmodel_canonical_temporal_channel_envelope.h
+  native/worldmodel_canonical_dynamic_envelope_coupling.cpp
+  native/worldmodel_canonical_dynamic_envelope_coupling.h
+  native/worldmodel_canonical_continuous_actuator_derating.cpp
+  native/worldmodel_canonical_continuous_actuator_derating.h
+  native/worldmodel_canonical_transient_energy_budget.cpp
+  native/worldmodel_canonical_transient_energy_budget.h
+  native/worldmodel_canonical_closed_loop_error_tube.cpp
+  native/worldmodel_canonical_closed_loop_error_tube.h
+  native/worldmodel_canonical_nonlinear_residual_tube.cpp
+  native/worldmodel_canonical_nonlinear_residual_tube.h
+  native/worldmodel_canonical_hybrid_mode_reset.cpp
+  native/worldmodel_canonical_hybrid_mode_reset.h
+  native/worldmodel_canonical_hybrid_sequence.cpp
+  native/worldmodel_canonical_hybrid_sequence.h
+  native/worldmodel_canonical_hybrid_branch_coverage.cpp
+  native/worldmodel_canonical_hybrid_branch_coverage.h
+  native/worldmodel_canonical_hybrid_scenario_tree.cpp
+  native/worldmodel_canonical_hybrid_scenario_tree.h
+  native/worldmodel_exact_scenario_measure.cpp
+  native/worldmodel_exact_scenario_measure.h
+  native/worldmodel_dimensioned_leaf_outcome.cpp
+  native/worldmodel_dimensioned_leaf_outcome.h
+  native/worldmodel_exact_expected_cost.cpp
+  native/worldmodel_exact_expected_cost.h
+  native/worldmodel_exact_cvar_terminal_loss.cpp
+  native/worldmodel_exact_cvar_terminal_loss.h
+  native/worldmodel_candidate_risk_context.cpp
+  native/worldmodel_candidate_risk_context.h
+  native/worldmodel_risk_dominance_comparison.cpp
+  native/worldmodel_risk_dominance_comparison.h
+  native/worldmodel_finite_risk_frontier.cpp
+  native/worldmodel_finite_risk_frontier.h
+  native/worldmodel_probability_ambiguity_envelope.cpp
+  native/worldmodel_probability_ambiguity_envelope.h
+  native/worldmodel_distributionally_robust_expectation.cpp
+  native/worldmodel_distributionally_robust_expectation.h
+  native/worldmodel_distributionally_robust_chance.cpp
+  native/worldmodel_distributionally_robust_chance.h
+  native/worldmodel_distributionally_robust_cvar.cpp
+  native/worldmodel_distributionally_robust_cvar.h
+  native/worldmodel_robust_candidate_risk_context.cpp
+  native/worldmodel_robust_candidate_risk_context.h
+  native/worldmodel_robust_risk_dominance.cpp
+  native/worldmodel_robust_risk_dominance.h
+  native/worldmodel_robust_finite_frontier.cpp
+  native/worldmodel_robust_finite_frontier.h
+  native/worldmodel_unique_robust_proposal.cpp
+  native/worldmodel_unique_robust_proposal.h
+  native/worldmodel_robust_proposal_freshness.cpp
+  native/worldmodel_robust_proposal_freshness.h
+  native/worldmodel_robust_live_state_revalidation.cpp
+  native/worldmodel_robust_live_state_revalidation.h
+  native/worldmodel_robust_typed_action_proposal.cpp
+  native/worldmodel_robust_typed_action_proposal.h
+  native/worldmodel_robust_embodiment_axis_mapping.cpp
+  native/worldmodel_robust_embodiment_axis_mapping.h
+  native/worldmodel_robust_calibrated_axis_transform.cpp
+  native/worldmodel_robust_calibrated_axis_transform.h
+  native/worldmodel_robust_temporal_slew_envelope.cpp
+  native/worldmodel_robust_temporal_slew_envelope.h
+  native/worldmodel_verified_clock_lineage_join.cpp
+  native/worldmodel_verified_clock_lineage_join.h
+  native/worldmodel_timestamp_derived_temporal_replay.cpp
+  native/worldmodel_timestamp_derived_temporal_replay.h
+  native/worldmodel_exact_clock_scale_receipt.cpp
+  native/worldmodel_exact_clock_scale_receipt.h
+  native/worldmodel_previous_command_provenance.cpp
+  native/worldmodel_previous_command_provenance.h
+  native/worldmodel_actuation_telemetry_evidence.cpp
+  native/worldmodel_actuation_telemetry_evidence.h
+  native/worldmodel_actuation_tracking_residual.cpp
+  native/worldmodel_actuation_tracking_residual.h
+  native/worldmodel_measurement_uncertainty_envelope.cpp
+  native/worldmodel_measurement_uncertainty_envelope.h
+  native/worldmodel_split_conformal_measurement_bound.cpp
+  native/worldmodel_split_conformal_measurement_bound.h
+  native/worldmodel_conformal_uncertainty_join.cpp
+  native/worldmodel_conformal_uncertainty_join.h
+  native/worldmodel_held_out_conformal_coverage_audit.cpp
+  native/worldmodel_held_out_conformal_coverage_audit.h
+  native/worldmodel_multiaxis_coverage_audit_join.cpp
+  native/worldmodel_multiaxis_coverage_audit_join.h
+  native/worldmodel_simultaneous_coverage_lower_bound.cpp
+  native/worldmodel_simultaneous_coverage_lower_bound.h
+  native/worldmodel_coverage_evidence_sufficiency_gate.cpp
+  native/worldmodel_coverage_evidence_sufficiency_gate.h
+  native/worldmodel_coverage_gate_context_reconstruction.cpp
+  native/worldmodel_coverage_gate_context_reconstruction.h
+  native/worldmodel_coverage_qualified_calibrated_proposal.cpp
+  native/worldmodel_coverage_qualified_calibrated_proposal.h
+  native/worldmodel_coverage_qualified_temporal_replay.cpp
+  native/worldmodel_coverage_qualified_temporal_replay.h
+  native/worldmodel_exact_scale_coverage_temporal_join.cpp
+  native/worldmodel_exact_scale_coverage_temporal_join.h
+  native/worldmodel_exact_current_time_freshness.cpp
+  native/worldmodel_exact_current_time_freshness.h
+  native/worldmodel_physical_state_snapshot_binding.cpp
+  native/worldmodel_physical_state_snapshot_binding.h
+  native/worldmodel_physical_transition_sample.cpp
+  native/worldmodel_physical_transition_sample.h
+  native/worldmodel_interval_dynamics_baseline.cpp
+  native/worldmodel_interval_dynamics_baseline.h
+  native/worldmodel_held_out_dynamics_prediction_audit.cpp
+  native/worldmodel_held_out_dynamics_prediction_audit.h
+  native/worldmodel_multi_sample_dynamics_audit.cpp
+  native/worldmodel_multi_sample_dynamics_audit.h
+  native/worldmodel_split_conformal_dynamics_residual.cpp
+  native/worldmodel_split_conformal_dynamics_residual.h
+  native/worldmodel_final_partition_conformal_dynamics_audit.cpp
+  native/worldmodel_final_partition_conformal_dynamics_audit.h
+  native/worldmodel_multi_observation_final_coverage_audit.cpp
+  native/worldmodel_multi_observation_final_coverage_audit.h
+  native/worldmodel_declared_physical_regime_stratified_coverage.cpp
+  native/worldmodel_declared_physical_regime_stratified_coverage.h
+  native/worldmodel_evidence_bound_physical_regime_descriptor.cpp
+  native/worldmodel_evidence_bound_physical_regime_descriptor.h
+  native/worldmodel_evidence_bound_regime_stratified_coverage.cpp
+  native/worldmodel_evidence_bound_regime_stratified_coverage.h
+  native/worldmodel_physical_evidence_source_domain_lineage.cpp
+  native/worldmodel_physical_evidence_source_domain_lineage.h
+  native/worldmodel_stratum_source_dependence_audit.cpp
+  native/worldmodel_stratum_source_dependence_audit.h
+  native/worldmodel_declared_source_diversity_sufficiency_gate.cpp
+  native/worldmodel_declared_source_diversity_sufficiency_gate.h
+  native/worldmodel_evidence_acquisition_deficit_manifest.cpp
+  native/worldmodel_evidence_acquisition_deficit_manifest.h
+  native/worldmodel_evidence_deficit_closure_audit.cpp
+  native/worldmodel_evidence_deficit_closure_audit.h
+  native/worldmodel_multicycle_deficit_trajectory_audit.cpp
+  native/worldmodel_multicycle_deficit_trajectory_audit.h
+  native/worldmodel_declared_persistent_closure_gate.cpp
+  native/worldmodel_declared_persistent_closure_gate.h
+  native/worldmodel_persistence_threshold_sensitivity_audit.cpp
+  native/worldmodel_persistence_threshold_sensitivity_audit.h
+  native/worldmodel_persistent_evidence_physical_context_reconstruction.cpp
+  native/worldmodel_persistent_evidence_physical_context_reconstruction.h
+  native/worldmodel_persistence_qualified_robust_action_context_join.cpp
+  native/worldmodel_persistence_qualified_robust_action_context_join.h
+  native/worldmodel_current_time_persistence_qualified_action_join.cpp
+  native/worldmodel_current_time_persistence_qualified_action_join.h
+  native/worldmodel_exact_finite_scenario_minimax_action_witness.cpp
+  native/worldmodel_exact_finite_scenario_minimax_action_witness.h
+  native/worldmodel_evidence_bound_minimax_scenario_regime_coverage.cpp
+  native/worldmodel_evidence_bound_minimax_scenario_regime_coverage.h
+  native/worldmodel_candidate_scenario_transition_hypothesis_binding.cpp
+  native/worldmodel_candidate_scenario_transition_hypothesis_binding.h
+  native/worldmodel_held_out_transition_model_evidence_join.cpp
+  native/worldmodel_held_out_transition_model_evidence_join.h
+  native/worldmodel_exact_transition_derived_loss_reconstruction.cpp
+  native/worldmodel_exact_transition_derived_loss_reconstruction.h
+  native/worldmodel_transition_grounded_minimax_proposal_join.cpp
+  native/worldmodel_transition_grounded_minimax_proposal_join.h
+  native/worldmodel_matched_physical_intervention_effect_audit.cpp
+  native/worldmodel_matched_physical_intervention_effect_audit.h
+  native/worldmodel_interventional_effect_prediction_calibration.cpp
+  native/worldmodel_interventional_effect_prediction_calibration.h
+  native/worldmodel_held_out_interventional_residual_coverage_audit.cpp
+  native/worldmodel_held_out_interventional_residual_coverage_audit.h
+  native/worldmodel_independent_interventional_coverage_replication_audit.cpp
+  native/worldmodel_independent_interventional_coverage_replication_audit.h
+  native/worldmodel_exact_binomial_replication_coverage_test.cpp
+  native/worldmodel_exact_binomial_replication_coverage_test.h
+  native/worldmodel_exact_coverage_floor_inversion.cpp
+  native/worldmodel_exact_coverage_floor_inversion.h
+  native/worldmodel_exact_coverage_floor_significance_sensitivity.cpp
+  native/worldmodel_exact_coverage_floor_significance_sensitivity.h
+  native/worldmodel_exact_binomial_acceptance_boundary_planning.cpp
+  native/worldmodel_exact_binomial_acceptance_boundary_planning.h
+  native/worldmodel_presealed_acceptance_boundary_attainment_join.cpp
+  native/worldmodel_presealed_acceptance_boundary_attainment_join.h
+  native/worldmodel_presealed_multi_endpoint_acceptance_suite_audit.cpp
+  native/worldmodel_presealed_multi_endpoint_acceptance_suite_audit.h
+  native/worldmodel_presealed_factorial_benchmark_coverage_audit.cpp
+  native/worldmodel_presealed_factorial_benchmark_coverage_audit.h
+  native/worldmodel_presealed_out_of_design_generalization_challenge.cpp
+  native/worldmodel_presealed_out_of_design_generalization_challenge.h
+  native/worldmodel_presealed_novelty_stratified_replication_audit.cpp
+  native/worldmodel_presealed_novelty_stratified_replication_audit.h
+  native/worldmodel_presealed_novelty_source_lineage_audit.cpp
+  native/worldmodel_presealed_novelty_source_lineage_audit.h
+  native/worldmodel_presealed_source_attestation_receipt_audit.cpp
+  native/worldmodel_presealed_source_attestation_receipt_audit.h
+  native/worldmodel_authenticated_novelty_evidence_promotion_gate.cpp
+  native/worldmodel_authenticated_novelty_evidence_promotion_gate.h
+  native/worldmodel_authenticated_novelty_evidence_remediation_manifest.cpp
+  native/worldmodel_authenticated_novelty_evidence_remediation_manifest.h
+  native/worldmodel_authenticated_evidence_remediation_closure_audit.cpp
+  native/worldmodel_authenticated_evidence_remediation_closure_audit.h
+  native/worldmodel_authenticated_remediation_persistence_trajectory_audit.cpp
+  native/worldmodel_authenticated_remediation_persistence_trajectory_audit.h
+  native/worldmodel_cross_cycle_evidence_nonreuse_audit.cpp
+  native/worldmodel_cross_cycle_evidence_nonreuse_audit.h
+  native/worldmodel_nonreuse_qualified_persistent_promotion_gate.cpp
+  native/worldmodel_nonreuse_qualified_persistent_promotion_gate.h
+  native/worldmodel_cross_cycle_dependence_cluster_audit.cpp
+  native/worldmodel_cross_cycle_dependence_cluster_audit.h
+  native/worldmodel_cluster_qualified_persistent_promotion_gate.cpp
+  native/worldmodel_cluster_qualified_persistent_promotion_gate.h
+  native/worldmodel_dependence_cluster_remediation_manifest.cpp
+  native/worldmodel_dependence_cluster_remediation_manifest.h
+  native/worldmodel_dependence_cluster_remediation_closure_audit.cpp
+  native/worldmodel_dependence_cluster_remediation_closure_audit.h
+  native/worldmodel_remediation_closure_qualified_promotion_gate.cpp
+  native/worldmodel_remediation_closure_qualified_promotion_gate.h
+  native/worldmodel_cluster_closure_persistence_trajectory_audit.cpp
+  native/worldmodel_cluster_closure_persistence_trajectory_audit.h
+  native/worldmodel_joint_evidence_cluster_persistence_audit.cpp
+  native/worldmodel_joint_evidence_cluster_persistence_audit.h
+  native/worldmodel_terminal_joint_persistence_lineage_renewal.cpp
+  native/worldmodel_terminal_joint_persistence_lineage_renewal.h
+  native/worldmodel_terminal_lineage_qualified_promotion_gate.cpp
+  native/worldmodel_terminal_lineage_qualified_promotion_gate.h
+  native/worldmodel_promoted_model_artifact_registration.cpp
+  native/worldmodel_promoted_model_artifact_registration.h
+  native/worldmodel_embodiment_adapter_conformance.cpp
+  native/worldmodel_embodiment_adapter_conformance.h
+  native/worldmodel_offline_portable_inference_session.cpp
+  native/worldmodel_offline_portable_inference_session.h
+  native/worldmodel_portable_model_provider_plugin_conformance.cpp
+  native/worldmodel_portable_model_provider_plugin_conformance.h
+  native/worldmodel_offline_shared_library_plugin_loader.cpp
+  native/worldmodel_offline_shared_library_plugin_loader.h
+  native/worldmodel_out_of_process_provider_containment.cpp
+  native/worldmodel_out_of_process_provider_containment.h
+  native/worldmodel_supervised_provider_restart_recovery.cpp
+  native/worldmodel_supervised_provider_restart_recovery.h
+  native/worldmodel_multi_failure_recovery_epoch.cpp
+  native/worldmodel_multi_failure_recovery_epoch.h
+  native/worldmodel_provider_capability_routing.cpp
+  native/worldmodel_provider_capability_routing.h
+  native/worldmodel_signed_provider_catalog_trust.cpp
+  native/worldmodel_signed_provider_catalog_trust.h
+  native/worldmodel_authenticated_provider_activation_session.cpp
+  native/worldmodel_authenticated_provider_activation_session.h
+  native/worldmodel_structured_observation_world_state_ingress.cpp
+  native/worldmodel_structured_observation_world_state_ingress.h
+  native/worldmodel_canonical_provider_state_tensor.cpp
+  native/worldmodel_canonical_provider_state_tensor.h
+  native/worldmodel_authenticated_live_provider_inference.cpp
+  native/worldmodel_authenticated_live_provider_inference.h
+  native/worldmodel_live_embodiment_action_materialization.cpp
+  native/worldmodel_live_embodiment_action_materialization.h
+  native/worldmodel_live_proposal_state_revalidation.cpp
+  native/worldmodel_live_proposal_state_revalidation.h
+  native/worldmodel_live_temporal_action_feasibility.cpp
+  native/worldmodel_live_temporal_action_feasibility.h
+  native/worldmodel_live_action_state_semantic_binding.cpp
+  native/worldmodel_live_action_state_semantic_binding.h
+  native/worldmodel_live_robust_kinematic_reachability.cpp
+  native/worldmodel_live_robust_kinematic_reachability.h
+  native/worldmodel_live_action_dimensional_semantics.cpp
+  native/worldmodel_live_action_dimensional_semantics.h
+  native/worldmodel_live_joint_effort_demand_binding.cpp
+  native/worldmodel_live_joint_effort_demand_binding.h
+  native/worldmodel_live_robust_actuator_envelope_feasibility.cpp
+  native/worldmodel_live_robust_actuator_envelope_feasibility.h
+  native/worldmodel_live_affine_acceleration_witness.cpp
+  native/worldmodel_live_affine_acceleration_witness.h
+  native/worldmodel_live_inverse_dynamics_input_assembly.cpp
+  native/worldmodel_live_inverse_dynamics_input_assembly.h
+  native/worldmodel_live_inverse_dynamics_effort.cpp
+  native/worldmodel_live_inverse_dynamics_effort.h
+  native/worldmodel_live_dynamics_actuator_feasibility.cpp
+  native/worldmodel_live_dynamics_actuator_feasibility.h
+  native/worldmodel_live_interval_inverse_dynamics.cpp
+  native/worldmodel_live_interval_inverse_dynamics.h
+  native/worldmodel_live_robust_interval_actuator_feasibility.cpp
+  native/worldmodel_live_robust_interval_actuator_feasibility.h
+  native/worldmodel_live_inverse_dynamics_state_intervals.cpp
+  native/worldmodel_live_inverse_dynamics_state_intervals.h
+  native/worldmodel_live_state_parameter_interval_inverse_dynamics.cpp
+  native/worldmodel_live_state_parameter_interval_inverse_dynamics.h
+  native/worldmodel_live_arbitrary_state_cell_interval_dynamics.cpp
+  native/worldmodel_live_arbitrary_state_cell_interval_dynamics.h
+  native/worldmodel_live_adaptive_state_partition_actuator_feasibility.cpp
+  native/worldmodel_live_adaptive_state_partition_actuator_feasibility.h
+  native/worldmodel_live_partition_refinement_convergence_audit.cpp
+  native/worldmodel_live_partition_refinement_convergence_audit.h
+  native/worldmodel_live_adaptive_leaf_evaluation_internal.cpp
+  native/worldmodel_live_adaptive_leaf_evaluation_internal.h
+  native/worldmodel_live_limiting_witness_guided_partition.cpp
+  native/worldmodel_live_limiting_witness_guided_partition.h
+  native/worldmodel_live_colimiting_cohort_partition.cpp
+  native/worldmodel_live_colimiting_cohort_partition.h
+  native/worldmodel_live_split_bound_reduction_lookahead.cpp
+  native/worldmodel_live_split_bound_reduction_lookahead.h
+  native/worldmodel_live_depth_two_split_lookahead.cpp
+  native/worldmodel_live_depth_two_split_lookahead.h
+  native/worldmodel_live_alternating_depth_two_refinement.cpp
+  native/worldmodel_live_alternating_depth_two_refinement.h
+  native/worldmodel_live_depth_three_plateau_escape.cpp
+  native/worldmodel_live_depth_three_plateau_escape.h
+  native/worldmodel_unified_physical_world_transition.cpp
+  native/worldmodel_unified_physical_world_transition.h
+  native/worldmodel_persistent_world_memory.cpp
+  native/worldmodel_persistent_world_memory.h
+  native/worldmodel_memory_conditioned_transition.cpp
+  native/worldmodel_memory_conditioned_transition.h
+  native/worldmodel_goal_conditioned_minimax_action.cpp
+  native/worldmodel_goal_conditioned_minimax_action.h
+  native/worldmodel_observed_receding_horizon_feedback.cpp
+  native/worldmodel_observed_receding_horizon_feedback.h
+  native/worldmodel_goal_directed_velocity_candidates.cpp
+  native/worldmodel_goal_directed_velocity_candidates.h
+  native/worldmodel_kinematic_self_motion_provider.cpp
+  native/worldmodel_kinematic_self_motion_provider.h
+  native/worldmodel_memory_candidate_obstacle_admissibility.cpp
+  native/worldmodel_memory_candidate_obstacle_admissibility.h
+  native/worldmodel_axis_aligned_obstacle_detour_subgoal.cpp
+  native/worldmodel_axis_aligned_obstacle_detour_subgoal.h
+  native/worldmodel_kinematic_grasp_carry_place_provider.cpp
+  native/worldmodel_kinematic_grasp_carry_place_provider.h
+  native/worldmodel_linear_embodiment_action_adapter.cpp
+  native/worldmodel_linear_embodiment_action_adapter.h
+  native/worldmodel_observed_attachment_memory.cpp
+  native/worldmodel_observed_attachment_memory.h
+  native/worldmodel_polyhedral_force_closure.cpp
+  native/worldmodel_polyhedral_force_closure.h
+  native/worldmodel_force_aware_observed_grasp_cycle.cpp
+  native/worldmodel_force_aware_observed_grasp_cycle.h
+  native/worldmodel_dynamic_grasp_stability.cpp
+  native/worldmodel_dynamic_grasp_stability.h
+  native/worldmodel_compliant_stick_slip_contact.cpp
+  native/worldmodel_compliant_stick_slip_contact.h
+  native/worldmodel_multicontact_grasp_trajectory_analysis.cpp
+  native/worldmodel_multicontact_grasp_trajectory_analysis.h
+  native/worldmodel_physical_grasp_trajectory_decision.cpp
+  native/worldmodel_physical_grasp_trajectory_decision.h
+  native/worldmodel_minimum_jerk_grasp_trajectory_synthesis.cpp
+  native/worldmodel_minimum_jerk_grasp_trajectory_synthesis.h
+  native/worldmodel_robot_grasp_velocity_realizability.cpp
+  native/worldmodel_robot_grasp_velocity_realizability.h
+  native/worldmodel_position_consistent_grasp_path.cpp
+  native/worldmodel_position_consistent_grasp_path.h
+  native/worldmodel_swept_robot_environment_collision.cpp
+  native/worldmodel_swept_robot_environment_collision.h
+  native/worldmodel_robot_path_acceleration_effort_feasibility.cpp
+  native/worldmodel_robot_path_acceleration_effort_feasibility.h
+  native/worldmodel_time_indexed_moving_obstacle_uncertainty.cpp
+  native/worldmodel_time_indexed_moving_obstacle_uncertainty.h
+  native/worldmodel_causal_start_time_wait_replan_decision.cpp
+  native/worldmodel_causal_start_time_wait_replan_decision.h
+  native/worldmodel_observation_driven_schedule_revalidation.cpp
+  native/worldmodel_observation_driven_schedule_revalidation.h
+  native/worldmodel_tracked_object_observation_motion_hypothesis_adapter.cpp
+  native/worldmodel_tracked_object_observation_motion_hypothesis_adapter.h
+  native/worldmodel_multi_source_track_fusion_persistence.cpp
+  native/worldmodel_multi_source_track_fusion_persistence.h
+  native/worldmodel_ambiguity_aware_track_association.cpp
+  native/worldmodel_ambiguity_aware_track_association.h
+  native/worldmodel_ambiguous_identity_causal_branch_decision.cpp
+  native/worldmodel_ambiguous_identity_causal_branch_decision.h
+  native/worldmodel_multiscan_identity_hypothesis_persistence.cpp
+  native/worldmodel_multiscan_identity_hypothesis_persistence.h
+  native/worldmodel_occlusion_aware_identity_survival_reacquisition.cpp
+  native/worldmodel_occlusion_aware_identity_survival_reacquisition.h
+  native/worldmodel_bounded_multimode_behavior_prediction.cpp
+  native/worldmodel_bounded_multimode_behavior_prediction.h
+  native/worldmodel_bounded_joint_scene_behavior_scenarios.cpp
+  native/worldmodel_bounded_joint_scene_behavior_scenarios.h
+  native/worldmodel_joint_scene_minimax_action_selection.cpp
+  native/worldmodel_joint_scene_minimax_action_selection.h
+  native/worldmodel_action_conditioned_coupled_scene_transition.cpp
+  native/worldmodel_action_conditioned_coupled_scene_transition.h
+  native/worldmodel_action_conditioned_joint_scene_minimax_bridge.cpp
+  native/worldmodel_action_conditioned_joint_scene_minimax_bridge.h
+  native/worldmodel_multistep_action_conditioned_scene_rollout.cpp
+  native/worldmodel_multistep_action_conditioned_scene_rollout.h
+  native/worldmodel_multistep_sequence_minimax_bridge.cpp
+  native/worldmodel_multistep_sequence_minimax_bridge.h
+  native/worldmodel_rotational_action_conditioned_rigid_body_transition.cpp
+  native/worldmodel_rotational_action_conditioned_rigid_body_transition.h
+  native/worldmodel_action_conditioned_simultaneous_multicontact_scene.cpp
+  native/worldmodel_action_conditioned_simultaneous_multicontact_scene.h
+  native/worldmodel_action_conditioned_sustained_multicontact_state.cpp
+  native/worldmodel_action_conditioned_sustained_multicontact_state.h
+  native/worldmodel_action_conditioned_articulated_contact_dynamics.cpp
+  native/worldmodel_action_conditioned_articulated_contact_dynamics.h
+  native/worldmodel_floating_base_articulated_contact_dynamics.cpp
+  native/worldmodel_floating_base_articulated_contact_dynamics.h
+  native/worldmodel_live_combined_interval_actuator_feasibility.cpp
+  native/worldmodel_live_combined_interval_actuator_feasibility.h
+  native/worldmodel_live_partitioned_state_actuator_feasibility.cpp
+  native/worldmodel_live_partitioned_state_actuator_feasibility.h
+  native/worldmodel_activation_file_backend.cpp
+  native/worldmodel_activation_file_backend.h
+  native/worldmodel_portable_sha256.cpp
+  native/worldmodel_linux_provider_process_internal.cpp
+  native/worldmodel_live_provider_process_windows.cpp
+  native/worldmodel_portable_sha256.h)
+add_library(WorldModel::action_filter ALIAS worldmodel_action_filter)
+add_library(worldmodel_test_provider_plugin SHARED native/worldmodel_test_provider_plugin.cpp)
+target_compile_features(worldmodel_test_provider_plugin PRIVATE cxx_std_17)
+target_include_directories(worldmodel_test_provider_plugin PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/native)
+set_target_properties(worldmodel_test_provider_plugin PROPERTIES CXX_EXTENSIONS OFF CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN YES)
+if(MSVC)
+ target_compile_options(worldmodel_test_provider_plugin PRIVATE /W4 /WX /permissive-)
+else()
+ target_compile_options(worldmodel_test_provider_plugin PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_test_provider_worker
+  native/worldmodel_test_provider_worker.cpp
+  native/worldmodel_portable_sha256.cpp)
+target_compile_features(worldmodel_test_provider_worker PRIVATE cxx_std_17)
+target_include_directories(worldmodel_test_provider_worker PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/native)
+if(WIN32)
+ target_link_libraries(worldmodel_test_provider_worker PRIVATE bcrypt)
+endif()
+set_target_properties(worldmodel_test_provider_worker PROPERTIES CXX_EXTENSIONS OFF)
+if(MSVC)
+ target_compile_options(worldmodel_test_provider_worker PRIVATE /W4 /WX /permissive-)
+else()
+ target_compile_options(worldmodel_test_provider_worker PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_custom_command(TARGET worldmodel_test_provider_worker POST_BUILD
+ COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:worldmodel_test_provider_worker> $<TARGET_FILE_DIR:worldmodel_test_provider_worker>/worldmodel_test_provider_worker_crash$<TARGET_FILE_SUFFIX:worldmodel_test_provider_worker>
+ COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:worldmodel_test_provider_worker> $<TARGET_FILE_DIR:worldmodel_test_provider_worker>/worldmodel_test_provider_worker_hang$<TARGET_FILE_SUFFIX:worldmodel_test_provider_worker>
+ COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:worldmodel_test_provider_worker> $<TARGET_FILE_DIR:worldmodel_test_provider_worker>/worldmodel_test_provider_worker_malformed$<TARGET_FILE_SUFFIX:worldmodel_test_provider_worker>
+ COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:worldmodel_test_provider_worker> $<TARGET_FILE_DIR:worldmodel_test_provider_worker>/worldmodel_test_provider_worker_replay$<TARGET_FILE_SUFFIX:worldmodel_test_provider_worker>
+ COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:worldmodel_test_provider_worker> $<TARGET_FILE_DIR:worldmodel_test_provider_worker>/worldmodel_test_provider_worker_oversize$<TARGET_FILE_SUFFIX:worldmodel_test_provider_worker>
+ COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:worldmodel_test_provider_worker> $<TARGET_FILE_DIR:worldmodel_test_provider_worker>/worldmodel_test_provider_worker_canary$<TARGET_FILE_SUFFIX:worldmodel_test_provider_worker>
+ COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:worldmodel_test_provider_worker> $<TARGET_FILE_DIR:worldmodel_test_provider_worker>/worldmodel_test_provider_worker_resource$<TARGET_FILE_SUFFIX:worldmodel_test_provider_worker>
+ COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:worldmodel_test_provider_worker> $<TARGET_FILE_DIR:worldmodel_test_provider_worker>/worldmodel_test_provider_worker_crash_step1$<TARGET_FILE_SUFFIX:worldmodel_test_provider_worker>
+ COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:worldmodel_test_provider_worker> $<TARGET_FILE_DIR:worldmodel_test_provider_worker>/worldmodel_test_provider_worker_restore_fail$<TARGET_FILE_SUFFIX:worldmodel_test_provider_worker>)
+add_custom_command(TARGET worldmodel_test_provider_worker POST_BUILD
+ COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:worldmodel_test_provider_worker> $<TARGET_FILE_DIR:worldmodel_test_provider_worker>/worldmodel_test_provider_worker_duplicate$<TARGET_FILE_SUFFIX:worldmodel_test_provider_worker>
+ COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:worldmodel_test_provider_worker> $<TARGET_FILE_DIR:worldmodel_test_provider_worker>/worldmodel_test_provider_worker_reorder$<TARGET_FILE_SUFFIX:worldmodel_test_provider_worker>)
+add_custom_command(TARGET worldmodel_test_provider_worker POST_BUILD
+ COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:worldmodel_test_provider_worker> $<TARGET_FILE_DIR:worldmodel_test_provider_worker>/worldmodel_test_provider_worker_precommit_fail$<TARGET_FILE_SUFFIX:worldmodel_test_provider_worker>
+ COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:worldmodel_test_provider_worker> $<TARGET_FILE_DIR:worldmodel_test_provider_worker>/worldmodel_test_provider_worker_postcommit_fail$<TARGET_FILE_SUFFIX:worldmodel_test_provider_worker>
+ COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:worldmodel_test_provider_worker> $<TARGET_FILE_DIR:worldmodel_test_provider_worker>/worldmodel_test_provider_worker_replay_fail$<TARGET_FILE_SUFFIX:worldmodel_test_provider_worker>
+ COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:worldmodel_test_provider_worker> $<TARGET_FILE_DIR:worldmodel_test_provider_worker>/worldmodel_test_provider_worker_terminal_checkpoint_fail$<TARGET_FILE_SUFFIX:worldmodel_test_provider_worker>
+ COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:worldmodel_test_provider_worker> $<TARGET_FILE_DIR:worldmodel_test_provider_worker>/worldmodel_test_provider_worker_shutdown_fail$<TARGET_FILE_SUFFIX:worldmodel_test_provider_worker>)
+target_compile_features(worldmodel_action_filter PRIVATE cxx_std_17)
+target_compile_definitions(worldmodel_action_filter PRIVATE WM_ACTION_FILTER_BUILD)
+if(WIN32)
+  target_link_libraries(worldmodel_action_filter PRIVATE bcrypt psapi)
+else()
+  find_package(OpenSSL REQUIRED)
+  target_link_libraries(worldmodel_action_filter PRIVATE OpenSSL::Crypto)
+endif()
+target_include_directories(worldmodel_action_filter PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/native>
+  $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
+set_target_properties(worldmodel_action_filter PROPERTIES
+  CXX_EXTENSIONS OFF CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN YES
+  VERSION ${PROJECT_VERSION} SOVERSION 1
+  OUTPUT_NAME worldmodel_action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_action_filter PRIVATE /W4 /WX /permissive-)
+else()
+  target_compile_options(worldmodel_action_filter PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+
+add_executable(worldmodel_action_filter_consumer native/worldmodel_action_filter_c_consumer.c)
+target_compile_features(worldmodel_action_filter_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_action_filter_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_action_filter_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_action_filter_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_articulated_filter_consumer native/worldmodel_articulated_filter_c_consumer.c)
+target_compile_features(worldmodel_articulated_filter_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_articulated_filter_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_articulated_filter_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_articulated_filter_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_kinematics_consumer native/worldmodel_kinematics_c_consumer.c)
+target_compile_features(worldmodel_kinematics_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_kinematics_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_kinematics_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_kinematics_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_trajectory_cover_consumer native/worldmodel_trajectory_cover_c_consumer.c)
+target_compile_features(worldmodel_trajectory_cover_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_trajectory_cover_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_trajectory_cover_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_trajectory_cover_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_trajectory_filter_consumer native/worldmodel_trajectory_filter_c_consumer.c)
+target_compile_features(worldmodel_trajectory_filter_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_trajectory_filter_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_trajectory_filter_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_trajectory_filter_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_self_collision_consumer native/worldmodel_self_collision_c_consumer.c)
+target_compile_features(worldmodel_self_collision_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_self_collision_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_self_collision_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_self_collision_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_unified_certificate_consumer native/worldmodel_unified_certificate_c_consumer.c)
+target_compile_features(worldmodel_unified_certificate_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_unified_certificate_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_unified_certificate_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_unified_certificate_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_rate_feasibility_consumer native/worldmodel_rate_feasibility_c_consumer.c)
+target_compile_features(worldmodel_rate_feasibility_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_rate_feasibility_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_rate_feasibility_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_rate_feasibility_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_inverse_dynamics_consumer native/worldmodel_inverse_dynamics_c_consumer.c)
+target_compile_features(worldmodel_inverse_dynamics_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_inverse_dynamics_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_inverse_dynamics_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_inverse_dynamics_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_actuator_feasibility_consumer native/worldmodel_actuator_feasibility_c_consumer.c)
+target_compile_features(worldmodel_actuator_feasibility_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_actuator_feasibility_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_actuator_feasibility_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_actuator_feasibility_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_electrothermal_consumer native/worldmodel_electrothermal_c_consumer.c)
+target_compile_features(worldmodel_electrothermal_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_electrothermal_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_electrothermal_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_electrothermal_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_physical_certificate_consumer native/worldmodel_physical_certificate_c_consumer.c)
+target_compile_features(worldmodel_physical_certificate_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_physical_certificate_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_physical_certificate_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_physical_certificate_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_shared_bus_consumer native/worldmodel_shared_bus_c_consumer.c)
+target_compile_features(worldmodel_shared_bus_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_shared_bus_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_shared_bus_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_shared_bus_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_floating_contact_consumer native/worldmodel_floating_contact_c_consumer.c)
+target_compile_features(worldmodel_floating_contact_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_floating_contact_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_floating_contact_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_floating_contact_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_floating_physical_consumer native/worldmodel_floating_physical_certificate_c_consumer.c)
+target_compile_features(worldmodel_floating_physical_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_floating_physical_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_floating_physical_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_floating_physical_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_contact_mode_consumer native/worldmodel_contact_mode_c_consumer.c)
+target_compile_features(worldmodel_contact_mode_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_contact_mode_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_contact_mode_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_contact_mode_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_coupled_impact_consumer native/worldmodel_coupled_impact_c_consumer.c)
+target_compile_features(worldmodel_coupled_impact_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_coupled_impact_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_coupled_impact_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_coupled_impact_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_compliant_contact_consumer native/worldmodel_compliant_contact_c_consumer.c)
+target_compile_features(worldmodel_compliant_contact_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_compliant_contact_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_compliant_contact_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_compliant_contact_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_contact_load_pipeline_consumer native/worldmodel_contact_load_pipeline_c_consumer.c)
+target_compile_features(worldmodel_contact_load_pipeline_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_contact_load_pipeline_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_contact_load_pipeline_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_contact_load_pipeline_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_contact_tracking_consumer native/worldmodel_contact_tracking_c_consumer.c)
+target_compile_features(worldmodel_contact_tracking_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_contact_tracking_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_contact_tracking_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_contact_tracking_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_robust_contact_tracking_consumer native/worldmodel_robust_contact_tracking_c_consumer.c)
+target_compile_features(worldmodel_robust_contact_tracking_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_robust_contact_tracking_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_robust_contact_tracking_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_robust_contact_tracking_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_state_reconciliation_consumer native/worldmodel_state_reconciliation_c_consumer.c)
+target_compile_features(worldmodel_state_reconciliation_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_state_reconciliation_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_state_reconciliation_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_state_reconciliation_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_time_aligned_propagation_consumer native/worldmodel_time_aligned_propagation_c_consumer.c)
+target_compile_features(worldmodel_time_aligned_propagation_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_time_aligned_propagation_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_time_aligned_propagation_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_time_aligned_propagation_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_contact_sensor_evidence_consumer native/worldmodel_contact_sensor_evidence_c_consumer.c)
+target_compile_features(worldmodel_contact_sensor_evidence_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_contact_sensor_evidence_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_contact_sensor_evidence_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_contact_sensor_evidence_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_asynchronous_contact_evidence_consumer native/worldmodel_asynchronous_contact_evidence_c_consumer.c)
+target_compile_features(worldmodel_asynchronous_contact_evidence_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_asynchronous_contact_evidence_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_asynchronous_contact_evidence_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_asynchronous_contact_evidence_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_rotating_contact_frame_evidence_consumer native/worldmodel_rotating_contact_frame_evidence_c_consumer.c)
+target_compile_features(worldmodel_rotating_contact_frame_evidence_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_rotating_contact_frame_evidence_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_rotating_contact_frame_evidence_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_rotating_contact_frame_evidence_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_contact_point_kinematics_consumer native/worldmodel_contact_point_kinematics_c_consumer.c)
+target_compile_features(worldmodel_contact_point_kinematics_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_contact_point_kinematics_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_contact_point_kinematics_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_contact_point_kinematics_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_geometry_gap_integration_consumer native/worldmodel_geometry_gap_integration_c_consumer.c)
+target_compile_features(worldmodel_geometry_gap_integration_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_geometry_gap_integration_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_geometry_gap_integration_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_geometry_gap_integration_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_varying_geometry_residual_consumer native/worldmodel_varying_geometry_residual_c_consumer.c)
+target_compile_features(worldmodel_varying_geometry_residual_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_varying_geometry_residual_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_varying_geometry_residual_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_varying_geometry_residual_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_geometry_taylor_remainder_consumer native/worldmodel_geometry_taylor_remainder_c_consumer.c)
+target_compile_features(worldmodel_geometry_taylor_remainder_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_geometry_taylor_remainder_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_geometry_taylor_remainder_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_geometry_taylor_remainder_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_taylor_time_partition_consumer native/worldmodel_taylor_time_partition_c_consumer.c)
+target_compile_features(worldmodel_taylor_time_partition_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_taylor_time_partition_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_taylor_time_partition_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_taylor_time_partition_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_partition_consistency_consumer native/worldmodel_partition_consistency_c_consumer.c)
+target_compile_features(worldmodel_partition_consistency_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_partition_consistency_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_partition_consistency_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_partition_consistency_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_joint_residual_set_consumer native/worldmodel_joint_residual_set_c_consumer.c)
+target_compile_features(worldmodel_joint_residual_set_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_joint_residual_set_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_joint_residual_set_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_joint_residual_set_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_generator_order_reduction_consumer native/worldmodel_generator_order_reduction_c_consumer.c)
+target_compile_features(worldmodel_generator_order_reduction_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_generator_order_reduction_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_generator_order_reduction_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_generator_order_reduction_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_reduced_transition_containment_consumer native/worldmodel_reduced_transition_containment_c_consumer.c)
+target_compile_features(worldmodel_reduced_transition_containment_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_reduced_transition_containment_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_reduced_transition_containment_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_reduced_transition_containment_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_multistep_uncertainty_growth_consumer native/worldmodel_multistep_uncertainty_growth_c_consumer.c)
+target_compile_features(worldmodel_multistep_uncertainty_growth_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_multistep_uncertainty_growth_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_multistep_uncertainty_growth_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_multistep_uncertainty_growth_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_adaptive_partition_refinement_consumer native/worldmodel_adaptive_partition_refinement_c_consumer.c)
+target_compile_features(worldmodel_adaptive_partition_refinement_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_adaptive_partition_refinement_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_adaptive_partition_refinement_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_adaptive_partition_refinement_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_refined_mesh_replay_consumer native/worldmodel_refined_mesh_replay_c_consumer.c)
+target_compile_features(worldmodel_refined_mesh_replay_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_refined_mesh_replay_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_refined_mesh_replay_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_refined_mesh_replay_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_iterative_refinement_consumer native/worldmodel_iterative_refinement_c_consumer.c)
+target_compile_features(worldmodel_iterative_refinement_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_iterative_refinement_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_iterative_refinement_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_iterative_refinement_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_novel_representation_loss_consumer native/worldmodel_novel_representation_loss_c_consumer.c)
+target_compile_features(worldmodel_novel_representation_loss_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_novel_representation_loss_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_novel_representation_loss_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_novel_representation_loss_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_lineage_generator_budget_consumer native/worldmodel_lineage_generator_budget_c_consumer.c)
+target_compile_features(worldmodel_lineage_generator_budget_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_lineage_generator_budget_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_lineage_generator_budget_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_lineage_generator_budget_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_full_lineage_reconstruction_consumer native/worldmodel_full_lineage_reconstruction_c_consumer.c)
+target_compile_features(worldmodel_full_lineage_reconstruction_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_full_lineage_reconstruction_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_full_lineage_reconstruction_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_full_lineage_reconstruction_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_nine_axis_projection_consumer native/worldmodel_nine_axis_projection_c_consumer.c)
+target_compile_features(worldmodel_nine_axis_projection_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_nine_axis_projection_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_nine_axis_projection_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_nine_axis_projection_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_semantic_uncertainty_consumer native/worldmodel_semantic_uncertainty_c_consumer.c)
+target_compile_features(worldmodel_semantic_uncertainty_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_semantic_uncertainty_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_semantic_uncertainty_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_semantic_uncertainty_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_semantic_transition_consumer native/worldmodel_semantic_transition_c_consumer.c)
+target_compile_features(worldmodel_semantic_transition_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_semantic_transition_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_semantic_transition_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_semantic_transition_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_bounded_curvature_transition_consumer native/worldmodel_bounded_curvature_transition_c_consumer.c)
+target_compile_features(worldmodel_bounded_curvature_transition_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_bounded_curvature_transition_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_bounded_curvature_transition_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_bounded_curvature_transition_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_interval_materialization_consumer native/worldmodel_interval_materialization_c_consumer.c)
+target_compile_features(worldmodel_interval_materialization_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_interval_materialization_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_interval_materialization_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_interval_materialization_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_interval_margin_query_consumer native/worldmodel_interval_margin_query_c_consumer.c)
+target_compile_features(worldmodel_interval_margin_query_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_interval_margin_query_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_interval_margin_query_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_interval_margin_query_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_constraint_conjunction_consumer native/worldmodel_constraint_conjunction_c_consumer.c)
+target_compile_features(worldmodel_constraint_conjunction_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_constraint_conjunction_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_constraint_conjunction_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_constraint_conjunction_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_candidate_partition_consumer native/worldmodel_candidate_partition_c_consumer.c)
+target_compile_features(worldmodel_candidate_partition_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_candidate_partition_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_candidate_partition_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_candidate_partition_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_admissible_ranking_consumer native/worldmodel_admissible_ranking_c_consumer.c)
+target_compile_features(worldmodel_admissible_ranking_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_admissible_ranking_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_admissible_ranking_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_admissible_ranking_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_exact_recommendation_consumer native/worldmodel_exact_recommendation_c_consumer.c)
+target_compile_features(worldmodel_exact_recommendation_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_exact_recommendation_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_exact_recommendation_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_exact_recommendation_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_fresh_recommendation_consumer native/worldmodel_fresh_recommendation_c_consumer.c)
+target_compile_features(worldmodel_fresh_recommendation_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_fresh_recommendation_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_fresh_recommendation_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_fresh_recommendation_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_state_revalidation_consumer native/worldmodel_live_state_revalidation_c_consumer.c)
+target_compile_features(worldmodel_live_state_revalidation_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_live_state_revalidation_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_live_state_revalidation_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_live_state_revalidation_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_typed_action_intent_consumer native/worldmodel_typed_action_intent_c_consumer.c)
+target_compile_features(worldmodel_typed_action_intent_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_typed_action_intent_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_typed_action_intent_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_typed_action_intent_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_embodiment_axis_mapping_consumer native/worldmodel_embodiment_axis_mapping_c_consumer.c)
+target_compile_features(worldmodel_embodiment_axis_mapping_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_embodiment_axis_mapping_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_embodiment_axis_mapping_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_embodiment_axis_mapping_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_calibrated_axis_transform_consumer native/worldmodel_calibrated_axis_transform_c_consumer.c)
+target_compile_features(worldmodel_calibrated_axis_transform_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_calibrated_axis_transform_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_calibrated_axis_transform_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_calibrated_axis_transform_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_temporal_channel_envelope_consumer native/worldmodel_temporal_channel_envelope_c_consumer.c)
+target_compile_features(worldmodel_temporal_channel_envelope_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_temporal_channel_envelope_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_temporal_channel_envelope_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_temporal_channel_envelope_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_dynamic_envelope_coupling_consumer native/worldmodel_dynamic_envelope_coupling_c_consumer.c)
+target_compile_features(worldmodel_dynamic_envelope_coupling_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_dynamic_envelope_coupling_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_dynamic_envelope_coupling_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_dynamic_envelope_coupling_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_continuous_actuator_derating_consumer native/worldmodel_continuous_actuator_derating_c_consumer.c)
+target_compile_features(worldmodel_continuous_actuator_derating_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_continuous_actuator_derating_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_continuous_actuator_derating_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_continuous_actuator_derating_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_transient_energy_budget_consumer native/worldmodel_transient_energy_budget_c_consumer.c)
+target_compile_features(worldmodel_transient_energy_budget_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_transient_energy_budget_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_transient_energy_budget_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_transient_energy_budget_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_closed_loop_error_tube_consumer native/worldmodel_closed_loop_error_tube_c_consumer.c)
+target_compile_features(worldmodel_closed_loop_error_tube_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_closed_loop_error_tube_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_closed_loop_error_tube_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_closed_loop_error_tube_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_nonlinear_residual_tube_consumer native/worldmodel_nonlinear_residual_tube_c_consumer.c)
+target_compile_features(worldmodel_nonlinear_residual_tube_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_nonlinear_residual_tube_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_nonlinear_residual_tube_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_nonlinear_residual_tube_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_hybrid_mode_reset_consumer native/worldmodel_hybrid_mode_reset_c_consumer.c)
+target_compile_features(worldmodel_hybrid_mode_reset_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_hybrid_mode_reset_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_hybrid_mode_reset_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_hybrid_mode_reset_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_hybrid_sequence_consumer native/worldmodel_hybrid_sequence_c_consumer.c)
+target_compile_features(worldmodel_hybrid_sequence_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_hybrid_sequence_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_hybrid_sequence_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_hybrid_sequence_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_hybrid_branch_coverage_consumer native/worldmodel_hybrid_branch_coverage_c_consumer.c)
+target_compile_features(worldmodel_hybrid_branch_coverage_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_hybrid_branch_coverage_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_hybrid_branch_coverage_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_hybrid_branch_coverage_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_hybrid_scenario_tree_consumer native/worldmodel_hybrid_scenario_tree_c_consumer.c)
+target_compile_features(worldmodel_hybrid_scenario_tree_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_hybrid_scenario_tree_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_hybrid_scenario_tree_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_hybrid_scenario_tree_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_certificate_arena_consumer native/worldmodel_certificate_arena_c_consumer.c)
+target_compile_features(worldmodel_certificate_arena_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_certificate_arena_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_certificate_arena_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_certificate_arena_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_canonical_certificate_consumer native/worldmodel_canonical_certificate_c_consumer.c)
+target_compile_features(worldmodel_canonical_certificate_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_canonical_certificate_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_canonical_certificate_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_canonical_certificate_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_canonical_candidate_partition_consumer native/worldmodel_canonical_candidate_partition_c_consumer.c)
+target_compile_features(worldmodel_canonical_candidate_partition_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_canonical_candidate_partition_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_canonical_candidate_partition_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_canonical_candidate_partition_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_canonical_admissible_ranking_consumer native/worldmodel_canonical_admissible_ranking_c_consumer.c)
+target_compile_features(worldmodel_canonical_admissible_ranking_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_canonical_admissible_ranking_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_canonical_admissible_ranking_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_canonical_admissible_ranking_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_canonical_exact_recommendation_consumer native/worldmodel_canonical_exact_recommendation_c_consumer.c)
+target_compile_features(worldmodel_canonical_exact_recommendation_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_canonical_exact_recommendation_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_canonical_exact_recommendation_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_canonical_exact_recommendation_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_canonical_fresh_recommendation_consumer native/worldmodel_canonical_fresh_recommendation_c_consumer.c)
+target_compile_features(worldmodel_canonical_fresh_recommendation_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_canonical_fresh_recommendation_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_canonical_fresh_recommendation_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_canonical_fresh_recommendation_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_canonical_live_state_revalidation_consumer native/worldmodel_canonical_live_state_revalidation_c_consumer.c)
+target_compile_features(worldmodel_canonical_live_state_revalidation_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_canonical_live_state_revalidation_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_canonical_live_state_revalidation_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_canonical_live_state_revalidation_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_canonical_typed_action_intent_consumer native/worldmodel_canonical_typed_action_intent_c_consumer.c)
+target_compile_features(worldmodel_canonical_typed_action_intent_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_canonical_typed_action_intent_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_canonical_typed_action_intent_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_canonical_typed_action_intent_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_canonical_embodiment_axis_mapping_consumer native/worldmodel_canonical_embodiment_axis_mapping_c_consumer.c)
+target_compile_features(worldmodel_canonical_embodiment_axis_mapping_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_canonical_embodiment_axis_mapping_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_canonical_embodiment_axis_mapping_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_canonical_embodiment_axis_mapping_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_canonical_calibrated_axis_transform_consumer native/worldmodel_canonical_calibrated_axis_transform_c_consumer.c)
+target_compile_features(worldmodel_canonical_calibrated_axis_transform_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_canonical_calibrated_axis_transform_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_canonical_calibrated_axis_transform_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_canonical_calibrated_axis_transform_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_canonical_temporal_channel_envelope_consumer native/worldmodel_canonical_temporal_channel_envelope_c_consumer.c)
+target_compile_features(worldmodel_canonical_temporal_channel_envelope_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_canonical_temporal_channel_envelope_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_canonical_temporal_channel_envelope_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_canonical_temporal_channel_envelope_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_canonical_dynamic_envelope_coupling_consumer native/worldmodel_canonical_dynamic_envelope_coupling_c_consumer.c)
+target_compile_features(worldmodel_canonical_dynamic_envelope_coupling_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_canonical_dynamic_envelope_coupling_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_canonical_dynamic_envelope_coupling_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_canonical_dynamic_envelope_coupling_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_canonical_continuous_actuator_derating_consumer native/worldmodel_canonical_continuous_actuator_derating_c_consumer.c)
+target_compile_features(worldmodel_canonical_continuous_actuator_derating_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_canonical_continuous_actuator_derating_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_canonical_continuous_actuator_derating_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_canonical_continuous_actuator_derating_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_canonical_transient_energy_budget_consumer native/worldmodel_canonical_transient_energy_budget_c_consumer.c)
+target_compile_features(worldmodel_canonical_transient_energy_budget_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_canonical_transient_energy_budget_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_canonical_transient_energy_budget_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_canonical_transient_energy_budget_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_canonical_closed_loop_error_tube_consumer native/worldmodel_canonical_closed_loop_error_tube_c_consumer.c)
+target_compile_features(worldmodel_canonical_closed_loop_error_tube_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_canonical_closed_loop_error_tube_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_canonical_closed_loop_error_tube_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_canonical_closed_loop_error_tube_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_canonical_nonlinear_residual_tube_consumer native/worldmodel_canonical_nonlinear_residual_tube_c_consumer.c)
+target_compile_features(worldmodel_canonical_nonlinear_residual_tube_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_canonical_nonlinear_residual_tube_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_canonical_nonlinear_residual_tube_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_canonical_nonlinear_residual_tube_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_canonical_hybrid_mode_reset_consumer native/worldmodel_canonical_hybrid_mode_reset_c_consumer.c)
+target_compile_features(worldmodel_canonical_hybrid_mode_reset_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_canonical_hybrid_mode_reset_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_canonical_hybrid_mode_reset_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_canonical_hybrid_mode_reset_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_canonical_hybrid_sequence_consumer native/worldmodel_canonical_hybrid_sequence_c_consumer.c)
+target_compile_features(worldmodel_canonical_hybrid_sequence_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_canonical_hybrid_sequence_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_canonical_hybrid_sequence_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_canonical_hybrid_sequence_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_canonical_hybrid_branch_coverage_consumer native/worldmodel_canonical_hybrid_branch_coverage_c_consumer.c)
+target_compile_features(worldmodel_canonical_hybrid_branch_coverage_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_canonical_hybrid_branch_coverage_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_canonical_hybrid_branch_coverage_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_canonical_hybrid_branch_coverage_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_canonical_hybrid_scenario_tree_consumer native/worldmodel_canonical_hybrid_scenario_tree_c_consumer.c)
+target_compile_features(worldmodel_canonical_hybrid_scenario_tree_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_canonical_hybrid_scenario_tree_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_canonical_hybrid_scenario_tree_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_canonical_hybrid_scenario_tree_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_exact_scenario_measure_consumer native/worldmodel_exact_scenario_measure_c_consumer.c)
+target_compile_features(worldmodel_exact_scenario_measure_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_exact_scenario_measure_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_exact_scenario_measure_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_exact_scenario_measure_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_dimensioned_leaf_outcome_consumer native/worldmodel_dimensioned_leaf_outcome_c_consumer.c)
+target_compile_features(worldmodel_dimensioned_leaf_outcome_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_dimensioned_leaf_outcome_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_dimensioned_leaf_outcome_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_dimensioned_leaf_outcome_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_exact_expected_cost_consumer native/worldmodel_exact_expected_cost_c_consumer.c)
+target_compile_features(worldmodel_exact_expected_cost_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_exact_expected_cost_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_exact_expected_cost_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_exact_expected_cost_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_exact_cvar_terminal_loss_consumer native/worldmodel_exact_cvar_terminal_loss_c_consumer.c)
+target_compile_features(worldmodel_exact_cvar_terminal_loss_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_exact_cvar_terminal_loss_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_exact_cvar_terminal_loss_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_exact_cvar_terminal_loss_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_candidate_risk_context_consumer native/worldmodel_candidate_risk_context_c_consumer.c)
+target_compile_features(worldmodel_candidate_risk_context_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_candidate_risk_context_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_candidate_risk_context_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_candidate_risk_context_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_risk_dominance_comparison_consumer native/worldmodel_risk_dominance_comparison_c_consumer.c)
+target_compile_features(worldmodel_risk_dominance_comparison_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_risk_dominance_comparison_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_risk_dominance_comparison_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_risk_dominance_comparison_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_finite_risk_frontier_consumer native/worldmodel_finite_risk_frontier_c_consumer.c)
+target_compile_features(worldmodel_finite_risk_frontier_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_finite_risk_frontier_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_finite_risk_frontier_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_finite_risk_frontier_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_probability_ambiguity_envelope_consumer native/worldmodel_probability_ambiguity_envelope_c_consumer.c)
+target_compile_features(worldmodel_probability_ambiguity_envelope_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_probability_ambiguity_envelope_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_probability_ambiguity_envelope_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_probability_ambiguity_envelope_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_distributionally_robust_expectation_consumer native/worldmodel_distributionally_robust_expectation_c_consumer.c)
+target_compile_features(worldmodel_distributionally_robust_expectation_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_distributionally_robust_expectation_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_distributionally_robust_expectation_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_distributionally_robust_expectation_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_distributionally_robust_chance_consumer native/worldmodel_distributionally_robust_chance_c_consumer.c)
+target_compile_features(worldmodel_distributionally_robust_chance_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_distributionally_robust_chance_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_distributionally_robust_chance_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_distributionally_robust_chance_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_distributionally_robust_cvar_consumer native/worldmodel_distributionally_robust_cvar_c_consumer.c)
+target_compile_features(worldmodel_distributionally_robust_cvar_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_distributionally_robust_cvar_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_distributionally_robust_cvar_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_distributionally_robust_cvar_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_robust_candidate_risk_context_consumer native/worldmodel_robust_candidate_risk_context_c_consumer.c)
+target_compile_features(worldmodel_robust_candidate_risk_context_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_robust_candidate_risk_context_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_robust_candidate_risk_context_consumer PRIVATE /W4 /WX)
+else()
+target_compile_options(worldmodel_robust_candidate_risk_context_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_robust_risk_dominance_consumer native/worldmodel_robust_risk_dominance_c_consumer.c)
+target_compile_features(worldmodel_robust_risk_dominance_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_robust_risk_dominance_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_robust_risk_dominance_consumer PRIVATE /W4 /WX)
+else()
+target_compile_options(worldmodel_robust_risk_dominance_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_robust_finite_frontier_consumer native/worldmodel_robust_finite_frontier_c_consumer.c)
+target_compile_features(worldmodel_robust_finite_frontier_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_robust_finite_frontier_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_robust_finite_frontier_consumer PRIVATE /W4 /WX)
+else()
+target_compile_options(worldmodel_robust_finite_frontier_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_unique_robust_proposal_consumer native/worldmodel_unique_robust_proposal_c_consumer.c)
+target_compile_features(worldmodel_unique_robust_proposal_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_unique_robust_proposal_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_unique_robust_proposal_consumer PRIVATE /W4 /WX)
+else()
+target_compile_options(worldmodel_unique_robust_proposal_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_robust_proposal_freshness_consumer native/worldmodel_robust_proposal_freshness_c_consumer.c)
+target_compile_features(worldmodel_robust_proposal_freshness_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_robust_proposal_freshness_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_robust_proposal_freshness_consumer PRIVATE /W4 /WX)
+else()
+target_compile_options(worldmodel_robust_proposal_freshness_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_robust_live_state_revalidation_consumer native/worldmodel_robust_live_state_revalidation_c_consumer.c)
+target_compile_features(worldmodel_robust_live_state_revalidation_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_robust_live_state_revalidation_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_robust_live_state_revalidation_consumer PRIVATE /W4 /WX)
+else()
+target_compile_options(worldmodel_robust_live_state_revalidation_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_robust_typed_action_proposal_consumer native/worldmodel_robust_typed_action_proposal_c_consumer.c)
+target_compile_features(worldmodel_robust_typed_action_proposal_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_robust_typed_action_proposal_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_robust_typed_action_proposal_consumer PRIVATE /W4 /WX)
+else()
+target_compile_options(worldmodel_robust_typed_action_proposal_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_robust_embodiment_axis_mapping_consumer native/worldmodel_robust_embodiment_axis_mapping_c_consumer.c)
+target_compile_features(worldmodel_robust_embodiment_axis_mapping_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_robust_embodiment_axis_mapping_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_robust_embodiment_axis_mapping_consumer PRIVATE /W4 /WX)
+else()
+target_compile_options(worldmodel_robust_embodiment_axis_mapping_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_robust_calibrated_axis_transform_consumer native/worldmodel_robust_calibrated_axis_transform_c_consumer.c)
+target_compile_features(worldmodel_robust_calibrated_axis_transform_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_robust_calibrated_axis_transform_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_robust_calibrated_axis_transform_consumer PRIVATE /W4 /WX)
+else()
+target_compile_options(worldmodel_robust_calibrated_axis_transform_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_robust_temporal_slew_envelope_consumer native/worldmodel_robust_temporal_slew_envelope_c_consumer.c)
+target_compile_features(worldmodel_robust_temporal_slew_envelope_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_robust_temporal_slew_envelope_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_robust_temporal_slew_envelope_consumer PRIVATE /W4 /WX)
+else()
+target_compile_options(worldmodel_robust_temporal_slew_envelope_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_verified_clock_lineage_join_consumer native/worldmodel_verified_clock_lineage_join_c_consumer.c)
+target_compile_features(worldmodel_verified_clock_lineage_join_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_verified_clock_lineage_join_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_verified_clock_lineage_join_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_verified_clock_lineage_join_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_timestamp_derived_temporal_replay_consumer native/worldmodel_timestamp_derived_temporal_replay_c_consumer.c)
+target_compile_features(worldmodel_timestamp_derived_temporal_replay_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_timestamp_derived_temporal_replay_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_timestamp_derived_temporal_replay_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_timestamp_derived_temporal_replay_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_exact_clock_scale_receipt_consumer native/worldmodel_exact_clock_scale_receipt_c_consumer.c)
+target_compile_features(worldmodel_exact_clock_scale_receipt_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_exact_clock_scale_receipt_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_exact_clock_scale_receipt_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_exact_clock_scale_receipt_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_previous_command_provenance_consumer native/worldmodel_previous_command_provenance_c_consumer.c)
+target_compile_features(worldmodel_previous_command_provenance_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_previous_command_provenance_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_previous_command_provenance_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_previous_command_provenance_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_actuation_telemetry_evidence_consumer native/worldmodel_actuation_telemetry_evidence_c_consumer.c)
+target_compile_features(worldmodel_actuation_telemetry_evidence_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_actuation_telemetry_evidence_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_actuation_telemetry_evidence_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_actuation_telemetry_evidence_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_actuation_tracking_residual_consumer native/worldmodel_actuation_tracking_residual_c_consumer.c)
+target_compile_features(worldmodel_actuation_tracking_residual_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_actuation_tracking_residual_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_actuation_tracking_residual_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_actuation_tracking_residual_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_measurement_uncertainty_envelope_consumer native/worldmodel_measurement_uncertainty_envelope_c_consumer.c)
+target_compile_features(worldmodel_measurement_uncertainty_envelope_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_measurement_uncertainty_envelope_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_measurement_uncertainty_envelope_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_measurement_uncertainty_envelope_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_split_conformal_measurement_bound_consumer native/worldmodel_split_conformal_measurement_bound_c_consumer.c)
+target_compile_features(worldmodel_split_conformal_measurement_bound_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_split_conformal_measurement_bound_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_split_conformal_measurement_bound_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_split_conformal_measurement_bound_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_conformal_uncertainty_join_consumer native/worldmodel_conformal_uncertainty_join_c_consumer.c)
+target_compile_features(worldmodel_conformal_uncertainty_join_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_conformal_uncertainty_join_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_conformal_uncertainty_join_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_conformal_uncertainty_join_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_held_out_conformal_coverage_audit_consumer native/worldmodel_held_out_conformal_coverage_audit_c_consumer.c)
+target_compile_features(worldmodel_held_out_conformal_coverage_audit_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_held_out_conformal_coverage_audit_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_held_out_conformal_coverage_audit_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_held_out_conformal_coverage_audit_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_multiaxis_coverage_audit_join_consumer native/worldmodel_multiaxis_coverage_audit_join_c_consumer.c)
+target_compile_features(worldmodel_multiaxis_coverage_audit_join_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_multiaxis_coverage_audit_join_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_multiaxis_coverage_audit_join_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_multiaxis_coverage_audit_join_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_simultaneous_coverage_lower_bound_consumer native/worldmodel_simultaneous_coverage_lower_bound_c_consumer.c)
+target_compile_features(worldmodel_simultaneous_coverage_lower_bound_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_simultaneous_coverage_lower_bound_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_simultaneous_coverage_lower_bound_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_simultaneous_coverage_lower_bound_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_coverage_evidence_sufficiency_gate_consumer native/worldmodel_coverage_evidence_sufficiency_gate_c_consumer.c)
+target_compile_features(worldmodel_coverage_evidence_sufficiency_gate_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_coverage_evidence_sufficiency_gate_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_coverage_evidence_sufficiency_gate_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_coverage_evidence_sufficiency_gate_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_coverage_gate_context_reconstruction_consumer native/worldmodel_coverage_gate_context_reconstruction_c_consumer.c)
+target_compile_features(worldmodel_coverage_gate_context_reconstruction_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_coverage_gate_context_reconstruction_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_coverage_gate_context_reconstruction_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_coverage_gate_context_reconstruction_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_coverage_qualified_calibrated_proposal_consumer native/worldmodel_coverage_qualified_calibrated_proposal_c_consumer.c)
+target_compile_features(worldmodel_coverage_qualified_calibrated_proposal_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_coverage_qualified_calibrated_proposal_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_coverage_qualified_calibrated_proposal_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_coverage_qualified_calibrated_proposal_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_coverage_qualified_temporal_replay_consumer native/worldmodel_coverage_qualified_temporal_replay_c_consumer.c)
+target_compile_features(worldmodel_coverage_qualified_temporal_replay_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_coverage_qualified_temporal_replay_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_coverage_qualified_temporal_replay_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_coverage_qualified_temporal_replay_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_exact_scale_coverage_temporal_join_consumer native/worldmodel_exact_scale_coverage_temporal_join_c_consumer.c)
+target_compile_features(worldmodel_exact_scale_coverage_temporal_join_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_exact_scale_coverage_temporal_join_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_exact_scale_coverage_temporal_join_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_exact_scale_coverage_temporal_join_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_exact_current_time_freshness_consumer native/worldmodel_exact_current_time_freshness_c_consumer.c)
+target_compile_features(worldmodel_exact_current_time_freshness_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_exact_current_time_freshness_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_exact_current_time_freshness_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_exact_current_time_freshness_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_physical_state_snapshot_binding_consumer native/worldmodel_physical_state_snapshot_binding_c_consumer.c)
+target_compile_features(worldmodel_physical_state_snapshot_binding_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_physical_state_snapshot_binding_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_physical_state_snapshot_binding_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_physical_state_snapshot_binding_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_physical_transition_sample_consumer native/worldmodel_physical_transition_sample_c_consumer.c)
+target_compile_features(worldmodel_physical_transition_sample_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_physical_transition_sample_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_physical_transition_sample_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_physical_transition_sample_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_interval_dynamics_baseline_consumer native/worldmodel_interval_dynamics_baseline_c_consumer.c)
+target_compile_features(worldmodel_interval_dynamics_baseline_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_interval_dynamics_baseline_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_interval_dynamics_baseline_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_interval_dynamics_baseline_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_held_out_dynamics_prediction_audit_consumer native/worldmodel_held_out_dynamics_prediction_audit_c_consumer.c)
+target_compile_features(worldmodel_held_out_dynamics_prediction_audit_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_held_out_dynamics_prediction_audit_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_held_out_dynamics_prediction_audit_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_held_out_dynamics_prediction_audit_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_multi_sample_dynamics_audit_consumer native/worldmodel_multi_sample_dynamics_audit_c_consumer.c)
+target_compile_features(worldmodel_multi_sample_dynamics_audit_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_multi_sample_dynamics_audit_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_multi_sample_dynamics_audit_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_multi_sample_dynamics_audit_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_split_conformal_dynamics_residual_consumer native/worldmodel_split_conformal_dynamics_residual_c_consumer.c)
+target_compile_features(worldmodel_split_conformal_dynamics_residual_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_split_conformal_dynamics_residual_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_split_conformal_dynamics_residual_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_split_conformal_dynamics_residual_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_final_partition_conformal_dynamics_audit_consumer native/worldmodel_final_partition_conformal_dynamics_audit_c_consumer.c)
+target_compile_features(worldmodel_final_partition_conformal_dynamics_audit_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_final_partition_conformal_dynamics_audit_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_final_partition_conformal_dynamics_audit_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_final_partition_conformal_dynamics_audit_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_multi_observation_final_coverage_audit_consumer native/worldmodel_multi_observation_final_coverage_audit_c_consumer.c)
+target_compile_features(worldmodel_multi_observation_final_coverage_audit_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_multi_observation_final_coverage_audit_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_multi_observation_final_coverage_audit_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_multi_observation_final_coverage_audit_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_declared_physical_regime_stratified_coverage_consumer native/worldmodel_declared_physical_regime_stratified_coverage_c_consumer.c)
+target_compile_features(worldmodel_declared_physical_regime_stratified_coverage_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_declared_physical_regime_stratified_coverage_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_declared_physical_regime_stratified_coverage_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_declared_physical_regime_stratified_coverage_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_evidence_bound_physical_regime_descriptor_consumer native/worldmodel_evidence_bound_physical_regime_descriptor_c_consumer.c)
+target_compile_features(worldmodel_evidence_bound_physical_regime_descriptor_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_evidence_bound_physical_regime_descriptor_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_evidence_bound_physical_regime_descriptor_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_evidence_bound_physical_regime_descriptor_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_evidence_bound_regime_stratified_coverage_consumer native/worldmodel_evidence_bound_regime_stratified_coverage_c_consumer.c)
+target_compile_features(worldmodel_evidence_bound_regime_stratified_coverage_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_evidence_bound_regime_stratified_coverage_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_evidence_bound_regime_stratified_coverage_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_evidence_bound_regime_stratified_coverage_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_physical_evidence_source_domain_lineage_consumer native/worldmodel_physical_evidence_source_domain_lineage_c_consumer.c)
+target_compile_features(worldmodel_physical_evidence_source_domain_lineage_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_physical_evidence_source_domain_lineage_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_physical_evidence_source_domain_lineage_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_physical_evidence_source_domain_lineage_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_stratum_source_dependence_audit_consumer native/worldmodel_stratum_source_dependence_audit_c_consumer.c)
+target_compile_features(worldmodel_stratum_source_dependence_audit_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_stratum_source_dependence_audit_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_stratum_source_dependence_audit_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_stratum_source_dependence_audit_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_declared_source_diversity_sufficiency_gate_consumer native/worldmodel_declared_source_diversity_sufficiency_gate_c_consumer.c)
+target_compile_features(worldmodel_declared_source_diversity_sufficiency_gate_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_declared_source_diversity_sufficiency_gate_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_declared_source_diversity_sufficiency_gate_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_declared_source_diversity_sufficiency_gate_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_evidence_acquisition_deficit_manifest_consumer native/worldmodel_evidence_acquisition_deficit_manifest_c_consumer.c)
+target_compile_features(worldmodel_evidence_acquisition_deficit_manifest_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_evidence_acquisition_deficit_manifest_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_evidence_acquisition_deficit_manifest_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_evidence_acquisition_deficit_manifest_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_evidence_deficit_closure_audit_consumer native/worldmodel_evidence_deficit_closure_audit_c_consumer.c)
+target_compile_features(worldmodel_evidence_deficit_closure_audit_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_evidence_deficit_closure_audit_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_evidence_deficit_closure_audit_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_evidence_deficit_closure_audit_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_multicycle_deficit_trajectory_audit_consumer native/worldmodel_multicycle_deficit_trajectory_audit_c_consumer.c)
+target_compile_features(worldmodel_multicycle_deficit_trajectory_audit_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_multicycle_deficit_trajectory_audit_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_multicycle_deficit_trajectory_audit_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_multicycle_deficit_trajectory_audit_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_declared_persistent_closure_gate_consumer native/worldmodel_declared_persistent_closure_gate_c_consumer.c)
+target_compile_features(worldmodel_declared_persistent_closure_gate_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_declared_persistent_closure_gate_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_declared_persistent_closure_gate_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_declared_persistent_closure_gate_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_persistence_threshold_sensitivity_audit_consumer native/worldmodel_persistence_threshold_sensitivity_audit_c_consumer.c)
+target_compile_features(worldmodel_persistence_threshold_sensitivity_audit_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_persistence_threshold_sensitivity_audit_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_persistence_threshold_sensitivity_audit_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_persistence_threshold_sensitivity_audit_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_persistent_evidence_physical_context_reconstruction_consumer native/worldmodel_persistent_evidence_physical_context_reconstruction_c_consumer.c)
+target_compile_features(worldmodel_persistent_evidence_physical_context_reconstruction_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_persistent_evidence_physical_context_reconstruction_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_persistent_evidence_physical_context_reconstruction_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_persistent_evidence_physical_context_reconstruction_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_persistence_qualified_robust_action_context_join_consumer native/worldmodel_persistence_qualified_robust_action_context_join_c_consumer.c)
+target_compile_features(worldmodel_persistence_qualified_robust_action_context_join_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_persistence_qualified_robust_action_context_join_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_persistence_qualified_robust_action_context_join_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_persistence_qualified_robust_action_context_join_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_current_time_persistence_qualified_action_join_consumer native/worldmodel_current_time_persistence_qualified_action_join_c_consumer.c)
+target_compile_features(worldmodel_current_time_persistence_qualified_action_join_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_current_time_persistence_qualified_action_join_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_current_time_persistence_qualified_action_join_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_current_time_persistence_qualified_action_join_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_exact_finite_scenario_minimax_action_witness_consumer native/worldmodel_exact_finite_scenario_minimax_action_witness_c_consumer.c)
+target_compile_features(worldmodel_exact_finite_scenario_minimax_action_witness_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_exact_finite_scenario_minimax_action_witness_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_exact_finite_scenario_minimax_action_witness_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_exact_finite_scenario_minimax_action_witness_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_evidence_bound_minimax_scenario_regime_coverage_consumer native/worldmodel_evidence_bound_minimax_scenario_regime_coverage_c_consumer.c)
+target_compile_features(worldmodel_evidence_bound_minimax_scenario_regime_coverage_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_evidence_bound_minimax_scenario_regime_coverage_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_evidence_bound_minimax_scenario_regime_coverage_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_evidence_bound_minimax_scenario_regime_coverage_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_candidate_scenario_transition_hypothesis_binding_consumer native/worldmodel_candidate_scenario_transition_hypothesis_binding_c_consumer.c)
+target_compile_features(worldmodel_candidate_scenario_transition_hypothesis_binding_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_candidate_scenario_transition_hypothesis_binding_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_candidate_scenario_transition_hypothesis_binding_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_candidate_scenario_transition_hypothesis_binding_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_held_out_transition_model_evidence_join_consumer native/worldmodel_held_out_transition_model_evidence_join_c_consumer.c)
+target_compile_features(worldmodel_held_out_transition_model_evidence_join_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_held_out_transition_model_evidence_join_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_held_out_transition_model_evidence_join_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_held_out_transition_model_evidence_join_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_exact_transition_derived_loss_reconstruction_consumer native/worldmodel_exact_transition_derived_loss_reconstruction_c_consumer.c)
+target_compile_features(worldmodel_exact_transition_derived_loss_reconstruction_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_exact_transition_derived_loss_reconstruction_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_exact_transition_derived_loss_reconstruction_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_exact_transition_derived_loss_reconstruction_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_transition_grounded_minimax_proposal_join_consumer native/worldmodel_transition_grounded_minimax_proposal_join_c_consumer.c)
+target_compile_features(worldmodel_transition_grounded_minimax_proposal_join_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_transition_grounded_minimax_proposal_join_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_transition_grounded_minimax_proposal_join_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_transition_grounded_minimax_proposal_join_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_matched_physical_intervention_effect_audit_consumer native/worldmodel_matched_physical_intervention_effect_audit_c_consumer.c)
+target_compile_features(worldmodel_matched_physical_intervention_effect_audit_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_matched_physical_intervention_effect_audit_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_matched_physical_intervention_effect_audit_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_matched_physical_intervention_effect_audit_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_interventional_effect_prediction_calibration_consumer native/worldmodel_interventional_effect_prediction_calibration_c_consumer.c)
+target_compile_features(worldmodel_interventional_effect_prediction_calibration_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_interventional_effect_prediction_calibration_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_interventional_effect_prediction_calibration_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_interventional_effect_prediction_calibration_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_held_out_interventional_residual_coverage_audit_consumer native/worldmodel_held_out_interventional_residual_coverage_audit_c_consumer.c)
+target_compile_features(worldmodel_held_out_interventional_residual_coverage_audit_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_held_out_interventional_residual_coverage_audit_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_held_out_interventional_residual_coverage_audit_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_held_out_interventional_residual_coverage_audit_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_independent_interventional_coverage_replication_audit_consumer native/worldmodel_independent_interventional_coverage_replication_audit_c_consumer.c)
+target_compile_features(worldmodel_independent_interventional_coverage_replication_audit_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_independent_interventional_coverage_replication_audit_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_independent_interventional_coverage_replication_audit_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_independent_interventional_coverage_replication_audit_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_exact_binomial_replication_coverage_test_consumer native/worldmodel_exact_binomial_replication_coverage_test_c_consumer.c)
+target_compile_features(worldmodel_exact_binomial_replication_coverage_test_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_exact_binomial_replication_coverage_test_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_exact_binomial_replication_coverage_test_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_exact_binomial_replication_coverage_test_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_exact_coverage_floor_inversion_consumer native/worldmodel_exact_coverage_floor_inversion_c_consumer.c)
+target_compile_features(worldmodel_exact_coverage_floor_inversion_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_exact_coverage_floor_inversion_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_exact_coverage_floor_inversion_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_exact_coverage_floor_inversion_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_exact_coverage_floor_significance_sensitivity_consumer native/worldmodel_exact_coverage_floor_significance_sensitivity_c_consumer.c)
+target_compile_features(worldmodel_exact_coverage_floor_significance_sensitivity_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_exact_coverage_floor_significance_sensitivity_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_exact_coverage_floor_significance_sensitivity_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_exact_coverage_floor_significance_sensitivity_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_exact_binomial_acceptance_boundary_planning_consumer native/worldmodel_exact_binomial_acceptance_boundary_planning_c_consumer.c)
+target_compile_features(worldmodel_exact_binomial_acceptance_boundary_planning_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_exact_binomial_acceptance_boundary_planning_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_exact_binomial_acceptance_boundary_planning_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_exact_binomial_acceptance_boundary_planning_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_presealed_acceptance_boundary_attainment_join_consumer native/worldmodel_presealed_acceptance_boundary_attainment_join_c_consumer.c)
+target_compile_features(worldmodel_presealed_acceptance_boundary_attainment_join_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_presealed_acceptance_boundary_attainment_join_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_presealed_acceptance_boundary_attainment_join_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_presealed_acceptance_boundary_attainment_join_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_presealed_multi_endpoint_acceptance_suite_audit_consumer native/worldmodel_presealed_multi_endpoint_acceptance_suite_audit_c_consumer.c)
+target_compile_features(worldmodel_presealed_multi_endpoint_acceptance_suite_audit_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_presealed_multi_endpoint_acceptance_suite_audit_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_presealed_multi_endpoint_acceptance_suite_audit_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_presealed_multi_endpoint_acceptance_suite_audit_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_presealed_factorial_benchmark_coverage_audit_consumer native/worldmodel_presealed_factorial_benchmark_coverage_audit_c_consumer.c)
+target_compile_features(worldmodel_presealed_factorial_benchmark_coverage_audit_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_presealed_factorial_benchmark_coverage_audit_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_presealed_factorial_benchmark_coverage_audit_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_presealed_factorial_benchmark_coverage_audit_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_presealed_out_of_design_generalization_challenge_consumer native/worldmodel_presealed_out_of_design_generalization_challenge_c_consumer.c)
+target_compile_features(worldmodel_presealed_out_of_design_generalization_challenge_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_presealed_out_of_design_generalization_challenge_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_presealed_out_of_design_generalization_challenge_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_presealed_out_of_design_generalization_challenge_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_presealed_novelty_stratified_replication_audit_consumer native/worldmodel_presealed_novelty_stratified_replication_audit_c_consumer.c)
+target_compile_features(worldmodel_presealed_novelty_stratified_replication_audit_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_presealed_novelty_stratified_replication_audit_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_presealed_novelty_stratified_replication_audit_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_presealed_novelty_stratified_replication_audit_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_presealed_novelty_source_lineage_audit_consumer native/worldmodel_presealed_novelty_source_lineage_audit_c_consumer.c)
+target_compile_features(worldmodel_presealed_novelty_source_lineage_audit_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_presealed_novelty_source_lineage_audit_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_presealed_novelty_source_lineage_audit_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_presealed_novelty_source_lineage_audit_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_presealed_source_attestation_receipt_audit_consumer native/worldmodel_presealed_source_attestation_receipt_audit_c_consumer.c)
+target_compile_features(worldmodel_presealed_source_attestation_receipt_audit_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_presealed_source_attestation_receipt_audit_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_presealed_source_attestation_receipt_audit_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_presealed_source_attestation_receipt_audit_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_authenticated_novelty_evidence_promotion_gate_consumer native/worldmodel_authenticated_novelty_evidence_promotion_gate_c_consumer.c)
+target_compile_features(worldmodel_authenticated_novelty_evidence_promotion_gate_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_authenticated_novelty_evidence_promotion_gate_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_authenticated_novelty_evidence_promotion_gate_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_authenticated_novelty_evidence_promotion_gate_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_authenticated_novelty_evidence_remediation_manifest_consumer native/worldmodel_authenticated_novelty_evidence_remediation_manifest_c_consumer.c)
+target_compile_features(worldmodel_authenticated_novelty_evidence_remediation_manifest_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_authenticated_novelty_evidence_remediation_manifest_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_authenticated_novelty_evidence_remediation_manifest_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_authenticated_novelty_evidence_remediation_manifest_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_authenticated_evidence_remediation_closure_audit_consumer native/worldmodel_authenticated_evidence_remediation_closure_audit_c_consumer.c)
+target_compile_features(worldmodel_authenticated_evidence_remediation_closure_audit_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_authenticated_evidence_remediation_closure_audit_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_authenticated_evidence_remediation_closure_audit_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_authenticated_evidence_remediation_closure_audit_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_authenticated_remediation_persistence_trajectory_audit_consumer native/worldmodel_authenticated_remediation_persistence_trajectory_audit_c_consumer.c)
+target_compile_features(worldmodel_authenticated_remediation_persistence_trajectory_audit_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_authenticated_remediation_persistence_trajectory_audit_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_authenticated_remediation_persistence_trajectory_audit_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_authenticated_remediation_persistence_trajectory_audit_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_cross_cycle_evidence_nonreuse_audit_consumer native/worldmodel_cross_cycle_evidence_nonreuse_audit_c_consumer.c)
+target_compile_features(worldmodel_cross_cycle_evidence_nonreuse_audit_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_cross_cycle_evidence_nonreuse_audit_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_cross_cycle_evidence_nonreuse_audit_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_cross_cycle_evidence_nonreuse_audit_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_nonreuse_qualified_persistent_promotion_gate_consumer native/worldmodel_nonreuse_qualified_persistent_promotion_gate_c_consumer.c)
+target_compile_features(worldmodel_nonreuse_qualified_persistent_promotion_gate_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_nonreuse_qualified_persistent_promotion_gate_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_nonreuse_qualified_persistent_promotion_gate_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_nonreuse_qualified_persistent_promotion_gate_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_cross_cycle_dependence_cluster_audit_consumer native/worldmodel_cross_cycle_dependence_cluster_audit_c_consumer.c)
+target_compile_features(worldmodel_cross_cycle_dependence_cluster_audit_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_cross_cycle_dependence_cluster_audit_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_cross_cycle_dependence_cluster_audit_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_cross_cycle_dependence_cluster_audit_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_cluster_qualified_persistent_promotion_gate_consumer native/worldmodel_cluster_qualified_persistent_promotion_gate_c_consumer.c)
+target_compile_features(worldmodel_cluster_qualified_persistent_promotion_gate_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_cluster_qualified_persistent_promotion_gate_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_cluster_qualified_persistent_promotion_gate_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_cluster_qualified_persistent_promotion_gate_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_dependence_cluster_remediation_manifest_consumer native/worldmodel_dependence_cluster_remediation_manifest_c_consumer.c)
+target_compile_features(worldmodel_dependence_cluster_remediation_manifest_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_dependence_cluster_remediation_manifest_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_dependence_cluster_remediation_manifest_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_dependence_cluster_remediation_manifest_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_dependence_cluster_remediation_closure_audit_consumer native/worldmodel_dependence_cluster_remediation_closure_audit_c_consumer.c)
+target_compile_features(worldmodel_dependence_cluster_remediation_closure_audit_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_dependence_cluster_remediation_closure_audit_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_dependence_cluster_remediation_closure_audit_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_dependence_cluster_remediation_closure_audit_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_remediation_closure_qualified_promotion_gate_consumer native/worldmodel_remediation_closure_qualified_promotion_gate_c_consumer.c)
+target_compile_features(worldmodel_remediation_closure_qualified_promotion_gate_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_remediation_closure_qualified_promotion_gate_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_remediation_closure_qualified_promotion_gate_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_remediation_closure_qualified_promotion_gate_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_cluster_closure_persistence_trajectory_audit_consumer native/worldmodel_cluster_closure_persistence_trajectory_audit_c_consumer.c)
+target_compile_features(worldmodel_cluster_closure_persistence_trajectory_audit_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_cluster_closure_persistence_trajectory_audit_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_cluster_closure_persistence_trajectory_audit_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_cluster_closure_persistence_trajectory_audit_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_joint_evidence_cluster_persistence_audit_consumer native/worldmodel_joint_evidence_cluster_persistence_audit_c_consumer.c)
+target_compile_features(worldmodel_joint_evidence_cluster_persistence_audit_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_joint_evidence_cluster_persistence_audit_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_joint_evidence_cluster_persistence_audit_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_joint_evidence_cluster_persistence_audit_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_terminal_joint_persistence_lineage_renewal_consumer native/worldmodel_terminal_joint_persistence_lineage_renewal_c_consumer.c)
+target_compile_features(worldmodel_terminal_joint_persistence_lineage_renewal_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_terminal_joint_persistence_lineage_renewal_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_terminal_joint_persistence_lineage_renewal_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_terminal_joint_persistence_lineage_renewal_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_terminal_lineage_qualified_promotion_gate_consumer native/worldmodel_terminal_lineage_qualified_promotion_gate_c_consumer.c)
+target_compile_features(worldmodel_terminal_lineage_qualified_promotion_gate_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_terminal_lineage_qualified_promotion_gate_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_terminal_lineage_qualified_promotion_gate_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_terminal_lineage_qualified_promotion_gate_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_promoted_model_artifact_registration_consumer native/worldmodel_promoted_model_artifact_registration_c_consumer.c)
+target_compile_features(worldmodel_promoted_model_artifact_registration_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_promoted_model_artifact_registration_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_promoted_model_artifact_registration_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_promoted_model_artifact_registration_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_embodiment_adapter_conformance_consumer native/worldmodel_embodiment_adapter_conformance_c_consumer.c)
+target_compile_features(worldmodel_embodiment_adapter_conformance_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_embodiment_adapter_conformance_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_embodiment_adapter_conformance_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_embodiment_adapter_conformance_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_offline_portable_inference_session_consumer native/worldmodel_offline_portable_inference_session_c_consumer.c)
+target_compile_features(worldmodel_offline_portable_inference_session_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_offline_portable_inference_session_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_offline_portable_inference_session_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_offline_portable_inference_session_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_portable_model_provider_plugin_conformance_consumer native/worldmodel_portable_model_provider_plugin_conformance_c_consumer.c)
+target_compile_features(worldmodel_portable_model_provider_plugin_conformance_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_portable_model_provider_plugin_conformance_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_portable_model_provider_plugin_conformance_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_portable_model_provider_plugin_conformance_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_offline_shared_library_plugin_loader_consumer native/worldmodel_offline_shared_library_plugin_loader_c_consumer.c)
+target_compile_features(worldmodel_offline_shared_library_plugin_loader_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_offline_shared_library_plugin_loader_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_offline_shared_library_plugin_loader_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_offline_shared_library_plugin_loader_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_out_of_process_provider_containment_consumer native/worldmodel_out_of_process_provider_containment_c_consumer.c)
+target_compile_features(worldmodel_out_of_process_provider_containment_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_out_of_process_provider_containment_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_out_of_process_provider_containment_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_out_of_process_provider_containment_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_supervised_provider_restart_recovery_consumer native/worldmodel_supervised_provider_restart_recovery_c_consumer.c)
+target_compile_features(worldmodel_supervised_provider_restart_recovery_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_supervised_provider_restart_recovery_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_supervised_provider_restart_recovery_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_supervised_provider_restart_recovery_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_multi_failure_recovery_epoch_consumer native/worldmodel_multi_failure_recovery_epoch_c_consumer.c)
+target_compile_features(worldmodel_multi_failure_recovery_epoch_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_multi_failure_recovery_epoch_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_multi_failure_recovery_epoch_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_multi_failure_recovery_epoch_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_provider_capability_routing_consumer native/worldmodel_provider_capability_routing_c_consumer.c)
+target_compile_features(worldmodel_provider_capability_routing_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_provider_capability_routing_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_provider_capability_routing_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_provider_capability_routing_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_signed_provider_catalog_trust_consumer native/worldmodel_signed_provider_catalog_trust_c_consumer.c)
+target_compile_features(worldmodel_signed_provider_catalog_trust_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_signed_provider_catalog_trust_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_signed_provider_catalog_trust_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_signed_provider_catalog_trust_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_authenticated_provider_activation_session_consumer native/worldmodel_authenticated_provider_activation_session_c_consumer.c)
+target_compile_features(worldmodel_authenticated_provider_activation_session_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_authenticated_provider_activation_session_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_authenticated_provider_activation_session_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_authenticated_provider_activation_session_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+if(WIN32)
+ add_executable(worldmodel_authenticated_provider_activation_session_harness native/worldmodel_authenticated_provider_activation_session_harness.cpp)
+ target_compile_features(worldmodel_authenticated_provider_activation_session_harness PRIVATE cxx_std_17)
+ target_link_libraries(worldmodel_authenticated_provider_activation_session_harness PRIVATE WorldModel::action_filter)
+ add_dependencies(worldmodel_authenticated_provider_activation_session_harness
+   worldmodel_test_provider_plugin
+   worldmodel_test_provider_worker)
+ target_link_libraries(worldmodel_authenticated_provider_activation_session_harness PRIVATE bcrypt)
+ if(MSVC)
+  target_compile_options(worldmodel_authenticated_provider_activation_session_harness PRIVATE /W4 /WX /permissive-)
+ else()
+  target_compile_options(worldmodel_authenticated_provider_activation_session_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ endif()
+endif()
+add_executable(worldmodel_activation_file_backend_harness
+  native/worldmodel_activation_file_backend_harness.cpp
+  native/worldmodel_activation_file_backend.cpp
+  native/worldmodel_portable_sha256.cpp)
+target_compile_features(worldmodel_activation_file_backend_harness PRIVATE cxx_std_17)
+add_dependencies(worldmodel_activation_file_backend_harness worldmodel_test_provider_worker)
+if(WIN32)
+ target_link_libraries(worldmodel_activation_file_backend_harness PRIVATE bcrypt)
+endif()
+if(MSVC)
+ target_compile_options(worldmodel_activation_file_backend_harness PRIVATE /W4 /WX /permissive-)
+else()
+ target_compile_options(worldmodel_activation_file_backend_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+ add_executable(worldmodel_linux_fexecve_provider_harness
+  native/worldmodel_linux_fexecve_provider_harness.cpp
+  native/worldmodel_linux_provider_process_internal.cpp
+  native/worldmodel_authenticated_provider_activation_session.cpp
+  native/worldmodel_authenticated_live_provider_inference.cpp
+  native/worldmodel_out_of_process_provider_containment.cpp
+  native/worldmodel_signed_provider_catalog_trust.cpp
+  native/worldmodel_provider_capability_routing.cpp
+  native/worldmodel_activation_file_backend.cpp
+  native/worldmodel_portable_sha256.cpp)
+ target_compile_features(worldmodel_linux_fexecve_provider_harness PRIVATE cxx_std_17)
+ target_compile_options(worldmodel_linux_fexecve_provider_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_link_libraries(worldmodel_linux_fexecve_provider_harness PRIVATE OpenSSL::Crypto)
+ add_dependencies(worldmodel_linux_fexecve_provider_harness worldmodel_test_provider_worker)
+endif()
+add_executable(worldmodel_structured_observation_world_state_ingress_consumer
+  native/worldmodel_structured_observation_world_state_ingress_c_consumer.c)
+target_compile_features(worldmodel_structured_observation_world_state_ingress_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_structured_observation_world_state_ingress_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_structured_observation_world_state_ingress_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_structured_observation_world_state_ingress_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_structured_observation_world_state_ingress_harness
+  native/worldmodel_structured_observation_world_state_ingress_harness.cpp)
+target_compile_features(worldmodel_structured_observation_world_state_ingress_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_structured_observation_world_state_ingress_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_structured_observation_world_state_ingress_harness PRIVATE /W4 /WX /permissive-)
+else()
+ target_compile_options(worldmodel_structured_observation_world_state_ingress_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+
+add_executable(worldmodel_canonical_provider_state_tensor_consumer
+  native/worldmodel_canonical_provider_state_tensor_c_consumer.c)
+target_compile_features(worldmodel_canonical_provider_state_tensor_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_canonical_provider_state_tensor_consumer PRIVATE WorldModel::action_filter)
+add_executable(worldmodel_canonical_provider_state_tensor_harness
+  native/worldmodel_canonical_provider_state_tensor_harness.cpp)
+target_compile_features(worldmodel_canonical_provider_state_tensor_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_canonical_provider_state_tensor_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_canonical_provider_state_tensor_consumer PRIVATE /W4 /WX)
+  target_compile_options(worldmodel_canonical_provider_state_tensor_harness PRIVATE /W4 /WX /permissive-)
+else()
+  target_compile_options(worldmodel_canonical_provider_state_tensor_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+  target_compile_options(worldmodel_canonical_provider_state_tensor_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_authenticated_live_provider_inference_consumer
+  native/worldmodel_authenticated_live_provider_inference_c_consumer.c)
+target_compile_features(worldmodel_authenticated_live_provider_inference_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_authenticated_live_provider_inference_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_authenticated_live_provider_inference_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_authenticated_live_provider_inference_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_embodiment_action_materialization_consumer
+  native/worldmodel_live_embodiment_action_materialization_c_consumer.c)
+target_compile_features(worldmodel_live_embodiment_action_materialization_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_live_embodiment_action_materialization_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_embodiment_action_materialization_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_live_embodiment_action_materialization_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_embodiment_action_materialization_harness
+  native/worldmodel_live_embodiment_action_materialization_harness.cpp)
+target_compile_features(worldmodel_live_embodiment_action_materialization_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_live_embodiment_action_materialization_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_embodiment_action_materialization_harness PRIVATE /W4 /WX /permissive-)
+else()
+  target_compile_options(worldmodel_live_embodiment_action_materialization_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_proposal_state_revalidation_consumer
+  native/worldmodel_live_proposal_state_revalidation_c_consumer.c)
+target_compile_features(worldmodel_live_proposal_state_revalidation_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_live_proposal_state_revalidation_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_proposal_state_revalidation_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_live_proposal_state_revalidation_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_proposal_state_revalidation_harness
+  native/worldmodel_live_proposal_state_revalidation_harness.cpp)
+target_compile_features(worldmodel_live_proposal_state_revalidation_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_live_proposal_state_revalidation_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_proposal_state_revalidation_harness PRIVATE /W4 /WX /permissive-)
+  target_link_options(worldmodel_live_proposal_state_revalidation_harness PRIVATE /STACK:8388608)
+else()
+  target_compile_options(worldmodel_live_proposal_state_revalidation_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_temporal_action_feasibility_consumer
+  native/worldmodel_live_temporal_action_feasibility_c_consumer.c)
+target_compile_features(worldmodel_live_temporal_action_feasibility_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_live_temporal_action_feasibility_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_temporal_action_feasibility_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_live_temporal_action_feasibility_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_temporal_action_feasibility_harness
+  native/worldmodel_live_temporal_action_feasibility_harness.cpp)
+target_compile_features(worldmodel_live_temporal_action_feasibility_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_live_temporal_action_feasibility_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_temporal_action_feasibility_harness PRIVATE /W4 /WX /permissive-)
+  target_link_options(worldmodel_live_temporal_action_feasibility_harness PRIVATE /STACK:8388608)
+else()
+  target_compile_options(worldmodel_live_temporal_action_feasibility_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_action_state_semantic_binding_consumer
+  native/worldmodel_live_action_state_semantic_binding_c_consumer.c)
+target_compile_features(worldmodel_live_action_state_semantic_binding_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_live_action_state_semantic_binding_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_action_state_semantic_binding_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_live_action_state_semantic_binding_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_action_state_semantic_binding_harness
+  native/worldmodel_live_action_state_semantic_binding_harness.cpp)
+target_compile_features(worldmodel_live_action_state_semantic_binding_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_live_action_state_semantic_binding_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_action_state_semantic_binding_harness PRIVATE /W4 /WX /permissive-)
+  target_link_options(worldmodel_live_action_state_semantic_binding_harness PRIVATE /STACK:8388608)
+else()
+  target_compile_options(worldmodel_live_action_state_semantic_binding_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_robust_kinematic_reachability_consumer
+  native/worldmodel_live_robust_kinematic_reachability_c_consumer.c)
+target_compile_features(worldmodel_live_robust_kinematic_reachability_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_live_robust_kinematic_reachability_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_robust_kinematic_reachability_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_live_robust_kinematic_reachability_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_robust_kinematic_reachability_harness
+  native/worldmodel_live_robust_kinematic_reachability_harness.cpp)
+target_compile_features(worldmodel_live_robust_kinematic_reachability_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_live_robust_kinematic_reachability_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_robust_kinematic_reachability_harness PRIVATE /W4 /WX /permissive-)
+  target_link_options(worldmodel_live_robust_kinematic_reachability_harness PRIVATE /STACK:8388608)
+else()
+  target_compile_options(worldmodel_live_robust_kinematic_reachability_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_action_dimensional_semantics_consumer
+  native/worldmodel_live_action_dimensional_semantics_c_consumer.c)
+target_compile_features(worldmodel_live_action_dimensional_semantics_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_live_action_dimensional_semantics_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_action_dimensional_semantics_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_live_action_dimensional_semantics_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_action_dimensional_semantics_harness
+  native/worldmodel_live_action_dimensional_semantics_harness.cpp)
+target_compile_features(worldmodel_live_action_dimensional_semantics_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_live_action_dimensional_semantics_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_action_dimensional_semantics_harness PRIVATE /W4 /WX /permissive-)
+  target_link_options(worldmodel_live_action_dimensional_semantics_harness PRIVATE /STACK:8388608)
+else()
+  target_compile_options(worldmodel_live_action_dimensional_semantics_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_joint_effort_demand_binding_consumer
+  native/worldmodel_live_joint_effort_demand_binding_c_consumer.c)
+target_compile_features(worldmodel_live_joint_effort_demand_binding_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_live_joint_effort_demand_binding_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_joint_effort_demand_binding_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_live_joint_effort_demand_binding_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_joint_effort_demand_binding_harness
+  native/worldmodel_live_joint_effort_demand_binding_harness.cpp)
+target_compile_features(worldmodel_live_joint_effort_demand_binding_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_live_joint_effort_demand_binding_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_joint_effort_demand_binding_harness PRIVATE /W4 /WX /permissive-)
+  target_link_options(worldmodel_live_joint_effort_demand_binding_harness PRIVATE /STACK:8388608)
+else()
+  target_compile_options(worldmodel_live_joint_effort_demand_binding_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_robust_actuator_envelope_feasibility_consumer
+  native/worldmodel_live_robust_actuator_envelope_feasibility_c_consumer.c)
+target_compile_features(worldmodel_live_robust_actuator_envelope_feasibility_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_live_robust_actuator_envelope_feasibility_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_robust_actuator_envelope_feasibility_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_live_robust_actuator_envelope_feasibility_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_robust_actuator_envelope_feasibility_harness
+  native/worldmodel_live_robust_actuator_envelope_feasibility_harness.cpp)
+target_compile_features(worldmodel_live_robust_actuator_envelope_feasibility_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_live_robust_actuator_envelope_feasibility_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_robust_actuator_envelope_feasibility_harness PRIVATE /W4 /WX /permissive-)
+  target_link_options(worldmodel_live_robust_actuator_envelope_feasibility_harness PRIVATE /STACK:8388608)
+else()
+  target_compile_options(worldmodel_live_robust_actuator_envelope_feasibility_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_affine_acceleration_witness_consumer
+  native/worldmodel_live_affine_acceleration_witness_c_consumer.c)
+target_compile_features(worldmodel_live_affine_acceleration_witness_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_live_affine_acceleration_witness_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_affine_acceleration_witness_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_live_affine_acceleration_witness_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_affine_acceleration_witness_harness
+  native/worldmodel_live_affine_acceleration_witness_harness.cpp)
+target_compile_features(worldmodel_live_affine_acceleration_witness_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_live_affine_acceleration_witness_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_affine_acceleration_witness_harness PRIVATE /W4 /WX /permissive-)
+else()
+  target_compile_options(worldmodel_live_affine_acceleration_witness_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_inverse_dynamics_input_assembly_consumer
+  native/worldmodel_live_inverse_dynamics_input_assembly_c_consumer.c)
+target_compile_features(worldmodel_live_inverse_dynamics_input_assembly_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_live_inverse_dynamics_input_assembly_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_inverse_dynamics_input_assembly_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_live_inverse_dynamics_input_assembly_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_inverse_dynamics_input_assembly_harness
+  native/worldmodel_live_inverse_dynamics_input_assembly_harness.cpp)
+target_compile_features(worldmodel_live_inverse_dynamics_input_assembly_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_live_inverse_dynamics_input_assembly_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_inverse_dynamics_input_assembly_harness PRIVATE /W4 /WX /permissive-)
+  target_link_options(worldmodel_live_inverse_dynamics_input_assembly_harness PRIVATE /STACK:8388608)
+else()
+  target_compile_options(worldmodel_live_inverse_dynamics_input_assembly_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_inverse_dynamics_effort_consumer
+  native/worldmodel_live_inverse_dynamics_effort_c_consumer.c)
+target_compile_features(worldmodel_live_inverse_dynamics_effort_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_live_inverse_dynamics_effort_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_inverse_dynamics_effort_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_live_inverse_dynamics_effort_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_inverse_dynamics_effort_harness
+  native/worldmodel_live_inverse_dynamics_effort_harness.cpp)
+target_compile_features(worldmodel_live_inverse_dynamics_effort_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_live_inverse_dynamics_effort_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_inverse_dynamics_effort_harness PRIVATE /W4 /WX /permissive-)
+  target_link_options(worldmodel_live_inverse_dynamics_effort_harness PRIVATE /STACK:8388608)
+else()
+  target_compile_options(worldmodel_live_inverse_dynamics_effort_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_dynamics_actuator_feasibility_consumer
+  native/worldmodel_live_dynamics_actuator_feasibility_c_consumer.c)
+target_compile_features(worldmodel_live_dynamics_actuator_feasibility_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_live_dynamics_actuator_feasibility_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_dynamics_actuator_feasibility_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_live_dynamics_actuator_feasibility_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_dynamics_actuator_feasibility_harness
+  native/worldmodel_live_dynamics_actuator_feasibility_harness.cpp)
+target_compile_features(worldmodel_live_dynamics_actuator_feasibility_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_live_dynamics_actuator_feasibility_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_dynamics_actuator_feasibility_harness PRIVATE /W4 /WX /permissive-)
+  target_link_options(worldmodel_live_dynamics_actuator_feasibility_harness PRIVATE /STACK:8388608)
+else()
+  target_compile_options(worldmodel_live_dynamics_actuator_feasibility_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_interval_inverse_dynamics_consumer
+  native/worldmodel_live_interval_inverse_dynamics_c_consumer.c)
+target_compile_features(worldmodel_live_interval_inverse_dynamics_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_live_interval_inverse_dynamics_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_interval_inverse_dynamics_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_live_interval_inverse_dynamics_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_interval_inverse_dynamics_harness
+  native/worldmodel_live_interval_inverse_dynamics_harness.cpp)
+target_compile_features(worldmodel_live_interval_inverse_dynamics_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_live_interval_inverse_dynamics_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_interval_inverse_dynamics_harness PRIVATE /W4 /WX /permissive-)
+  target_link_options(worldmodel_live_interval_inverse_dynamics_harness PRIVATE /STACK:8388608)
+else()
+  target_compile_options(worldmodel_live_interval_inverse_dynamics_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_robust_interval_actuator_feasibility_consumer
+  native/worldmodel_live_robust_interval_actuator_feasibility_c_consumer.c)
+target_compile_features(worldmodel_live_robust_interval_actuator_feasibility_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_live_robust_interval_actuator_feasibility_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_robust_interval_actuator_feasibility_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_live_robust_interval_actuator_feasibility_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_robust_interval_actuator_feasibility_harness
+  native/worldmodel_live_robust_interval_actuator_feasibility_harness.cpp)
+target_compile_features(worldmodel_live_robust_interval_actuator_feasibility_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_live_robust_interval_actuator_feasibility_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_robust_interval_actuator_feasibility_harness PRIVATE /W4 /WX /permissive-)
+  target_link_options(worldmodel_live_robust_interval_actuator_feasibility_harness PRIVATE /STACK:8388608)
+else()
+  target_compile_options(worldmodel_live_robust_interval_actuator_feasibility_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_inverse_dynamics_state_intervals_consumer
+  native/worldmodel_live_inverse_dynamics_state_intervals_c_consumer.c)
+target_compile_features(worldmodel_live_inverse_dynamics_state_intervals_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_live_inverse_dynamics_state_intervals_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_inverse_dynamics_state_intervals_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_live_inverse_dynamics_state_intervals_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_inverse_dynamics_state_intervals_harness
+  native/worldmodel_live_inverse_dynamics_state_intervals_harness.cpp)
+target_compile_features(worldmodel_live_inverse_dynamics_state_intervals_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_live_inverse_dynamics_state_intervals_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_inverse_dynamics_state_intervals_harness PRIVATE /W4 /WX /permissive-)
+  target_link_options(worldmodel_live_inverse_dynamics_state_intervals_harness PRIVATE /STACK:8388608)
+else()
+  target_compile_options(worldmodel_live_inverse_dynamics_state_intervals_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_state_parameter_interval_inverse_dynamics_consumer
+  native/worldmodel_live_state_parameter_interval_inverse_dynamics_c_consumer.c)
+target_compile_features(worldmodel_live_state_parameter_interval_inverse_dynamics_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_live_state_parameter_interval_inverse_dynamics_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_state_parameter_interval_inverse_dynamics_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_live_state_parameter_interval_inverse_dynamics_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_state_parameter_interval_inverse_dynamics_harness
+  native/worldmodel_live_state_parameter_interval_inverse_dynamics_harness.cpp)
+target_compile_features(worldmodel_live_state_parameter_interval_inverse_dynamics_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_live_state_parameter_interval_inverse_dynamics_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_state_parameter_interval_inverse_dynamics_harness PRIVATE /W4 /WX /permissive-)
+  # The exhaustive adaptive-partition regression intentionally explores deeply
+  # nested interval cells. Release builds need a larger reserved Windows stack
+  # than the default 8 MiB used by the smaller live-validation harnesses.
+  target_link_options(worldmodel_live_state_parameter_interval_inverse_dynamics_harness PRIVATE /STACK:67108864)
+else()
+  target_compile_options(worldmodel_live_state_parameter_interval_inverse_dynamics_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_interval_trigonometry_harness
+  native/worldmodel_live_interval_trigonometry_harness.cpp)
+target_compile_features(worldmodel_live_interval_trigonometry_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_live_interval_trigonometry_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_interval_trigonometry_harness PRIVATE /W4 /WX /permissive-)
+else()
+  target_compile_options(worldmodel_live_interval_trigonometry_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_combined_interval_actuator_feasibility_consumer
+  native/worldmodel_live_combined_interval_actuator_feasibility_c_consumer.c)
+target_compile_features(worldmodel_live_combined_interval_actuator_feasibility_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_live_combined_interval_actuator_feasibility_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_combined_interval_actuator_feasibility_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_live_combined_interval_actuator_feasibility_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_partitioned_state_actuator_feasibility_consumer
+  native/worldmodel_live_partitioned_state_actuator_feasibility_c_consumer.c)
+target_compile_features(worldmodel_live_partitioned_state_actuator_feasibility_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_live_partitioned_state_actuator_feasibility_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_partitioned_state_actuator_feasibility_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_live_partitioned_state_actuator_feasibility_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_arbitrary_state_cell_interval_dynamics_consumer
+  native/worldmodel_live_arbitrary_state_cell_interval_dynamics_c_consumer.c)
+target_compile_features(worldmodel_live_arbitrary_state_cell_interval_dynamics_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_live_arbitrary_state_cell_interval_dynamics_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_arbitrary_state_cell_interval_dynamics_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_live_arbitrary_state_cell_interval_dynamics_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_adaptive_state_partition_actuator_feasibility_consumer
+  native/worldmodel_live_adaptive_state_partition_actuator_feasibility_c_consumer.c)
+target_compile_features(worldmodel_live_adaptive_state_partition_actuator_feasibility_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_live_adaptive_state_partition_actuator_feasibility_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_adaptive_state_partition_actuator_feasibility_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_live_adaptive_state_partition_actuator_feasibility_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_partition_refinement_convergence_audit_consumer
+  native/worldmodel_live_partition_refinement_convergence_audit_c_consumer.c)
+target_compile_features(worldmodel_live_partition_refinement_convergence_audit_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_live_partition_refinement_convergence_audit_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_partition_refinement_convergence_audit_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_live_partition_refinement_convergence_audit_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_limiting_witness_guided_partition_consumer
+  native/worldmodel_live_limiting_witness_guided_partition_c_consumer.c)
+target_compile_features(worldmodel_live_limiting_witness_guided_partition_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_live_limiting_witness_guided_partition_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_limiting_witness_guided_partition_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_live_limiting_witness_guided_partition_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_colimiting_cohort_partition_consumer
+  native/worldmodel_live_colimiting_cohort_partition_c_consumer.c)
+target_compile_features(worldmodel_live_colimiting_cohort_partition_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_live_colimiting_cohort_partition_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_colimiting_cohort_partition_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_live_colimiting_cohort_partition_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_split_bound_reduction_lookahead_consumer
+  native/worldmodel_live_split_bound_reduction_lookahead_c_consumer.c)
+target_compile_features(worldmodel_live_split_bound_reduction_lookahead_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_live_split_bound_reduction_lookahead_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_split_bound_reduction_lookahead_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_live_split_bound_reduction_lookahead_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_depth_two_split_lookahead_consumer
+  native/worldmodel_live_depth_two_split_lookahead_c_consumer.c)
+target_compile_features(worldmodel_live_depth_two_split_lookahead_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_live_depth_two_split_lookahead_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_depth_two_split_lookahead_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_live_depth_two_split_lookahead_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_alternating_depth_two_refinement_consumer
+  native/worldmodel_live_alternating_depth_two_refinement_c_consumer.c)
+target_compile_features(worldmodel_live_alternating_depth_two_refinement_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_live_alternating_depth_two_refinement_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_alternating_depth_two_refinement_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_live_alternating_depth_two_refinement_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_live_depth_three_plateau_escape_consumer
+  native/worldmodel_live_depth_three_plateau_escape_c_consumer.c)
+target_compile_features(worldmodel_live_depth_three_plateau_escape_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_live_depth_three_plateau_escape_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_live_depth_three_plateau_escape_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_live_depth_three_plateau_escape_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_unified_physical_world_transition_consumer
+  native/worldmodel_unified_physical_world_transition_c_consumer.c)
+target_compile_features(worldmodel_unified_physical_world_transition_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_unified_physical_world_transition_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_unified_physical_world_transition_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_unified_physical_world_transition_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+
+add_executable(worldmodel_unified_physical_world_transition_harness
+  native/worldmodel_unified_physical_world_transition_harness.cpp)
+target_compile_features(worldmodel_unified_physical_world_transition_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_unified_physical_world_transition_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_unified_physical_world_transition_harness PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_unified_physical_world_transition_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_persistent_world_memory_consumer
+  native/worldmodel_persistent_world_memory_c_consumer.c)
+target_compile_features(worldmodel_persistent_world_memory_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_persistent_world_memory_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_persistent_world_memory_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_persistent_world_memory_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_persistent_world_memory_harness
+  native/worldmodel_persistent_world_memory_harness.cpp)
+target_compile_features(worldmodel_persistent_world_memory_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_persistent_world_memory_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_persistent_world_memory_harness PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_persistent_world_memory_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_memory_conditioned_transition_consumer
+  native/worldmodel_memory_conditioned_transition_c_consumer.c)
+target_compile_features(worldmodel_memory_conditioned_transition_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_memory_conditioned_transition_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_memory_conditioned_transition_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_memory_conditioned_transition_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_memory_conditioned_transition_harness
+  native/worldmodel_memory_conditioned_transition_harness.cpp)
+target_compile_features(worldmodel_memory_conditioned_transition_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_memory_conditioned_transition_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_memory_conditioned_transition_harness PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_memory_conditioned_transition_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_goal_conditioned_minimax_action_consumer
+  native/worldmodel_goal_conditioned_minimax_action_c_consumer.c)
+target_compile_features(worldmodel_goal_conditioned_minimax_action_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_goal_conditioned_minimax_action_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_goal_conditioned_minimax_action_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_goal_conditioned_minimax_action_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_goal_conditioned_minimax_action_harness
+  native/worldmodel_goal_conditioned_minimax_action_harness.cpp)
+target_compile_features(worldmodel_goal_conditioned_minimax_action_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_goal_conditioned_minimax_action_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_goal_conditioned_minimax_action_harness PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_goal_conditioned_minimax_action_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_observed_receding_horizon_feedback_consumer
+  native/worldmodel_observed_receding_horizon_feedback_c_consumer.c)
+target_compile_features(worldmodel_observed_receding_horizon_feedback_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_observed_receding_horizon_feedback_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_observed_receding_horizon_feedback_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_observed_receding_horizon_feedback_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_observed_receding_horizon_feedback_harness
+  native/worldmodel_observed_receding_horizon_feedback_harness.cpp)
+target_compile_features(worldmodel_observed_receding_horizon_feedback_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_observed_receding_horizon_feedback_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_observed_receding_horizon_feedback_harness PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_observed_receding_horizon_feedback_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_goal_directed_velocity_candidates_consumer
+  native/worldmodel_goal_directed_velocity_candidates_c_consumer.c)
+target_compile_features(worldmodel_goal_directed_velocity_candidates_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_goal_directed_velocity_candidates_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_goal_directed_velocity_candidates_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_goal_directed_velocity_candidates_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_goal_directed_velocity_candidates_harness
+  native/worldmodel_goal_directed_velocity_candidates_harness.cpp)
+target_compile_features(worldmodel_goal_directed_velocity_candidates_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_goal_directed_velocity_candidates_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_goal_directed_velocity_candidates_harness PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_goal_directed_velocity_candidates_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_virtual_push_reference_harness
+  native/worldmodel_virtual_push_reference_harness.cpp)
+target_compile_features(worldmodel_virtual_push_reference_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_virtual_push_reference_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_virtual_push_reference_harness PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_virtual_push_reference_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_kinematic_self_motion_provider_consumer
+  native/worldmodel_kinematic_self_motion_provider_c_consumer.c)
+target_compile_features(worldmodel_kinematic_self_motion_provider_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_kinematic_self_motion_provider_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_kinematic_self_motion_provider_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_kinematic_self_motion_provider_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_kinematic_self_motion_provider_harness
+  native/worldmodel_kinematic_self_motion_provider_harness.cpp)
+target_compile_features(worldmodel_kinematic_self_motion_provider_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_kinematic_self_motion_provider_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_kinematic_self_motion_provider_harness PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_kinematic_self_motion_provider_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_memory_candidate_obstacle_admissibility_consumer
+  native/worldmodel_memory_candidate_obstacle_admissibility_c_consumer.c)
+target_compile_features(worldmodel_memory_candidate_obstacle_admissibility_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_memory_candidate_obstacle_admissibility_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_memory_candidate_obstacle_admissibility_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_memory_candidate_obstacle_admissibility_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_memory_candidate_obstacle_admissibility_harness
+  native/worldmodel_memory_candidate_obstacle_admissibility_harness.cpp)
+target_compile_features(worldmodel_memory_candidate_obstacle_admissibility_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_memory_candidate_obstacle_admissibility_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_memory_candidate_obstacle_admissibility_harness PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_memory_candidate_obstacle_admissibility_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_axis_aligned_obstacle_detour_subgoal_consumer
+  native/worldmodel_axis_aligned_obstacle_detour_subgoal_c_consumer.c)
+target_compile_features(worldmodel_axis_aligned_obstacle_detour_subgoal_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_axis_aligned_obstacle_detour_subgoal_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_axis_aligned_obstacle_detour_subgoal_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_axis_aligned_obstacle_detour_subgoal_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_axis_aligned_obstacle_detour_subgoal_harness
+  native/worldmodel_axis_aligned_obstacle_detour_subgoal_harness.cpp)
+target_compile_features(worldmodel_axis_aligned_obstacle_detour_subgoal_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_axis_aligned_obstacle_detour_subgoal_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_axis_aligned_obstacle_detour_subgoal_harness PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_axis_aligned_obstacle_detour_subgoal_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_virtual_obstacle_detour_reference_harness
+  native/worldmodel_virtual_obstacle_detour_reference_harness.cpp)
+target_compile_features(worldmodel_virtual_obstacle_detour_reference_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_virtual_obstacle_detour_reference_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_virtual_obstacle_detour_reference_harness PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_virtual_obstacle_detour_reference_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_kinematic_grasp_carry_place_provider_consumer
+  native/worldmodel_kinematic_grasp_carry_place_provider_c_consumer.c)
+target_compile_features(worldmodel_kinematic_grasp_carry_place_provider_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_kinematic_grasp_carry_place_provider_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_kinematic_grasp_carry_place_provider_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_kinematic_grasp_carry_place_provider_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_kinematic_grasp_carry_place_provider_harness
+  native/worldmodel_kinematic_grasp_carry_place_provider_harness.cpp)
+target_compile_features(worldmodel_kinematic_grasp_carry_place_provider_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_kinematic_grasp_carry_place_provider_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_kinematic_grasp_carry_place_provider_harness PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_kinematic_grasp_carry_place_provider_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_virtual_grasp_place_reference_harness
+  native/worldmodel_virtual_grasp_place_reference_harness.cpp)
+target_compile_features(worldmodel_virtual_grasp_place_reference_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_virtual_grasp_place_reference_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_virtual_grasp_place_reference_harness PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_virtual_grasp_place_reference_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_linear_embodiment_action_adapter_consumer
+  native/worldmodel_linear_embodiment_action_adapter_c_consumer.c)
+target_compile_features(worldmodel_linear_embodiment_action_adapter_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_linear_embodiment_action_adapter_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_linear_embodiment_action_adapter_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_linear_embodiment_action_adapter_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_observed_attachment_memory_consumer
+  native/worldmodel_observed_attachment_memory_c_consumer.c)
+target_compile_features(worldmodel_observed_attachment_memory_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_observed_attachment_memory_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_observed_attachment_memory_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_observed_attachment_memory_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_observed_attachment_memory_harness
+  native/worldmodel_observed_attachment_memory_harness.cpp)
+target_compile_features(worldmodel_observed_attachment_memory_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_observed_attachment_memory_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_observed_attachment_memory_harness PRIVATE /W4 /WX /permissive-)
+else()
+  target_compile_options(worldmodel_observed_attachment_memory_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_polyhedral_force_closure_consumer
+  native/worldmodel_polyhedral_force_closure_c_consumer.c)
+target_compile_features(worldmodel_polyhedral_force_closure_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_polyhedral_force_closure_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_polyhedral_force_closure_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_polyhedral_force_closure_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_polyhedral_force_closure_harness
+  native/worldmodel_polyhedral_force_closure_harness.cpp)
+target_compile_features(worldmodel_polyhedral_force_closure_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_polyhedral_force_closure_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_polyhedral_force_closure_harness PRIVATE /W4 /WX /permissive-)
+else()
+  target_compile_options(worldmodel_polyhedral_force_closure_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_force_aware_observed_grasp_cycle_consumer
+  native/worldmodel_force_aware_observed_grasp_cycle_c_consumer.c)
+target_compile_features(worldmodel_force_aware_observed_grasp_cycle_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_force_aware_observed_grasp_cycle_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_force_aware_observed_grasp_cycle_consumer PRIVATE /W4 /WX)
+else()
+  target_compile_options(worldmodel_force_aware_observed_grasp_cycle_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_force_aware_observed_grasp_cycle_harness
+  native/worldmodel_force_aware_observed_grasp_cycle_harness.cpp)
+target_compile_features(worldmodel_force_aware_observed_grasp_cycle_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_force_aware_observed_grasp_cycle_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+  target_compile_options(worldmodel_force_aware_observed_grasp_cycle_harness PRIVATE /W4 /WX /permissive-)
+else()
+  target_compile_options(worldmodel_force_aware_observed_grasp_cycle_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_dynamic_grasp_stability_consumer native/worldmodel_dynamic_grasp_stability_c_consumer.c)
+target_compile_features(worldmodel_dynamic_grasp_stability_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_dynamic_grasp_stability_consumer PRIVATE WorldModel::action_filter)
+add_executable(worldmodel_dynamic_grasp_stability_harness native/worldmodel_dynamic_grasp_stability_harness.cpp)
+target_compile_features(worldmodel_dynamic_grasp_stability_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_dynamic_grasp_stability_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_dynamic_grasp_stability_consumer PRIVATE /W4 /WX)
+ target_compile_options(worldmodel_dynamic_grasp_stability_harness PRIVATE /W4 /WX /permissive-)
+else()
+ target_compile_options(worldmodel_dynamic_grasp_stability_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_dynamic_grasp_stability_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_compliant_stick_slip_contact_consumer native/worldmodel_compliant_stick_slip_contact_c_consumer.c)
+target_compile_features(worldmodel_compliant_stick_slip_contact_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_compliant_stick_slip_contact_consumer PRIVATE WorldModel::action_filter)
+add_executable(worldmodel_compliant_stick_slip_contact_harness native/worldmodel_compliant_stick_slip_contact_harness.cpp)
+target_compile_features(worldmodel_compliant_stick_slip_contact_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_compliant_stick_slip_contact_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_compliant_stick_slip_contact_consumer PRIVATE /W4 /WX)
+ target_compile_options(worldmodel_compliant_stick_slip_contact_harness PRIVATE /W4 /WX /permissive-)
+else()
+ target_compile_options(worldmodel_compliant_stick_slip_contact_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_compliant_stick_slip_contact_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_multicontact_grasp_trajectory_analysis_consumer native/worldmodel_multicontact_grasp_trajectory_analysis_c_consumer.c)
+target_compile_features(worldmodel_multicontact_grasp_trajectory_analysis_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_multicontact_grasp_trajectory_analysis_consumer PRIVATE WorldModel::action_filter)
+add_executable(worldmodel_multicontact_grasp_trajectory_analysis_harness native/worldmodel_multicontact_grasp_trajectory_analysis_harness.cpp)
+target_compile_features(worldmodel_multicontact_grasp_trajectory_analysis_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_multicontact_grasp_trajectory_analysis_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_multicontact_grasp_trajectory_analysis_consumer PRIVATE /W4 /WX)
+ target_compile_options(worldmodel_multicontact_grasp_trajectory_analysis_harness PRIVATE /W4 /WX /permissive-)
+else()
+ target_compile_options(worldmodel_multicontact_grasp_trajectory_analysis_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_multicontact_grasp_trajectory_analysis_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_physical_grasp_trajectory_decision_consumer native/worldmodel_physical_grasp_trajectory_decision_c_consumer.c)
+target_compile_features(worldmodel_physical_grasp_trajectory_decision_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_physical_grasp_trajectory_decision_consumer PRIVATE WorldModel::action_filter)
+add_executable(worldmodel_physical_grasp_trajectory_decision_harness native/worldmodel_physical_grasp_trajectory_decision_harness.cpp)
+target_compile_features(worldmodel_physical_grasp_trajectory_decision_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_physical_grasp_trajectory_decision_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_physical_grasp_trajectory_decision_consumer PRIVATE /W4 /WX)
+ target_compile_options(worldmodel_physical_grasp_trajectory_decision_harness PRIVATE /W4 /WX /permissive-)
+else()
+ target_compile_options(worldmodel_physical_grasp_trajectory_decision_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_physical_grasp_trajectory_decision_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_minimum_jerk_grasp_trajectory_synthesis_consumer native/worldmodel_minimum_jerk_grasp_trajectory_synthesis_c_consumer.c)
+target_compile_features(worldmodel_minimum_jerk_grasp_trajectory_synthesis_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_minimum_jerk_grasp_trajectory_synthesis_consumer PRIVATE WorldModel::action_filter)
+add_executable(worldmodel_minimum_jerk_grasp_trajectory_synthesis_harness native/worldmodel_minimum_jerk_grasp_trajectory_synthesis_harness.cpp)
+target_compile_features(worldmodel_minimum_jerk_grasp_trajectory_synthesis_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_minimum_jerk_grasp_trajectory_synthesis_harness PRIVATE WorldModel::action_filter)
+add_executable(worldmodel_robot_grasp_velocity_realizability_consumer native/worldmodel_robot_grasp_velocity_realizability_c_consumer.c)
+target_compile_features(worldmodel_robot_grasp_velocity_realizability_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_robot_grasp_velocity_realizability_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_robot_grasp_velocity_realizability_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_robot_grasp_velocity_realizability_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_robot_grasp_velocity_realizability_harness native/worldmodel_robot_grasp_velocity_realizability_harness.cpp)
+add_executable(worldmodel_position_consistent_grasp_path_consumer native/worldmodel_position_consistent_grasp_path_c_consumer.c)
+target_compile_features(worldmodel_position_consistent_grasp_path_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_position_consistent_grasp_path_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_position_consistent_grasp_path_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_position_consistent_grasp_path_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_position_consistent_grasp_path_harness native/worldmodel_position_consistent_grasp_path_harness.cpp)
+target_compile_features(worldmodel_position_consistent_grasp_path_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_position_consistent_grasp_path_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_position_consistent_grasp_path_harness PRIVATE /W4 /WX /permissive-)
+else()
+ target_compile_options(worldmodel_position_consistent_grasp_path_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_position_consistent_grasp_path_branch_harness native/worldmodel_position_consistent_grasp_path_branch_harness.cpp)
+add_executable(worldmodel_swept_robot_environment_collision_consumer native/worldmodel_swept_robot_environment_collision_c_consumer.c)
+target_compile_features(worldmodel_swept_robot_environment_collision_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_swept_robot_environment_collision_consumer PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_swept_robot_environment_collision_consumer PRIVATE /W4 /WX)
+else()
+ target_compile_options(worldmodel_swept_robot_environment_collision_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_swept_robot_environment_collision_harness native/worldmodel_swept_robot_environment_collision_harness.cpp)
+target_compile_features(worldmodel_swept_robot_environment_collision_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_swept_robot_environment_collision_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_swept_robot_environment_collision_harness PRIVATE /W4 /WX /permissive-)
+else()
+ target_compile_options(worldmodel_swept_robot_environment_collision_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_swept_robot_environment_collision_invariance_harness native/worldmodel_swept_robot_environment_collision_invariance_harness.cpp)
+target_compile_features(worldmodel_swept_robot_environment_collision_invariance_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_swept_robot_environment_collision_invariance_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_swept_robot_environment_collision_invariance_harness PRIVATE /W4 /WX /permissive-)
+else()
+ target_compile_options(worldmodel_swept_robot_environment_collision_invariance_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_robot_path_acceleration_effort_feasibility_consumer native/worldmodel_robot_path_acceleration_effort_feasibility_c_consumer.c)
+target_compile_features(worldmodel_robot_path_acceleration_effort_feasibility_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_robot_path_acceleration_effort_feasibility_consumer PRIVATE WorldModel::action_filter)
+add_executable(worldmodel_robot_path_acceleration_effort_feasibility_harness native/worldmodel_robot_path_acceleration_effort_feasibility_harness.cpp)
+target_compile_features(worldmodel_robot_path_acceleration_effort_feasibility_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_robot_path_acceleration_effort_feasibility_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_robot_path_acceleration_effort_feasibility_consumer PRIVATE /W4 /WX)
+ target_compile_options(worldmodel_robot_path_acceleration_effort_feasibility_harness PRIVATE /W4 /WX /permissive-)
+else()
+ target_compile_options(worldmodel_robot_path_acceleration_effort_feasibility_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_robot_path_acceleration_effort_feasibility_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_robot_path_acceleration_effort_feasibility_invariance_harness native/worldmodel_robot_path_acceleration_effort_feasibility_invariance_harness.cpp)
+target_compile_features(worldmodel_robot_path_acceleration_effort_feasibility_invariance_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_robot_path_acceleration_effort_feasibility_invariance_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_robot_path_acceleration_effort_feasibility_invariance_harness PRIVATE /W4 /WX /permissive-)
+else()
+ target_compile_options(worldmodel_robot_path_acceleration_effort_feasibility_invariance_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_time_indexed_moving_obstacle_uncertainty_consumer native/worldmodel_time_indexed_moving_obstacle_uncertainty_c_consumer.c)
+target_compile_features(worldmodel_time_indexed_moving_obstacle_uncertainty_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_time_indexed_moving_obstacle_uncertainty_consumer PRIVATE WorldModel::action_filter)
+add_executable(worldmodel_time_indexed_moving_obstacle_uncertainty_harness native/worldmodel_time_indexed_moving_obstacle_uncertainty_harness.cpp)
+target_compile_features(worldmodel_time_indexed_moving_obstacle_uncertainty_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_time_indexed_moving_obstacle_uncertainty_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_time_indexed_moving_obstacle_uncertainty_consumer PRIVATE /W4 /WX)
+ target_compile_options(worldmodel_time_indexed_moving_obstacle_uncertainty_harness PRIVATE /W4 /WX /permissive-)
+ target_link_options(worldmodel_time_indexed_moving_obstacle_uncertainty_harness PRIVATE /STACK:8388608)
+else()
+ target_compile_options(worldmodel_time_indexed_moving_obstacle_uncertainty_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_time_indexed_moving_obstacle_uncertainty_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_time_indexed_moving_obstacle_uncertainty_invariance_harness native/worldmodel_time_indexed_moving_obstacle_uncertainty_invariance_harness.cpp)
+target_compile_features(worldmodel_time_indexed_moving_obstacle_uncertainty_invariance_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_time_indexed_moving_obstacle_uncertainty_invariance_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_time_indexed_moving_obstacle_uncertainty_invariance_harness PRIVATE /W4 /WX /permissive-)
+ target_link_options(worldmodel_time_indexed_moving_obstacle_uncertainty_invariance_harness PRIVATE /STACK:8388608)
+else()
+ target_compile_options(worldmodel_time_indexed_moving_obstacle_uncertainty_invariance_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_causal_start_time_wait_replan_decision_consumer native/worldmodel_causal_start_time_wait_replan_decision_c_consumer.c)
+target_compile_features(worldmodel_causal_start_time_wait_replan_decision_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_causal_start_time_wait_replan_decision_consumer PRIVATE WorldModel::action_filter)
+add_executable(worldmodel_causal_start_time_wait_replan_decision_harness native/worldmodel_causal_start_time_wait_replan_decision_harness.cpp)
+target_compile_features(worldmodel_causal_start_time_wait_replan_decision_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_causal_start_time_wait_replan_decision_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_causal_start_time_wait_replan_decision_consumer PRIVATE /W4 /WX)
+ target_compile_options(worldmodel_causal_start_time_wait_replan_decision_harness PRIVATE /W4 /WX /permissive-)
+ target_link_options(worldmodel_causal_start_time_wait_replan_decision_harness PRIVATE /STACK:12582912)
+else()
+ target_compile_options(worldmodel_causal_start_time_wait_replan_decision_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_causal_start_time_wait_replan_decision_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_causal_start_time_wait_replan_decision_invariance_harness native/worldmodel_causal_start_time_wait_replan_decision_invariance_harness.cpp)
+target_compile_features(worldmodel_causal_start_time_wait_replan_decision_invariance_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_causal_start_time_wait_replan_decision_invariance_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_causal_start_time_wait_replan_decision_invariance_harness PRIVATE /W4 /WX /permissive-)
+ target_link_options(worldmodel_causal_start_time_wait_replan_decision_invariance_harness PRIVATE /STACK:12582912)
+else()
+ target_compile_options(worldmodel_causal_start_time_wait_replan_decision_invariance_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_observation_driven_schedule_revalidation_consumer native/worldmodel_observation_driven_schedule_revalidation_c_consumer.c)
+target_compile_features(worldmodel_observation_driven_schedule_revalidation_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_observation_driven_schedule_revalidation_consumer PRIVATE WorldModel::action_filter)
+add_executable(worldmodel_observation_driven_schedule_revalidation_harness native/worldmodel_observation_driven_schedule_revalidation_harness.cpp)
+target_compile_features(worldmodel_observation_driven_schedule_revalidation_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_observation_driven_schedule_revalidation_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_observation_driven_schedule_revalidation_consumer PRIVATE /W4 /WX)
+ target_compile_options(worldmodel_observation_driven_schedule_revalidation_harness PRIVATE /W4 /WX /permissive-)
+ target_link_options(worldmodel_observation_driven_schedule_revalidation_harness PRIVATE /STACK:16777216)
+else()
+ target_compile_options(worldmodel_observation_driven_schedule_revalidation_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_observation_driven_schedule_revalidation_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_observation_driven_schedule_revalidation_invariance_harness native/worldmodel_observation_driven_schedule_revalidation_invariance_harness.cpp)
+target_compile_features(worldmodel_observation_driven_schedule_revalidation_invariance_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_observation_driven_schedule_revalidation_invariance_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_observation_driven_schedule_revalidation_invariance_harness PRIVATE /W4 /WX /permissive-)
+ target_link_options(worldmodel_observation_driven_schedule_revalidation_invariance_harness PRIVATE /STACK:20971520)
+else()
+ target_compile_options(worldmodel_observation_driven_schedule_revalidation_invariance_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_tracked_object_observation_motion_hypothesis_adapter_consumer native/worldmodel_tracked_object_observation_motion_hypothesis_adapter_c_consumer.c)
+target_compile_features(worldmodel_tracked_object_observation_motion_hypothesis_adapter_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_tracked_object_observation_motion_hypothesis_adapter_consumer PRIVATE WorldModel::action_filter)
+add_executable(worldmodel_tracked_object_observation_motion_hypothesis_adapter_harness native/worldmodel_tracked_object_observation_motion_hypothesis_adapter_harness.cpp)
+target_compile_features(worldmodel_tracked_object_observation_motion_hypothesis_adapter_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_tracked_object_observation_motion_hypothesis_adapter_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_tracked_object_observation_motion_hypothesis_adapter_consumer PRIVATE /W4 /WX)
+ target_compile_options(worldmodel_tracked_object_observation_motion_hypothesis_adapter_harness PRIVATE /W4 /WX /permissive-)
+ target_link_options(worldmodel_tracked_object_observation_motion_hypothesis_adapter_harness PRIVATE /STACK:20971520)
+else()
+ target_compile_options(worldmodel_tracked_object_observation_motion_hypothesis_adapter_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_tracked_object_observation_motion_hypothesis_adapter_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_tracked_object_observation_motion_hypothesis_adapter_invariance_harness native/worldmodel_tracked_object_observation_motion_hypothesis_adapter_invariance_harness.cpp)
+target_compile_features(worldmodel_tracked_object_observation_motion_hypothesis_adapter_invariance_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_tracked_object_observation_motion_hypothesis_adapter_invariance_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_tracked_object_observation_motion_hypothesis_adapter_invariance_harness PRIVATE /W4 /WX /permissive-)
+ target_link_options(worldmodel_tracked_object_observation_motion_hypothesis_adapter_invariance_harness PRIVATE /STACK:20971520)
+else()
+ target_compile_options(worldmodel_tracked_object_observation_motion_hypothesis_adapter_invariance_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+add_executable(worldmodel_multi_source_track_fusion_persistence_consumer native/worldmodel_multi_source_track_fusion_persistence_c_consumer.c)
+add_executable(worldmodel_ambiguity_aware_track_association_consumer native/worldmodel_ambiguity_aware_track_association_c_consumer.c)
+add_executable(worldmodel_ambiguous_identity_causal_branch_decision_consumer native/worldmodel_ambiguous_identity_causal_branch_decision_c_consumer.c)
+add_executable(worldmodel_ambiguous_identity_causal_branch_decision_harness native/worldmodel_ambiguous_identity_causal_branch_decision_harness.cpp)
+add_executable(worldmodel_ambiguous_identity_causal_branch_decision_invariance_harness native/worldmodel_ambiguous_identity_causal_branch_decision_invariance_harness.cpp)
+add_executable(worldmodel_multiscan_identity_hypothesis_persistence_consumer native/worldmodel_multiscan_identity_hypothesis_persistence_c_consumer.c)
+add_executable(worldmodel_multiscan_identity_hypothesis_persistence_harness native/worldmodel_multiscan_identity_hypothesis_persistence_harness.cpp)
+add_executable(worldmodel_multiscan_identity_hypothesis_persistence_invariance_harness native/worldmodel_multiscan_identity_hypothesis_persistence_invariance_harness.cpp)
+add_executable(worldmodel_occlusion_aware_identity_survival_reacquisition_consumer native/worldmodel_occlusion_aware_identity_survival_reacquisition_c_consumer.c)
+add_executable(worldmodel_occlusion_aware_identity_survival_reacquisition_harness native/worldmodel_occlusion_aware_identity_survival_reacquisition_harness.cpp)
+add_executable(worldmodel_occlusion_aware_identity_survival_reacquisition_invariance_harness native/worldmodel_occlusion_aware_identity_survival_reacquisition_invariance_harness.cpp)
+add_executable(worldmodel_bounded_multimode_behavior_prediction_consumer native/worldmodel_bounded_multimode_behavior_prediction_c_consumer.c)
+add_executable(worldmodel_bounded_multimode_behavior_prediction_harness native/worldmodel_bounded_multimode_behavior_prediction_harness.cpp)
+add_executable(worldmodel_bounded_multimode_behavior_prediction_invariance_harness native/worldmodel_bounded_multimode_behavior_prediction_invariance_harness.cpp)
+add_executable(worldmodel_bounded_joint_scene_behavior_scenarios_consumer native/worldmodel_bounded_joint_scene_behavior_scenarios_c_consumer.c)
+add_executable(worldmodel_bounded_joint_scene_behavior_scenarios_harness native/worldmodel_bounded_joint_scene_behavior_scenarios_harness.cpp)
+add_executable(worldmodel_bounded_joint_scene_behavior_scenarios_invariance_harness native/worldmodel_bounded_joint_scene_behavior_scenarios_invariance_harness.cpp)
+add_executable(worldmodel_joint_scene_minimax_action_selection_consumer native/worldmodel_joint_scene_minimax_action_selection_c_consumer.c)
+add_executable(worldmodel_joint_scene_minimax_action_selection_harness native/worldmodel_joint_scene_minimax_action_selection_harness.cpp)
+add_executable(worldmodel_joint_scene_minimax_action_selection_invariance_harness native/worldmodel_joint_scene_minimax_action_selection_invariance_harness.cpp)
+add_executable(worldmodel_action_conditioned_coupled_scene_transition_consumer native/worldmodel_action_conditioned_coupled_scene_transition_c_consumer.c)
+add_executable(worldmodel_action_conditioned_coupled_scene_transition_harness native/worldmodel_action_conditioned_coupled_scene_transition_harness.cpp)
+add_executable(worldmodel_action_conditioned_coupled_scene_transition_invariance_harness native/worldmodel_action_conditioned_coupled_scene_transition_invariance_harness.cpp)
+add_executable(worldmodel_action_conditioned_joint_scene_minimax_bridge_consumer native/worldmodel_action_conditioned_joint_scene_minimax_bridge_c_consumer.c)
+add_executable(worldmodel_action_conditioned_joint_scene_minimax_bridge_harness native/worldmodel_action_conditioned_joint_scene_minimax_bridge_harness.cpp)
+add_executable(worldmodel_multistep_action_conditioned_scene_rollout_consumer native/worldmodel_multistep_action_conditioned_scene_rollout_c_consumer.c)
+add_executable(worldmodel_multistep_action_conditioned_scene_rollout_harness native/worldmodel_multistep_action_conditioned_scene_rollout_harness.cpp)
+add_executable(worldmodel_multistep_action_conditioned_scene_rollout_invariance_harness native/worldmodel_multistep_action_conditioned_scene_rollout_invariance_harness.cpp)
+add_executable(worldmodel_multistep_sequence_minimax_bridge_consumer native/worldmodel_multistep_sequence_minimax_bridge_c_consumer.c)
+add_executable(worldmodel_multistep_sequence_minimax_bridge_harness native/worldmodel_multistep_sequence_minimax_bridge_harness.cpp)
+add_executable(worldmodel_rotational_action_conditioned_rigid_body_transition_consumer native/worldmodel_rotational_action_conditioned_rigid_body_transition_c_consumer.c)
+add_executable(worldmodel_rotational_action_conditioned_rigid_body_transition_harness native/worldmodel_rotational_action_conditioned_rigid_body_transition_harness.cpp)
+add_executable(worldmodel_rotational_action_conditioned_rigid_body_transition_invariance_harness native/worldmodel_rotational_action_conditioned_rigid_body_transition_invariance_harness.cpp)
+add_executable(worldmodel_action_conditioned_simultaneous_multicontact_scene_consumer native/worldmodel_action_conditioned_simultaneous_multicontact_scene_c_consumer.c)
+add_executable(worldmodel_action_conditioned_simultaneous_multicontact_scene_harness native/worldmodel_action_conditioned_simultaneous_multicontact_scene_harness.cpp)
+add_executable(worldmodel_action_conditioned_simultaneous_multicontact_scene_invariance_harness native/worldmodel_action_conditioned_simultaneous_multicontact_scene_invariance_harness.cpp)
+add_executable(worldmodel_action_conditioned_sustained_multicontact_state_consumer native/worldmodel_action_conditioned_sustained_multicontact_state_c_consumer.c)
+add_executable(worldmodel_action_conditioned_sustained_multicontact_state_harness native/worldmodel_action_conditioned_sustained_multicontact_state_harness.cpp)
+add_executable(worldmodel_action_conditioned_sustained_multicontact_state_invariance_harness native/worldmodel_action_conditioned_sustained_multicontact_state_invariance_harness.cpp)
+add_executable(worldmodel_action_conditioned_articulated_contact_dynamics_consumer native/worldmodel_action_conditioned_articulated_contact_dynamics_c_consumer.c)
+add_executable(worldmodel_action_conditioned_articulated_contact_dynamics_harness native/worldmodel_action_conditioned_articulated_contact_dynamics_harness.cpp)
+add_executable(worldmodel_action_conditioned_articulated_contact_dynamics_invariance_harness native/worldmodel_action_conditioned_articulated_contact_dynamics_invariance_harness.cpp)
+add_executable(worldmodel_floating_base_articulated_contact_dynamics_consumer native/worldmodel_floating_base_articulated_contact_dynamics_c_consumer.c)
+add_executable(worldmodel_floating_base_articulated_contact_dynamics_harness native/worldmodel_floating_base_articulated_contact_dynamics_harness.cpp)
+add_executable(worldmodel_floating_base_articulated_contact_dynamics_invariance_harness native/worldmodel_floating_base_articulated_contact_dynamics_invariance_harness.cpp)
+add_executable(worldmodel_round623_abi269_scenario_runner native/worldmodel_round623_abi269_scenario_runner.cpp)
+add_executable(worldmodel_round625_abi269_state_rollout_runner native/worldmodel_round625_abi269_state_rollout_runner.cpp)
+target_compile_features(worldmodel_bounded_joint_scene_behavior_scenarios_consumer PRIVATE c_std_17)
+target_compile_features(worldmodel_bounded_joint_scene_behavior_scenarios_harness PRIVATE cxx_std_17)
+target_compile_features(worldmodel_bounded_joint_scene_behavior_scenarios_invariance_harness PRIVATE cxx_std_17)
+target_compile_features(worldmodel_joint_scene_minimax_action_selection_consumer PRIVATE c_std_17)
+target_compile_features(worldmodel_joint_scene_minimax_action_selection_harness PRIVATE cxx_std_17)
+target_compile_features(worldmodel_joint_scene_minimax_action_selection_invariance_harness PRIVATE cxx_std_17)
+target_compile_features(worldmodel_action_conditioned_coupled_scene_transition_consumer PRIVATE c_std_17)
+target_compile_features(worldmodel_action_conditioned_coupled_scene_transition_harness PRIVATE cxx_std_17)
+target_compile_features(worldmodel_action_conditioned_coupled_scene_transition_invariance_harness PRIVATE cxx_std_17)
+target_compile_features(worldmodel_action_conditioned_joint_scene_minimax_bridge_consumer PRIVATE c_std_17)
+target_compile_features(worldmodel_action_conditioned_joint_scene_minimax_bridge_harness PRIVATE cxx_std_17)
+target_compile_features(worldmodel_multistep_action_conditioned_scene_rollout_consumer PRIVATE c_std_17)
+target_compile_features(worldmodel_multistep_action_conditioned_scene_rollout_harness PRIVATE cxx_std_17)
+target_compile_features(worldmodel_multistep_action_conditioned_scene_rollout_invariance_harness PRIVATE cxx_std_17)
+target_compile_features(worldmodel_multistep_sequence_minimax_bridge_consumer PRIVATE c_std_17)
+target_compile_features(worldmodel_multistep_sequence_minimax_bridge_harness PRIVATE cxx_std_17)
+target_compile_features(worldmodel_rotational_action_conditioned_rigid_body_transition_consumer PRIVATE c_std_17)
+target_compile_features(worldmodel_rotational_action_conditioned_rigid_body_transition_harness PRIVATE cxx_std_17)
+target_compile_features(worldmodel_rotational_action_conditioned_rigid_body_transition_invariance_harness PRIVATE cxx_std_17)
+target_compile_features(worldmodel_action_conditioned_simultaneous_multicontact_scene_consumer PRIVATE c_std_17)
+target_compile_features(worldmodel_action_conditioned_simultaneous_multicontact_scene_harness PRIVATE cxx_std_17)
+target_compile_features(worldmodel_action_conditioned_simultaneous_multicontact_scene_invariance_harness PRIVATE cxx_std_17)
+target_compile_features(worldmodel_action_conditioned_sustained_multicontact_state_consumer PRIVATE c_std_17)
+target_compile_features(worldmodel_action_conditioned_sustained_multicontact_state_harness PRIVATE cxx_std_17)
+target_compile_features(worldmodel_action_conditioned_sustained_multicontact_state_invariance_harness PRIVATE cxx_std_17)
+target_compile_features(worldmodel_action_conditioned_articulated_contact_dynamics_consumer PRIVATE c_std_17)
+target_compile_features(worldmodel_action_conditioned_articulated_contact_dynamics_harness PRIVATE cxx_std_17)
+target_compile_features(worldmodel_action_conditioned_articulated_contact_dynamics_invariance_harness PRIVATE cxx_std_17)
+target_compile_features(worldmodel_floating_base_articulated_contact_dynamics_consumer PRIVATE c_std_17)
+target_compile_features(worldmodel_floating_base_articulated_contact_dynamics_harness PRIVATE cxx_std_17)
+target_compile_features(worldmodel_floating_base_articulated_contact_dynamics_invariance_harness PRIVATE cxx_std_17)
+target_compile_features(worldmodel_round623_abi269_scenario_runner PRIVATE cxx_std_17)
+target_compile_features(worldmodel_round625_abi269_state_rollout_runner PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_bounded_joint_scene_behavior_scenarios_consumer PRIVATE WorldModel::action_filter)
+target_link_libraries(worldmodel_bounded_joint_scene_behavior_scenarios_harness PRIVATE WorldModel::action_filter)
+target_link_libraries(worldmodel_bounded_joint_scene_behavior_scenarios_invariance_harness PRIVATE WorldModel::action_filter)
+target_link_libraries(worldmodel_joint_scene_minimax_action_selection_consumer PRIVATE WorldModel::action_filter)
+target_link_libraries(worldmodel_joint_scene_minimax_action_selection_harness PRIVATE WorldModel::action_filter)
+target_link_libraries(worldmodel_joint_scene_minimax_action_selection_invariance_harness PRIVATE WorldModel::action_filter)
+target_link_libraries(worldmodel_action_conditioned_coupled_scene_transition_consumer PRIVATE WorldModel::action_filter)
+target_link_libraries(worldmodel_action_conditioned_coupled_scene_transition_harness PRIVATE WorldModel::action_filter)
+target_link_libraries(worldmodel_action_conditioned_coupled_scene_transition_invariance_harness PRIVATE WorldModel::action_filter)
+target_link_libraries(worldmodel_action_conditioned_joint_scene_minimax_bridge_consumer PRIVATE WorldModel::action_filter)
+target_link_libraries(worldmodel_action_conditioned_joint_scene_minimax_bridge_harness PRIVATE WorldModel::action_filter)
+target_link_libraries(worldmodel_multistep_action_conditioned_scene_rollout_consumer PRIVATE WorldModel::action_filter)
+target_link_libraries(worldmodel_multistep_action_conditioned_scene_rollout_harness PRIVATE WorldModel::action_filter)
+target_link_libraries(worldmodel_multistep_action_conditioned_scene_rollout_invariance_harness PRIVATE WorldModel::action_filter)
+target_link_libraries(worldmodel_multistep_sequence_minimax_bridge_consumer PRIVATE WorldModel::action_filter)
+target_link_libraries(worldmodel_multistep_sequence_minimax_bridge_harness PRIVATE WorldModel::action_filter)
+target_link_libraries(worldmodel_rotational_action_conditioned_rigid_body_transition_consumer PRIVATE WorldModel::action_filter)
+target_link_libraries(worldmodel_rotational_action_conditioned_rigid_body_transition_harness PRIVATE WorldModel::action_filter)
+target_link_libraries(worldmodel_rotational_action_conditioned_rigid_body_transition_invariance_harness PRIVATE WorldModel::action_filter)
+target_link_libraries(worldmodel_action_conditioned_simultaneous_multicontact_scene_consumer PRIVATE WorldModel::action_filter)
+target_link_libraries(worldmodel_action_conditioned_simultaneous_multicontact_scene_harness PRIVATE WorldModel::action_filter)
+target_link_libraries(worldmodel_action_conditioned_simultaneous_multicontact_scene_invariance_harness PRIVATE WorldModel::action_filter)
+target_link_libraries(worldmodel_action_conditioned_sustained_multicontact_state_consumer PRIVATE WorldModel::action_filter)
+target_link_libraries(worldmodel_action_conditioned_sustained_multicontact_state_harness PRIVATE WorldModel::action_filter)
+target_link_libraries(worldmodel_action_conditioned_sustained_multicontact_state_invariance_harness PRIVATE WorldModel::action_filter)
+target_link_libraries(worldmodel_action_conditioned_articulated_contact_dynamics_consumer PRIVATE WorldModel::action_filter)
+target_link_libraries(worldmodel_action_conditioned_articulated_contact_dynamics_harness PRIVATE WorldModel::action_filter)
+target_link_libraries(worldmodel_action_conditioned_articulated_contact_dynamics_invariance_harness PRIVATE WorldModel::action_filter)
+target_link_libraries(worldmodel_floating_base_articulated_contact_dynamics_consumer PRIVATE WorldModel::action_filter)
+target_link_libraries(worldmodel_floating_base_articulated_contact_dynamics_harness PRIVATE WorldModel::action_filter)
+target_link_libraries(worldmodel_floating_base_articulated_contact_dynamics_invariance_harness PRIVATE WorldModel::action_filter)
+target_link_libraries(worldmodel_round623_abi269_scenario_runner PRIVATE WorldModel::action_filter)
+target_link_libraries(worldmodel_round625_abi269_state_rollout_runner PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_bounded_joint_scene_behavior_scenarios_consumer PRIVATE /W4 /WX)
+ target_compile_options(worldmodel_bounded_joint_scene_behavior_scenarios_harness PRIVATE /W4 /WX /permissive-)
+ target_compile_options(worldmodel_bounded_joint_scene_behavior_scenarios_invariance_harness PRIVATE /W4 /WX /permissive-)
+ target_compile_options(worldmodel_joint_scene_minimax_action_selection_consumer PRIVATE /W4 /WX)
+ target_compile_options(worldmodel_joint_scene_minimax_action_selection_harness PRIVATE /W4 /WX /permissive-)
+ target_compile_options(worldmodel_joint_scene_minimax_action_selection_invariance_harness PRIVATE /W4 /WX /permissive-)
+ target_compile_options(worldmodel_action_conditioned_coupled_scene_transition_consumer PRIVATE /W4 /WX)
+ target_compile_options(worldmodel_action_conditioned_coupled_scene_transition_harness PRIVATE /W4 /WX /permissive-)
+ target_compile_options(worldmodel_action_conditioned_coupled_scene_transition_invariance_harness PRIVATE /W4 /WX /permissive-)
+ target_compile_options(worldmodel_action_conditioned_joint_scene_minimax_bridge_consumer PRIVATE /W4 /WX)
+ target_compile_options(worldmodel_action_conditioned_joint_scene_minimax_bridge_harness PRIVATE /W4 /WX /permissive-)
+ target_compile_options(worldmodel_multistep_action_conditioned_scene_rollout_consumer PRIVATE /W4 /WX)
+ target_compile_options(worldmodel_multistep_action_conditioned_scene_rollout_harness PRIVATE /W4 /WX /permissive-)
+ target_compile_options(worldmodel_multistep_action_conditioned_scene_rollout_invariance_harness PRIVATE /W4 /WX /permissive-)
+ target_compile_options(worldmodel_multistep_sequence_minimax_bridge_consumer PRIVATE /W4 /WX)
+ target_compile_options(worldmodel_multistep_sequence_minimax_bridge_harness PRIVATE /W4 /WX /permissive-)
+ target_link_options(worldmodel_multistep_sequence_minimax_bridge_harness PRIVATE /STACK:67108864)
+ target_compile_options(worldmodel_rotational_action_conditioned_rigid_body_transition_consumer PRIVATE /W4 /WX)
+ target_compile_options(worldmodel_rotational_action_conditioned_rigid_body_transition_harness PRIVATE /W4 /WX /permissive-)
+ target_compile_options(worldmodel_rotational_action_conditioned_rigid_body_transition_invariance_harness PRIVATE /W4 /WX /permissive-)
+ target_compile_options(worldmodel_action_conditioned_simultaneous_multicontact_scene_consumer PRIVATE /W4 /WX)
+ target_compile_options(worldmodel_action_conditioned_simultaneous_multicontact_scene_harness PRIVATE /W4 /WX /permissive-)
+ target_compile_options(worldmodel_action_conditioned_simultaneous_multicontact_scene_invariance_harness PRIVATE /W4 /WX /permissive-)
+ target_compile_options(worldmodel_action_conditioned_sustained_multicontact_state_consumer PRIVATE /W4 /WX)
+ target_compile_options(worldmodel_action_conditioned_sustained_multicontact_state_harness PRIVATE /W4 /WX /permissive-)
+ target_compile_options(worldmodel_action_conditioned_sustained_multicontact_state_invariance_harness PRIVATE /W4 /WX /permissive-)
+ target_compile_options(worldmodel_action_conditioned_articulated_contact_dynamics_consumer PRIVATE /W4 /WX)
+ target_compile_options(worldmodel_action_conditioned_articulated_contact_dynamics_harness PRIVATE /W4 /WX /permissive-)
+ target_compile_options(worldmodel_action_conditioned_articulated_contact_dynamics_invariance_harness PRIVATE /W4 /WX /permissive-)
+ target_compile_options(worldmodel_floating_base_articulated_contact_dynamics_consumer PRIVATE /W4 /WX)
+ target_compile_options(worldmodel_floating_base_articulated_contact_dynamics_harness PRIVATE /W4 /WX /permissive-)
+ target_compile_options(worldmodel_floating_base_articulated_contact_dynamics_invariance_harness PRIVATE /W4 /WX /permissive-)
+ target_compile_options(worldmodel_round623_abi269_scenario_runner PRIVATE /W4 /WX /permissive-)
+ target_compile_options(worldmodel_round625_abi269_state_rollout_runner PRIVATE /W4 /WX /permissive-)
+ target_link_options(worldmodel_floating_base_articulated_contact_dynamics_harness PRIVATE /STACK:67108864)
+ target_link_options(worldmodel_floating_base_articulated_contact_dynamics_invariance_harness PRIVATE /STACK:67108864)
+ target_link_options(worldmodel_round623_abi269_scenario_runner PRIVATE /STACK:67108864)
+ target_link_options(worldmodel_round625_abi269_state_rollout_runner PRIVATE /STACK:67108864)
+ target_link_options(worldmodel_action_conditioned_joint_scene_minimax_bridge_harness PRIVATE /STACK:67108864)
+ target_link_options(worldmodel_joint_scene_minimax_action_selection_harness PRIVATE /STACK:67108864)
+ target_link_options(worldmodel_joint_scene_minimax_action_selection_invariance_harness PRIVATE /STACK:67108864)
+ target_link_options(worldmodel_bounded_joint_scene_behavior_scenarios_harness PRIVATE /STACK:67108864)
+ target_link_options(worldmodel_bounded_joint_scene_behavior_scenarios_invariance_harness PRIVATE /STACK:67108864)
+else()
+ target_compile_options(worldmodel_bounded_joint_scene_behavior_scenarios_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_bounded_joint_scene_behavior_scenarios_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_bounded_joint_scene_behavior_scenarios_invariance_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_joint_scene_minimax_action_selection_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_joint_scene_minimax_action_selection_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_joint_scene_minimax_action_selection_invariance_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_action_conditioned_coupled_scene_transition_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_action_conditioned_coupled_scene_transition_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_action_conditioned_coupled_scene_transition_invariance_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_action_conditioned_joint_scene_minimax_bridge_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_action_conditioned_joint_scene_minimax_bridge_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_multistep_action_conditioned_scene_rollout_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_multistep_action_conditioned_scene_rollout_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_multistep_action_conditioned_scene_rollout_invariance_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_multistep_sequence_minimax_bridge_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_multistep_sequence_minimax_bridge_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_rotational_action_conditioned_rigid_body_transition_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_rotational_action_conditioned_rigid_body_transition_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_rotational_action_conditioned_rigid_body_transition_invariance_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_action_conditioned_simultaneous_multicontact_scene_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_action_conditioned_simultaneous_multicontact_scene_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_action_conditioned_simultaneous_multicontact_scene_invariance_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_action_conditioned_sustained_multicontact_state_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_action_conditioned_sustained_multicontact_state_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_action_conditioned_sustained_multicontact_state_invariance_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_action_conditioned_articulated_contact_dynamics_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_action_conditioned_articulated_contact_dynamics_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_action_conditioned_articulated_contact_dynamics_invariance_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_floating_base_articulated_contact_dynamics_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_floating_base_articulated_contact_dynamics_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_floating_base_articulated_contact_dynamics_invariance_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_round623_abi269_scenario_runner PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_round625_abi269_state_rollout_runner PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+target_compile_features(worldmodel_bounded_multimode_behavior_prediction_consumer PRIVATE c_std_17)
+target_compile_features(worldmodel_bounded_multimode_behavior_prediction_harness PRIVATE cxx_std_17)
+target_compile_features(worldmodel_bounded_multimode_behavior_prediction_invariance_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_bounded_multimode_behavior_prediction_consumer PRIVATE WorldModel::action_filter)
+target_link_libraries(worldmodel_bounded_multimode_behavior_prediction_harness PRIVATE WorldModel::action_filter)
+target_link_libraries(worldmodel_bounded_multimode_behavior_prediction_invariance_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_bounded_multimode_behavior_prediction_consumer PRIVATE /W4 /WX)
+ target_compile_options(worldmodel_bounded_multimode_behavior_prediction_harness PRIVATE /W4 /WX /permissive-)
+ target_compile_options(worldmodel_bounded_multimode_behavior_prediction_invariance_harness PRIVATE /W4 /WX /permissive-)
+ target_link_options(worldmodel_bounded_multimode_behavior_prediction_harness PRIVATE /STACK:67108864)
+ target_link_options(worldmodel_bounded_multimode_behavior_prediction_invariance_harness PRIVATE /STACK:67108864)
+else()
+ target_compile_options(worldmodel_bounded_multimode_behavior_prediction_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_bounded_multimode_behavior_prediction_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_bounded_multimode_behavior_prediction_invariance_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+target_compile_features(worldmodel_occlusion_aware_identity_survival_reacquisition_consumer PRIVATE c_std_17)
+target_compile_features(worldmodel_occlusion_aware_identity_survival_reacquisition_harness PRIVATE cxx_std_17)
+target_compile_features(worldmodel_occlusion_aware_identity_survival_reacquisition_invariance_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_occlusion_aware_identity_survival_reacquisition_consumer PRIVATE WorldModel::action_filter)
+target_link_libraries(worldmodel_occlusion_aware_identity_survival_reacquisition_harness PRIVATE WorldModel::action_filter)
+target_link_libraries(worldmodel_occlusion_aware_identity_survival_reacquisition_invariance_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_occlusion_aware_identity_survival_reacquisition_consumer PRIVATE /W4 /WX)
+ target_compile_options(worldmodel_occlusion_aware_identity_survival_reacquisition_harness PRIVATE /W4 /WX /permissive-)
+ target_compile_options(worldmodel_occlusion_aware_identity_survival_reacquisition_invariance_harness PRIVATE /W4 /WX /permissive-)
+ target_link_options(worldmodel_occlusion_aware_identity_survival_reacquisition_harness PRIVATE /STACK:67108864)
+ target_link_options(worldmodel_occlusion_aware_identity_survival_reacquisition_invariance_harness PRIVATE /STACK:67108864)
+else()
+ target_compile_options(worldmodel_occlusion_aware_identity_survival_reacquisition_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_occlusion_aware_identity_survival_reacquisition_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_occlusion_aware_identity_survival_reacquisition_invariance_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+target_compile_features(worldmodel_multiscan_identity_hypothesis_persistence_consumer PRIVATE c_std_17)
+target_compile_features(worldmodel_multiscan_identity_hypothesis_persistence_harness PRIVATE cxx_std_17)
+target_compile_features(worldmodel_multiscan_identity_hypothesis_persistence_invariance_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_multiscan_identity_hypothesis_persistence_consumer PRIVATE WorldModel::action_filter)
+target_link_libraries(worldmodel_multiscan_identity_hypothesis_persistence_harness PRIVATE WorldModel::action_filter)
+target_link_libraries(worldmodel_multiscan_identity_hypothesis_persistence_invariance_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_multiscan_identity_hypothesis_persistence_consumer PRIVATE /W4 /WX)
+ target_compile_options(worldmodel_multiscan_identity_hypothesis_persistence_harness PRIVATE /W4 /WX /permissive-)
+ target_compile_options(worldmodel_multiscan_identity_hypothesis_persistence_invariance_harness PRIVATE /W4 /WX /permissive-)
+ target_link_options(worldmodel_multiscan_identity_hypothesis_persistence_harness PRIVATE /STACK:33554432)
+ target_link_options(worldmodel_multiscan_identity_hypothesis_persistence_invariance_harness PRIVATE /STACK:33554432)
+else()
+ target_compile_options(worldmodel_multiscan_identity_hypothesis_persistence_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_multiscan_identity_hypothesis_persistence_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_multiscan_identity_hypothesis_persistence_invariance_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+target_compile_features(worldmodel_ambiguous_identity_causal_branch_decision_consumer PRIVATE c_std_17)
+target_compile_features(worldmodel_ambiguous_identity_causal_branch_decision_harness PRIVATE cxx_std_17)
+target_compile_features(worldmodel_ambiguous_identity_causal_branch_decision_invariance_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_ambiguous_identity_causal_branch_decision_consumer PRIVATE WorldModel::action_filter)
+target_link_libraries(worldmodel_ambiguous_identity_causal_branch_decision_harness PRIVATE WorldModel::action_filter)
+target_link_libraries(worldmodel_ambiguous_identity_causal_branch_decision_invariance_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_ambiguous_identity_causal_branch_decision_consumer PRIVATE /W4 /WX)
+ target_compile_options(worldmodel_ambiguous_identity_causal_branch_decision_harness PRIVATE /W4 /WX /permissive-)
+ target_compile_options(worldmodel_ambiguous_identity_causal_branch_decision_invariance_harness PRIVATE /W4 /WX /permissive-)
+ target_link_options(worldmodel_ambiguous_identity_causal_branch_decision_harness PRIVATE /STACK:20971520)
+ target_link_options(worldmodel_ambiguous_identity_causal_branch_decision_invariance_harness PRIVATE /STACK:20971520)
+else()
+ target_compile_options(worldmodel_ambiguous_identity_causal_branch_decision_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_ambiguous_identity_causal_branch_decision_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_ambiguous_identity_causal_branch_decision_invariance_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+target_compile_features(worldmodel_ambiguity_aware_track_association_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_ambiguity_aware_track_association_consumer PRIVATE WorldModel::action_filter)
+add_executable(worldmodel_ambiguity_aware_track_association_harness native/worldmodel_ambiguity_aware_track_association_harness.cpp)
+target_compile_features(worldmodel_ambiguity_aware_track_association_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_ambiguity_aware_track_association_harness PRIVATE WorldModel::action_filter)
+add_executable(worldmodel_ambiguity_aware_track_association_invariance_harness native/worldmodel_ambiguity_aware_track_association_invariance_harness.cpp)
+target_compile_features(worldmodel_ambiguity_aware_track_association_invariance_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_ambiguity_aware_track_association_invariance_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_ambiguity_aware_track_association_consumer PRIVATE /W4 /WX)
+ target_compile_options(worldmodel_ambiguity_aware_track_association_harness PRIVATE /W4 /WX /permissive-)
+ target_compile_options(worldmodel_ambiguity_aware_track_association_invariance_harness PRIVATE /W4 /WX /permissive-)
+ target_link_options(worldmodel_ambiguity_aware_track_association_harness PRIVATE /STACK:20971520)
+ target_link_options(worldmodel_ambiguity_aware_track_association_invariance_harness PRIVATE /STACK:20971520)
+else()
+ target_compile_options(worldmodel_ambiguity_aware_track_association_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_ambiguity_aware_track_association_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_ambiguity_aware_track_association_invariance_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+target_compile_features(worldmodel_multi_source_track_fusion_persistence_consumer PRIVATE c_std_17)
+target_link_libraries(worldmodel_multi_source_track_fusion_persistence_consumer PRIVATE WorldModel::action_filter)
+add_executable(worldmodel_multi_source_track_fusion_persistence_harness native/worldmodel_multi_source_track_fusion_persistence_harness.cpp)
+target_compile_features(worldmodel_multi_source_track_fusion_persistence_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_multi_source_track_fusion_persistence_harness PRIVATE WorldModel::action_filter)
+add_executable(worldmodel_multi_source_track_fusion_persistence_invariance_harness native/worldmodel_multi_source_track_fusion_persistence_invariance_harness.cpp)
+target_compile_features(worldmodel_multi_source_track_fusion_persistence_invariance_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_multi_source_track_fusion_persistence_invariance_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_multi_source_track_fusion_persistence_consumer PRIVATE /W4 /WX)
+ target_compile_options(worldmodel_multi_source_track_fusion_persistence_harness PRIVATE /W4 /WX /permissive-)
+ target_compile_options(worldmodel_multi_source_track_fusion_persistence_invariance_harness PRIVATE /W4 /WX /permissive-)
+ target_link_options(worldmodel_multi_source_track_fusion_persistence_harness PRIVATE /STACK:20971520)
+ target_link_options(worldmodel_multi_source_track_fusion_persistence_invariance_harness PRIVATE /STACK:20971520)
+else()
+ target_compile_options(worldmodel_multi_source_track_fusion_persistence_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_multi_source_track_fusion_persistence_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_multi_source_track_fusion_persistence_invariance_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+target_compile_features(worldmodel_position_consistent_grasp_path_branch_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_position_consistent_grasp_path_branch_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_position_consistent_grasp_path_branch_harness PRIVATE /W4 /WX /permissive-)
+else()
+ target_compile_options(worldmodel_position_consistent_grasp_path_branch_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+target_compile_features(worldmodel_robot_grasp_velocity_realizability_harness PRIVATE cxx_std_17)
+target_link_libraries(worldmodel_robot_grasp_velocity_realizability_harness PRIVATE WorldModel::action_filter)
+if(MSVC)
+ target_compile_options(worldmodel_robot_grasp_velocity_realizability_harness PRIVATE /W4 /WX /permissive-)
+else()
+ target_compile_options(worldmodel_robot_grasp_velocity_realizability_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+if(MSVC)
+ target_compile_options(worldmodel_minimum_jerk_grasp_trajectory_synthesis_consumer PRIVATE /W4 /WX)
+ target_compile_options(worldmodel_minimum_jerk_grasp_trajectory_synthesis_harness PRIVATE /W4 /WX /permissive-)
+else()
+ target_compile_options(worldmodel_minimum_jerk_grasp_trajectory_synthesis_consumer PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ target_compile_options(worldmodel_minimum_jerk_grasp_trajectory_synthesis_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+if(UNIX AND NOT APPLE)
+  add_executable(worldmodel_live_provider_process_linux_harness
+    native/worldmodel_live_provider_process_linux_harness.cpp
+    native/worldmodel_linux_provider_process_internal.cpp
+    native/worldmodel_portable_sha256.cpp)
+  target_compile_features(worldmodel_live_provider_process_linux_harness PRIVATE cxx_std_17)
+  target_link_libraries(worldmodel_live_provider_process_linux_harness PRIVATE WorldModel::action_filter)
+  target_compile_options(worldmodel_live_provider_process_linux_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+if(WIN32)
+  add_executable(worldmodel_live_provider_process_windows_harness
+    native/worldmodel_live_provider_process_windows_harness.cpp
+    native/worldmodel_live_provider_process_windows.cpp
+    native/worldmodel_portable_sha256.cpp)
+  target_compile_features(worldmodel_live_provider_process_windows_harness PRIVATE cxx_std_17)
+  target_link_libraries(worldmodel_live_provider_process_windows_harness PRIVATE WorldModel::action_filter)
+  target_compile_options(worldmodel_live_provider_process_windows_harness PRIVATE /W4 /WX /permissive-)
+endif()
+add_executable(worldmodel_portable_sha256_harness
+  native/worldmodel_portable_sha256_harness.cpp
+  native/worldmodel_portable_sha256.cpp)
+target_compile_features(worldmodel_portable_sha256_harness PRIVATE cxx_std_17)
+if(MSVC)
+ target_compile_options(worldmodel_portable_sha256_harness PRIVATE /W4 /WX /permissive-)
+else()
+ target_compile_options(worldmodel_portable_sha256_harness PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+if(BUILD_TESTING)
+  add_test(NAME worldmodel_structured_observation_world_state_ingress_layout
+    COMMAND worldmodel_structured_observation_world_state_ingress_consumer)
+  add_test(NAME worldmodel_structured_observation_world_state_ingress_integration
+    COMMAND worldmodel_structured_observation_world_state_ingress_harness)
+  add_test(NAME worldmodel_canonical_provider_state_tensor_layout
+    COMMAND worldmodel_canonical_provider_state_tensor_consumer)
+  add_test(NAME worldmodel_canonical_provider_state_tensor_integration
+    COMMAND worldmodel_canonical_provider_state_tensor_harness)
+  add_test(NAME worldmodel_authenticated_live_provider_inference_layout
+    COMMAND worldmodel_authenticated_live_provider_inference_consumer)
+  add_test(NAME worldmodel_live_embodiment_action_materialization_layout
+    COMMAND worldmodel_live_embodiment_action_materialization_consumer)
+  add_test(NAME worldmodel_live_embodiment_action_materialization_integration
+    COMMAND worldmodel_live_embodiment_action_materialization_harness)
+  add_test(NAME worldmodel_live_proposal_state_revalidation_layout
+    COMMAND worldmodel_live_proposal_state_revalidation_consumer)
+  add_test(NAME worldmodel_live_proposal_state_revalidation_integration
+    COMMAND worldmodel_live_proposal_state_revalidation_harness)
+  add_test(NAME worldmodel_live_temporal_action_feasibility_layout
+    COMMAND worldmodel_live_temporal_action_feasibility_consumer)
+  add_test(NAME worldmodel_live_temporal_action_feasibility_integration
+    COMMAND worldmodel_live_temporal_action_feasibility_harness)
+  add_test(NAME worldmodel_live_action_state_semantic_binding_layout
+    COMMAND worldmodel_live_action_state_semantic_binding_consumer)
+  add_test(NAME worldmodel_live_action_state_semantic_binding_integration
+    COMMAND worldmodel_live_action_state_semantic_binding_harness)
+  add_test(NAME worldmodel_live_robust_kinematic_reachability_layout
+    COMMAND worldmodel_live_robust_kinematic_reachability_consumer)
+  add_test(NAME worldmodel_live_robust_kinematic_reachability_integration
+    COMMAND worldmodel_live_robust_kinematic_reachability_harness)
+  add_test(NAME worldmodel_live_action_dimensional_semantics_layout
+    COMMAND worldmodel_live_action_dimensional_semantics_consumer)
+  add_test(NAME worldmodel_live_action_dimensional_semantics_integration
+    COMMAND worldmodel_live_action_dimensional_semantics_harness)
+  add_test(NAME worldmodel_live_joint_effort_demand_binding_layout
+    COMMAND worldmodel_live_joint_effort_demand_binding_consumer)
+  add_test(NAME worldmodel_live_joint_effort_demand_binding_integration
+    COMMAND worldmodel_live_joint_effort_demand_binding_harness)
+  add_test(NAME worldmodel_live_robust_actuator_envelope_feasibility_layout
+    COMMAND worldmodel_live_robust_actuator_envelope_feasibility_consumer)
+  add_test(NAME worldmodel_live_robust_actuator_envelope_feasibility_integration
+    COMMAND worldmodel_live_robust_actuator_envelope_feasibility_harness)
+  add_test(NAME worldmodel_live_affine_acceleration_witness_layout
+    COMMAND worldmodel_live_affine_acceleration_witness_consumer)
+  add_test(NAME worldmodel_live_affine_acceleration_witness_integration
+    COMMAND worldmodel_live_affine_acceleration_witness_harness)
+  add_test(NAME worldmodel_live_inverse_dynamics_input_assembly_layout
+    COMMAND worldmodel_live_inverse_dynamics_input_assembly_consumer)
+  add_test(NAME worldmodel_live_inverse_dynamics_input_assembly_integration
+    COMMAND worldmodel_live_inverse_dynamics_input_assembly_harness)
+  add_test(NAME worldmodel_live_inverse_dynamics_effort_layout
+    COMMAND worldmodel_live_inverse_dynamics_effort_consumer)
+  add_test(NAME worldmodel_live_inverse_dynamics_effort_integration
+    COMMAND worldmodel_live_inverse_dynamics_effort_harness)
+  add_test(NAME worldmodel_live_dynamics_actuator_feasibility_layout
+    COMMAND worldmodel_live_dynamics_actuator_feasibility_consumer)
+  add_test(NAME worldmodel_live_dynamics_actuator_feasibility_integration
+    COMMAND worldmodel_live_dynamics_actuator_feasibility_harness)
+  add_test(NAME worldmodel_live_interval_inverse_dynamics_layout
+    COMMAND worldmodel_live_interval_inverse_dynamics_consumer)
+  add_test(NAME worldmodel_live_interval_inverse_dynamics_integration
+    COMMAND worldmodel_live_interval_inverse_dynamics_harness)
+  add_test(NAME worldmodel_live_robust_interval_actuator_feasibility_layout
+    COMMAND worldmodel_live_robust_interval_actuator_feasibility_consumer)
+  add_test(NAME worldmodel_live_robust_interval_actuator_feasibility_integration
+    COMMAND worldmodel_live_robust_interval_actuator_feasibility_harness)
+  add_test(NAME worldmodel_live_inverse_dynamics_state_intervals_layout
+    COMMAND worldmodel_live_inverse_dynamics_state_intervals_consumer)
+  add_test(NAME worldmodel_live_inverse_dynamics_state_intervals_integration
+    COMMAND worldmodel_live_inverse_dynamics_state_intervals_harness)
+  add_test(NAME worldmodel_live_state_parameter_interval_inverse_dynamics_layout
+    COMMAND worldmodel_live_state_parameter_interval_inverse_dynamics_consumer)
+  add_test(NAME worldmodel_live_state_parameter_interval_inverse_dynamics_integration
+    COMMAND worldmodel_live_state_parameter_interval_inverse_dynamics_harness)
+  add_test(NAME worldmodel_live_interval_trigonometry_inclusion
+    COMMAND worldmodel_live_interval_trigonometry_harness)
+  add_test(NAME worldmodel_live_combined_interval_actuator_feasibility_layout
+    COMMAND worldmodel_live_combined_interval_actuator_feasibility_consumer)
+  add_test(NAME worldmodel_live_combined_interval_actuator_feasibility_integration
+    COMMAND worldmodel_live_state_parameter_interval_inverse_dynamics_harness)
+  add_test(NAME worldmodel_live_partitioned_state_actuator_feasibility_layout
+    COMMAND worldmodel_live_partitioned_state_actuator_feasibility_consumer)
+  add_test(NAME worldmodel_live_partitioned_state_actuator_feasibility_integration
+    COMMAND worldmodel_live_state_parameter_interval_inverse_dynamics_harness)
+  add_test(NAME worldmodel_live_arbitrary_state_cell_interval_dynamics_layout
+    COMMAND worldmodel_live_arbitrary_state_cell_interval_dynamics_consumer)
+  add_test(NAME worldmodel_live_arbitrary_state_cell_interval_dynamics_integration
+    COMMAND worldmodel_live_state_parameter_interval_inverse_dynamics_harness)
+  add_test(NAME worldmodel_live_adaptive_state_partition_actuator_feasibility_layout
+    COMMAND worldmodel_live_adaptive_state_partition_actuator_feasibility_consumer)
+  add_test(NAME worldmodel_live_adaptive_state_partition_actuator_feasibility_integration
+    COMMAND worldmodel_live_state_parameter_interval_inverse_dynamics_harness)
+  add_test(NAME worldmodel_live_partition_refinement_convergence_audit_layout
+    COMMAND worldmodel_live_partition_refinement_convergence_audit_consumer)
+  add_test(NAME worldmodel_live_partition_refinement_convergence_audit_integration
+    COMMAND worldmodel_live_state_parameter_interval_inverse_dynamics_harness)
+  add_test(NAME worldmodel_live_limiting_witness_guided_partition_layout
+    COMMAND worldmodel_live_limiting_witness_guided_partition_consumer)
+  add_test(NAME worldmodel_live_limiting_witness_guided_partition_integration
+    COMMAND worldmodel_live_state_parameter_interval_inverse_dynamics_harness)
+  add_test(NAME worldmodel_live_colimiting_cohort_partition_layout
+    COMMAND worldmodel_live_colimiting_cohort_partition_consumer)
+  add_test(NAME worldmodel_live_colimiting_cohort_partition_integration
+    COMMAND worldmodel_live_state_parameter_interval_inverse_dynamics_harness)
+  add_test(NAME worldmodel_live_split_bound_reduction_lookahead_layout
+    COMMAND worldmodel_live_split_bound_reduction_lookahead_consumer)
+  add_test(NAME worldmodel_live_split_bound_reduction_lookahead_integration
+    COMMAND worldmodel_live_state_parameter_interval_inverse_dynamics_harness)
+  add_test(NAME worldmodel_live_depth_two_split_lookahead_layout
+    COMMAND worldmodel_live_depth_two_split_lookahead_consumer)
+  add_test(NAME worldmodel_live_depth_two_split_lookahead_integration
+    COMMAND worldmodel_live_state_parameter_interval_inverse_dynamics_harness)
+  add_test(NAME worldmodel_live_alternating_depth_two_refinement_layout
+    COMMAND worldmodel_live_alternating_depth_two_refinement_consumer)
+  add_test(NAME worldmodel_live_alternating_depth_two_refinement_integration
+    COMMAND worldmodel_live_state_parameter_interval_inverse_dynamics_harness)
+  add_test(NAME worldmodel_live_depth_three_plateau_escape_layout
+    COMMAND worldmodel_live_depth_three_plateau_escape_consumer)
+  add_test(NAME worldmodel_live_depth_three_plateau_escape_integration
+    COMMAND worldmodel_live_state_parameter_interval_inverse_dynamics_harness)
+  add_test(NAME worldmodel_unified_physical_world_transition_layout
+    COMMAND worldmodel_unified_physical_world_transition_consumer)
+  add_test(NAME worldmodel_unified_physical_world_transition_integration
+    COMMAND worldmodel_unified_physical_world_transition_harness)
+  add_test(NAME worldmodel_persistent_world_memory_layout
+    COMMAND worldmodel_persistent_world_memory_consumer)
+  add_test(NAME worldmodel_persistent_world_memory_integration
+    COMMAND worldmodel_persistent_world_memory_harness)
+  add_test(NAME worldmodel_memory_conditioned_transition_layout
+    COMMAND worldmodel_memory_conditioned_transition_consumer)
+  add_test(NAME worldmodel_memory_conditioned_transition_integration
+    COMMAND worldmodel_memory_conditioned_transition_harness)
+  add_test(NAME worldmodel_goal_conditioned_minimax_action_layout
+    COMMAND worldmodel_goal_conditioned_minimax_action_consumer)
+  add_test(NAME worldmodel_goal_conditioned_minimax_action_integration
+    COMMAND worldmodel_goal_conditioned_minimax_action_harness)
+  add_test(NAME worldmodel_observed_receding_horizon_feedback_layout
+    COMMAND worldmodel_observed_receding_horizon_feedback_consumer)
+  add_test(NAME worldmodel_observed_receding_horizon_feedback_integration
+    COMMAND worldmodel_observed_receding_horizon_feedback_harness)
+  add_test(NAME worldmodel_goal_directed_velocity_candidates_layout
+    COMMAND worldmodel_goal_directed_velocity_candidates_consumer)
+  add_test(NAME worldmodel_goal_directed_velocity_candidates_integration
+    COMMAND worldmodel_goal_directed_velocity_candidates_harness)
+  add_test(NAME worldmodel_virtual_push_closed_loop_reference
+    COMMAND worldmodel_virtual_push_reference_harness)
+  add_test(NAME worldmodel_kinematic_self_motion_provider_layout
+    COMMAND worldmodel_kinematic_self_motion_provider_consumer)
+  add_test(NAME worldmodel_kinematic_self_motion_provider_integration
+    COMMAND worldmodel_kinematic_self_motion_provider_harness)
+  add_test(NAME worldmodel_memory_candidate_obstacle_admissibility_layout
+    COMMAND worldmodel_memory_candidate_obstacle_admissibility_consumer)
+  add_test(NAME worldmodel_memory_candidate_obstacle_admissibility_integration
+    COMMAND worldmodel_memory_candidate_obstacle_admissibility_harness)
+  add_test(NAME worldmodel_axis_aligned_obstacle_detour_subgoal_layout
+    COMMAND worldmodel_axis_aligned_obstacle_detour_subgoal_consumer)
+  add_test(NAME worldmodel_axis_aligned_obstacle_detour_subgoal_integration
+    COMMAND worldmodel_axis_aligned_obstacle_detour_subgoal_harness)
+  add_test(NAME worldmodel_virtual_obstacle_detour_closed_loop_reference
+    COMMAND worldmodel_virtual_obstacle_detour_reference_harness)
+  add_test(NAME worldmodel_kinematic_grasp_carry_place_provider_layout
+    COMMAND worldmodel_kinematic_grasp_carry_place_provider_consumer)
+  add_test(NAME worldmodel_kinematic_grasp_carry_place_provider_integration
+    COMMAND worldmodel_kinematic_grasp_carry_place_provider_harness)
+  add_test(NAME worldmodel_virtual_grasp_place_closed_loop_reference
+    COMMAND worldmodel_virtual_grasp_place_reference_harness)
+  add_test(NAME worldmodel_linear_embodiment_action_adapter_layout
+    COMMAND worldmodel_linear_embodiment_action_adapter_consumer)
+  add_test(NAME worldmodel_observed_attachment_memory_layout
+    COMMAND worldmodel_observed_attachment_memory_consumer)
+  add_test(NAME worldmodel_observed_attachment_memory_integration
+    COMMAND worldmodel_observed_attachment_memory_harness)
+  add_test(NAME worldmodel_polyhedral_force_closure_layout
+    COMMAND worldmodel_polyhedral_force_closure_consumer)
+  add_test(NAME worldmodel_polyhedral_force_closure_integration
+    COMMAND worldmodel_polyhedral_force_closure_harness)
+  add_test(NAME worldmodel_force_aware_observed_grasp_cycle_layout
+    COMMAND worldmodel_force_aware_observed_grasp_cycle_consumer)
+  add_test(NAME worldmodel_force_aware_observed_grasp_cycle_integration
+    COMMAND worldmodel_force_aware_observed_grasp_cycle_harness)
+  add_test(NAME worldmodel_dynamic_grasp_stability_layout COMMAND worldmodel_dynamic_grasp_stability_consumer)
+  add_test(NAME worldmodel_dynamic_grasp_stability_integration COMMAND worldmodel_dynamic_grasp_stability_harness)
+  add_test(NAME worldmodel_compliant_stick_slip_contact_layout COMMAND worldmodel_compliant_stick_slip_contact_consumer)
+  add_test(NAME worldmodel_compliant_stick_slip_contact_integration COMMAND worldmodel_compliant_stick_slip_contact_harness)
+  add_test(NAME worldmodel_multicontact_grasp_trajectory_analysis_layout COMMAND worldmodel_multicontact_grasp_trajectory_analysis_consumer)
+  add_test(NAME worldmodel_multicontact_grasp_trajectory_analysis_integration COMMAND worldmodel_multicontact_grasp_trajectory_analysis_harness)
+  add_test(NAME worldmodel_physical_grasp_trajectory_decision_layout COMMAND worldmodel_physical_grasp_trajectory_decision_consumer)
+  add_test(NAME worldmodel_physical_grasp_trajectory_decision_integration COMMAND worldmodel_physical_grasp_trajectory_decision_harness)
+  add_test(NAME worldmodel_minimum_jerk_grasp_trajectory_synthesis_layout COMMAND worldmodel_minimum_jerk_grasp_trajectory_synthesis_consumer)
+  add_test(NAME worldmodel_minimum_jerk_grasp_trajectory_synthesis_integration COMMAND worldmodel_minimum_jerk_grasp_trajectory_synthesis_harness)
+  add_test(NAME worldmodel_robot_grasp_velocity_realizability_layout COMMAND worldmodel_robot_grasp_velocity_realizability_consumer)
+  add_test(NAME worldmodel_robot_grasp_velocity_realizability_integration COMMAND worldmodel_robot_grasp_velocity_realizability_harness)
+  add_test(NAME worldmodel_position_consistent_grasp_path_layout COMMAND worldmodel_position_consistent_grasp_path_consumer)
+  add_test(NAME worldmodel_position_consistent_grasp_path_integration COMMAND worldmodel_position_consistent_grasp_path_harness)
+  add_test(NAME worldmodel_position_consistent_grasp_path_branch_exclusions COMMAND worldmodel_position_consistent_grasp_path_branch_harness)
+  add_test(NAME worldmodel_swept_robot_environment_collision_layout COMMAND worldmodel_swept_robot_environment_collision_consumer)
+  add_test(NAME worldmodel_swept_robot_environment_collision_integration COMMAND worldmodel_swept_robot_environment_collision_harness)
+  add_test(NAME worldmodel_swept_robot_environment_collision_invariance COMMAND worldmodel_swept_robot_environment_collision_invariance_harness)
+  add_test(NAME worldmodel_robot_path_acceleration_effort_feasibility_layout COMMAND worldmodel_robot_path_acceleration_effort_feasibility_consumer)
+  add_test(NAME worldmodel_robot_path_acceleration_effort_feasibility_integration COMMAND worldmodel_robot_path_acceleration_effort_feasibility_harness)
+  add_test(NAME worldmodel_robot_path_acceleration_effort_feasibility_invariance COMMAND worldmodel_robot_path_acceleration_effort_feasibility_invariance_harness)
+  add_test(NAME worldmodel_time_indexed_moving_obstacle_uncertainty_layout COMMAND worldmodel_time_indexed_moving_obstacle_uncertainty_consumer)
+  add_test(NAME worldmodel_time_indexed_moving_obstacle_uncertainty_integration COMMAND worldmodel_time_indexed_moving_obstacle_uncertainty_harness)
+  add_test(NAME worldmodel_time_indexed_moving_obstacle_uncertainty_invariance COMMAND worldmodel_time_indexed_moving_obstacle_uncertainty_invariance_harness)
+  add_test(NAME worldmodel_causal_start_time_wait_replan_decision_layout COMMAND worldmodel_causal_start_time_wait_replan_decision_consumer)
+  add_test(NAME worldmodel_causal_start_time_wait_replan_decision_integration COMMAND worldmodel_causal_start_time_wait_replan_decision_harness)
+  add_test(NAME worldmodel_causal_start_time_wait_replan_decision_invariance COMMAND worldmodel_causal_start_time_wait_replan_decision_invariance_harness)
+  add_test(NAME worldmodel_observation_driven_schedule_revalidation_layout COMMAND worldmodel_observation_driven_schedule_revalidation_consumer)
+  add_test(NAME worldmodel_observation_driven_schedule_revalidation_integration COMMAND worldmodel_observation_driven_schedule_revalidation_harness)
+  add_test(NAME worldmodel_observation_driven_schedule_revalidation_invariance COMMAND worldmodel_observation_driven_schedule_revalidation_invariance_harness)
+  add_test(NAME worldmodel_tracked_object_observation_motion_hypothesis_adapter_layout COMMAND worldmodel_tracked_object_observation_motion_hypothesis_adapter_consumer)
+  add_test(NAME worldmodel_tracked_object_observation_motion_hypothesis_adapter_integration COMMAND worldmodel_tracked_object_observation_motion_hypothesis_adapter_harness)
+  add_test(NAME worldmodel_tracked_object_observation_motion_hypothesis_adapter_invariance COMMAND worldmodel_tracked_object_observation_motion_hypothesis_adapter_invariance_harness)
+  add_test(NAME worldmodel_multi_source_track_fusion_persistence_layout COMMAND worldmodel_multi_source_track_fusion_persistence_consumer)
+  add_test(NAME worldmodel_multi_source_track_fusion_persistence_integration COMMAND worldmodel_multi_source_track_fusion_persistence_harness)
+  add_test(NAME worldmodel_multi_source_track_fusion_persistence_invariance COMMAND worldmodel_multi_source_track_fusion_persistence_invariance_harness)
+  add_test(NAME worldmodel_ambiguity_aware_track_association_layout COMMAND worldmodel_ambiguity_aware_track_association_consumer)
+  add_test(NAME worldmodel_ambiguity_aware_track_association_integration COMMAND worldmodel_ambiguity_aware_track_association_harness)
+  add_test(NAME worldmodel_ambiguity_aware_track_association_invariance COMMAND worldmodel_ambiguity_aware_track_association_invariance_harness)
+  add_test(NAME worldmodel_ambiguous_identity_causal_branch_decision_layout COMMAND worldmodel_ambiguous_identity_causal_branch_decision_consumer)
+  add_test(NAME worldmodel_ambiguous_identity_causal_branch_decision_integration COMMAND worldmodel_ambiguous_identity_causal_branch_decision_harness)
+  add_test(NAME worldmodel_ambiguous_identity_causal_branch_decision_invariance COMMAND worldmodel_ambiguous_identity_causal_branch_decision_invariance_harness)
+  add_test(NAME worldmodel_multiscan_identity_hypothesis_persistence_layout COMMAND worldmodel_multiscan_identity_hypothesis_persistence_consumer)
+  add_test(NAME worldmodel_multiscan_identity_hypothesis_persistence_integration COMMAND worldmodel_multiscan_identity_hypothesis_persistence_harness)
+  add_test(NAME worldmodel_multiscan_identity_hypothesis_persistence_invariance COMMAND worldmodel_multiscan_identity_hypothesis_persistence_invariance_harness)
+  add_test(NAME worldmodel_occlusion_aware_identity_survival_reacquisition_layout COMMAND worldmodel_occlusion_aware_identity_survival_reacquisition_consumer)
+  add_test(NAME worldmodel_occlusion_aware_identity_survival_reacquisition_integration COMMAND worldmodel_occlusion_aware_identity_survival_reacquisition_harness)
+  add_test(NAME worldmodel_occlusion_aware_identity_survival_reacquisition_invariance COMMAND worldmodel_occlusion_aware_identity_survival_reacquisition_invariance_harness)
+  add_test(NAME worldmodel_bounded_multimode_behavior_prediction_layout COMMAND worldmodel_bounded_multimode_behavior_prediction_consumer)
+  add_test(NAME worldmodel_bounded_multimode_behavior_prediction_integration COMMAND worldmodel_bounded_multimode_behavior_prediction_harness)
+  add_test(NAME worldmodel_bounded_multimode_behavior_prediction_invariance COMMAND worldmodel_bounded_multimode_behavior_prediction_invariance_harness)
+  add_test(NAME worldmodel_bounded_joint_scene_behavior_scenarios_layout COMMAND worldmodel_bounded_joint_scene_behavior_scenarios_consumer)
+  add_test(NAME worldmodel_bounded_joint_scene_behavior_scenarios_integration COMMAND worldmodel_bounded_joint_scene_behavior_scenarios_harness)
+  add_test(NAME worldmodel_bounded_joint_scene_behavior_scenarios_invariance COMMAND worldmodel_bounded_joint_scene_behavior_scenarios_invariance_harness)
+  add_test(NAME worldmodel_joint_scene_minimax_action_selection_layout COMMAND worldmodel_joint_scene_minimax_action_selection_consumer)
+  add_test(NAME worldmodel_joint_scene_minimax_action_selection_integration COMMAND worldmodel_joint_scene_minimax_action_selection_harness)
+  add_test(NAME worldmodel_joint_scene_minimax_action_selection_invariance COMMAND worldmodel_joint_scene_minimax_action_selection_invariance_harness)
+  add_test(NAME worldmodel_action_conditioned_coupled_scene_transition_layout COMMAND worldmodel_action_conditioned_coupled_scene_transition_consumer)
+  add_test(NAME worldmodel_action_conditioned_coupled_scene_transition_integration COMMAND worldmodel_action_conditioned_coupled_scene_transition_harness)
+  add_test(NAME worldmodel_action_conditioned_coupled_scene_transition_invariance COMMAND worldmodel_action_conditioned_coupled_scene_transition_invariance_harness)
+  add_test(NAME worldmodel_action_conditioned_joint_scene_minimax_bridge_layout COMMAND worldmodel_action_conditioned_joint_scene_minimax_bridge_consumer)
+  add_test(NAME worldmodel_action_conditioned_joint_scene_minimax_bridge_integration COMMAND worldmodel_action_conditioned_joint_scene_minimax_bridge_harness)
+  add_test(NAME worldmodel_multistep_action_conditioned_scene_rollout_layout COMMAND worldmodel_multistep_action_conditioned_scene_rollout_consumer)
+  add_test(NAME worldmodel_multistep_action_conditioned_scene_rollout_integration COMMAND worldmodel_multistep_action_conditioned_scene_rollout_harness)
+  add_test(NAME worldmodel_multistep_action_conditioned_scene_rollout_invariance COMMAND worldmodel_multistep_action_conditioned_scene_rollout_invariance_harness)
+  add_test(NAME worldmodel_multistep_sequence_minimax_bridge_layout COMMAND worldmodel_multistep_sequence_minimax_bridge_consumer)
+  add_test(NAME worldmodel_multistep_sequence_minimax_bridge_integration COMMAND worldmodel_multistep_sequence_minimax_bridge_harness)
+  add_test(NAME worldmodel_rotational_action_conditioned_rigid_body_transition_layout COMMAND worldmodel_rotational_action_conditioned_rigid_body_transition_consumer)
+  add_test(NAME worldmodel_rotational_action_conditioned_rigid_body_transition_integration COMMAND worldmodel_rotational_action_conditioned_rigid_body_transition_harness)
+  add_test(NAME worldmodel_rotational_action_conditioned_rigid_body_transition_invariance COMMAND worldmodel_rotational_action_conditioned_rigid_body_transition_invariance_harness)
+  add_test(NAME worldmodel_action_conditioned_simultaneous_multicontact_scene_layout COMMAND worldmodel_action_conditioned_simultaneous_multicontact_scene_consumer)
+  add_test(NAME worldmodel_action_conditioned_simultaneous_multicontact_scene_integration COMMAND worldmodel_action_conditioned_simultaneous_multicontact_scene_harness)
+  add_test(NAME worldmodel_action_conditioned_simultaneous_multicontact_scene_invariance COMMAND worldmodel_action_conditioned_simultaneous_multicontact_scene_invariance_harness)
+  add_test(NAME worldmodel_action_conditioned_sustained_multicontact_state_layout COMMAND worldmodel_action_conditioned_sustained_multicontact_state_consumer)
+  add_test(NAME worldmodel_action_conditioned_sustained_multicontact_state_integration COMMAND worldmodel_action_conditioned_sustained_multicontact_state_harness)
+  add_test(NAME worldmodel_action_conditioned_sustained_multicontact_state_invariance COMMAND worldmodel_action_conditioned_sustained_multicontact_state_invariance_harness)
+  add_test(NAME worldmodel_action_conditioned_articulated_contact_dynamics_layout COMMAND worldmodel_action_conditioned_articulated_contact_dynamics_consumer)
+  add_test(NAME worldmodel_action_conditioned_articulated_contact_dynamics_integration COMMAND worldmodel_action_conditioned_articulated_contact_dynamics_harness)
+  add_test(NAME worldmodel_action_conditioned_articulated_contact_dynamics_invariance COMMAND worldmodel_action_conditioned_articulated_contact_dynamics_invariance_harness)
+  add_test(NAME worldmodel_floating_base_articulated_contact_dynamics_layout COMMAND worldmodel_floating_base_articulated_contact_dynamics_consumer)
+  add_test(NAME worldmodel_floating_base_articulated_contact_dynamics_integration COMMAND worldmodel_floating_base_articulated_contact_dynamics_harness)
+  add_test(NAME worldmodel_floating_base_articulated_contact_dynamics_invariance COMMAND worldmodel_floating_base_articulated_contact_dynamics_invariance_harness)
+  add_test(NAME worldmodel_round623_independent_floating_articulated_physics_engine_validation
+    COMMAND ${Python3_EXECUTABLE}
+      ${CMAKE_CURRENT_SOURCE_DIR}/experiments/623_independent_floating_articulated_physics_engine_validation_harness.py
+      --protocol ${CMAKE_CURRENT_SOURCE_DIR}/specs/round623_floating_articulated_scenarios.json
+      --worker ${CMAKE_CURRENT_SOURCE_DIR}/simulators/round623_pybullet_floating_articulated_worker.py
+      --runner $<TARGET_FILE:worldmodel_round623_abi269_scenario_runner>
+      --output ${CMAKE_CURRENT_BINARY_DIR}/round-623-independent-floating-articulated-physics-engine-validation.json)
+  add_test(NAME worldmodel_round624_independent_runtime_safety_shadow_deployment
+    COMMAND ${Python3_EXECUTABLE}
+      ${CMAKE_CURRENT_SOURCE_DIR}/experiments/624_independent_runtime_safety_shadow_deployment_harness.py
+      --config ${CMAKE_CURRENT_SOURCE_DIR}/configs/round624_runtime_safety_shadow_deployment.json
+      --gateway ${CMAKE_CURRENT_SOURCE_DIR}/runtime/round624_independent_safety_gateway.py
+      --worker ${CMAKE_CURRENT_SOURCE_DIR}/simulators/round623_pybullet_floating_articulated_worker.py
+      --protocol ${CMAKE_CURRENT_SOURCE_DIR}/specs/round623_floating_articulated_scenarios.json
+      --runner $<TARGET_FILE:worldmodel_round623_abi269_scenario_runner>
+      --output ${CMAKE_CURRENT_BINARY_DIR}/round-624-independent-runtime-safety-shadow-deployment.json)
+  add_test(NAME worldmodel_round625_persistent_closed_loop_virtual_embodiment
+    COMMAND ${Python3_EXECUTABLE}
+      ${CMAKE_CURRENT_SOURCE_DIR}/experiments/625_persistent_closed_loop_virtual_embodiment_harness.py
+      --protocol ${CMAKE_CURRENT_SOURCE_DIR}/specs/round625_persistent_closed_loop_virtual_embodiment.json
+      --gateway-config ${CMAKE_CURRENT_SOURCE_DIR}/configs/round624_runtime_safety_shadow_deployment.json
+      --gateway ${CMAKE_CURRENT_SOURCE_DIR}/runtime/round624_independent_safety_gateway.py
+      --runner $<TARGET_FILE:worldmodel_round625_abi269_state_rollout_runner>
+      --plant ${CMAKE_CURRENT_SOURCE_DIR}/simulators/round625_stateful_pybullet_plant.py
+      --output ${CMAKE_CURRENT_BINARY_DIR}/round-625-persistent-closed-loop-virtual-embodiment.json)
+  add_test(NAME worldmodel_round626_live_multisensor_environment_state_ingestion
+    COMMAND ${Python3_EXECUTABLE}
+      ${CMAKE_CURRENT_SOURCE_DIR}/experiments/626_live_multisensor_environment_state_ingestion_harness.py
+      --protocol ${CMAKE_CURRENT_SOURCE_DIR}/specs/round626_live_multisensor_environment_state_ingestion.json
+      --producer ${CMAKE_CURRENT_SOURCE_DIR}/simulators/round626_asynchronous_virtual_sensor_producer.py
+      --synchronizer ${CMAKE_CURRENT_SOURCE_DIR}/runtime/round626_atomic_multisensor_synchronizer.py
+      --runner $<TARGET_FILE:worldmodel_round625_abi269_state_rollout_runner>
+      --gateway-config ${CMAKE_CURRENT_SOURCE_DIR}/configs/round624_runtime_safety_shadow_deployment.json
+      --gateway ${CMAKE_CURRENT_SOURCE_DIR}/runtime/round624_independent_safety_gateway.py
+      --output ${CMAKE_CURRENT_BINARY_DIR}/round-626-live-multisensor-environment-state-ingestion.json)
+  add_test(NAME worldmodel_round627_declarative_company_robot_adapter
+    COMMAND ${Python3_EXECUTABLE}
+      ${CMAKE_CURRENT_SOURCE_DIR}/experiments/627_declarative_company_robot_adapter_harness.py
+      --protocol ${CMAKE_CURRENT_SOURCE_DIR}/specs/round627_declarative_company_robot_adapter.json
+      --gateway-config ${CMAKE_CURRENT_SOURCE_DIR}/configs/round624_runtime_safety_shadow_deployment.json
+      --gateway ${CMAKE_CURRENT_SOURCE_DIR}/runtime/round624_independent_safety_gateway.py
+      --output ${CMAKE_CURRENT_BINARY_DIR}/round-627-declarative-company-robot-adapter.json)
+  add_test(NAME worldmodel_round628_manifest_compiler
+    COMMAND ${Python3_EXECUTABLE}
+      ${CMAKE_CURRENT_SOURCE_DIR}/experiments/628_capability_bound_manifest_compiler_harness.py
+      --source ${CMAKE_CURRENT_SOURCE_DIR}/specs/round628_variable_embodiments.json
+      --compiler ${CMAKE_CURRENT_SOURCE_DIR}/runtime/round628_embodiment_manifest_compiler.py
+      --output ${CMAKE_CURRENT_BINARY_DIR}/round-628-manifest-compiler-evidence.json)
+  add_test(NAME worldmodel_round628_capability_negotiation
+    COMMAND ${Python3_EXECUTABLE}
+      ${CMAKE_CURRENT_SOURCE_DIR}/experiments/628_capability_negotiation_harness.py
+      --manifest ${CMAKE_CURRENT_SOURCE_DIR}/data/round-628-compiled-variable-embodiments.json
+      --negotiator ${CMAKE_CURRENT_SOURCE_DIR}/runtime/round628_capability_negotiator.py
+      --output ${CMAKE_CURRENT_BINARY_DIR}/round-628-capability-negotiation-evidence.json)
+  add_test(NAME worldmodel_round628_typed_variable_adapter
+    COMMAND ${Python3_EXECUTABLE}
+      ${CMAKE_CURRENT_SOURCE_DIR}/experiments/628_typed_variable_adapter_harness.py
+      --manifest ${CMAKE_CURRENT_SOURCE_DIR}/data/round-628-compiled-variable-embodiments.json
+      --negotiator ${CMAKE_CURRENT_SOURCE_DIR}/runtime/round628_capability_negotiator.py
+      --adapter ${CMAKE_CURRENT_SOURCE_DIR}/runtime/round628_typed_variable_embodiment_adapter.py
+      --device ${CMAKE_CURRENT_SOURCE_DIR}/simulators/round628_variable_vendor_device.py
+      --output ${CMAKE_CURRENT_BINARY_DIR}/round-628-typed-variable-adapter-evidence.json)
+  add_test(NAME worldmodel_round628_variable_typed_gateway
+    COMMAND ${Python3_EXECUTABLE}
+      ${CMAKE_CURRENT_SOURCE_DIR}/experiments/628_variable_typed_gateway_harness.py
+      --manifest ${CMAKE_CURRENT_SOURCE_DIR}/data/round-628-compiled-variable-embodiments.json
+      --gateway ${CMAKE_CURRENT_SOURCE_DIR}/runtime/round628_variable_typed_safety_gateway.py
+      --negotiator ${CMAKE_CURRENT_SOURCE_DIR}/runtime/round628_capability_negotiator.py
+      --adapter ${CMAKE_CURRENT_SOURCE_DIR}/runtime/round628_typed_variable_embodiment_adapter.py
+      --device ${CMAKE_CURRENT_SOURCE_DIR}/simulators/round628_variable_vendor_device.py
+      --runtime-schema ${CMAKE_CURRENT_SOURCE_DIR}/schemas/round628_runtime_lifecycle_frame.schema.json
+      --compiled-schema ${CMAKE_CURRENT_SOURCE_DIR}/schemas/round628_compiled_manifest.schema.json
+      --output ${CMAKE_CURRENT_BINARY_DIR}/round-628-variable-typed-gateway-evidence.json)
+  add_test(NAME worldmodel_round628_variable_typed_gateway_adversarial
+    COMMAND ${Python3_EXECUTABLE}
+      ${CMAKE_CURRENT_SOURCE_DIR}/experiments/628_variable_typed_gateway_adversarial_harness.py
+      --manifest ${CMAKE_CURRENT_SOURCE_DIR}/data/round-628-compiled-variable-embodiments.json
+      --gateway ${CMAKE_CURRENT_SOURCE_DIR}/runtime/round628_variable_typed_safety_gateway.py
+      --negotiator ${CMAKE_CURRENT_SOURCE_DIR}/runtime/round628_capability_negotiator.py
+      --adapter ${CMAKE_CURRENT_SOURCE_DIR}/runtime/round628_typed_variable_embodiment_adapter.py
+      --device ${CMAKE_CURRENT_SOURCE_DIR}/simulators/round628_variable_vendor_device.py
+      --transport ${CMAKE_CURRENT_SOURCE_DIR}/runtime/round624_virtual_process_transport.py
+      --output ${CMAKE_CURRENT_BINARY_DIR}/round-628-variable-typed-gateway-adversarial-evidence.json)
+  add_test(NAME worldmodel_round628_variable_embodiment_transformations
+    COMMAND ${Python3_EXECUTABLE}
+      ${CMAKE_CURRENT_SOURCE_DIR}/experiments/628_variable_embodiment_transformations_harness.py
+      --source ${CMAKE_CURRENT_SOURCE_DIR}/specs/round628_variable_embodiments.json
+      --compiler ${CMAKE_CURRENT_SOURCE_DIR}/runtime/round628_embodiment_manifest_compiler.py
+      --negotiator ${CMAKE_CURRENT_SOURCE_DIR}/runtime/round628_capability_negotiator.py
+      --adapter ${CMAKE_CURRENT_SOURCE_DIR}/runtime/round628_typed_variable_embodiment_adapter.py
+      --device ${CMAKE_CURRENT_SOURCE_DIR}/simulators/round628_variable_vendor_device.py
+      --output ${CMAKE_CURRENT_BINARY_DIR}/round-628-variable-embodiment-transformations-evidence.json)
+  add_test(NAME worldmodel_round629_pinned_ros2_dds_typed_lifecycle_bridge_seal
+    COMMAND ${Python3_EXECUTABLE}
+      ${CMAKE_CURRENT_SOURCE_DIR}/experiments/629_pinned_ros2_dds_typed_lifecycle_bridge_seal_harness.py
+      --data ${CMAKE_CURRENT_SOURCE_DIR}/data
+      --output ${CMAKE_CURRENT_BINARY_DIR}/round-629-pinned-ros2-dds-typed-lifecycle-bridge-seal-evidence.json)
+  add_test(NAME worldmodel_two_embodiment_grasp_place_closed_loop_reference
+    COMMAND worldmodel_virtual_grasp_place_reference_harness)
+  if(UNIX AND NOT APPLE)
+    add_test(NAME worldmodel_live_provider_process_linux_unknown_input
+      COMMAND worldmodel_live_provider_process_linux_harness
+              $<TARGET_FILE:worldmodel_test_provider_worker>)
+    foreach(mode crash hang malformed replay oversize canary)
+      add_test(NAME worldmodel_live_provider_process_linux_${mode}
+        COMMAND worldmodel_live_provider_process_linux_harness
+                $<TARGET_FILE_DIR:worldmodel_test_provider_worker>/worldmodel_test_provider_worker_${mode}$<TARGET_FILE_SUFFIX:worldmodel_test_provider_worker>
+                expect_failure)
+    endforeach()
+  endif()
+  if(WIN32)
+    add_test(NAME worldmodel_live_provider_process_windows_unknown_input
+      COMMAND worldmodel_live_provider_process_windows_harness
+              $<TARGET_FILE:worldmodel_test_provider_worker>)
+    foreach(mode crash hang malformed replay oversize canary)
+      add_test(NAME worldmodel_live_provider_process_windows_${mode}
+        COMMAND worldmodel_live_provider_process_windows_harness
+                $<TARGET_FILE_DIR:worldmodel_test_provider_worker>/worldmodel_test_provider_worker_${mode}$<TARGET_FILE_SUFFIX:worldmodel_test_provider_worker>
+                expect_failure)
+    endforeach()
+  endif()
+  foreach(mode layout valid errors repeat)
+    add_test(NAME worldmodel_action_filter_${mode}
+      COMMAND worldmodel_action_filter_consumer ${mode})
+  endforeach()
+  add_test(NAME worldmodel_articulated_filter_layout
+    COMMAND worldmodel_articulated_filter_consumer)
+  add_test(NAME worldmodel_kinematics_layout COMMAND worldmodel_kinematics_consumer)
+  add_test(NAME worldmodel_trajectory_cover_layout COMMAND worldmodel_trajectory_cover_consumer)
+  add_test(NAME worldmodel_trajectory_filter_layout COMMAND worldmodel_trajectory_filter_consumer)
+  add_test(NAME worldmodel_self_collision_layout COMMAND worldmodel_self_collision_consumer)
+  add_test(NAME worldmodel_unified_certificate_layout COMMAND worldmodel_unified_certificate_consumer)
+  add_test(NAME worldmodel_rate_feasibility_layout COMMAND worldmodel_rate_feasibility_consumer)
+  add_test(NAME worldmodel_inverse_dynamics_layout COMMAND worldmodel_inverse_dynamics_consumer)
+  add_test(NAME worldmodel_actuator_feasibility_layout COMMAND worldmodel_actuator_feasibility_consumer)
+  add_test(NAME worldmodel_electrothermal_layout COMMAND worldmodel_electrothermal_consumer)
+  add_test(NAME worldmodel_physical_certificate_layout COMMAND worldmodel_physical_certificate_consumer)
+  add_test(NAME worldmodel_shared_bus_layout COMMAND worldmodel_shared_bus_consumer)
+  add_test(NAME worldmodel_floating_contact_layout COMMAND worldmodel_floating_contact_consumer)
+  add_test(NAME worldmodel_floating_physical_layout COMMAND worldmodel_floating_physical_consumer)
+  add_test(NAME worldmodel_contact_mode_layout COMMAND worldmodel_contact_mode_consumer)
+  add_test(NAME worldmodel_coupled_impact_layout COMMAND worldmodel_coupled_impact_consumer)
+  add_test(NAME worldmodel_compliant_contact_layout COMMAND worldmodel_compliant_contact_consumer)
+  add_test(NAME worldmodel_contact_load_pipeline_layout COMMAND worldmodel_contact_load_pipeline_consumer)
+  add_test(NAME worldmodel_contact_tracking_layout COMMAND worldmodel_contact_tracking_consumer)
+  add_test(NAME worldmodel_robust_contact_tracking_layout COMMAND worldmodel_robust_contact_tracking_consumer)
+  add_test(NAME worldmodel_state_reconciliation_layout COMMAND worldmodel_state_reconciliation_consumer)
+  add_test(NAME worldmodel_time_aligned_propagation_layout COMMAND worldmodel_time_aligned_propagation_consumer)
+  add_test(NAME worldmodel_contact_sensor_evidence_layout COMMAND worldmodel_contact_sensor_evidence_consumer)
+  add_test(NAME worldmodel_asynchronous_contact_evidence_layout COMMAND worldmodel_asynchronous_contact_evidence_consumer)
+  add_test(NAME worldmodel_rotating_contact_frame_evidence_layout COMMAND worldmodel_rotating_contact_frame_evidence_consumer)
+  add_test(NAME worldmodel_contact_point_kinematics_layout COMMAND worldmodel_contact_point_kinematics_consumer)
+  add_test(NAME worldmodel_geometry_gap_integration_layout COMMAND worldmodel_geometry_gap_integration_consumer)
+  add_test(NAME worldmodel_varying_geometry_residual_layout COMMAND worldmodel_varying_geometry_residual_consumer)
+  add_test(NAME worldmodel_geometry_taylor_remainder_layout COMMAND worldmodel_geometry_taylor_remainder_consumer)
+  add_test(NAME worldmodel_taylor_time_partition_layout COMMAND worldmodel_taylor_time_partition_consumer)
+  add_test(NAME worldmodel_partition_consistency_layout COMMAND worldmodel_partition_consistency_consumer)
+  add_test(NAME worldmodel_joint_residual_set_layout COMMAND worldmodel_joint_residual_set_consumer)
+  add_test(NAME worldmodel_generator_order_reduction_layout COMMAND worldmodel_generator_order_reduction_consumer)
+  add_test(NAME worldmodel_reduced_transition_containment_layout COMMAND worldmodel_reduced_transition_containment_consumer)
+  add_test(NAME worldmodel_multistep_uncertainty_growth_layout COMMAND worldmodel_multistep_uncertainty_growth_consumer)
+  add_test(NAME worldmodel_adaptive_partition_refinement_layout COMMAND worldmodel_adaptive_partition_refinement_consumer)
+  add_test(NAME worldmodel_refined_mesh_replay_layout COMMAND worldmodel_refined_mesh_replay_consumer)
+  add_test(NAME worldmodel_iterative_refinement_layout COMMAND worldmodel_iterative_refinement_consumer)
+  add_test(NAME worldmodel_novel_representation_loss_layout COMMAND worldmodel_novel_representation_loss_consumer)
+  add_test(NAME worldmodel_lineage_generator_budget_layout COMMAND worldmodel_lineage_generator_budget_consumer)
+  add_test(NAME worldmodel_full_lineage_reconstruction_layout COMMAND worldmodel_full_lineage_reconstruction_consumer)
+  add_test(NAME worldmodel_nine_axis_projection_layout COMMAND worldmodel_nine_axis_projection_consumer)
+  add_test(NAME worldmodel_semantic_uncertainty_layout COMMAND worldmodel_semantic_uncertainty_consumer)
+  add_test(NAME worldmodel_semantic_transition_layout COMMAND worldmodel_semantic_transition_consumer)
+  add_test(NAME worldmodel_bounded_curvature_transition_layout COMMAND worldmodel_bounded_curvature_transition_consumer)
+  add_test(NAME worldmodel_interval_materialization_layout COMMAND worldmodel_interval_materialization_consumer)
+  add_test(NAME worldmodel_interval_margin_query_layout COMMAND worldmodel_interval_margin_query_consumer)
+  add_test(NAME worldmodel_constraint_conjunction_layout COMMAND worldmodel_constraint_conjunction_consumer)
+  add_test(NAME worldmodel_candidate_partition_layout COMMAND worldmodel_candidate_partition_consumer)
+  add_test(NAME worldmodel_admissible_ranking_layout COMMAND worldmodel_admissible_ranking_consumer)
+  add_test(NAME worldmodel_exact_recommendation_layout COMMAND worldmodel_exact_recommendation_consumer)
+  add_test(NAME worldmodel_fresh_recommendation_layout COMMAND worldmodel_fresh_recommendation_consumer)
+  add_test(NAME worldmodel_live_state_revalidation_layout COMMAND worldmodel_live_state_revalidation_consumer)
+  add_test(NAME worldmodel_typed_action_intent_layout COMMAND worldmodel_typed_action_intent_consumer)
+  add_test(NAME worldmodel_embodiment_axis_mapping_layout COMMAND worldmodel_embodiment_axis_mapping_consumer)
+  add_test(NAME worldmodel_calibrated_axis_transform_layout COMMAND worldmodel_calibrated_axis_transform_consumer)
+  add_test(NAME worldmodel_temporal_channel_envelope_layout COMMAND worldmodel_temporal_channel_envelope_consumer)
+  add_test(NAME worldmodel_dynamic_envelope_coupling_layout COMMAND worldmodel_dynamic_envelope_coupling_consumer)
+  add_test(NAME worldmodel_continuous_actuator_derating_layout COMMAND worldmodel_continuous_actuator_derating_consumer)
+  add_test(NAME worldmodel_transient_energy_budget_layout COMMAND worldmodel_transient_energy_budget_consumer)
+  add_test(NAME worldmodel_closed_loop_error_tube_layout COMMAND worldmodel_closed_loop_error_tube_consumer)
+  add_test(NAME worldmodel_nonlinear_residual_tube_layout COMMAND worldmodel_nonlinear_residual_tube_consumer)
+  add_test(NAME worldmodel_hybrid_mode_reset_layout COMMAND worldmodel_hybrid_mode_reset_consumer)
+  add_test(NAME worldmodel_hybrid_sequence_layout COMMAND worldmodel_hybrid_sequence_consumer)
+  add_test(NAME worldmodel_hybrid_branch_coverage_layout COMMAND worldmodel_hybrid_branch_coverage_consumer)
+  add_test(NAME worldmodel_hybrid_scenario_tree_layout COMMAND worldmodel_hybrid_scenario_tree_consumer)
+  add_test(NAME worldmodel_certificate_arena_layout COMMAND worldmodel_certificate_arena_consumer)
+  add_test(NAME worldmodel_canonical_certificate_layout COMMAND worldmodel_canonical_certificate_consumer)
+  add_test(NAME worldmodel_canonical_candidate_partition_layout COMMAND worldmodel_canonical_candidate_partition_consumer)
+  add_test(NAME worldmodel_canonical_admissible_ranking_layout COMMAND worldmodel_canonical_admissible_ranking_consumer)
+  add_test(NAME worldmodel_canonical_exact_recommendation_layout COMMAND worldmodel_canonical_exact_recommendation_consumer)
+  add_test(NAME worldmodel_canonical_fresh_recommendation_layout COMMAND worldmodel_canonical_fresh_recommendation_consumer)
+  add_test(NAME worldmodel_canonical_live_state_revalidation_layout COMMAND worldmodel_canonical_live_state_revalidation_consumer)
+  add_test(NAME worldmodel_canonical_typed_action_intent_layout COMMAND worldmodel_canonical_typed_action_intent_consumer)
+  add_test(NAME worldmodel_canonical_embodiment_axis_mapping_layout COMMAND worldmodel_canonical_embodiment_axis_mapping_consumer)
+  add_test(NAME worldmodel_canonical_calibrated_axis_transform_layout COMMAND worldmodel_canonical_calibrated_axis_transform_consumer)
+  add_test(NAME worldmodel_canonical_temporal_channel_envelope_layout COMMAND worldmodel_canonical_temporal_channel_envelope_consumer)
+  add_test(NAME worldmodel_canonical_dynamic_envelope_coupling_layout COMMAND worldmodel_canonical_dynamic_envelope_coupling_consumer)
+  add_test(NAME worldmodel_canonical_continuous_actuator_derating_layout COMMAND worldmodel_canonical_continuous_actuator_derating_consumer)
+  add_test(NAME worldmodel_canonical_transient_energy_budget_layout COMMAND worldmodel_canonical_transient_energy_budget_consumer)
+  add_test(NAME worldmodel_canonical_closed_loop_error_tube_layout COMMAND worldmodel_canonical_closed_loop_error_tube_consumer)
+  add_test(NAME worldmodel_canonical_nonlinear_residual_tube_layout COMMAND worldmodel_canonical_nonlinear_residual_tube_consumer)
+  add_test(NAME worldmodel_canonical_hybrid_mode_reset_layout COMMAND worldmodel_canonical_hybrid_mode_reset_consumer)
+  add_test(NAME worldmodel_canonical_hybrid_sequence_layout COMMAND worldmodel_canonical_hybrid_sequence_consumer)
+  add_test(NAME worldmodel_canonical_hybrid_branch_coverage_layout COMMAND worldmodel_canonical_hybrid_branch_coverage_consumer)
+  add_test(NAME worldmodel_canonical_hybrid_scenario_tree_layout COMMAND worldmodel_canonical_hybrid_scenario_tree_consumer)
+  add_test(NAME worldmodel_exact_scenario_measure_layout COMMAND worldmodel_exact_scenario_measure_consumer)
+  add_test(NAME worldmodel_dimensioned_leaf_outcome_layout COMMAND worldmodel_dimensioned_leaf_outcome_consumer)
+  add_test(NAME worldmodel_exact_expected_cost_layout COMMAND worldmodel_exact_expected_cost_consumer)
+  add_test(NAME worldmodel_exact_cvar_terminal_loss_layout COMMAND worldmodel_exact_cvar_terminal_loss_consumer)
+  add_test(NAME worldmodel_candidate_risk_context_layout COMMAND worldmodel_candidate_risk_context_consumer)
+  add_test(NAME worldmodel_risk_dominance_comparison_layout COMMAND worldmodel_risk_dominance_comparison_consumer)
+  add_test(NAME worldmodel_finite_risk_frontier_layout COMMAND worldmodel_finite_risk_frontier_consumer)
+  add_test(NAME worldmodel_probability_ambiguity_envelope_layout COMMAND worldmodel_probability_ambiguity_envelope_consumer)
+  add_test(NAME worldmodel_distributionally_robust_expectation_layout COMMAND worldmodel_distributionally_robust_expectation_consumer)
+  add_test(NAME worldmodel_distributionally_robust_chance_layout COMMAND worldmodel_distributionally_robust_chance_consumer)
+  add_test(NAME worldmodel_distributionally_robust_cvar_layout COMMAND worldmodel_distributionally_robust_cvar_consumer)
+  add_test(NAME worldmodel_robust_candidate_risk_context_layout COMMAND worldmodel_robust_candidate_risk_context_consumer)
+  add_test(NAME worldmodel_robust_risk_dominance_layout COMMAND worldmodel_robust_risk_dominance_consumer)
+  add_test(NAME worldmodel_robust_finite_frontier_layout COMMAND worldmodel_robust_finite_frontier_consumer)
+  add_test(NAME worldmodel_unique_robust_proposal_layout COMMAND worldmodel_unique_robust_proposal_consumer)
+  add_test(NAME worldmodel_robust_proposal_freshness_layout COMMAND worldmodel_robust_proposal_freshness_consumer)
+  add_test(NAME worldmodel_robust_live_state_revalidation_layout COMMAND worldmodel_robust_live_state_revalidation_consumer)
+  add_test(NAME worldmodel_robust_typed_action_proposal_layout COMMAND worldmodel_robust_typed_action_proposal_consumer)
+  add_test(NAME worldmodel_robust_embodiment_axis_mapping_layout COMMAND worldmodel_robust_embodiment_axis_mapping_consumer)
+  add_test(NAME worldmodel_robust_calibrated_axis_transform_layout COMMAND worldmodel_robust_calibrated_axis_transform_consumer)
+  add_test(NAME worldmodel_robust_temporal_slew_envelope_layout COMMAND worldmodel_robust_temporal_slew_envelope_consumer)
+  add_test(NAME worldmodel_verified_clock_lineage_join_layout COMMAND worldmodel_verified_clock_lineage_join_consumer)
+  add_test(NAME worldmodel_timestamp_derived_temporal_replay_layout COMMAND worldmodel_timestamp_derived_temporal_replay_consumer)
+  add_test(NAME worldmodel_exact_clock_scale_receipt_layout COMMAND worldmodel_exact_clock_scale_receipt_consumer)
+  add_test(NAME worldmodel_previous_command_provenance_layout COMMAND worldmodel_previous_command_provenance_consumer)
+  add_test(NAME worldmodel_actuation_telemetry_evidence_layout COMMAND worldmodel_actuation_telemetry_evidence_consumer)
+  add_test(NAME worldmodel_actuation_tracking_residual_layout COMMAND worldmodel_actuation_tracking_residual_consumer)
+  add_test(NAME worldmodel_measurement_uncertainty_envelope_layout COMMAND worldmodel_measurement_uncertainty_envelope_consumer)
+  add_test(NAME worldmodel_split_conformal_measurement_bound_layout COMMAND worldmodel_split_conformal_measurement_bound_consumer)
+  add_test(NAME worldmodel_conformal_uncertainty_join_layout COMMAND worldmodel_conformal_uncertainty_join_consumer)
+  add_test(NAME worldmodel_held_out_conformal_coverage_audit_layout COMMAND worldmodel_held_out_conformal_coverage_audit_consumer)
+  add_test(NAME worldmodel_multiaxis_coverage_audit_join_layout COMMAND worldmodel_multiaxis_coverage_audit_join_consumer)
+  add_test(NAME worldmodel_simultaneous_coverage_lower_bound_layout COMMAND worldmodel_simultaneous_coverage_lower_bound_consumer)
+  add_test(NAME worldmodel_coverage_evidence_sufficiency_gate_layout COMMAND worldmodel_coverage_evidence_sufficiency_gate_consumer)
+  add_test(NAME worldmodel_coverage_gate_context_reconstruction_layout COMMAND worldmodel_coverage_gate_context_reconstruction_consumer)
+  add_test(NAME worldmodel_coverage_qualified_calibrated_proposal_layout COMMAND worldmodel_coverage_qualified_calibrated_proposal_consumer)
+  add_test(NAME worldmodel_coverage_qualified_temporal_replay_layout COMMAND worldmodel_coverage_qualified_temporal_replay_consumer)
+  add_test(NAME worldmodel_exact_scale_coverage_temporal_join_layout COMMAND worldmodel_exact_scale_coverage_temporal_join_consumer)
+  add_test(NAME worldmodel_exact_current_time_freshness_layout COMMAND worldmodel_exact_current_time_freshness_consumer)
+  add_test(NAME worldmodel_physical_state_snapshot_binding_layout COMMAND worldmodel_physical_state_snapshot_binding_consumer)
+  add_test(NAME worldmodel_physical_transition_sample_layout COMMAND worldmodel_physical_transition_sample_consumer)
+  add_test(NAME worldmodel_interval_dynamics_baseline_layout COMMAND worldmodel_interval_dynamics_baseline_consumer)
+  add_test(NAME worldmodel_held_out_dynamics_prediction_audit_layout COMMAND worldmodel_held_out_dynamics_prediction_audit_consumer)
+  add_test(NAME worldmodel_multi_sample_dynamics_audit_layout COMMAND worldmodel_multi_sample_dynamics_audit_consumer)
+  add_test(NAME worldmodel_split_conformal_dynamics_residual_layout COMMAND worldmodel_split_conformal_dynamics_residual_consumer)
+  add_test(NAME worldmodel_final_partition_conformal_dynamics_audit_layout COMMAND worldmodel_final_partition_conformal_dynamics_audit_consumer)
+  add_test(NAME worldmodel_multi_observation_final_coverage_audit_layout COMMAND worldmodel_multi_observation_final_coverage_audit_consumer)
+  add_test(NAME worldmodel_declared_physical_regime_stratified_coverage_layout COMMAND worldmodel_declared_physical_regime_stratified_coverage_consumer)
+  add_test(NAME worldmodel_evidence_bound_physical_regime_descriptor_layout COMMAND worldmodel_evidence_bound_physical_regime_descriptor_consumer)
+  add_test(NAME worldmodel_evidence_bound_regime_stratified_coverage_layout COMMAND worldmodel_evidence_bound_regime_stratified_coverage_consumer)
+  add_test(NAME worldmodel_physical_evidence_source_domain_lineage_layout COMMAND worldmodel_physical_evidence_source_domain_lineage_consumer)
+  add_test(NAME worldmodel_stratum_source_dependence_audit_layout COMMAND worldmodel_stratum_source_dependence_audit_consumer)
+  add_test(NAME worldmodel_declared_source_diversity_sufficiency_gate_layout COMMAND worldmodel_declared_source_diversity_sufficiency_gate_consumer)
+  add_test(NAME worldmodel_evidence_acquisition_deficit_manifest_layout COMMAND worldmodel_evidence_acquisition_deficit_manifest_consumer)
+  add_test(NAME worldmodel_evidence_deficit_closure_audit_layout COMMAND worldmodel_evidence_deficit_closure_audit_consumer)
+  add_test(NAME worldmodel_multicycle_deficit_trajectory_audit_layout COMMAND worldmodel_multicycle_deficit_trajectory_audit_consumer)
+  add_test(NAME worldmodel_declared_persistent_closure_gate_layout COMMAND worldmodel_declared_persistent_closure_gate_consumer)
+  add_test(NAME worldmodel_persistence_threshold_sensitivity_audit_layout COMMAND worldmodel_persistence_threshold_sensitivity_audit_consumer)
+  add_test(NAME worldmodel_persistent_evidence_physical_context_reconstruction_layout COMMAND worldmodel_persistent_evidence_physical_context_reconstruction_consumer)
+  add_test(NAME worldmodel_persistence_qualified_robust_action_context_join_layout COMMAND worldmodel_persistence_qualified_robust_action_context_join_consumer)
+  add_test(NAME worldmodel_current_time_persistence_qualified_action_join_layout COMMAND worldmodel_current_time_persistence_qualified_action_join_consumer)
+  add_test(NAME worldmodel_exact_finite_scenario_minimax_action_witness_layout COMMAND worldmodel_exact_finite_scenario_minimax_action_witness_consumer)
+  add_test(NAME worldmodel_evidence_bound_minimax_scenario_regime_coverage_layout COMMAND worldmodel_evidence_bound_minimax_scenario_regime_coverage_consumer)
+  add_test(NAME worldmodel_candidate_scenario_transition_hypothesis_binding_layout COMMAND worldmodel_candidate_scenario_transition_hypothesis_binding_consumer)
+  add_test(NAME worldmodel_held_out_transition_model_evidence_join_layout COMMAND worldmodel_held_out_transition_model_evidence_join_consumer)
+  add_test(NAME worldmodel_exact_transition_derived_loss_reconstruction_layout COMMAND worldmodel_exact_transition_derived_loss_reconstruction_consumer)
+  add_test(NAME worldmodel_transition_grounded_minimax_proposal_join_layout COMMAND worldmodel_transition_grounded_minimax_proposal_join_consumer)
+  add_test(NAME worldmodel_matched_physical_intervention_effect_audit_layout COMMAND worldmodel_matched_physical_intervention_effect_audit_consumer)
+  add_test(NAME worldmodel_interventional_effect_prediction_calibration_layout COMMAND worldmodel_interventional_effect_prediction_calibration_consumer)
+  add_test(NAME worldmodel_held_out_interventional_residual_coverage_audit_layout COMMAND worldmodel_held_out_interventional_residual_coverage_audit_consumer)
+  add_test(NAME worldmodel_independent_interventional_coverage_replication_audit_layout COMMAND worldmodel_independent_interventional_coverage_replication_audit_consumer)
+  add_test(NAME worldmodel_exact_binomial_replication_coverage_test_layout COMMAND worldmodel_exact_binomial_replication_coverage_test_consumer)
+  add_test(NAME worldmodel_exact_coverage_floor_inversion_layout COMMAND worldmodel_exact_coverage_floor_inversion_consumer)
+  add_test(NAME worldmodel_exact_coverage_floor_significance_sensitivity_layout COMMAND worldmodel_exact_coverage_floor_significance_sensitivity_consumer)
+  add_test(NAME worldmodel_exact_binomial_acceptance_boundary_planning_layout COMMAND worldmodel_exact_binomial_acceptance_boundary_planning_consumer)
+  add_test(NAME worldmodel_presealed_acceptance_boundary_attainment_join_layout COMMAND worldmodel_presealed_acceptance_boundary_attainment_join_consumer)
+  add_test(NAME worldmodel_presealed_multi_endpoint_acceptance_suite_audit_layout COMMAND worldmodel_presealed_multi_endpoint_acceptance_suite_audit_consumer)
+  add_test(NAME worldmodel_presealed_factorial_benchmark_coverage_audit_layout COMMAND worldmodel_presealed_factorial_benchmark_coverage_audit_consumer)
+  add_test(NAME worldmodel_presealed_out_of_design_generalization_challenge_layout COMMAND worldmodel_presealed_out_of_design_generalization_challenge_consumer)
+  add_test(NAME worldmodel_presealed_novelty_stratified_replication_audit_layout COMMAND worldmodel_presealed_novelty_stratified_replication_audit_consumer)
+  add_test(NAME worldmodel_presealed_novelty_source_lineage_audit_layout COMMAND worldmodel_presealed_novelty_source_lineage_audit_consumer)
+  add_test(NAME worldmodel_presealed_source_attestation_receipt_audit_layout COMMAND worldmodel_presealed_source_attestation_receipt_audit_consumer)
+  add_test(NAME worldmodel_authenticated_novelty_evidence_promotion_gate_layout COMMAND worldmodel_authenticated_novelty_evidence_promotion_gate_consumer)
+  add_test(NAME worldmodel_authenticated_novelty_evidence_remediation_manifest_layout COMMAND worldmodel_authenticated_novelty_evidence_remediation_manifest_consumer)
+  add_test(NAME worldmodel_authenticated_evidence_remediation_closure_audit_layout COMMAND worldmodel_authenticated_evidence_remediation_closure_audit_consumer)
+  add_test(NAME worldmodel_authenticated_remediation_persistence_trajectory_audit_layout COMMAND worldmodel_authenticated_remediation_persistence_trajectory_audit_consumer)
+  add_test(NAME worldmodel_cross_cycle_evidence_nonreuse_audit_layout COMMAND worldmodel_cross_cycle_evidence_nonreuse_audit_consumer)
+  add_test(NAME worldmodel_nonreuse_qualified_persistent_promotion_gate_layout COMMAND worldmodel_nonreuse_qualified_persistent_promotion_gate_consumer)
+  add_test(NAME worldmodel_cross_cycle_dependence_cluster_audit_layout COMMAND worldmodel_cross_cycle_dependence_cluster_audit_consumer)
+  add_test(NAME worldmodel_cluster_qualified_persistent_promotion_gate_layout COMMAND worldmodel_cluster_qualified_persistent_promotion_gate_consumer)
+  add_test(NAME worldmodel_dependence_cluster_remediation_manifest_layout COMMAND worldmodel_dependence_cluster_remediation_manifest_consumer)
+  add_test(NAME worldmodel_dependence_cluster_remediation_closure_audit_layout COMMAND worldmodel_dependence_cluster_remediation_closure_audit_consumer)
+  add_test(NAME worldmodel_remediation_closure_qualified_promotion_gate_layout COMMAND worldmodel_remediation_closure_qualified_promotion_gate_consumer)
+  add_test(NAME worldmodel_cluster_closure_persistence_trajectory_audit_layout COMMAND worldmodel_cluster_closure_persistence_trajectory_audit_consumer)
+  add_test(NAME worldmodel_joint_evidence_cluster_persistence_audit_layout COMMAND worldmodel_joint_evidence_cluster_persistence_audit_consumer)
+  add_test(NAME worldmodel_terminal_joint_persistence_lineage_renewal_layout COMMAND worldmodel_terminal_joint_persistence_lineage_renewal_consumer)
+  add_test(NAME worldmodel_terminal_lineage_qualified_promotion_gate_layout COMMAND worldmodel_terminal_lineage_qualified_promotion_gate_consumer)
+  add_test(NAME worldmodel_promoted_model_artifact_registration_layout COMMAND worldmodel_promoted_model_artifact_registration_consumer)
+  add_test(NAME worldmodel_embodiment_adapter_conformance_layout COMMAND worldmodel_embodiment_adapter_conformance_consumer)
+  add_test(NAME worldmodel_offline_portable_inference_session_layout COMMAND worldmodel_offline_portable_inference_session_consumer)
+  add_test(NAME worldmodel_portable_model_provider_plugin_conformance_layout COMMAND worldmodel_portable_model_provider_plugin_conformance_consumer)
+  add_test(NAME worldmodel_offline_shared_library_plugin_loader_layout COMMAND worldmodel_offline_shared_library_plugin_loader_consumer)
+  add_test(NAME worldmodel_out_of_process_provider_containment_layout COMMAND worldmodel_out_of_process_provider_containment_consumer)
+  add_test(NAME worldmodel_supervised_provider_restart_recovery_layout COMMAND worldmodel_supervised_provider_restart_recovery_consumer)
+  add_test(NAME worldmodel_multi_failure_recovery_epoch_layout COMMAND worldmodel_multi_failure_recovery_epoch_consumer)
+  add_test(NAME worldmodel_provider_capability_routing_layout COMMAND worldmodel_provider_capability_routing_consumer)
+  add_test(NAME worldmodel_signed_provider_catalog_trust_layout COMMAND worldmodel_signed_provider_catalog_trust_consumer)
+  add_test(NAME worldmodel_authenticated_provider_activation_session_layout COMMAND worldmodel_authenticated_provider_activation_session_consumer)
+  if(WIN32)
+    add_test(NAME worldmodel_authenticated_provider_activation_session_integration
+      COMMAND worldmodel_authenticated_provider_activation_session_harness
+        $<TARGET_FILE:worldmodel_test_provider_worker>)
+  endif()
+  if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    add_test(NAME worldmodel_linux_fexecve_provider_robot_integration
+      COMMAND worldmodel_linux_fexecve_provider_harness
+        $<TARGET_FILE:worldmodel_test_provider_worker> robot)
+    add_test(NAME worldmodel_linux_fexecve_provider_virtual_integration
+      COMMAND worldmodel_linux_fexecve_provider_harness
+        $<TARGET_FILE:worldmodel_test_provider_worker> virtual)
+  endif()
+  add_test(NAME worldmodel_activation_file_backend_integration
+    COMMAND worldmodel_activation_file_backend_harness
+      $<TARGET_FILE:worldmodel_test_provider_worker>)
+  add_test(NAME worldmodel_portable_sha256_vectors COMMAND worldmodel_portable_sha256_harness)
+endif()
+
+configure_package_config_file(
+  cmake/WorldModelActionFilterConfig.cmake.in
+  ${CMAKE_CURRENT_BINARY_DIR}/WorldModelActionFilterConfig.cmake
+  INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/WorldModelActionFilter)
+write_basic_package_version_file(
+  ${CMAKE_CURRENT_BINARY_DIR}/WorldModelActionFilterConfigVersion.cmake
+  VERSION ${PROJECT_VERSION} COMPATIBILITY SameMajorVersion)
+configure_file(cmake/worldmodel-action-filter-metadata.json.in
+  ${CMAKE_CURRENT_BINARY_DIR}/worldmodel-action-filter-metadata.json @ONLY)
+
+install(TARGETS worldmodel_action_filter EXPORT WorldModelActionFilterTargets
+  RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+  LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+  ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
+install(TARGETS worldmodel_round623_abi269_scenario_runner
+  RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(TARGETS worldmodel_round625_abi269_state_rollout_runner
+  RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(PROGRAMS
+  runtime/round624_independent_safety_gateway.py
+  runtime/round625_closed_loop_virtual_controller.py
+  runtime/round626_atomic_multisensor_synchronizer.py
+  runtime/round626_environment_state_abi_bridge.py
+  runtime/round627_declarative_robot_adapter.py
+  runtime/round628_embodiment_manifest_compiler.py
+  runtime/round628_capability_negotiator.py
+  runtime/round628_variable_typed_safety_gateway.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES
+  runtime/round624_virtual_process_transport.py
+  simulators/round623_pybullet_floating_articulated_worker.py
+  configs/round624_runtime_safety_shadow_deployment.json
+  schemas/round624_runtime_frame.schema.json
+  specs/round623_floating_articulated_scenarios.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/round624)
+install(FILES
+  simulators/round625_stateful_pybullet_plant.py
+  experiments/625_persistent_closed_loop_virtual_embodiment_harness.py
+  specs/round625_persistent_closed_loop_virtual_embodiment.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/round625)
+install(FILES
+  simulators/round626_asynchronous_virtual_sensor_producer.py
+  experiments/626_live_multisensor_environment_state_ingestion_harness.py
+  specs/round626_live_multisensor_environment_state_ingestion.json
+  schemas/round626_live_sensor_frame.schema.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/round626)
+install(FILES
+  simulators/round627_virtual_vendor_device.py
+  experiments/627_declarative_company_robot_adapter_harness.py
+  specs/round627_declarative_company_robot_adapter.json
+  schemas/round627_vendor_adapter_frame.schema.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/round627)
+install(FILES
+  runtime/round628_typed_variable_embodiment_adapter.py
+  simulators/round628_variable_vendor_device.py
+  experiments/628_capability_bound_manifest_compiler_harness.py
+  experiments/628_capability_negotiation_harness.py
+  experiments/628_typed_variable_adapter_harness.py
+  experiments/628_variable_typed_gateway_harness.py
+  experiments/628_variable_typed_gateway_adversarial_harness.py
+  experiments/628_variable_embodiment_transformations_harness.py
+  specs/round628_variable_embodiments.json
+  data/round-628-compiled-variable-embodiments.json
+  schemas/round628_variable_embodiment_source.schema.json
+  schemas/round628_compiled_manifest.schema.json
+  schemas/round628_runtime_lifecycle_frame.schema.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/round628)
+install(DIRECTORY integrations/round629_ros2_ws/
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/round629/ros2_ws
+  PATTERN "build" EXCLUDE
+  PATTERN "install" EXCLUDE
+  PATTERN "log" EXCLUDE)
+install(FILES
+  experiments/629_pinned_ros2_dds_typed_lifecycle_bridge_seal_harness.py
+  data/round-629-ros2-interface-semantic-validation.json
+  data/round-629-ros2-interface-semantic-validation-installed.json
+  data/round-629-ros2-live-graph-evidence.json
+  data/round-629-ros2-two-embodiment-conformance.json
+  data/round-629-ros2-two-embodiment-conformance-installed.json
+  data/round-629-ros2-shadow-nondispatch.json
+  data/round-629-ros2-qos-timing.json
+  data/round-629-ros2-live-semantic-fault-matrix.json
+  data/round-629-ros2-process-fault-watchdog.json
+  data/round-629-ros2-restart-domain-isolation.json
+  data/round-629-ros2-transport-transformations.json
+  data/round-629-pinned-ros2-dds-typed-lifecycle-bridge-progress.json
+  data/round-629-pinned-ros2-dds-typed-lifecycle-bridge-seal-evidence.json
+  data/round-624-predecessor-audit-round629.json
+  data/round-628-predecessor-audit-round629.json
+  specs/round629_ros2_dds_typed_lifecycle_bridge.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/round629)
+install(DIRECTORY integrations/round630_gazebo/
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/round630/gazebo
+  PATTERN "build" EXCLUDE
+  PATTERN "install" EXCLUDE
+  PATTERN "log" EXCLUDE
+  PATTERN "__pycache__" EXCLUDE)
+install(FILES
+  experiments/630_gazebo_pinned_runtime_gate_harness.py
+  experiments/630_gazebo_runtime_bootstrap_harness.py
+  experiments/630_gazebo_dual_embodiment_model_harness.py
+  experiments/630_gazebo_dual_transport_harness.py
+  experiments/630_gazebo_closed_lifecycle_harness.py
+  experiments/630_gazebo_reach_push_task_harness.py
+  experiments/630_gazebo_independent_physical_audit_harness.py
+  experiments/630_gazebo_time_refinement_transform_harness.py
+  experiments/630_gazebo_safety_fault_containment_harness.py
+  experiments/630_gazebo_reset_isolation_harness.py
+  experiments/630_gazebo_packaging_regression_seal_harness.py
+  specs/round630_gazebo_harmonic_ros2_closed_loop_embodiments.json
+  specs/round630_gate5_reach_push_task_contract.json
+  specs/round630_gate6_independent_physical_audit_contract.json
+  specs/round630_gate7_time_refinement_transform_contract.json
+  specs/round630_gate8_safety_fault_containment_contract.json
+  specs/round630_gate9_reset_isolation_contract.json
+  specs/round630_gate10_packaging_regression_contract.json
+  data/round-630-gazebo-pinned-runtime-evidence.json
+  data/round-630-gazebo-dual-embodiment-model-evidence.json
+  data/round-630-gazebo-dual-transport-evidence.json
+  data/round-630-gazebo-closed-lifecycle-evidence.json
+  data/round-630-gazebo-reach-push-task-evidence.json
+  data/round-630-gazebo-independent-physical-audit-evidence.json
+  data/round-630-gazebo-time-refinement-transform-evidence.json
+  data/round-630-gazebo-safety-fault-containment-evidence.json
+  data/round-630-gazebo-reset-isolation-evidence.json
+  data/round-630-gazebo-packaging-regression-seal-evidence.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/round630)
+install(FILES native/worldmodel_action_filter.h native/worldmodel_kinematics.h native/worldmodel_trajectory_cover.h native/worldmodel_trajectory_filter.h native/worldmodel_self_collision.h native/worldmodel_unified_certificate.h native/worldmodel_rate_feasibility.h native/worldmodel_inverse_dynamics.h native/worldmodel_actuator_feasibility.h native/worldmodel_electrothermal.h native/worldmodel_physical_certificate.h native/worldmodel_shared_bus.h native/worldmodel_floating_contact.h native/worldmodel_floating_physical_certificate.h native/worldmodel_contact_mode.h native/worldmodel_coupled_impact.h native/worldmodel_compliant_contact.h native/worldmodel_contact_load_pipeline.h native/worldmodel_contact_tracking.h native/worldmodel_robust_contact_tracking.h native/worldmodel_state_reconciliation.h native/worldmodel_time_aligned_propagation.h native/worldmodel_contact_sensor_evidence.h native/worldmodel_asynchronous_contact_evidence.h native/worldmodel_rotating_contact_frame_evidence.h native/worldmodel_contact_point_kinematics.h native/worldmodel_geometry_gap_integration.h native/worldmodel_varying_geometry_residual.h native/worldmodel_geometry_taylor_remainder.h native/worldmodel_taylor_time_partition.h native/worldmodel_partition_consistency.h native/worldmodel_joint_residual_set.h native/worldmodel_generator_order_reduction.h native/worldmodel_reduced_transition_containment.h native/worldmodel_multistep_uncertainty_growth.h native/worldmodel_adaptive_partition_refinement.h native/worldmodel_refined_mesh_replay.h native/worldmodel_iterative_refinement.h native/worldmodel_novel_representation_loss.h native/worldmodel_lineage_generator_budget.h native/worldmodel_full_lineage_reconstruction.h native/worldmodel_nine_axis_projection.h native/worldmodel_semantic_uncertainty.h native/worldmodel_semantic_transition.h native/worldmodel_bounded_curvature_transition.h native/worldmodel_interval_materialization.h native/worldmodel_interval_margin_query.h native/worldmodel_constraint_conjunction.h native/worldmodel_candidate_partition.h native/worldmodel_admissible_ranking.h native/worldmodel_exact_recommendation.h native/worldmodel_fresh_recommendation.h native/worldmodel_live_state_revalidation.h native/worldmodel_typed_action_intent.h native/worldmodel_embodiment_axis_mapping.h native/worldmodel_calibrated_axis_transform.h native/worldmodel_temporal_channel_envelope.h native/worldmodel_dynamic_envelope_coupling.h native/worldmodel_continuous_actuator_derating.h native/worldmodel_transient_energy_budget.h native/worldmodel_closed_loop_error_tube.h native/worldmodel_nonlinear_residual_tube.h native/worldmodel_hybrid_mode_reset.h native/worldmodel_hybrid_sequence.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_hybrid_branch_coverage.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_hybrid_scenario_tree.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_certificate_arena.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_canonical_certificate.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_canonical_candidate_partition.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_canonical_admissible_ranking.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_canonical_exact_recommendation.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_canonical_fresh_recommendation.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_canonical_live_state_revalidation.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_canonical_typed_action_intent.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_canonical_embodiment_axis_mapping.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_canonical_calibrated_axis_transform.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_canonical_temporal_channel_envelope.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_canonical_dynamic_envelope_coupling.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_canonical_continuous_actuator_derating.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_canonical_transient_energy_budget.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_canonical_closed_loop_error_tube.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_canonical_nonlinear_residual_tube.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_canonical_hybrid_mode_reset.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_canonical_hybrid_sequence.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_canonical_hybrid_branch_coverage.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_canonical_hybrid_scenario_tree.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_exact_scenario_measure.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_dimensioned_leaf_outcome.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_exact_expected_cost.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_exact_cvar_terminal_loss.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_candidate_risk_context.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_risk_dominance_comparison.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_finite_risk_frontier.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_probability_ambiguity_envelope.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_distributionally_robust_expectation.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_distributionally_robust_chance.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_distributionally_robust_cvar.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_robust_candidate_risk_context.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_robust_risk_dominance.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_robust_finite_frontier.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_unique_robust_proposal.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_robust_proposal_freshness.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_robust_live_state_revalidation.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_robust_typed_action_proposal.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_robust_embodiment_axis_mapping.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_robust_calibrated_axis_transform.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_robust_temporal_slew_envelope.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_verified_clock_lineage_join.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_timestamp_derived_temporal_replay.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_exact_clock_scale_receipt.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_previous_command_provenance.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_actuation_telemetry_evidence.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_actuation_tracking_residual.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_measurement_uncertainty_envelope.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_split_conformal_measurement_bound.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_conformal_uncertainty_join.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_held_out_conformal_coverage_audit.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_multiaxis_coverage_audit_join.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_simultaneous_coverage_lower_bound.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_coverage_evidence_sufficiency_gate.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_coverage_gate_context_reconstruction.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_coverage_qualified_calibrated_proposal.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_coverage_qualified_temporal_replay.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_exact_scale_coverage_temporal_join.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_exact_current_time_freshness.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_physical_state_snapshot_binding.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_physical_transition_sample.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_interval_dynamics_baseline.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_held_out_dynamics_prediction_audit.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_multi_sample_dynamics_audit.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_split_conformal_dynamics_residual.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_final_partition_conformal_dynamics_audit.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_multi_observation_final_coverage_audit.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_declared_physical_regime_stratified_coverage.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_evidence_bound_physical_regime_descriptor.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_evidence_bound_regime_stratified_coverage.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_physical_evidence_source_domain_lineage.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_stratum_source_dependence_audit.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_declared_source_diversity_sufficiency_gate.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_evidence_acquisition_deficit_manifest.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_evidence_deficit_closure_audit.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_multicycle_deficit_trajectory_audit.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_declared_persistent_closure_gate.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_persistence_threshold_sensitivity_audit.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_persistent_evidence_physical_context_reconstruction.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_persistence_qualified_robust_action_context_join.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_current_time_persistence_qualified_action_join.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_exact_finite_scenario_minimax_action_witness.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_evidence_bound_minimax_scenario_regime_coverage.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_candidate_scenario_transition_hypothesis_binding.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_held_out_transition_model_evidence_join.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_exact_transition_derived_loss_reconstruction.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_transition_grounded_minimax_proposal_join.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_matched_physical_intervention_effect_audit.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_interventional_effect_prediction_calibration.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_held_out_interventional_residual_coverage_audit.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_independent_interventional_coverage_replication_audit.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_exact_binomial_replication_coverage_test.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_exact_coverage_floor_inversion.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_exact_coverage_floor_significance_sensitivity.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_exact_binomial_acceptance_boundary_planning.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_presealed_acceptance_boundary_attainment_join.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_presealed_multi_endpoint_acceptance_suite_audit.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_presealed_factorial_benchmark_coverage_audit.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_presealed_out_of_design_generalization_challenge.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_presealed_novelty_stratified_replication_audit.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_presealed_novelty_source_lineage_audit.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_presealed_source_attestation_receipt_audit.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_authenticated_novelty_evidence_promotion_gate.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_authenticated_novelty_evidence_remediation_manifest.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_authenticated_evidence_remediation_closure_audit.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_authenticated_remediation_persistence_trajectory_audit.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_cross_cycle_evidence_nonreuse_audit.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_nonreuse_qualified_persistent_promotion_gate.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_cross_cycle_dependence_cluster_audit.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_cluster_qualified_persistent_promotion_gate.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_dependence_cluster_remediation_manifest.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_dependence_cluster_remediation_closure_audit.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_remediation_closure_qualified_promotion_gate.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_cluster_closure_persistence_trajectory_audit.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_joint_evidence_cluster_persistence_audit.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_terminal_joint_persistence_lineage_renewal.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_terminal_lineage_qualified_promotion_gate.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_promoted_model_artifact_registration.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_embodiment_adapter_conformance.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_offline_portable_inference_session.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_portable_model_provider_plugin_conformance.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_offline_shared_library_plugin_loader.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_out_of_process_provider_containment.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_supervised_provider_restart_recovery.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_multi_failure_recovery_epoch.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_provider_capability_routing.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_signed_provider_catalog_trust.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_authenticated_provider_activation_session.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_structured_observation_world_state_ingress.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_canonical_provider_state_tensor.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_authenticated_live_provider_inference.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_live_embodiment_action_materialization.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_live_proposal_state_revalidation.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_live_temporal_action_feasibility.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_live_action_state_semantic_binding.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_live_robust_kinematic_reachability.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_live_action_dimensional_semantics.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_live_joint_effort_demand_binding.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_live_robust_actuator_envelope_feasibility.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_live_affine_acceleration_witness.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_live_inverse_dynamics_input_assembly.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_live_inverse_dynamics_effort.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_live_dynamics_actuator_feasibility.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_live_interval_inverse_dynamics.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_live_robust_interval_actuator_feasibility.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_live_inverse_dynamics_state_intervals.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_live_state_parameter_interval_inverse_dynamics.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_live_combined_interval_actuator_feasibility.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_live_partitioned_state_actuator_feasibility.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_live_arbitrary_state_cell_interval_dynamics.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_live_adaptive_state_partition_actuator_feasibility.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_live_partition_refinement_convergence_audit.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_live_limiting_witness_guided_partition.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_live_colimiting_cohort_partition.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_live_split_bound_reduction_lookahead.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_live_depth_two_split_lookahead.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_live_alternating_depth_two_refinement.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_live_depth_three_plateau_escape.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_unified_physical_world_transition.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_persistent_world_memory.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_memory_conditioned_transition.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_goal_conditioned_minimax_action.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_observed_receding_horizon_feedback.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_goal_directed_velocity_candidates.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_kinematic_self_motion_provider.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_memory_candidate_obstacle_admissibility.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_axis_aligned_obstacle_detour_subgoal.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_kinematic_grasp_carry_place_provider.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_linear_embodiment_action_adapter.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_observed_attachment_memory.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_polyhedral_force_closure.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_force_aware_observed_grasp_cycle.h
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_dynamic_grasp_stability.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_compliant_stick_slip_contact.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_multicontact_grasp_trajectory_analysis.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_physical_grasp_trajectory_decision.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_minimum_jerk_grasp_trajectory_synthesis.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_robot_grasp_velocity_realizability.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_position_consistent_grasp_path.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_swept_robot_environment_collision.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_robot_path_acceleration_effort_feasibility.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_time_indexed_moving_obstacle_uncertainty.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_causal_start_time_wait_replan_decision.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_observation_driven_schedule_revalidation.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_tracked_object_observation_motion_hypothesis_adapter.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_multi_source_track_fusion_persistence.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_ambiguity_aware_track_association.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_ambiguous_identity_causal_branch_decision.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_multiscan_identity_hypothesis_persistence.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_occlusion_aware_identity_survival_reacquisition.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_bounded_multimode_behavior_prediction.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_bounded_joint_scene_behavior_scenarios.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_joint_scene_minimax_action_selection.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_action_conditioned_coupled_scene_transition.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_action_conditioned_joint_scene_minimax_bridge.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_multistep_action_conditioned_scene_rollout.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_multistep_sequence_minimax_bridge.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_rotational_action_conditioned_rigid_body_transition.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_action_conditioned_simultaneous_multicontact_scene.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_action_conditioned_sustained_multicontact_state.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_action_conditioned_articulated_contact_dynamics.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES native/worldmodel_floating_base_articulated_contact_dynamics.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(EXPORT WorldModelActionFilterTargets
+  FILE WorldModelActionFilterTargets.cmake NAMESPACE WorldModel::
+  DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/WorldModelActionFilter)
+export(EXPORT WorldModelActionFilterTargets
+  FILE ${CMAKE_CURRENT_BINARY_DIR}/WorldModelActionFilterTargets.cmake
+  NAMESPACE WorldModel::)
+install(FILES
+  ${CMAKE_CURRENT_BINARY_DIR}/WorldModelActionFilterConfig.cmake
+  ${CMAKE_CURRENT_BINARY_DIR}/WorldModelActionFilterConfigVersion.cmake
+  ${CMAKE_CURRENT_BINARY_DIR}/worldmodel-action-filter-metadata.json
+  DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/WorldModelActionFilter)
+
+# Non-visual body-conditioned reasoning and configuration-only training binding.
+# These files retain the source package layout so installed imports use `src.*`
+# exactly as source execution does; checkpoints remain separate SafeTensors data.
+install(DIRECTORY src/
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/python/src
+  FILES_MATCHING PATTERN "*.py")
+install(FILES bind_body_conditioned_training.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES
+  compile_body_conditioned_mapping.py
+  package_body_conditioned_dataset.py
+  materialize_body_conditioned_targets.py
+  collate_body_conditioned_batches.py
+  prepare_body_conditioned_onboarding.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES
+  compile_body_conditioned_training_recipe.py
+  build_body_conditioned_execution_bundle.py
+  build_body_conditioned_train_normalization.py
+  build_body_conditioned_sampler_plan.py
+  build_body_conditioned_optimizer_state.py
+  build_body_conditioned_resume_checkpoint.py
+  build_body_conditioned_validation_selection.py
+  build_body_conditioned_evaluation_lifecycle.py
+  build_body_conditioned_export_preparation.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES examples/round631_body_conditioned_training/job.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/body_conditioned_training)
+install(FILES
+  examples/round632_company_mapping/arm.json
+  examples/round632_company_mapping/mobile_manipulator.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round632_company_mapping)
+install(FILES
+  examples/round632_graph_dataset/arm_sequential_records.jsonl
+  examples/round632_graph_dataset/loss.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round632_graph_dataset)
+install(FILES examples/round632_onboarding/arm.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round632_onboarding)
+install(FILES examples/round633_training_execution/recipe.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round633_training_execution)
+install(FILES
+  materialize_round634_observation_envelopes.py
+  materialize_round634_canonical_observations.py
+  materialize_round634_entity_associations.py
+  materialize_round634_occlusion_states.py
+  materialize_round634_environment_memory.py
+  build_body_conditioned_environment_graph.py
+  build_body_conditioned_environment_inference.py
+  build_body_conditioned_counterfactual_actions.py
+  materialize_round634_company_integration_fixtures.py
+  integrate_body_conditioned_company.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(DIRECTORY
+  examples/round634_graph_adapter
+  examples/round634_reasoning_inference
+  examples/round634_counterfactual_action
+  examples/round634_company_integration
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples)
+install(FILES
+  build_body_conditioned_external_evidence_intake.py
+  build_body_conditioned_external_checkpoint_lineage.py
+  build_body_conditioned_external_role_isolation.py
+  build_body_conditioned_external_heldout_dynamics.py
+  build_body_conditioned_external_calibration_support.py
+  build_body_conditioned_external_paired_traces.py
+  build_body_conditioned_external_stop_braking.py
+  build_body_conditioned_external_qualification_verdict.py
+  build_body_conditioned_external_company_workflow.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(DIRECTORY
+  examples/round636_external_submission
+  examples/round636_role_isolation
+  examples/round636_heldout_dynamics
+  examples/round636_calibration_support
+  examples/round636_paired_traces
+  examples/round636_stop_braking
+  examples/round636_qualification_verdict
+  examples/round636_company_workflow
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples)
+install(FILES
+  build_body_conditioned_evaluator_blind_challenge.py
+  build_body_conditioned_blind_prediction_commitment.py
+  build_body_conditioned_controlled_target_opening.py
+  build_body_conditioned_independent_blind_metrics.py
+  build_body_conditioned_calibration_test_lifecycle.py
+  build_body_conditioned_physical_trial_schedule.py
+  build_body_conditioned_recorder_provenance.py
+  build_body_conditioned_independent_evidence_verdict.py
+  build_body_conditioned_independent_collection_workflow.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(DIRECTORY
+  examples/round637_blind_challenge
+  examples/round637_blind_prediction
+  examples/round637_target_opening
+  examples/round637_independent_metrics
+  examples/round637_calibration_test_lifecycle
+  examples/round637_physical_trial_schedule
+  examples/round637_recorder_provenance
+  examples/round637_independent_verdict
+  examples/round637_collection_workflow
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples)
+add_test(NAME worldmodel_round637_evaluator_blind_challenge
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/637_evaluator_blind_challenge_harness.py)
+add_test(NAME worldmodel_round637_blind_prediction_commitment
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/637_blind_prediction_commitment_harness.py)
+add_test(NAME worldmodel_round637_controlled_target_opening
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/637_controlled_target_opening_harness.py)
+add_test(NAME worldmodel_round637_independent_blind_metrics
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/637_independent_blind_metrics_harness.py)
+add_test(NAME worldmodel_round637_calibration_test_lifecycle
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/637_calibration_test_lifecycle_harness.py)
+add_test(NAME worldmodel_round637_physical_trial_schedule
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/637_physical_trial_schedule_harness.py)
+add_test(NAME worldmodel_round637_recorder_provenance
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/637_recorder_provenance_harness.py)
+add_test(NAME worldmodel_round637_independent_evidence_verdict
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/637_independent_evidence_verdict_harness.py)
+add_test(NAME worldmodel_round637_independent_collection_workflow
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/637_independent_collection_workflow_harness.py)
+install(FILES
+  build_body_conditioned_causal_episode_manifest.py
+  build_body_conditioned_blind_trajectory_commitment.py
+  build_body_conditioned_controlled_trajectory_opening.py
+  build_body_conditioned_counterfactual_effect_metrics.py
+  build_body_conditioned_long_horizon_metrics.py
+  build_body_conditioned_uncertainty_calibration.py
+  build_body_conditioned_physics_consistency_metrics.py
+  build_body_conditioned_lifecycle_subgroup_verdict.py
+  build_body_conditioned_counterfactual_long_horizon_workflow.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(DIRECTORY
+  examples/round638_causal_episode_manifest
+  examples/round638_blind_trajectory_commitment
+  examples/round638_trajectory_targets
+  examples/round638_trajectory_opening
+  examples/round638_counterfactual_metrics
+  examples/round638_long_horizon_metrics
+  examples/round638_uncertainty_calibration
+  examples/round638_physics_consistency
+  examples/round638_lifecycle_subgroup_verdict
+  examples/round638_no_code_workflow
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples)
+add_test(NAME worldmodel_round638_causal_episode_manifest
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/638_causal_episode_manifest_harness.py)
+add_test(NAME worldmodel_round638_blind_trajectory_commitment
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/638_blind_trajectory_commitment_harness.py)
+add_test(NAME worldmodel_round638_controlled_trajectory_opening
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/638_controlled_trajectory_opening_harness.py)
+add_test(NAME worldmodel_round638_counterfactual_effect_metrics
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/638_counterfactual_effect_metrics_harness.py)
+add_test(NAME worldmodel_round638_long_horizon_metrics
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/638_long_horizon_metrics_harness.py)
+add_test(NAME worldmodel_round638_uncertainty_calibration
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/638_uncertainty_calibration_harness.py)
+add_test(NAME worldmodel_round638_physics_consistency_metrics
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/638_physics_consistency_metrics_harness.py)
+add_test(NAME worldmodel_round638_lifecycle_subgroup_verdict
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/638_lifecycle_subgroup_verdict_harness.py)
+add_test(NAME worldmodel_round638_no_code_workflow
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/638_no_code_workflow_harness.py)
+install(FILES build_body_conditioned_failure_directed_revision_objective.py
+  build_body_conditioned_revision_trajectory_batch.py
+  build_body_conditioned_revision_reference_loss.py
+  build_body_conditioned_revision_horizon_drift_audit.py
+  build_body_conditioned_revision_proper_uncertainty_audit.py
+  build_body_conditioned_revision_selective_risk_audit.py
+  build_body_conditioned_revision_counterfactual_preservation.py
+  build_body_conditioned_revision_backend_adapter.py
+  build_body_conditioned_revision_no_code_workflow.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(DIRECTORY examples/round639_revision_objective examples/round639_revision_batch examples/round639_revision_loss examples/round639_revision_backend examples/round639_revision_workflow
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples)
+add_test(NAME worldmodel_round639_failure_directed_revision_objective
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/639_failure_directed_revision_objective_harness.py)
+add_test(NAME worldmodel_round639_revision_trajectory_batch
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/639_revision_trajectory_batch_harness.py)
+add_test(NAME worldmodel_round639_revision_reference_loss
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/639_revision_reference_loss_harness.py)
+add_test(NAME worldmodel_round639_revision_horizon_drift_audit
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/639_revision_horizon_drift_audit_harness.py)
+add_test(NAME worldmodel_round639_revision_proper_uncertainty_audit
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/639_revision_proper_uncertainty_audit_harness.py)
+add_test(NAME worldmodel_round639_revision_selective_risk_audit
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/639_revision_selective_risk_audit_harness.py)
+add_test(NAME worldmodel_round639_revision_counterfactual_preservation
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/639_revision_counterfactual_preservation_harness.py)
+add_test(NAME worldmodel_round639_revision_backend_adapter
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/639_revision_backend_adapter_harness.py)
+add_test(NAME worldmodel_round639_revision_no_code_workflow
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/639_revision_no_code_workflow_harness.py)
+install(FILES build_builtin_physical_recurrent_architecture.py
+  build_canonical_revision_trajectory_tensors.py
+  build_builtin_physical_recurrent_model_report.py
+  build_platform_owned_training_engine_report.py
+  build_platform_owned_initial_checkpoint.py
+  build_platform_owned_evaluation_lifecycle.py
+  build_platform_owned_compute_portability_report.py
+  build_platform_owned_single_command_job.py
+  build_independent_no_code_backend_acceptance.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(DIRECTORY examples/round640_builtin_architecture examples/round640_canonical_tensorizer examples/round640_builtin_model examples/round640_training_engine examples/round640_checkpoint examples/round640_evaluation_lifecycle examples/round640_compute_portability examples/round640_single_command_job examples/round640_no_code_acceptance
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples)
+add_test(NAME worldmodel_round640_builtin_architecture_contract
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/640_builtin_architecture_contract_harness.py)
+add_test(NAME worldmodel_round640_canonical_trajectory_tensorizer
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/640_canonical_trajectory_tensorizer_harness.py)
+add_test(NAME worldmodel_round640_builtin_physical_recurrent_model
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/640_builtin_physical_recurrent_model_harness.py)
+add_test(NAME worldmodel_round640_platform_owned_training_engine
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/640_platform_owned_training_engine_harness.py)
+add_test(NAME worldmodel_round640_platform_owned_initial_checkpoint
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/640_platform_owned_initial_checkpoint_harness.py)
+add_test(NAME worldmodel_round640_platform_owned_evaluation_lifecycle
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/640_platform_owned_evaluation_lifecycle_harness.py)
+add_test(NAME worldmodel_round640_platform_owned_compute_portability
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/640_platform_owned_compute_portability_harness.py)
+add_test(NAME worldmodel_round640_platform_owned_single_command_job
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/640_platform_owned_single_command_job_harness.py)
+add_test(NAME worldmodel_round640_independent_no_code_backend_acceptance
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/640_independent_no_code_backend_acceptance_harness.py)
+install(FILES build_platform_owned_training_execution_authorization.py
+  build_platform_owned_external_dataset_intake.py
+  build_platform_owned_role_split_streaming_sampler.py
+  build_platform_owned_bounded_optimizer_step_probe.py
+  build_platform_owned_validation_selection.py
+  build_platform_owned_postfreeze_evaluation.py
+  build_platform_owned_signed_model_export.py
+  build_independent_executable_runner_acceptance.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(DIRECTORY examples/round641_execution_authorization
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples)
+add_test(NAME worldmodel_round641_training_execution_authorization
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/641_training_execution_authorization_harness.py)
+add_test(NAME worldmodel_round641_external_dataset_intake
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/641_external_dataset_intake_harness.py)
+add_test(NAME worldmodel_round641_role_split_streaming_sampler
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/641_role_split_streaming_sampler_harness.py)
+add_test(NAME worldmodel_round641_bounded_optimizer_step
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/641_bounded_optimizer_step_harness.py)
+add_test(NAME worldmodel_round641_post_step_checkpoint_resume
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/641_post_step_checkpoint_resume_harness.py)
+add_test(NAME worldmodel_round641_validation_selection
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/641_validation_selection_harness.py)
+add_test(NAME worldmodel_round641_postfreeze_evaluation
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/641_postfreeze_evaluation_harness.py)
+add_test(NAME worldmodel_round641_signed_model_export
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/641_signed_model_export_harness.py)
+add_test(NAME worldmodel_round641_independent_runner_acceptance
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/641_independent_runner_acceptance_harness.py)
+install(FILES run_platform_owned_training_job.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(DIRECTORY examples/round642_training_job
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples)
+install(FILES
+  packages/round-640-builtin-physical-recurrent-architecture/builtin_architecture.json
+  packages/round-639-failure-directed-revision-objective/revision_objective.json
+  examples/round640_canonical_tensorizer/tensorizer.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/round642/runtime)
+add_test(NAME worldmodel_round642_single_command_job_preflight
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/642_single_command_job_preflight_harness.py)
+add_test(NAME worldmodel_round642_transactional_stage_orchestration
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/642_transactional_stage_orchestration_harness.py)
+add_test(NAME worldmodel_round642_bounded_multistep_optimizer_loop
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/642_bounded_multistep_optimizer_loop_harness.py)
+add_test(NAME worldmodel_round642_periodic_checkpoint_exact_resume
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/642_periodic_checkpoint_exact_resume_harness.py)
+add_test(NAME worldmodel_round642_scheduled_validation_early_stop
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/642_scheduled_validation_early_stop_harness.py)
+add_test(NAME worldmodel_round642_frozen_calibration_blind_test
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/642_frozen_calibration_blind_test_harness.py)
+add_test(NAME worldmodel_round642_signed_export_terminal_status
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/642_signed_export_terminal_status_harness.py)
+add_test(NAME worldmodel_round642_fault_recovery_audit_idempotence
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/642_fault_recovery_audit_idempotence_harness.py)
+add_test(NAME worldmodel_round642_independent_clean_installed_journey
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/642_independent_clean_installed_journey_harness.py)
+install(FILES prepare_external_training_campaign.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES qualify_external_training_dataset.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_external_compute_envelope.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_external_blind_reservation.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_external_execution_authorization.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES intake_external_training_run.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_external_independent_evaluation_request.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_external_simulator_hardware_evidence_request.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_external_zero_code_campaign_acceptance.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(DIRECTORY examples/round643_external_campaign
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples)
+install(FILES build_external_evidence_trust_policy.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_external_campaign_owner_key_activation.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_external_evaluator_key_activation.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_external_hardware_safety_key_activation.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_remote_execution_environment_attestation.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_anti_fixture_provenance_witness_chain.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_trusted_external_training_run_intake.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_trusted_eval_sim_hardware_evidence_intake.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_zero_code_trusted_evidence_journey.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_deformable_physical_state_contract.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_objective_tetrahedral_deformation.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_hyperelastic_energy_stress.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_tetrahedral_internal_force_tangent.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_implicit_deformable_integration.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_deformable_contact_friction.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_holonomic_closed_chain.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_coupled_constrained_uncertainty.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES run_unified_deformable_transition.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_conforming_tetrahedral_mesh_contract.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_global_tetrahedral_mechanics_assembly.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_tetrahedral_interface_patch_test.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_sparse_global_mechanics_operator.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_monolithic_equality_contact_solve.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_boundary_face_friction_quadrature.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_self_contact_topology_exclusion.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_mesh_uncertainty_convergence.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES run_unified_mesh_transition.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_nonlocal_tetrahedral_chain_contract.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_nonlocal_vertex_triangle_closest_points.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_swept_nonlocal_vertex_face_ccd.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_nonlocal_contact_frame_jacobian.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_monolithic_nonlocal_coulomb_impulse.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_coupled_implicit_nonlocal_contact_transition.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_nonlocal_contact_solver_convergence_audit.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_nonlocal_self_contact_uncertainty_refinement.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES run_unified_nonlocal_self_contact.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_coupled_multicontact_scenario_contract.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_multicontact_event_order_certificate.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_stacked_multicontact_jacobian.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_coupled_multicontact_delassus.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_monolithic_two_contact_coulomb.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_event_driven_implicit_multicontact_transition.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_multicontact_lifecycle_no_zeno_audit.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_multicontact_uncertainty_refinement_audit.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES run_unified_coupled_multicontact.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_multibody_contact_graph_scene_contract.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_multibody_contact_candidates.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_multibody_continuous_event_order.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_multibody_contact_jacobian.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_multibody_coupled_delassus.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_multibody_monolithic_coulomb_response.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_multibody_event_driven_transition.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_multibody_contact_lifecycle_audit.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES run_unified_multibody_reasoning.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_multibody_actuator_action.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_action_conditioned_multibody_events.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_action_conditioned_coupled_transition.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_matched_action_causal_effects.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_physical_goal_evaluation.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_robust_physical_minimax.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_fresh_state_replan.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_embodiment_action_mapping.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES run_unified_state_to_action.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_fresh_multibody_state.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_fresh_contact_geometry.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_fresh_contact_jacobian.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_fresh_coupled_operator.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_fresh_action_response.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_fresh_branch_transitions.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_fresh_causal_minimax.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_consecutive_fresh_feedback.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES run_dynamic_fresh_state_provider.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_multistep_physical_belief_rollout_contract.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_multistep_belief_reconciliation.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_multistep_geometry_jacobian.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_multistep_coupled_operators.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_recursive_action_contact_transitions.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_recursive_bounded_uncertainty_pruning.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_multidepth_causal_path_cost.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_multistep_robust_minimax_projection.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES run_dynamic_multistep_physical_provider.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_continuous_hybrid_reachability_contract.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_validated_interval_dependency_kernel.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_smooth_separated_taylor_flow.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_environment_contact_guard_reset.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_interbody_contact_guard_reset.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_coupled_friction_mode_subdivision.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_adaptive_hybrid_cell_subdivision.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_multidepth_continuous_reachable_set.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES run_dynamic_continuous_reachability_provider.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_continuous_set_embodied_decision_contract.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_candidate_action_intervention_set.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_per_action_continuous_reachable_sets.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_matched_causal_consequence_attribution.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_terminal_reachable_cell_constraint_verdicts.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_interval_physical_action_objectives.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_robust_interval_minimax_selection.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_observation_receding_horizon_revalidation.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES run_dynamic_embodied_decision_provider.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_environment_affordance_reasoning_contract.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_persistent_uncertain_scene_graph.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_physics_grounded_scene_relations.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_capability_conditioned_affordances.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_matched_scene_affordance_interventions.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_joint_continuous_reachable_scenes.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_universal_reachable_scene_constraints.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_robust_scene_action_selection.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES run_dynamic_environment_reasoning_provider.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_variable_scene_reasoning_contract.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_variable_scene_ingestion.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_physical_relation_operator_registry.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_declarative_affordances.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_heldout_variable_scene_generalization.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_heldout_relation_affordance_composition.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_variable_scene_reachable_constraints.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_robust_goal_embodiment_selection.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES run_dynamic_variable_scene_provider.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_physical_law_compiler_contract.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_dimension_dag_validation.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_physical_law_interval_evaluation.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_energy_derivatives.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_constraint_jacobians.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_multifamily_hybrid_operators.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_heldout_law_composition.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_law_embodied_selection.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES run_dynamic_law_provider.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_physical_law_identification_contract.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_trajectory_evidence_ingestion.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_interval_residual_constraints.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_identifiability_analysis.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_feasible_parameter_contraction.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_hybrid_contact_identification.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_heldout_intervention_validation.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_typed_calibrated_law_revision.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES run_dynamic_calibrated_law_lifecycle.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES verify_external_aloha_source.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES audit_external_aloha_trajectories.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES materialize_external_aloha_episode_split.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES tensorize_external_aloha_transitions.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES compile_external_aloha_training_objective.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES train_external_aloha_neural_dynamics.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES calibrate_external_aloha_checkpoint.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES evaluate_external_aloha_blind_test.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_external_aloha_provider_package.py
+  run_external_aloha_learned_provider.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES verify_external_aloha_insertion_source.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES audit_external_aloha_insertion_trajectories.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES materialize_external_aloha_insertion_roles.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES tensorize_external_aloha_insertion_roles.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES compile_cross_task_evaluation_preregistration.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES calibrate_cross_task_episode_conformal.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES evaluate_cross_task_zero_shot.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES run_cross_task_conditional_adaptation.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES build_adapted_aloha_insertion_package.py
+  run_adapted_aloha_insertion_provider.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES verify_external_droid_source.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES audit_external_droid_semantic_trajectories.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES commit_external_droid_task_roles.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES tensorize_shared_typed_transitions.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES compile_cross_embodiment_evaluation_preregistration.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES train_cross_embodiment_source.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES adapt_cross_embodiment_target.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES evaluate_cross_embodiment_heldout.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES package_typed_multiembodiment_provider.py run_typed_multiembodiment_provider.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES verify_external_ur5_source.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES audit_external_ur5_semantic_trajectories.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES verify_external_xarm_source.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES audit_external_xarm_semantic_trajectories.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES commit_external_xarm_episode_roles.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES tensorize_external_xarm_typed_transitions.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES compile_external_xarm_evaluation_preregistration.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES calibrate_external_xarm_zero_shot.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES adapt_external_xarm_target.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES evaluate_external_xarm_heldout.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES package_xarm_proposal_provider.py run_xarm_proposal_provider.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES verify_virtual_xarm_push_source.py audit_virtual_xarm_push_semantic_lineage.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES verify_pinned_panda_push_simulator.py collect_pinned_panda_push_dataset.py
+  verify_pinned_panda_push_dataset.py commit_panda_push_episode_roles.py
+  materialize_panda_push_typed_transitions.py verify_panda_push_typed_transitions.py
+  identify_panda_push_analytic_prior.py compile_panda_push_hybrid_preregistration.py
+  train_and_calibrate_panda_push_hybrid.py audit_panda_push_training_protocol_failure.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES specs/round653_gate1_continuous_hybrid_reachability_contract.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round653_continuous_hybrid_reachability)
+install(FILES specs/round653_gate2_validated_interval_dependency_kernel_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round653_continuous_hybrid_reachability)
+install(FILES specs/round653_gate3_smooth_separated_taylor_flow_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round653_continuous_hybrid_reachability)
+install(FILES specs/round653_gate4_environment_guard_reset_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round653_continuous_hybrid_reachability)
+install(FILES specs/round653_gate5_interbody_guard_reset_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round653_continuous_hybrid_reachability)
+install(FILES specs/round653_gate6_coupled_friction_mode_subdivision_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round653_continuous_hybrid_reachability)
+install(FILES specs/round653_gate7_adaptive_cell_subdivision_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round653_continuous_hybrid_reachability)
+install(FILES specs/round653_gate8_multidepth_reachable_set_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round653_continuous_hybrid_reachability)
+install(FILES specs/round653_gate9_dynamic_reachability_request.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round653_continuous_hybrid_reachability)
+install(FILES specs/round654_gate1_continuous_set_embodied_decision_contract.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round654_continuous_set_embodied_decision)
+install(FILES specs/round654_gate2_candidate_action_intervention_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round654_continuous_set_embodied_decision)
+install(FILES specs/round654_gate3_per_action_continuous_reachable_set_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round654_continuous_set_embodied_decision)
+install(FILES specs/round654_gate4_matched_causal_consequence_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round654_continuous_set_embodied_decision)
+install(FILES specs/round654_gate5_terminal_reachable_cell_constraint_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round654_continuous_set_embodied_decision)
+install(FILES specs/round654_gate6_interval_physical_objective_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round654_continuous_set_embodied_decision)
+install(FILES specs/round654_gate7_robust_interval_minimax_selection_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round654_continuous_set_embodied_decision)
+install(FILES specs/round654_gate8_observation_receding_horizon_revalidation.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round654_continuous_set_embodied_decision)
+install(FILES specs/round654_gate9_dynamic_embodied_decision_request.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round654_continuous_set_embodied_decision)
+install(FILES specs/round654_gate10_packaging_regression_contract.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round654_continuous_set_embodied_decision)
+install(FILES specs/round655_gate1_environment_affordance_reasoning_contract.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round655_environment_affordance_reasoning)
+install(FILES specs/round655_gate2_persistent_uncertain_scene_graph_policy.json
+  examples/round655_environment_affordance_reasoning/six-type-scene-observations.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round655_environment_affordance_reasoning)
+install(FILES specs/round655_gate3_physics_grounded_scene_relation_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round655_environment_affordance_reasoning)
+install(FILES specs/round655_gate4_capability_conditioned_affordance_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round655_environment_affordance_reasoning)
+install(FILES specs/round655_gate5_matched_scene_intervention_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round655_environment_affordance_reasoning)
+install(FILES specs/round655_gate6_joint_continuous_reachable_scene_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round655_environment_affordance_reasoning)
+install(FILES specs/round655_gate7_universal_reachable_scene_constraint_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round655_environment_affordance_reasoning)
+install(FILES specs/round655_gate8_robust_scene_action_selection_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round655_environment_affordance_reasoning)
+install(FILES specs/round655_gate9_dynamic_environment_reasoning_policy.json
+  examples/round655_environment_affordance_reasoning/dynamic-sequence-202-cube-deletion.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round655_environment_affordance_reasoning)
+install(FILES specs/round655_gate10_packaging_regression_contract.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round655_environment_affordance_reasoning)
+install(FILES specs/round656_gate1_variable_scene_reasoning_contract.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round656_variable_scene_reasoning)
+install(FILES specs/round656_gate2_variable_scene_ingestion_policy.json
+  examples/round656_variable_scene_reasoning/variable-scene-benchmark.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round656_variable_scene_reasoning)
+install(FILES specs/round656_gate3_physical_relation_operator_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round656_variable_scene_reasoning)
+install(FILES specs/round656_gate4_declarative_affordance_compilation_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round656_variable_scene_reasoning)
+install(FILES specs/round656_gate5_heldout_scene_generalization_policy.json
+  examples/round656_variable_scene_reasoning/heldout-variable-scenes.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round656_variable_scene_reasoning)
+install(FILES specs/round656_gate6_heldout_relation_affordance_composition_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round656_variable_scene_reasoning)
+install(FILES specs/round656_gate7_variable_scene_reachable_constraint_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round656_variable_scene_reasoning)
+install(FILES specs/round656_gate8_robust_goal_embodiment_selection_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round656_variable_scene_reasoning)
+install(FILES specs/round656_gate9_dynamic_variable_scene_provider_policy.json
+  examples/round656_variable_scene_reasoning/dynamic-sequence-403-add-update-delete.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round656_variable_scene_reasoning)
+install(FILES specs/round656_gate10_packaging_regression_contract.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round656_variable_scene_reasoning)
+install(FILES specs/round657_gate1_physical_law_compiler_contract.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round657_physical_law_compiler)
+install(FILES specs/round657_gate2_dimension_dag_validation_policy.json
+  examples/round657_physical_law_compiler/seven-family-typed-laws.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round657_physical_law_compiler)
+install(FILES specs/round657_gate3_interval_evaluation_policy.json
+  examples/round657_physical_law_compiler/interval-bindings.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round657_physical_law_compiler)
+install(FILES specs/round657_gate4_energy_derivative_policy.json
+  examples/round657_physical_law_compiler/energy-derivative-request.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round657_physical_law_compiler)
+install(FILES specs/round657_gate5_constraint_jacobian_policy.json
+  examples/round657_physical_law_compiler/constraint-jacobian-request.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round657_physical_law_compiler)
+install(FILES specs/round657_gate6_multifamily_hybrid_policy.json
+  examples/round657_physical_law_compiler/multifamily-hybrid-request.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round657_physical_law_compiler)
+install(FILES specs/round657_gate7_heldout_law_composition_policy.json
+  examples/round657_physical_law_compiler/heldout-seven-family-laws.json
+  examples/round657_physical_law_compiler/heldout-interval-bindings.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round657_physical_law_compiler)
+install(FILES specs/round657_gate8_reachable_embodied_selection_policy.json
+  examples/round657_physical_law_compiler/embodied-rollout-law.json
+  examples/round657_physical_law_compiler/embodied-selection-request.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round657_physical_law_compiler)
+install(FILES specs/round657_gate9_dynamic_law_provider_policy.json
+  examples/round657_physical_law_compiler/dynamic-law-sequence.json
+  examples/round657_physical_law_compiler/embodied-rollout-law-explicit-euler.json
+  examples/round657_physical_law_compiler/embodied-selection-request-reverse-goal.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round657_physical_law_compiler)
+install(FILES specs/round657_gate10_packaging_regression_contract.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round657_physical_law_compiler)
+install(FILES specs/round658_gate1_physical_law_identification_contract.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round658_physical_law_identification)
+install(FILES specs/round658_gate2_trajectory_evidence_ingestion_policy.json
+  examples/round658_physical_law_identification/structured-trajectory-evidence.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round658_physical_law_identification)
+install(FILES specs/round658_gate3_interval_residual_construction_policy.json
+  examples/round658_physical_law_identification/damped-oscillator-residual-request.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round658_physical_law_identification)
+install(FILES specs/round658_gate4_identifiability_analysis_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round658_physical_law_identification)
+install(FILES specs/round658_gate5_feasible_parameter_contraction_policy.json
+  examples/round658_physical_law_identification/smooth-parameter-contraction-request.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round658_physical_law_identification)
+install(FILES specs/round658_gate6_hybrid_contact_identification_policy.json
+  examples/round658_physical_law_identification/hybrid-contact-evidence.json
+  examples/round658_physical_law_identification/hybrid-contact-identification-request.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round658_physical_law_identification)
+install(FILES specs/round658_gate7_heldout_intervention_validation_policy.json
+  examples/round658_physical_law_identification/heldout-contact-interventions.json
+  examples/round658_physical_law_identification/heldout-intervention-validation-request.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round658_physical_law_identification)
+install(FILES specs/round658_gate8_typed_calibrated_law_revision_policy.json
+  examples/round658_physical_law_identification/typed-calibrated-law-revision-request.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round658_physical_law_identification)
+install(FILES specs/round658_gate9_dynamic_calibrated_law_lifecycle_policy.json
+  examples/round658_physical_law_identification/typed-calibrated-law-revision-request-wide-prior.json
+  examples/round658_physical_law_identification/dynamic-calibrated-law-sequence.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round658_physical_law_identification)
+install(FILES specs/round658_gate10_packaging_regression_contract.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round658_physical_law_identification)
+install(FILES specs/round659_gate1_external_aloha_source_contract.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round659_external_aloha_training)
+install(FILES specs/round659_gate2_aloha_trajectory_audit_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round659_external_aloha_training)
+install(FILES specs/round659_gate3_episode_split_commitment_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round659_external_aloha_training)
+install(FILES specs/round659_gate4_causal_transition_tensorization_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round659_external_aloha_training)
+install(FILES specs/round659_gate5_training_objective_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round659_external_aloha_training)
+install(FILES specs/round659_gate7_checkpoint_calibration_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round659_external_aloha_training)
+install(FILES specs/round659_gate8_blind_test_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round659_external_aloha_training)
+install(FILES specs/round659_gate9_learned_provider_package_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round659_external_aloha_training)
+install(FILES specs/round659_gate10_packaging_regression_contract.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round659_external_aloha_training)
+install(FILES specs/round660_gate1_external_insertion_source_contract.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round660_cross_task_insertion)
+install(FILES specs/round660_gate2_insertion_trajectory_audit_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round660_cross_task_insertion)
+install(FILES specs/round660_gate3_cross_task_role_commitment_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round660_cross_task_insertion)
+install(FILES specs/round660_gate4_cross_task_tensorization_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round660_cross_task_insertion)
+install(FILES specs/round660_gate5_cross_task_evaluation_adaptation_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round660_cross_task_insertion)
+install(FILES specs/round660_gate9_task_scoped_provider_package_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round660_cross_task_insertion)
+install(FILES specs/round660_gate10_packaging_regression_contract.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round660_cross_task_insertion)
+install(FILES specs/round661_gate1_external_droid_source_contract.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round661_real_franka_cross_embodiment)
+install(FILES specs/round661_gate2_droid_semantic_trajectory_audit_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round661_real_franka_cross_embodiment)
+install(FILES specs/round661_gate3_droid_task_role_commitment_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round661_real_franka_cross_embodiment)
+install(FILES specs/round661_gate4_shared_typed_transition_tensorization_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round661_real_franka_cross_embodiment)
+install(FILES specs/round661_gate5_cross_embodiment_evaluation_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round661_real_franka_cross_embodiment)
+install(FILES specs/round661_gate10_packaging_regression_contract.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round661_real_franka_cross_embodiment)
+install(DIRECTORY build/round661-provider/
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round661_real_franka_cross_embodiment/package)
+install(FILES specs/round662_gate1_external_ur5_source_contract.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round662_real_ur5_cross_robot)
+install(FILES specs/round662_gate2_ur5_semantic_trajectory_audit_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round662_real_ur5_cross_robot)
+install(FILES specs/round663_gate1_external_xarm_source_contract.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round663_real_xarm_cross_embodiment)
+install(FILES specs/round663_gate2_xarm_semantic_trajectory_audit_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round663_real_xarm_cross_embodiment)
+install(FILES specs/round663_gate3_xarm_episode_role_commitment_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round663_real_xarm_cross_embodiment)
+install(FILES specs/round663_gate4_xarm_typed_transition_tensorization_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round663_real_xarm_cross_embodiment)
+install(FILES specs/round663_gate5_xarm_cross_embodiment_evaluation_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round663_real_xarm_cross_embodiment)
+install(FILES specs/round663_gate10_packaging_regression_contract.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round663_real_xarm_cross_embodiment)
+install(FILES examples/round663_real_xarm_cross_embodiment/request.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round663_real_xarm_cross_embodiment)
+install(DIRECTORY build/round663-provider/
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round663_real_xarm_cross_embodiment/package)
+install(FILES specs/round664_gate1_virtual_xarm_push_source_contract.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round664_virtual_xarm_push_hybrid_dynamics)
+install(FILES specs/round664_gate2_virtual_xarm_push_semantic_lineage_policy.json
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round664_virtual_xarm_push_hybrid_dynamics)
+install(FILES specs/round665_gate1_pinned_panda_push_simulator_contract.json
+  specs/round665_gate2_panda_push_collection_policy.json
+  specs/round665_gate3_panda_push_episode_role_policy.json
+  specs/round665_gate4_panda_push_typed_transition_policy.json
+  specs/round665_gate5_panda_push_analytic_prior_policy.json
+  specs/round665_gate6_panda_push_hybrid_experiment_policy.json
+  specs/round665_gate7_training_protocol_failure_audit_policy.json
+  specs/round665_gate7_invalid_optimizer_suite.py.txt
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round665_pinned_panda_push_hybrid_dynamics)
+install(DIRECTORY examples/round660_cross_task_insertion/
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round660_cross_task_insertion)
+install(DIRECTORY examples/round659_external_aloha_training/
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples/round659_external_aloha_training)
+install(DIRECTORY examples/round645_deformable_reasoning
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples)
+install(DIRECTORY examples/round646_multielement_mechanics
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples)
+install(DIRECTORY examples/round647_nonlocal_self_contact
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples)
+install(DIRECTORY examples/round648_coupled_multicontact
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples)
+install(DIRECTORY examples/round649_multibody_contact_graph
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples)
+install(DIRECTORY examples/round650_embodied_action_planning
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples)
+install(DIRECTORY examples/round651_fresh_state_revalidation
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples)
+install(DIRECTORY examples/round652_multistep_physical_belief_rollout
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples)
+install(DIRECTORY examples/round644_external_trust
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples)
+add_test(NAME worldmodel_round643_external_campaign_readiness
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/643_external_campaign_readiness_harness.py)
+add_test(NAME worldmodel_round643_external_dataset_semantic_qualification
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/643_external_dataset_semantic_qualification_harness.py)
+add_test(NAME worldmodel_round643_external_compute_execution_envelope
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/643_external_compute_execution_envelope_harness.py)
+add_test(NAME worldmodel_round643_external_blind_evaluation_reservation
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/643_external_blind_evaluation_reservation_harness.py)
+add_test(NAME worldmodel_round643_external_signed_execution_authorization
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/643_external_signed_execution_authorization_harness.py)
+add_test(NAME worldmodel_round643_external_run_checkpoint_intake
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/643_external_run_checkpoint_intake_harness.py)
+add_test(NAME worldmodel_round643_external_independent_evaluation_request
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/643_external_independent_evaluation_request_harness.py)
+add_test(NAME worldmodel_round643_external_simulator_hardware_evidence_request
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/643_external_simulator_hardware_evidence_request_harness.py)
+add_test(NAME worldmodel_round643_external_zero_code_campaign_acceptance
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/643_external_zero_code_campaign_acceptance_harness.py)
+add_test(NAME worldmodel_round644_external_evidence_trust_policy
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/644_external_evidence_trust_policy_harness.py)
+add_test(NAME worldmodel_round644_external_campaign_owner_key_activation
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/644_external_campaign_owner_key_activation_harness.py)
+add_test(NAME worldmodel_round644_external_evaluator_key_activation
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/644_external_evaluator_key_activation_harness.py)
+add_test(NAME worldmodel_round644_external_hardware_safety_key_activation
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/644_external_hardware_safety_key_activation_harness.py)
+add_test(NAME worldmodel_round644_remote_execution_environment_attestation
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/644_remote_execution_environment_attestation_harness.py)
+add_test(NAME worldmodel_round644_anti_fixture_provenance_witness_chain
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/644_anti_fixture_provenance_witness_chain_harness.py)
+add_test(NAME worldmodel_round644_trusted_external_training_run_intake
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/644_trusted_external_training_run_intake_harness.py)
+add_test(NAME worldmodel_round644_trusted_eval_sim_hardware_evidence_intake
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/644_trusted_eval_sim_hardware_evidence_intake_harness.py)
+add_test(NAME worldmodel_round644_zero_code_trusted_evidence_journey
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/644_zero_code_trusted_evidence_journey_harness.py)
+add_test(NAME worldmodel_round645_deformable_physical_state_contract
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/645_deformable_physical_state_contract_harness.py)
+add_test(NAME worldmodel_round645_objective_tetrahedral_deformation
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/645_objective_tetrahedral_deformation_harness.py)
+add_test(NAME worldmodel_round645_hyperelastic_energy_stress
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/645_hyperelastic_energy_stress_harness.py)
+add_test(NAME worldmodel_round645_tetrahedral_internal_force_tangent
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/645_tetrahedral_internal_force_tangent_harness.py)
+add_test(NAME worldmodel_round645_implicit_deformable_integration
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/645_implicit_deformable_integration_harness.py)
+add_test(NAME worldmodel_round645_deformable_contact_friction
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/645_deformable_contact_friction_harness.py)
+add_test(NAME worldmodel_round645_holonomic_closed_chain
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/645_holonomic_closed_chain_harness.py)
+add_test(NAME worldmodel_round645_coupled_constrained_uncertainty
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/645_coupled_constrained_uncertainty_harness.py)
+add_test(NAME worldmodel_round645_unified_deformable_transition_provider
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/645_unified_deformable_transition_provider_harness.py)
+add_test(NAME worldmodel_round646_conforming_tetrahedral_mesh_contract
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/646_conforming_tetrahedral_mesh_contract_harness.py)
+add_test(NAME worldmodel_round646_global_tetrahedral_mechanics_assembly
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/646_global_tetrahedral_mechanics_assembly_harness.py)
+add_test(NAME worldmodel_round646_tetrahedral_interface_patch_test
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/646_tetrahedral_interface_patch_test_harness.py)
+add_test(NAME worldmodel_round646_sparse_global_mechanics_operator
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/646_sparse_global_mechanics_operator_harness.py)
+add_test(NAME worldmodel_round646_monolithic_equality_contact_solve
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/646_monolithic_equality_contact_solve_harness.py)
+add_test(NAME worldmodel_round646_boundary_face_friction_quadrature
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/646_boundary_face_friction_quadrature_harness.py)
+add_test(NAME worldmodel_round646_self_contact_topology_exclusion
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/646_self_contact_topology_exclusion_harness.py)
+add_test(NAME worldmodel_round646_mesh_uncertainty_convergence
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/646_mesh_uncertainty_convergence_harness.py)
+add_test(NAME worldmodel_round646_unified_mesh_transition_provider
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/646_unified_mesh_transition_provider_harness.py)
+add_test(NAME worldmodel_round647_nonlocal_tetrahedral_chain_contract
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/647_nonlocal_tetrahedral_chain_contract_harness.py)
+add_test(NAME worldmodel_round647_nonlocal_vertex_triangle_closest_point
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/647_nonlocal_vertex_triangle_closest_point_harness.py)
+add_test(NAME worldmodel_round647_swept_nonlocal_vertex_face_ccd
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/647_swept_nonlocal_vertex_face_ccd_harness.py)
+add_test(NAME worldmodel_round647_nonlocal_contact_frame_jacobian
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/647_nonlocal_contact_frame_jacobian_harness.py)
+add_test(NAME worldmodel_round647_monolithic_nonlocal_coulomb_impulse
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/647_monolithic_nonlocal_coulomb_impulse_harness.py)
+add_test(NAME worldmodel_round647_coupled_implicit_nonlocal_contact_transition
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/647_coupled_implicit_nonlocal_contact_transition_harness.py)
+add_test(NAME worldmodel_round647_nonlocal_contact_solver_convergence_audit
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/647_nonlocal_contact_solver_convergence_audit_harness.py)
+add_test(NAME worldmodel_round647_nonlocal_self_contact_uncertainty_refinement
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/647_nonlocal_self_contact_uncertainty_refinement_harness.py)
+add_test(NAME worldmodel_round647_unified_nonlocal_self_contact_provider
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/647_unified_nonlocal_self_contact_provider_harness.py)
+add_test(NAME worldmodel_round648_coupled_multicontact_scenario_contract
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/648_coupled_multicontact_scenario_contract_harness.py)
+add_test(NAME worldmodel_round648_multicontact_event_order_certificate
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/648_multicontact_event_order_certificate_harness.py)
+add_test(NAME worldmodel_round648_stacked_multicontact_jacobian
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/648_stacked_multicontact_jacobian_harness.py)
+add_test(NAME worldmodel_round648_coupled_multicontact_delassus
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/648_coupled_multicontact_delassus_harness.py)
+add_test(NAME worldmodel_round648_monolithic_two_contact_coulomb
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/648_monolithic_two_contact_coulomb_harness.py)
+add_test(NAME worldmodel_round648_event_driven_implicit_multicontact_transition
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/648_event_driven_implicit_multicontact_transition_harness.py)
+add_test(NAME worldmodel_round648_multicontact_lifecycle_no_zeno_audit
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/648_multicontact_lifecycle_no_zeno_audit_harness.py)
+add_test(NAME worldmodel_round648_multicontact_uncertainty_refinement_audit
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/648_multicontact_uncertainty_refinement_audit_harness.py)
+add_test(NAME worldmodel_round648_unified_coupled_multicontact_provider
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/648_unified_coupled_multicontact_provider_harness.py)
+add_test(NAME worldmodel_round649_multibody_contact_graph_scene_contract
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/649_multibody_contact_graph_scene_contract_harness.py)
+add_test(NAME worldmodel_round649_multibody_contact_candidate_witness
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/649_multibody_contact_candidate_witness_harness.py)
+add_test(NAME worldmodel_round649_multibody_continuous_event_order
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/649_multibody_continuous_event_order_harness.py)
+add_test(NAME worldmodel_round649_multibody_contact_frame_jacobian
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/649_multibody_contact_frame_jacobian_harness.py)
+add_test(NAME worldmodel_round649_multibody_coupled_delassus
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/649_multibody_coupled_delassus_harness.py)
+add_test(NAME worldmodel_round649_multibody_monolithic_coulomb_response
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/649_multibody_monolithic_coulomb_response_harness.py)
+add_test(NAME worldmodel_round649_multibody_event_driven_transition
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/649_multibody_event_driven_transition_harness.py)
+add_test(NAME worldmodel_round649_multibody_contact_lifecycle_audit
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/649_multibody_contact_lifecycle_audit_harness.py)
+add_test(NAME worldmodel_round649_unified_multibody_reasoning_provider
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/649_unified_multibody_reasoning_provider_harness.py)
+add_test(NAME worldmodel_round650_multibody_actuator_action_injection
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/650_multibody_actuator_action_injection_harness.py)
+add_test(NAME worldmodel_round650_action_conditioned_multibody_event_timing
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/650_action_conditioned_multibody_event_timing_harness.py)
+add_test(NAME worldmodel_round650_action_conditioned_coupled_transition
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/650_action_conditioned_coupled_transition_harness.py)
+add_test(NAME worldmodel_round650_matched_action_causal_effect_attribution
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/650_matched_action_causal_effect_attribution_harness.py)
+add_test(NAME worldmodel_round650_physical_goal_cost_constraint_evaluation
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/650_physical_goal_cost_constraint_evaluation_harness.py)
+add_test(NAME worldmodel_round650_robust_physical_action_minimax
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/650_robust_physical_action_minimax_harness.py)
+add_test(NAME worldmodel_round650_fresh_state_receding_horizon
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/650_fresh_state_receding_horizon_harness.py)
+add_test(NAME worldmodel_round650_canonical_embodiment_action_mapping
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/650_canonical_embodiment_action_mapping_harness.py)
+add_test(NAME worldmodel_round650_unified_state_to_action_provider
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/650_unified_state_to_action_provider_harness.py)
+add_test(NAME worldmodel_round650_packaging_regression_seal
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/650_packaging_regression_seal_harness.py
+    --build ${CMAKE_BINARY_DIR}
+    --install ${CMAKE_BINARY_DIR}/round650-install
+    --junit ${CMAKE_BINARY_DIR}/round650-preseal.xml)
+add_test(NAME worldmodel_round651_fresh_multibody_state_reconciliation
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/651_fresh_multibody_state_reconciliation_harness.py)
+add_test(NAME worldmodel_round651_fresh_multibody_contact_geometry
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/651_fresh_multibody_contact_geometry_harness.py)
+add_test(NAME worldmodel_round651_fresh_multibody_contact_jacobian
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/651_fresh_multibody_contact_jacobian_harness.py)
+add_test(NAME worldmodel_round651_fresh_multibody_coupled_operator
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/651_fresh_multibody_coupled_operator_harness.py)
+add_test(NAME worldmodel_round651_fresh_action_conditioned_response
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/651_fresh_action_conditioned_response_harness.py)
+add_test(NAME worldmodel_round651_fresh_complete_branch_transition
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/651_fresh_complete_branch_transition_harness.py)
+add_test(NAME worldmodel_round651_fresh_causal_robust_minimax
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/651_fresh_causal_robust_minimax_harness.py)
+add_test(NAME worldmodel_round651_consecutive_fresh_feedback_revalidation
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/651_consecutive_fresh_feedback_revalidation_harness.py)
+add_test(NAME worldmodel_round651_dynamic_fresh_state_provider
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/651_dynamic_fresh_state_provider_harness.py)
+add_test(NAME worldmodel_round651_packaging_regression_seal
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/651_packaging_regression_seal_harness.py
+    --build ${CMAKE_BINARY_DIR}
+    --install ${CMAKE_BINARY_DIR}/round651-install
+    --junit ${CMAKE_BINARY_DIR}/round651-preseal.xml)
+add_test(NAME worldmodel_round652_multistep_physical_belief_rollout_contract
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/652_multistep_physical_belief_rollout_contract_harness.py)
+add_test(NAME worldmodel_round652_multistep_belief_reconciliation
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/652_multistep_belief_reconciliation_harness.py)
+add_test(NAME worldmodel_round652_multistep_geometry_jacobian
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/652_multistep_geometry_jacobian_harness.py)
+add_test(NAME worldmodel_round652_multistep_coupled_operator
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/652_multistep_coupled_operator_harness.py)
+add_test(NAME worldmodel_round652_recursive_action_contact_transition
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/652_recursive_action_contact_transition_harness.py)
+add_test(NAME worldmodel_round652_recursive_bounded_uncertainty_pruning
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/652_recursive_bounded_uncertainty_pruning_harness.py)
+add_test(NAME worldmodel_round652_multidepth_causal_path_cost
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/652_multidepth_causal_path_cost_harness.py)
+add_test(NAME worldmodel_round652_multistep_robust_minimax_projection
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/652_multistep_robust_minimax_projection_harness.py)
+add_test(NAME worldmodel_round652_dynamic_multistep_physical_provider
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/652_dynamic_multistep_physical_provider_harness.py)
+add_test(NAME worldmodel_round652_packaging_regression_seal
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/652_packaging_regression_seal_harness.py
+    --build ${CMAKE_BINARY_DIR}
+    --install ${CMAKE_BINARY_DIR}/round652-install
+    --junit ${CMAKE_BINARY_DIR}/round652-preseal.xml)
+add_test(NAME worldmodel_round653_continuous_hybrid_reachability_contract
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/653_continuous_hybrid_reachability_contract_harness.py)
+add_test(NAME worldmodel_round653_validated_interval_dependency_kernel
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/653_validated_interval_dependency_kernel_harness.py)
+add_test(NAME worldmodel_round653_smooth_separated_taylor_flow
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/653_smooth_separated_taylor_flow_harness.py)
+add_test(NAME worldmodel_round653_environment_contact_guard_reset
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/653_environment_contact_guard_reset_harness.py)
+add_test(NAME worldmodel_round653_interbody_contact_guard_reset
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/653_interbody_contact_guard_reset_harness.py)
+add_test(NAME worldmodel_round653_coupled_friction_mode_subdivision
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/653_coupled_friction_mode_subdivision_harness.py)
+add_test(NAME worldmodel_round653_adaptive_hybrid_cell_subdivision
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/653_adaptive_hybrid_cell_subdivision_harness.py)
+add_test(NAME worldmodel_round653_multidepth_continuous_reachable_set
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/653_multidepth_continuous_reachable_set_harness.py)
+add_test(NAME worldmodel_round653_dynamic_continuous_reachability_provider
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/653_dynamic_continuous_reachability_provider_harness.py)
+add_test(NAME worldmodel_round653_packaging_regression_seal
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/653_packaging_regression_seal_harness.py
+    --build ${CMAKE_BINARY_DIR}
+    --install ${CMAKE_BINARY_DIR}/install
+    --junit ${CMAKE_BINARY_DIR}/round653-preseal.xml)
+add_test(NAME worldmodel_round654_continuous_set_embodied_decision_contract
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/654_continuous_set_embodied_decision_contract_harness.py)
+add_test(NAME worldmodel_round654_candidate_action_intervention_set
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/654_candidate_action_intervention_set_harness.py)
+add_test(NAME worldmodel_round654_per_action_continuous_reachable_sets
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/654_per_action_continuous_reachable_sets_harness.py)
+add_test(NAME worldmodel_round654_matched_causal_consequence_attribution
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/654_matched_causal_consequence_attribution_harness.py)
+add_test(NAME worldmodel_round654_terminal_reachable_cell_constraint_verdicts
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/654_terminal_reachable_cell_constraint_verdicts_harness.py)
+add_test(NAME worldmodel_round654_interval_physical_action_objectives
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/654_interval_physical_action_objectives_harness.py)
+add_test(NAME worldmodel_round654_robust_interval_minimax_selection
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/654_robust_interval_minimax_selection_harness.py)
+add_test(NAME worldmodel_round654_observation_receding_horizon_revalidation
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/654_observation_receding_horizon_revalidation_harness.py)
+add_test(NAME worldmodel_round654_dynamic_embodied_decision_provider
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/654_dynamic_embodied_decision_provider_harness.py)
+add_test(NAME worldmodel_round654_packaging_regression_seal
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/654_packaging_regression_seal_harness.py
+    --build ${CMAKE_BINARY_DIR}
+    --install ${CMAKE_BINARY_DIR}/round654-install
+    --junit ${CMAKE_BINARY_DIR}/round654-preseal.xml)
+add_test(NAME worldmodel_round655_environment_affordance_reasoning_contract
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/655_environment_affordance_reasoning_contract_harness.py)
+add_test(NAME worldmodel_round655_persistent_uncertain_scene_graph
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/655_persistent_uncertain_scene_graph_harness.py)
+add_test(NAME worldmodel_round655_physics_grounded_scene_relations
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/655_physics_grounded_scene_relations_harness.py)
+add_test(NAME worldmodel_round655_capability_conditioned_affordances
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/655_capability_conditioned_affordances_harness.py)
+add_test(NAME worldmodel_round655_matched_scene_affordance_interventions
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/655_matched_scene_affordance_interventions_harness.py)
+add_test(NAME worldmodel_round655_joint_continuous_reachable_scenes
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/655_joint_continuous_reachable_scenes_harness.py)
+add_test(NAME worldmodel_round655_universal_reachable_scene_constraints
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/655_universal_reachable_scene_constraints_harness.py)
+add_test(NAME worldmodel_round655_robust_scene_action_selection
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/655_robust_scene_action_selection_harness.py)
+add_test(NAME worldmodel_round655_dynamic_environment_reasoning_provider
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/655_dynamic_environment_reasoning_provider_harness.py)
+add_test(NAME worldmodel_round655_packaging_regression_seal
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/655_packaging_regression_seal_harness.py
+    --build ${CMAKE_BINARY_DIR}
+    --install ${CMAKE_BINARY_DIR}/round655-install
+    --junit ${CMAKE_BINARY_DIR}/round655-preseal.xml)
+add_test(NAME worldmodel_round656_variable_scene_reasoning_contract
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/656_variable_scene_reasoning_contract_harness.py)
+add_test(NAME worldmodel_round656_variable_scene_ingestion
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/656_variable_scene_ingestion_harness.py)
+add_test(NAME worldmodel_round656_physical_relation_operator_registry
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/656_physical_relation_operator_registry_harness.py)
+add_test(NAME worldmodel_round656_declarative_affordance_compilation
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/656_declarative_affordance_compilation_harness.py)
+add_test(NAME worldmodel_round656_heldout_variable_scene_generalization
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/656_heldout_variable_scene_generalization_harness.py)
+add_test(NAME worldmodel_round656_heldout_relation_affordance_composition
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/656_heldout_relation_affordance_composition_harness.py)
+add_test(NAME worldmodel_round656_variable_scene_reachable_constraints
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/656_variable_scene_reachable_constraints_harness.py)
+add_test(NAME worldmodel_round656_robust_goal_embodiment_selection
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/656_robust_goal_embodiment_selection_harness.py)
+add_test(NAME worldmodel_round656_dynamic_variable_scene_provider
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/656_dynamic_variable_scene_provider_harness.py)
+add_test(NAME worldmodel_round656_packaging_regression_seal
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/656_packaging_regression_seal_harness.py
+    --build ${CMAKE_BINARY_DIR}
+    --install ${CMAKE_BINARY_DIR}/round656-install
+    --junit ${CMAKE_BINARY_DIR}/round656-preseal.xml)
+add_test(NAME worldmodel_round657_physical_law_compiler_contract
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/657_physical_law_compiler_contract_harness.py)
+add_test(NAME worldmodel_round657_dimension_dag_validation
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/657_dimension_dag_validation_harness.py)
+add_test(NAME worldmodel_round657_interval_evaluation
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/657_interval_evaluation_harness.py)
+add_test(NAME worldmodel_round657_energy_derivatives
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/657_energy_derivative_harness.py)
+add_test(NAME worldmodel_round657_constraint_jacobians
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/657_constraint_jacobian_harness.py)
+add_test(NAME worldmodel_round657_multifamily_hybrid
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/657_multifamily_hybrid_harness.py)
+add_test(NAME worldmodel_round657_heldout_law_composition
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/657_heldout_law_composition_harness.py)
+add_test(NAME worldmodel_round657_law_embodied_selection
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/657_law_embodied_selection_harness.py)
+add_test(NAME worldmodel_round657_dynamic_law_provider
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/657_dynamic_law_provider_harness.py)
+add_test(NAME worldmodel_round657_packaging_regression_seal
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/657_packaging_regression_seal_harness.py
+    --build ${CMAKE_BINARY_DIR}
+    --install ${CMAKE_BINARY_DIR}/round657-install
+    --junit ${CMAKE_BINARY_DIR}/round657-preseal.xml)
+add_test(NAME worldmodel_round658_physical_law_identification_contract
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/658_physical_law_identification_contract_harness.py)
+add_test(NAME worldmodel_round658_trajectory_evidence_ingestion
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/658_trajectory_evidence_ingestion_harness.py)
+add_test(NAME worldmodel_round658_interval_residual_construction
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/658_interval_residual_construction_harness.py)
+add_test(NAME worldmodel_round658_identifiability_analysis
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/658_identifiability_analysis_harness.py)
+add_test(NAME worldmodel_round658_feasible_parameter_contraction
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/658_feasible_parameter_contraction_harness.py)
+add_test(NAME worldmodel_round658_hybrid_contact_identification
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/658_hybrid_contact_identification_harness.py)
+add_test(NAME worldmodel_round658_heldout_intervention_validation
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/658_heldout_intervention_validation_harness.py)
+add_test(NAME worldmodel_round658_typed_calibrated_law_revision
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/658_typed_calibrated_law_revision_harness.py)
+add_test(NAME worldmodel_round658_dynamic_calibrated_law_lifecycle
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/658_dynamic_calibrated_law_lifecycle_harness.py)
+add_test(NAME worldmodel_round658_packaging_regression_seal
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/658_packaging_regression_seal_harness.py
+    --build ${CMAKE_BINARY_DIR}
+    --install ${CMAKE_BINARY_DIR}/round658-install
+    --junit ${CMAKE_BINARY_DIR}/round658-preseal.xml)
+add_test(NAME worldmodel_round659_external_aloha_source
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/659_external_aloha_source_harness.py)
+add_test(NAME worldmodel_round659_external_aloha_trajectory_audit
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/659_external_aloha_trajectory_audit_harness.py)
+add_test(NAME worldmodel_round659_external_aloha_episode_split
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/659_external_aloha_episode_split_harness.py)
+add_test(NAME worldmodel_round659_external_aloha_tensorization
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/659_external_aloha_tensorization_harness.py)
+add_test(NAME worldmodel_round659_external_aloha_training_objective
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/659_external_aloha_training_objective_harness.py)
+add_test(NAME worldmodel_round659_external_aloha_neural_training
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/659_external_aloha_neural_training_harness.py)
+add_test(NAME worldmodel_round659_external_aloha_checkpoint_calibration
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/659_external_aloha_checkpoint_calibration_harness.py)
+add_test(NAME worldmodel_round659_external_aloha_blind_evaluation
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/659_external_aloha_blind_evaluation_harness.py)
+add_test(NAME worldmodel_round659_external_aloha_learned_provider
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/659_external_aloha_learned_provider_harness.py)
+add_test(NAME worldmodel_round659_packaging_regression_seal
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/659_packaging_regression_seal_harness.py
+    --build ${CMAKE_BINARY_DIR}
+    --install ${CMAKE_BINARY_DIR}/round659-install
+    --junit ${CMAKE_BINARY_DIR}/round659-preseal.xml)
+add_test(NAME worldmodel_round660_external_aloha_insertion_source
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/660_external_aloha_insertion_source_harness.py)
+add_test(NAME worldmodel_round660_external_aloha_insertion_trajectory_audit
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/660_external_aloha_insertion_trajectory_audit_harness.py)
+add_test(NAME worldmodel_round660_external_aloha_insertion_role_commitment
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/660_external_aloha_insertion_role_commitment_harness.py)
+add_test(NAME worldmodel_round660_external_aloha_insertion_tensorization
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/660_external_aloha_insertion_tensorization_harness.py)
+add_test(NAME worldmodel_round660_cross_task_evaluation_preregistration
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/660_cross_task_evaluation_preregistration_harness.py)
+add_test(NAME worldmodel_round660_cross_task_episode_conformal_calibration
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/660_cross_task_episode_conformal_calibration_harness.py)
+add_test(NAME worldmodel_round660_cross_task_zero_shot_evaluation
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/660_cross_task_zero_shot_evaluation_harness.py)
+add_test(NAME worldmodel_round660_cross_task_conditional_adaptation
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/660_cross_task_conditional_adaptation_harness.py)
+add_test(NAME worldmodel_round660_adapted_aloha_insertion_provider
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/660_adapted_aloha_insertion_provider_harness.py)
+add_test(NAME worldmodel_round660_packaging_regression_seal
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/660_packaging_regression_seal_harness.py
+    --build ${CMAKE_BINARY_DIR}
+    --install ${CMAKE_BINARY_DIR}/round660-install
+    --junit ${CMAKE_BINARY_DIR}/round660-preseal.xml)
+add_test(NAME worldmodel_round661_external_droid_source
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/661_external_droid_source_harness.py)
+add_test(NAME worldmodel_round661_external_droid_semantic_trajectory_audit
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/661_external_droid_semantic_trajectory_audit_harness.py)
+add_test(NAME worldmodel_round661_external_droid_task_role_commitment
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/661_external_droid_task_role_commitment_harness.py)
+add_test(NAME worldmodel_round661_shared_typed_transition_tensorization
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/661_shared_typed_transition_tensorization_harness.py)
+add_test(NAME worldmodel_round661_cross_embodiment_evaluation_preregistration
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/661_cross_embodiment_evaluation_preregistration_harness.py)
+add_test(NAME worldmodel_round661_cross_embodiment_source_training_zero_shot
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/661_cross_embodiment_source_training_zero_shot_harness.py)
+add_test(NAME worldmodel_round661_cross_embodiment_target_adaptation
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/661_cross_embodiment_target_adaptation_harness.py)
+add_test(NAME worldmodel_round661_cross_embodiment_heldout_evaluation
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/661_cross_embodiment_heldout_evaluation_harness.py)
+add_test(NAME worldmodel_round661_typed_multiembodiment_provider_package
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/661_typed_multiembodiment_provider_package_harness.py)
+add_test(NAME worldmodel_round661_packaging_regression_seal
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/661_packaging_regression_seal_harness.py
+    --build ${CMAKE_BINARY_DIR}
+    --install ${CMAKE_BINARY_DIR}/round661-install
+    --junit ${CMAKE_BINARY_DIR}/round661-preseal.xml)
+add_test(NAME worldmodel_round662_external_ur5_source
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/662_external_ur5_source_harness.py)
+add_test(NAME worldmodel_round662_external_ur5_semantic_trajectory_audit
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/662_external_ur5_semantic_trajectory_audit_harness.py)
+add_test(NAME worldmodel_round663_external_xarm_source
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/663_external_xarm_source_harness.py)
+add_test(NAME worldmodel_round663_external_xarm_semantic_trajectory_audit
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/663_external_xarm_semantic_trajectory_audit_harness.py)
+add_test(NAME worldmodel_round663_external_xarm_episode_role_commitment
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/663_external_xarm_episode_role_commitment_harness.py)
+add_test(NAME worldmodel_round663_external_xarm_typed_transition_tensorization
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/663_external_xarm_typed_transition_tensorization_harness.py)
+add_test(NAME worldmodel_round663_external_xarm_evaluation_preregistration
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/663_external_xarm_evaluation_preregistration_harness.py)
+add_test(NAME worldmodel_round663_external_xarm_zero_shot_calibration
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/663_external_xarm_zero_shot_calibration_harness.py)
+add_test(NAME worldmodel_round663_external_xarm_target_adaptation
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/663_external_xarm_target_adaptation_harness.py)
+add_test(NAME worldmodel_round663_external_xarm_heldout_evaluation
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/663_external_xarm_heldout_evaluation_harness.py)
+add_test(NAME worldmodel_round663_xarm_proposal_provider_package
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/663_xarm_proposal_provider_package_harness.py)
+add_test(NAME worldmodel_round663_packaging_regression_seal
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/663_packaging_regression_seal_harness.py
+    --build ${CMAKE_BINARY_DIR}
+    --install ${CMAKE_BINARY_DIR}/round663-install
+    --junit ${CMAKE_BINARY_DIR}/round663-preseal.xml)
+add_test(NAME worldmodel_round664_virtual_xarm_push_source
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/664_virtual_xarm_push_source_harness.py)
+add_test(NAME worldmodel_round664_virtual_xarm_push_semantic_lineage
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/664_virtual_xarm_push_semantic_lineage_harness.py)
+add_test(NAME worldmodel_round665_pinned_panda_push_simulator
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/665_pinned_panda_push_simulator_harness.py)
+add_test(NAME worldmodel_round665_panda_push_collection
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/665_panda_push_collection_harness.py)
+add_test(NAME worldmodel_round665_panda_push_episode_roles
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/665_panda_push_episode_role_harness.py)
+add_test(NAME worldmodel_round665_panda_push_typed_transitions
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/665_panda_push_typed_transition_harness.py)
+add_test(NAME worldmodel_round665_panda_push_analytic_prior
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/665_panda_push_analytic_prior_harness.py)
+add_test(NAME worldmodel_round665_panda_push_hybrid_preregistration
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/665_panda_push_hybrid_preregistration_harness.py)
+add_test(NAME worldmodel_round665_panda_push_training_protocol_failure
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/665_panda_push_training_protocol_failure_harness.py)
+add_test(NAME worldmodel_round666_fresh_panda_campaign_reset
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/666_fresh_panda_campaign_reset_harness.py)
+add_test(NAME worldmodel_round666_fresh_panda_heldout_collection
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/666_fresh_panda_heldout_collection_harness.py)
+add_test(NAME worldmodel_round666_fresh_panda_campaign_role_assembly
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/666_fresh_panda_campaign_role_assembly_harness.py)
+add_test(NAME worldmodel_round666_training_calibration_execution_preregistration
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/666_training_calibration_execution_preregistration_harness.py)
+add_test(NAME worldmodel_round666_fresh_panda_training_calibration
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/666_fresh_panda_training_calibration_harness.py)
+add_test(NAME worldmodel_round666_blind_evaluation_preregistration
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/666_blind_evaluation_preregistration_harness.py)
+add_test(NAME worldmodel_round666_fresh_panda_blind_evaluation
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/666_fresh_panda_blind_evaluation_harness.py)
+add_test(NAME worldmodel_round666_completion_seal
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/666_completion_seal_harness.py)
+add_test(NAME worldmodel_round667_fresh_physical_decision_campaign
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/667_fresh_physical_decision_campaign_harness.py)
+add_test(NAME worldmodel_round667_fresh_physical_decision_seed_roles
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/667_fresh_physical_decision_seed_role_harness.py)
+add_test(NAME worldmodel_round667_fresh_physical_decision_collection
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/667_fresh_physical_decision_collection_harness.py)
+add_test(NAME worldmodel_round667_fresh_physical_decision_typed_materialization
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/667_fresh_physical_decision_typed_materialization_harness.py)
+add_test(NAME worldmodel_round667_fresh_physical_decision_analytic_prior
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/667_fresh_physical_decision_analytic_prior_harness.py)
+add_test(NAME worldmodel_round667_fresh_physical_decision_preregistration
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/667_fresh_physical_decision_preregistration_harness.py)
+add_test(NAME worldmodel_round667_training_execution_authorization
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/667_training_execution_authorization_harness.py)
+add_test(NAME worldmodel_round667_fresh_physical_decision_training
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/667_fresh_physical_decision_training_harness.py)
+add_test(NAME worldmodel_round667_preoutcome_selection_authorization
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/667_preoutcome_selection_authorization_harness.py)
+add_test(NAME worldmodel_round667_preoutcome_selection
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/667_preoutcome_selection_harness.py)
+add_test(NAME worldmodel_round667_prediction_blind_authorization
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/667_prediction_blind_authorization_harness.py)
+add_test(NAME worldmodel_round667_prediction_blind_evaluation
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/667_prediction_blind_evaluation_harness.py)
+add_test(NAME worldmodel_round667_decision_oracle_authorization
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/667_decision_oracle_authorization_harness.py)
+add_test(NAME worldmodel_round667_decision_oracle
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/667_decision_oracle_harness.py)
+add_test(NAME worldmodel_round667_completion_seal
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/667_completion_seal_harness.py)
+add_test(NAME worldmodel_round668_feasible_robust_decision_campaign
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/668_feasible_robust_decision_campaign_harness.py)
+add_test(NAME worldmodel_round668_train_only_decision_feasibility
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/668_train_only_decision_feasibility_harness.py)
+add_test(NAME worldmodel_round668_seed_role_commitment
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/668_seed_role_commitment_harness.py)
+add_test(NAME worldmodel_round668_structured_collection
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/668_structured_collection_harness.py)
+add_test(NAME worldmodel_round668_typed_materialization
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/668_typed_materialization_harness.py)
+add_test(NAME worldmodel_round668_train_only_analytic_prior
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/668_train_only_analytic_prior_harness.py)
+add_test(NAME worldmodel_round668_vector_gated_ensemble_preregistration
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/668_vector_gated_ensemble_preregistration_harness.py)
+add_test(NAME worldmodel_round668_training_execution_authorization
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/668_training_execution_authorization_harness.py)
+add_test(NAME worldmodel_round668_vector_gated_ensemble_training
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/668_vector_gated_ensemble_training_harness.py)
+add_test(NAME worldmodel_round668_preoutcome_selection_authorization
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/668_preoutcome_selection_authorization_harness.py)
+add_test(NAME worldmodel_round668_preoutcome_selection
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/668_preoutcome_selection_harness.py)
+add_test(NAME worldmodel_round668_prediction_blind_authorization
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/668_prediction_blind_authorization_harness.py)
+add_test(NAME worldmodel_round668_prediction_blind_evaluation
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/668_prediction_blind_evaluation_harness.py)
+add_test(NAME worldmodel_round668_decision_oracle_authorization
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/668_decision_oracle_authorization_harness.py)
+add_test(NAME worldmodel_round668_decision_oracle
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/668_decision_oracle_harness.py)
+add_test(NAME worldmodel_round668_completion_seal
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/668_completion_seal_harness.py)
+add_test(NAME worldmodel_round669_history_conditioned_decision_learning_campaign
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/669_history_conditioned_decision_learning_campaign_harness.py)
+add_test(NAME worldmodel_round669_train_only_context_identification
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/669_train_only_context_identification_harness.py)
+add_test(NAME worldmodel_round669_train_only_decision_dataset_policy
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/669_train_only_decision_dataset_policy_harness.py)
+add_test(NAME worldmodel_round669_train_only_decision_dataset
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/669_train_only_decision_dataset_harness.py)
+add_test(NAME worldmodel_round669_train_only_value_cross_validation_preregistration
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/669_train_only_value_cross_validation_preregistration_harness.py)
+add_test(NAME worldmodel_round669_value_cross_validation_authorization
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/669_value_cross_validation_authorization_harness.py)
+add_test(NAME worldmodel_round669_train_only_value_cross_validation
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/669_train_only_value_cross_validation_harness.py)
+add_test(NAME worldmodel_round669_protected_role_commitment
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/669_protected_role_commitment_harness.py)
+add_test(NAME worldmodel_round669_final_ensemble_calibration_preregistration
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/669_final_ensemble_calibration_preregistration_harness.py)
+add_test(NAME worldmodel_round669_final_training_authorization
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/669_final_training_authorization_harness.py)
+add_test(NAME worldmodel_round669_final_history_value_ensemble_training
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/669_final_history_value_ensemble_training_harness.py)
+add_test(NAME worldmodel_round669_protected_decision_inputs
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/669_protected_decision_inputs_harness.py)
+add_test(NAME worldmodel_round669_calibration_oracle_authorization
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/669_calibration_oracle_authorization_harness.py)
+add_test(NAME worldmodel_round669_protected_calibration_oracle
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/669_protected_calibration_oracle_harness.py)
+add_test(NAME worldmodel_round669_planning_calibration_authorization
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/669_planning_calibration_authorization_harness.py)
+add_test(NAME worldmodel_round669_calibrated_planning_gate
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/669_calibrated_planning_gate_harness.py)
+add_test(NAME worldmodel_round669_protected_decision_oracle_authorization
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/669_protected_decision_oracle_authorization_harness.py)
+add_test(NAME worldmodel_round669_protected_decision_oracle
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/669_protected_decision_oracle_harness.py)
+add_test(NAME worldmodel_round669_protected_decision_evaluation_authorization
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/669_protected_decision_evaluation_authorization_harness.py)
+add_test(NAME worldmodel_round669_protected_decision_evaluation
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/669_protected_decision_evaluation_harness.py)
+add_test(NAME worldmodel_round669_completion_seal
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/669_completion_seal_harness.py)
+add_test(NAME worldmodel_round670_hardware_shadow_readiness_audit
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/670_hardware_shadow_readiness_audit_harness.py)
+add_test(NAME worldmodel_round670_hardware_telemetry_contract
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/670_hardware_telemetry_contract_harness.py)
+add_test(NAME worldmodel_round670_nondispatching_shadow_proposal
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/670_nondispatching_shadow_proposal_harness.py)
+add_test(NAME worldmodel_round670_independent_shadow_supervisor
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/670_independent_shadow_supervisor_harness.py)
+add_test(NAME worldmodel_round670_shadow_process_fault_matrix
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/670_shadow_process_fault_matrix_harness.py)
+add_test(NAME worldmodel_round670_shadow_latency_preregistration
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/670_shadow_latency_preregistration_harness.py)
+add_test(NAME worldmodel_round670_shadow_latency_evaluation_authorization
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/670_shadow_latency_evaluation_authorization_harness.py)
+add_test(NAME worldmodel_round670_shadow_latency_evaluation
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/670_shadow_latency_evaluation_harness.py)
+add_test(NAME worldmodel_round670_external_shadow_trace_intake_readiness
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/670_external_shadow_trace_intake_harness.py)
+add_test(NAME worldmodel_round670_external_auditor_qualification_readiness
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/670_external_auditor_qualification_harness.py)
+add_test(NAME worldmodel_round670_external_shadow_evaluation_preregistration
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/670_external_shadow_evaluation_preregistration_harness.py)
+add_test(NAME worldmodel_round670_hil_branch_qualification_readiness
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/670_hil_branch_qualification_harness.py)
+add_test(NAME worldmodel_round670_hil_candidate_outcome_custody_readiness
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/670_hil_candidate_outcome_custody_harness.py)
+add_test(NAME worldmodel_round670_protected_hil_decision_evaluation_preregistration
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/670_protected_hil_decision_evaluation_preregistration_harness.py)
+add_test(NAME worldmodel_round670_protected_hil_decision_evaluation_readiness
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/670_protected_hil_decision_evaluation_harness.py)
+add_test(NAME worldmodel_round670_protected_evaluation_replay_seal_readiness
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/670_protected_hil_decision_replay_seal_harness.py)
+add_test(NAME worldmodel_round670_external_hil_campaign_operator_readiness
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/670_external_hil_campaign_operator_harness.py)
+add_test(NAME worldmodel_round670_protected_shadow_choice_freezer_readiness
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/670_protected_shadow_choice_freezer_harness.py)
+add_test(NAME worldmodel_round670_full_external_chain_replay_readiness
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/670_full_external_chain_replay_harness.py)
+add_test(NAME worldmodel_round671_multitask_asset_audit
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/671_multitask_asset_audit_harness.py)
+add_test(NAME worldmodel_round671_task_goal_ontology
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/671_task_goal_ontology_harness.py)
+add_test(NAME worldmodel_round671_native_shared_representation
+  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/experiments/671_native_shared_representation_harness.py)
+install(FILES
+  build_body_conditioned_independent_safety_intake.py
+  build_body_conditioned_trusted_action_registry.py
+  build_body_conditioned_action_resolution.py
+  build_body_conditioned_safety_state_revalidation.py
+  build_body_conditioned_support_uncertainty_eligibility.py
+  build_body_conditioned_physical_constraint_evidence.py
+  build_body_conditioned_independent_supervisor.py
+  build_body_conditioned_safe_stop_hold.py
+  build_body_conditioned_embodiment_fault_matrix.py
+  build_body_conditioned_company_safety_integration.py
+  DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(DIRECTORY
+  examples/round635_safety_action_registry
+  examples/round635_safety_revalidation
+  examples/round635_safety_eligibility
+  examples/round635_physical_constraints
+  examples/round635_supervisor
+  examples/round635_safe_response
+  examples/round635_fault_matrix
+  examples/round635_company_safety
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/worldmodel/examples)

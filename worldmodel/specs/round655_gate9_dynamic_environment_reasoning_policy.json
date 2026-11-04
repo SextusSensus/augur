@@ -1,0 +1,13 @@
+{
+  "schema":"worldmodel.dynamic-environment-reasoning-provider-policy.v1",
+  "policy_id":"round655-fresh-structured-scene-recompute-or-abstain",
+  "round_655_gate8_evidence_identity":"e6132d7685937f0b4970a3acecf8b73761106daa783f816f8bb1e2b918a7b60a",
+  "round_655_gate8_selection_receipt_id":"6e888f50aac97dd7a0e086b0d592647ab8d4d1249cc54c95095091c1d0a2f65c",
+  "required_entity_types":["robot_body","rigid_object","support_surface","obstacle","articulated_fixture","agent"],
+  "freshness":{"previous_sequence":201,"required_sequence":202,"previous_source_time_ns":1020000000,"minimum_source_time_ns":1020000001,"all_active_entities_require_fresh_provenance":true},
+  "geometry":{"robot_reach_radius_m":0.8,"body_swept_half_width_m":0.25,"ray_box_all_endpoint_corners":true},
+  "recompute":{"scene_graph":true,"remaining_relations":true,"all_five_affordance_dispositions":true,"eligibility":true,"selection_or_abstention":true,"stale_selection_reuse_forbidden":true},
+  "mandatory_abstention":["unknown_geometry","unresolved_identity","missing_capability","stale_observation","incomplete_reachable_scene","constraint_failure","insufficient_selection_margin","resource_budget_exhausted"],
+  "failure_policy":{"duplicate_identity":"refuse","type_or_property_change":"refuse","missing_fresh_provenance":"refuse","nonmonotone_sequence_or_time":"refuse","unaccounted_entity":"refuse","raw_modality_field":"refuse","nonfinite_interval":"refuse"},
+  "claim_policy":{"dynamic_recompute_is_not_raw_perception":true,"abstention_is_not_proposal":true,"proposal_is_not_dispatch":true,"bounded_fixture_only":true}
+}

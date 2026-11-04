@@ -1,0 +1,29 @@
+{
+  "schema":"worldmodel.round674.development-calibration-candidate.v1",
+  "round":674,
+  "gate":3,
+  "status":"frozen-before-calibration-implementation-preflight-or-open",
+  "predecessor":{"path":"data/round-674-evaluator-preflight-independent-evidence.json","evidence_identity":"479ff83e908583164b5e4fc0bfb1c749213b32c00d0bb573e7479bb5348f47d5"},
+  "custody":{"path":"data/round-674-evaluation-custody.json","custody_id":"f29925b834a9a8ee88714820a22e0b5972f0614dd01209eea18a89ffb648b104"},
+  "role":{"name":"development_calibration","open_count_before":0,"open_count_after":1,"episode_count":63,"one_step_example_count":8691,"historically_public_and_previously_exposed":true,"model_selection_allowed":false,"weight_fit_allowed":false,"threshold_fit_allowed":true},
+  "sources":[
+    {"task_id":"aloha-transfer-cube","data":"data/external-cache/lerobot-aloha-transfer-cube-scripted-c5467ba/data/chunk-000/file-000.parquet","data_sha256":"4c74dc47dd06f33105116031d9024abaa1080847dbff99629be01a2d6367e441","roles":"data/round-659-external-aloha-episode-split-certificate.json","roles_sha256":"436d6dd173bf64fe33e44a8f13e0428d42125953f9a1f58d6eea2910e90e5c23","source_role":"calibration","episode_count":7,"one_step_example_count":2793,"target_commitment":"fc9f16b1827671c61a1bfff403a82dde094b9e872228837957e371199a250604"},
+    {"task_id":"droid-instruction-conditioned","data":"data/external-cache/lerobot-droid-100-87301a2/data/chunk-000/file-000.parquet","data_sha256":"8ce5831e998d9e9b1d743fe42f91dbb654e4172069354de50aa0de874b3bebc8","episodes":"data/external-cache/lerobot-droid-100-87301a2/meta/episodes/chunk-000/file-000.parquet","episodes_sha256":"a22cd872be7140555b7f8dfa6c34ff64642b0308d933c9aa658a89b69746fbbb","roles":"data/round-661-droid-task-role-commitment.json","roles_sha256":"e4fab90ca530baa27861a69ee5e6aba04ef356c2eb932ffdae8ee8b6cf44eaf1","source_role":"calibration","episode_count":8,"one_step_example_count":2826,"target_commitment":"1e8ae4a6ef593d2de704d4d1f42e9d3b3716ab842a8cfb0ffdcb526573b8f7b2"},
+    {"task_id":"panda-contact-push","data":"data/round-665-panda-push-trajectories.npz","data_sha256":"4dca483f44a54bb46c93e9c3ff2ed14ab6876ea905915fe573c0c0027bad7c8c","roles":"data/round-665-panda-push-episode-role-commitment.json","roles_sha256":"1afabea80c348215cde4c484e588ceb4ed66e757a9126dcb19fdc926a0e14502","source_role":"calibration","episode_count":48,"one_step_example_count":3072,"target_commitment":"77cdc7b4953ad15961b6b8025a48f54bac2b6f01a32e0893d5c994238d817444","commitment_horizons":[1,5,10]}
+  ],
+  "axes":{"tasks":["aloha-transfer-cube","droid-instruction-conditioned","panda-contact-push"],"horizons":[1,2,5,10,25],"modes":["teacher_forced","closed_loop"],"separate_threshold_per_task_horizon_mode":true},
+  "ensemble":{"members":["primary-member-1","primary-member-2","primary-member-3"],"mean":"uniform arithmetic mean","aleatoric":"mean member native variance","epistemic":"population variance of member native predictions","total_variance":"aleatoric plus epistemic"},
+  "conformal":{"miscoverage_alpha":0.2,"score":"episode maximum over all terminal-safe sequences, rollout steps, and continuous valid coordinates of absolute circular-aware ensemble-mean error divided by sqrt(total_variance) clamped at 1e-12","rank":"min(n,ceil((n+1)*(1-alpha)))","coverage_threshold_reuse_forbidden":true},
+  "fallback":{"statistic":"episode maximum mean-coordinate epistemic standard deviation divided by frozen train residual scale","quantile":0.9,"rank":"min(n,ceil((n+1)*quantile))","threshold_reuse_forbidden":true},
+  "reported_diagnostics":["normalized_rmse","normalized_mae","native_rmse","persistence_normalized_rmse","physics_normalized_rmse","negative_log_likelihood","episode_path_maximum","action_permutation_relative_rmse_increase","contact_balanced_accuracy"],
+  "raw_target_artifact_emission_allowed":false,
+  "checkpoint_selection_allowed":false,
+  "weights_modified":false,
+  "development_calibration_open_count":0,
+  "protected_target_open_count":0,
+  "calibration_execution_authorized":false,
+  "hardware_dispatch_performed":false,
+  "deployment_approved":false,
+  "physical_execution_authorized":false,
+  "progress_change_allowed":false
+}

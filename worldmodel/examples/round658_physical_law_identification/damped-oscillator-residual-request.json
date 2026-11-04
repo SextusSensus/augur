@@ -1,0 +1,11 @@
+{
+  "schema":"worldmodel.round658.interval-residual-request.v1",
+  "request_id":"round658-calibration-residuals-v1",
+  "dataset_file":"structured-trajectory-evidence.json",
+  "dataset_content_sha256":"821d94129d16e2ee7a9e0ae507a57c93b447ac803c1f4f6486ddcea95d982b03",
+  "law_id":"damped-driven-oscillator",
+  "time_step_interval":[0.1,0.1],
+  "parameter_probe":{"mass":[2.0,2.0],"damping":[0.5,0.5],"stiffness":[4.0,4.0]},
+  "parameter_probe_dimensions":{"mass":[0,1,0,0,0,0,0],"damping":[0,1,-1,0,0,0,0],"stiffness":[0,1,-2,0,0,0,0]},
+  "purpose":"construct_constraints_and_verify_known_fixture_probe_only"
+}

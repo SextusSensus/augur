@@ -1,0 +1,29 @@
+{
+  "schema_version": "worldmodel-recursive-training-project/1.0",
+  "project": {
+    "name": "round150-recursive-repair",
+    "owner": "worldmodel research project",
+    "purpose": "Resolve a leakage-safe user-runnable recursive physical training plan without fitting weights"
+  },
+  "recipe": {
+    "id": "recursive-physical-transition",
+    "version": "1.0.0",
+    "mode": "source-on-policy-repair"
+  },
+  "inputs": {
+    "round144_population": {"path": "../data/round-144-probe-space-anchor-source-population-v0_1.json", "sha256": "39d54f9190c06cefa5ad2b22dcdd53b47c4d1d83f143603a7116e710ed611ce7"},
+    "round145_manifest": {"path": "../data/round-145-anchor-role-manifest-v0_1.json", "sha256": "cdb14ab9865ce9aa879c59b1e83a40348045179b2b76f719f94b24ec1e450dd7"},
+    "round146_checkpoint": {"path": "../checkpoints/round-146-regime-aware-equivariant-transition-v0_1.json", "sha256": "7e1224df0b5a96a6c0410c11a79afe50c7397d805b6c39f150da1d069d1c753f"},
+    "round149_population": {"path": "../data/round-149-source-on-policy-interventions-v0_1.json", "sha256": "3da7b6400e2e34fd27337cc6b80e0abad1ca15c618966b3df11ab744d593b2f6"},
+    "round149_evidence": {"path": "../data/round-149-source-on-policy-state-intervention-acquisition.json", "sha256": "01f8acd957e832d614f31ff48718a111b073ce859a3ac5499d725e3fdffec23a"}
+  },
+  "execution": {
+    "action": "resolve-only",
+    "compute_profile": "cpu",
+    "random_seeds": [17, 29, 43]
+  },
+  "export": {
+    "directory": "../packages/round-150-resolved-training-plan-v0_1",
+    "overwrite": false
+  }
+}

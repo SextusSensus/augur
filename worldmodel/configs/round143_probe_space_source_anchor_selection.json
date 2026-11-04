@@ -1,0 +1,12 @@
+{
+  "schema_version": "worldmodel-round143/1.0",
+  "round142_evidence": "../data/round-142-low-friction-mechanism-latent-continuity-audit.json",
+  "expected_round142_evidence_sha256": "b942b61d514567f273052ba068f28bbece52984351bb7f57a282054f868d0eaf",
+  "covering_radius_threshold": 1.0,
+  "endpoint_frictions": [0.15, 0.25],
+  "tie_break": "lowest_friction",
+  "standardization": "within_cone_median_nonzero_iqr",
+  "outputs": {
+    "evidence": "../data/round-143-probe-space-source-anchor-selection.json"
+  }
+}

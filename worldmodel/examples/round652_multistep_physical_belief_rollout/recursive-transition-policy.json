@@ -1,0 +1,31 @@
+{
+  "schema": "worldmodel.recursive-action-contact-transition-policy.v1",
+  "policy_id": "round652-recursive-parent-local-physical-expansion",
+  "gate_4_evidence_identity": "d445a4c1f5456df7b67c59ee6dfbae121eee5187598d9140d60a7731d34698fa",
+  "step_duration_s": 0.001,
+  "action_scales": {"reverse": -1.0, "hold": 0.0, "forward": 1.0},
+  "environment_friction_coefficient": 0.3,
+  "active_contact_gap_tolerance_m": 1e-9,
+  "approach_velocity_tolerance_m_s": 1e-10,
+  "maximum_environment_penetration_m": 1e-8,
+  "minimum_interbody_gap_m": 0.0001,
+  "minimum_element_volume_m3": 0.1,
+  "maximum_orientation_norm_error": 1e-12,
+  "fresh_observation_node_index": 7,
+  "maximum_fresh_position_correction_m": 0.00002,
+  "maximum_fresh_velocity_correction_m_s": 0.02,
+  "modalities": {
+    "image_input": false,
+    "image_output": false,
+    "video_input": false,
+    "video_output": false
+  },
+  "authority": {
+    "state_validation_permitted": true,
+    "dynamics_execution_permitted": false,
+    "hardware_dispatch_permitted": false,
+    "safety_approval_permitted": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

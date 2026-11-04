@@ -1,0 +1,8 @@
+{
+  "schema":"worldmodel.round658.feasible-parameter-contraction-request.v1",
+  "request_id":"round658-smooth-parameter-contraction-v1",
+  "prior_parameter_intervals":{"mass":[1.0,3.0],"damping":[0.0,1.5],"stiffness":[2.0,6.0]},
+  "parameter_dimensions":{"mass":[0,1,0,0,0,0,0],"damping":[0,1,-1,0,0,0,0],"stiffness":[0,1,-2,0,0,0,0]},
+  "feasibility_probe":{"mass":[2.0,2.0],"damping":[0.5,0.5],"stiffness":[4.0,4.0]},
+  "purpose":"outer_contract_smooth_physical_parameter_set"
+}

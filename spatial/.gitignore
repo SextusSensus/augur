@@ -1,0 +1,13 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+.env
+.venv-test/
+artifacts/
+test-images/
+test-results/
+frontend-site.tar.gz
+frontend/public/demo/
+-
+ATLAS_GAP_ANALYSIS.md
+DEPLOYMENT.md

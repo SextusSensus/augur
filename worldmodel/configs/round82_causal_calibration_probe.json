@@ -1,0 +1,23 @@
+{
+  "schema_version": "worldmodel-round82/1.0",
+  "round63_config": "round63_richer_physical_decision_substrate.json",
+  "round80_evidence": "../data/round-80-observable-episode-physics-latent.json",
+  "round81_evidence": "../data/round-81-factorial-mechanism-dataset.json",
+  "duration_s": 0.20,
+  "minimum_probe_length": 1,
+  "maximum_probe_length": 3,
+  "ridge_candidates": [0.01,0.1,1.0,10.0,100.0],
+  "maximum_source_mean_absolute_error": 0.20,
+  "maximum_source_worst_absolute_error": 0.30,
+  "maximum_unseen_mean_absolute_error": 0.25,
+  "maximum_unseen_absolute_error": 0.40,
+  "minimum_spearman_rho": 0.80,
+  "maximum_probe_energy_j": 0.30,
+  "maximum_cumulative_impulse_n_s": 1.0,
+  "maximum_cumulative_action_norm_m_s": 3.0,
+  "maximum_probe_duration_s": 0.60,
+  "minimum_idle_error_increase": 0.30,
+  "minimum_reverse_error_increase": 0.10,
+  "minimum_geometry_error_increase": 0.20,
+  "outputs": {"checkpoint": "../checkpoints/round-82-calibration-probe-v0_1.json", "evidence": "../data/round-82-causal-calibration-probe.json"}
+}

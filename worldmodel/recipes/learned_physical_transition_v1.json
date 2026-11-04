@@ -1,0 +1,13 @@
+{
+  "schema_version":"worldmodel-training-recipe/1.0","id":"learned-physical-transition","version":"1.0.0",
+  "model_family":"structured-state-action-transition","trainable_component":"complete transition predictor",
+  "required_fields":["row_id","role","state","action","next_state","contact"],
+  "state_dimension":4,"action_dimension":2,"control_mode":"cartesian_velocity",
+  "roles":{"fit":["train"],"selection":["validation"],"calibration":["calibration"],"final_evaluation":["test"]},
+  "objectives":["next-state squared error","contact binary cross entropy"],
+  "baselines":["persistence","analytic transition"],"calibration":"split conformal residual envelope",
+  "evaluation_gates":["held-out next-state RMSE","contact calibration","action intervention sensitivity","shift abstention"],
+  "export_format":"portable provider checkpoint plus evidence package",
+  "resource_model":{"base_memory_gb":2.0,"memory_gb_per_million_rows":1.5,"cpu_hours_per_million_rows":0.75,"gpu_hours_per_million_rows":0.15},
+  "authority":{"simulation_eligible":false,"hardware_approved":false,"execution_authorized":false}
+}

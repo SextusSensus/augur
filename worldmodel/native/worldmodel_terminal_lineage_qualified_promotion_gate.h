@@ -1,0 +1,93 @@
+#ifndef WORLDMODEL_TERMINAL_LINEAGE_QUALIFIED_PROMOTION_GATE_H
+#define WORLDMODEL_TERMINAL_LINEAGE_QUALIFIED_PROMOTION_GATE_H
+#include "worldmodel_remediation_closure_qualified_promotion_gate.h"
+#include "worldmodel_terminal_joint_persistence_lineage_renewal.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_TERMINAL_LINEAGE_QUALIFIED_PROMOTION_GATE_ABI_VERSION UINT32_C(184)
+#define WM_TERMINAL_PROMOTION_CLEARABLE_MASK UINT32_C(8175)
+#define WM_TERMINAL_PROMOTION_EXTERNAL_COVERAGE UINT32_C(8192)
+#define WM_TERMINAL_PROMOTION_EXTERNAL_CALIBRATION UINT32_C(16384)
+#define WM_TERMINAL_PROMOTION_EXTERNAL_DYNAMICS UINT32_C(32768)
+#define WM_TERMINAL_PROMOTION_EXTERNAL_UNCERTAINTY UINT32_C(65536)
+#define WM_TERMINAL_PROMOTION_EXTERNAL_FRESHNESS UINT32_C(131072)
+#define WM_TERMINAL_PROMOTION_EXTERNAL_FEASIBILITY UINT32_C(262144)
+#define WM_TERMINAL_PROMOTION_EXTERNAL_SAFETY UINT32_C(524288)
+#define WM_TERMINAL_PROMOTION_COMPLETE UINT32_C(1)
+#define WM_TERMINAL_PROMOTION_ABSTAINED UINT32_C(2)
+#define WM_TERMINAL_PROMOTION_ABSTAIN_UPSTREAM_UNAVAILABLE UINT32_C(1)
+#define WM_TERMINAL_PROMOTION_ABSTAIN_CAPACITY UINT32_C(2)
+typedef struct wm_presealed_terminal_promotion_blocker_row {
+ uint32_t canonical_index,novelty_mask,promotion_blocker_mask;
+ uint32_t pending_lineage_blocker_mask,external_blocker_mask,reserved0,reserved1,reserved2;
+} wm_presealed_terminal_promotion_blocker_row;
+typedef struct wm_presealed_terminal_promotion_blocker_manifest {
+ uint32_t struct_size,abi_version,proposal_only,revision;
+ uint32_t stratum_count,clearable_mask,reserved0,reserved1;
+ uint64_t evidence_hash,manifest_id,provenance_hash,sealing_identity;
+ uint64_t promotion_certificate_identity,renewal_certificate_identity;
+ wm_presealed_terminal_promotion_blocker_row strata[WM_MAX_NOVELTY_STRATA];
+} wm_presealed_terminal_promotion_blocker_manifest;
+typedef struct wm_terminal_lineage_qualified_promotion_request {
+ uint32_t struct_size,abi_version,proposal_only,evaluation_revision;
+ uint32_t certificate_stratum_capacity,reserved0,reserved1,reserved2;
+ uint64_t evaluation_evidence_hash,evaluation_id,evaluation_provenance_hash;
+ uint64_t expected_promotion_certificate_identity,expected_promotion_summary_identity;
+ uint64_t expected_renewal_certificate_identity,expected_renewal_summary_identity;
+ uint64_t expected_blocker_manifest_identity,expected_clearance_semantics_identity;
+ const wm_remediation_closure_qualified_promotion_certificate* promotion_certificate;
+ const wm_remediation_closure_qualified_promotion_summary* promotion_summary;
+ const wm_terminal_joint_persistence_lineage_certificate* renewal_certificate;
+ const wm_terminal_joint_persistence_lineage_summary* renewal_summary;
+ const wm_presealed_terminal_promotion_blocker_manifest* blocker_manifest;
+} wm_terminal_lineage_qualified_promotion_request;
+typedef struct wm_terminal_lineage_qualified_promotion_result {
+ uint32_t canonical_index,novelty_mask,pre_renewal_blocker_mask;
+ uint32_t renewal_eligible,cleared_blocker_mask,preserved_blocker_mask;
+ uint32_t final_blocker_mask,eligible,reserved0,reserved1;
+} wm_terminal_lineage_qualified_promotion_result;
+typedef struct wm_terminal_lineage_qualified_promotion_certificate {
+ uint32_t struct_size,abi_version,accepted,status,complete,abstained;
+ uint32_t evaluation_revision,abstention_reason,stratum_count,evaluated_stratum_count;
+ uint32_t eligible_stratum_count,blocked_stratum_count,renewed_stratum_count;
+ uint32_t unchanged_stratum_count,unrelated_blocked_stratum_count;
+ uint32_t cross_layer_identity_consistent,novelty_semantics_consistent;
+ uint32_t every_clearance_scoped,every_unrelated_blocker_preserved;
+ uint32_t family_eligible,valid_positive_promotion,valid_negative_promotion;
+ uint32_t statistical_independence_proven,causal_sufficiency_proven;
+ uint32_t training_causality_proven,future_persistence_proven;
+ uint32_t arbitrary_environment_generalization_proven,general_robotics_competence_proven;
+ uint32_t safety_proven,controller_authorized,runtime_active,hardware_approved;
+ uint32_t execution_authorized,policy_authorized,safety_authorized,reserved0,reserved1;
+ uint64_t evaluation_evidence_hash,evaluation_id,evaluation_provenance_hash;
+ uint64_t promotion_certificate_identity,promotion_evaluation_id;
+ uint64_t renewal_certificate_identity,renewal_evaluation_id;
+ uint64_t blocker_manifest_identity,blocker_manifest_id;
+ uint64_t shared_cluster_certificate_identity,shared_cluster_audit_id,sealing_identity;
+ uint32_t failure_indices[WM_MAX_NOVELTY_STRATA];
+ wm_terminal_lineage_qualified_promotion_result results[WM_MAX_NOVELTY_STRATA];
+} wm_terminal_lineage_qualified_promotion_certificate;
+typedef struct wm_terminal_lineage_qualified_promotion_summary {
+ uint32_t struct_size,abi_version,status,accepted,complete,abstained,proposal_only;
+ uint32_t abstention_reason,stratum_count,evaluated_stratum_count;
+ uint32_t eligible_stratum_count,blocked_stratum_count,renewed_stratum_count;
+ uint32_t unchanged_stratum_count,unrelated_blocked_stratum_count;
+ uint32_t cross_layer_identity_consistent,novelty_semantics_consistent;
+ uint32_t every_clearance_scoped,every_unrelated_blocker_preserved;
+ uint32_t family_eligible,valid_positive_promotion,valid_negative_promotion;
+ uint32_t statistical_independence_proven,causal_sufficiency_proven;
+ uint32_t training_causality_proven,future_persistence_proven;
+ uint32_t arbitrary_environment_generalization_proven,general_robotics_competence_proven;
+ uint32_t safety_proven,execution_authorized;
+ uint64_t evaluation_id,promotion_evaluation_id,renewal_evaluation_id;
+ uint64_t blocker_manifest_id,shared_cluster_audit_id;
+} wm_terminal_lineage_qualified_promotion_summary;
+WM_KIN_API uint32_t wm_evaluate_terminal_lineage_qualified_promotion(
+ const wm_terminal_lineage_qualified_promotion_request*,
+ wm_terminal_lineage_qualified_promotion_certificate*,
+ wm_terminal_lineage_qualified_promotion_summary*);
+#ifdef __cplusplus
+}
+#endif
+#endif

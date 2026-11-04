@@ -1,0 +1,24 @@
+{
+  "schema_version": "worldmodel-round149/1.0",
+  "round144_population": "../data/round-144-probe-space-anchor-source-population-v0_1.json",
+  "round145_manifest": "../data/round-145-anchor-role-manifest-v0_1.json",
+  "round146_checkpoint": "../checkpoints/round-146-regime-aware-equivariant-transition-v0_1.json",
+  "round148_evidence": "../data/round-148-recursive-off-grid-rollout-audit.json",
+  "expected_round144_population_sha256": "39d54f9190c06cefa5ad2b22dcdd53b47c4d1d83f143603a7116e710ed611ce7",
+  "expected_round145_manifest_sha256": "cdb14ab9865ce9aa879c59b1e83a40348045179b2b76f719f94b24ec1e450dd7",
+  "expected_round146_checkpoint_sha256": "7e1224df0b5a96a6c0410c11a79afe50c7397d805b6c39f150da1d069d1c753f",
+  "expected_round148_evidence_sha256": "68fd1ae3e8271b17eef931575d905bb64018825e16d64de59a2e40c88c2f9d61",
+  "adapter": "../simulators/pybullet_solver_arbitrary_state_bridge.py",
+  "expected_adapter_sha256": "e7a6798c077746f1b92d077928a4b90248dc943c3ba35a2a3a8a04227bb7481b",
+  "expected_arbitrary_state_bridge_sha256": "31ab4840b7dcd258321bd7f522f77c294bea32f979ebe899b177723f75d41206",
+  "expected_generator_sha256": "99117dcad231a575b01d26bf21892c46a9f51fdcb650f442997c258458e4f7e8",
+  "branch_steps": [1,2,3,4,5,6,7,8,9],
+  "expected_source_programs": 9720,
+  "expected_interventions": 87480,
+  "reserved_future_frictions": [0.1675,0.1975,0.2175,0.2375],
+  "outputs": {
+    "population": "../data/round-149-source-on-policy-interventions-v0_1.json",
+    "reproduction": "../data/round-149-source-on-policy-interventions-reproduction.json",
+    "evidence": "../data/round-149-source-on-policy-state-intervention-acquisition.json"
+  }
+}

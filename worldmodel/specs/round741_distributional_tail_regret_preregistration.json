@@ -1,0 +1,58 @@
+{
+  "schema": "worldmodel.round741.distributional-tail-regret-preregistration.v1",
+  "round": 741,
+  "status": "frozen_before_expanded_fit_collection",
+  "hypothesis": "Direct prediction of candidate regret upper tails from broader causal-history coverage can suppress rare catastrophic choices that are invisible to generic ensemble uncertainty.",
+  "expanded_fit_collection": {
+    "task": "PegInsertionSide-v1",
+    "trajectory_policy": "frozen Round721 expanded-contact planner",
+    "blocks": [
+      {"block": 0, "seed_base": 741000, "episodes": 16},
+      {"block": 1, "seed_base": 741100, "episodes": 16},
+      {"block": 2, "seed_base": 741200, "episodes": 16},
+      {"block": 3, "seed_base": 741300, "episodes": 16}
+    ],
+    "role": "fit",
+    "state_count": 512,
+    "counterfactual_transition_count": 4096,
+    "exact_causal_replay_required": true,
+    "previous_selection_or_calibration_records_used": false
+  },
+  "model": {
+    "parent": "fully frozen Round736 factorized recurrent ensemble",
+    "candidate_permutation_equivariant": true,
+    "inputs": ["causal history", "candidate action", "parent member utilities", "parent predictive physical summaries"],
+    "outputs": ["expected candidate utility", "candidate regret median", "candidate regret 0.90 quantile", "catastrophic-regret probability"],
+    "catastrophic_regret_threshold": 0.10,
+    "decision_score": "expected utility minus frozen beta times predicted regret 0.90 quantile"
+  },
+  "training": {
+    "independent_members": 3,
+    "seeds": [74101, 74102, 74103],
+    "optimizer_steps_per_member": 10000,
+    "sampling": "half uniform, one quarter episode-step balanced, one quarter catastrophic-and-epsilon-tail oversampled",
+    "losses": ["utility regression", "regret median pinball", "regret 0.90 pinball", "catastrophic focal classification", "pairwise action ordering", "regret-underestimation penalty"],
+    "retry_count": 0
+  },
+  "selection": {
+    "fresh_block": {"seed_base": 741400, "episodes": 16},
+    "beta_candidates_in_fixed_order": [0.0, 0.25, 0.5, 1.0, 2.0],
+    "criterion": "maximize 0.01-epsilon-optimal rate, then minimize mean regret, then minimize maximum regret, then fixed beta order"
+  },
+  "calibration": {
+    "fresh_block": {"seed_base": 741500, "episodes": 16},
+    "epsilon_optimal_rate_minimum": 0.97,
+    "mean_selected_oracle_regret_maximum": 0.01,
+    "maximum_selected_oracle_regret_maximum": 0.5,
+    "catastrophic_recall_at_highest_risk_10_percent_minimum": 0.8,
+    "transition_posterior_error_ratio_maximum": 0.9,
+    "all_required": true
+  },
+  "authority": {
+    "future_evaluation_collection_forbidden_until_training_verified": true,
+    "outer_collection_permission": "denied_until_calibration_pass",
+    "fresh_closed_loop_permission": "denied",
+    "round684_seeds_opened": false,
+    "hardware_dispatch_count": 0
+  }
+}

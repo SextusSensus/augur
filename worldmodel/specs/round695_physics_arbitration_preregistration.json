@@ -1,0 +1,81 @@
+{
+  "schema": "worldmodel.round695.physics-arbitration-preregistration.v1",
+  "round": 695,
+  "status": "frozen_before_arbitration_training",
+  "hypothesis": "a learned convex arbitration layer can preserve the flat residual model's near-ceiling Pick behavior while using relational graph predictions where contact geometry improves action consequences",
+  "product_form": {
+    "single_deployable_model_system": true,
+    "base_predictors": [
+      "shared Round691 flat residual ensemble",
+      "shared Round693 relational graph residual ensemble"
+    ],
+    "arbitration_output": "four node-wise convex mixture weights per candidate action",
+    "visual_input_required": false,
+    "raw_video_or_world_generation_required": false,
+    "task_specific_policy_heads": false
+  },
+  "training_firewall": {
+    "allowed_corpus_manifest_id": "e888d582f6224aabffc6de863cef879a4fb922d00819205c12c33ce456d966c0",
+    "round693_evaluation_transitions_forbidden": true,
+    "round692_and_all_earlier_evaluation_transitions_forbidden": true,
+    "round684_acceptance_seeds_unopened": true,
+    "round694_closed_loop_seeds_unopened": true
+  },
+  "out_of_fold_protocol": {
+    "fold_count": 3,
+    "assignment": "sha256 of source round, task index, and immutable corpus state index modulo three",
+    "base_prediction_rule": "each fusion-training target is predicted only by flat and graph base members trained without its fold",
+    "base_members_per_architecture_per_fold": 1,
+    "base_optimizer_steps": 3000,
+    "base_checkpoint_selection": "fixed terminal only",
+    "arbitrator_ensemble_seeds": [69501, 69502, 69503],
+    "arbitrator_optimizer_steps": 4000,
+    "arbitrator_checkpoint_selection": "fixed terminal only"
+  },
+  "arbitrator": {
+    "shared_across_tasks": true,
+    "candidate_local_inputs": [
+      "task one-hot",
+      "candidate action",
+      "goal geometry and mask",
+      "flat and graph predicted task utility",
+      "per-node masked prediction disagreement",
+      "per-node masked flat and graph predicted motion magnitude",
+      "per-node valid-field density"
+    ],
+    "hidden_width": 64,
+    "output": "sigmoid graph weight for each of four structured nodes",
+    "successor": "alpha times graph successor plus one-minus-alpha times flat successor",
+    "actor_quaternions_renormalized_after_fusion": true,
+    "losses": [
+      "masked successor Huber",
+      "quaternion geodesic loss",
+      "task-normalized prospective-utility Huber"
+    ]
+  },
+  "new_disjoint_evaluation": {
+    "seed_base": 695500,
+    "episodes_per_task": 12,
+    "macro_decisions_per_episode": 8,
+    "candidate_actions_per_state": 8,
+    "epsilon": 0.005,
+    "baseline": "Round691 flat residual ensemble",
+    "overall_required": [
+      "strictly lower masked successor-state MAE",
+      "strictly higher epsilon-optimal action rate",
+      "strictly lower mean selected-action regret"
+    ],
+    "each_task_must_improve_at_least_two_of_three_primary_metrics": true,
+    "all_outputs_finite": true,
+    "normalized_graph_core_permutation_tolerance": 1e-5,
+    "all_gates_required": true,
+    "evaluation_records_forbidden_from_training_or_checkpoint_selection": true
+  },
+  "closed_loop_after_physical_pass": {
+    "round": 696,
+    "seed_base": 696000,
+    "g4_gates_unchanged": true,
+    "round684_may_open_only_after_round696_passes": true
+  },
+  "hardware_dispatch_count": 0
+}

@@ -1,0 +1,65 @@
+#ifndef WORLDMODEL_EXACT_BINOMIAL_REPLICATION_COVERAGE_TEST_H
+#define WORLDMODEL_EXACT_BINOMIAL_REPLICATION_COVERAGE_TEST_H
+#include "worldmodel_independent_interventional_coverage_replication_audit.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_EXACT_BINOMIAL_REPLICATION_COVERAGE_TEST_ABI_VERSION UINT32_C(159)
+#define WM_EXACT_BINOMIAL_MAX_LIMBS UINT32_C(136)
+#define WM_EXACT_BINOMIAL_TEST_COMPLETE UINT32_C(1)
+#define WM_EXACT_BINOMIAL_TEST_ABSTAINED UINT32_C(2)
+#define WM_EXACT_BINOMIAL_ABSTAIN_REPLICATION_UNAVAILABLE UINT32_C(1)
+#define WM_EXACT_BINOMIAL_ABSTAIN_INSUFFICIENT_TRIALS UINT32_C(2)
+#define WM_EXACT_BINOMIAL_ABSTAIN_EMPIRICAL_BELOW_FLOOR UINT32_C(3)
+#define WM_EXACT_BINOMIAL_ABSTAIN_CAPACITY UINT32_C(4)
+#define WM_EXACT_BINOMIAL_UPPER_TAIL UINT32_C(1)
+#define WM_EXACT_BINOMIAL_EQUALITY_PASSES UINT32_C(1)
+typedef struct wm_exact_binomial_big_uint{uint32_t limb_count,reserved0;uint32_t limbs[WM_EXACT_BINOMIAL_MAX_LIMBS];}wm_exact_binomial_big_uint;
+typedef struct wm_exact_binomial_replication_coverage_test_request{
+ uint32_t struct_size,abi_version,proposal_only,test_revision;
+ uint32_t stratum_index,minimum_trial_count,test_direction,equality_policy;
+ uint32_t arithmetic_limb_limit,reserved0,reserved1,reserved2;
+ uint64_t test_evidence_hash,test_id,test_provenance_hash;
+ uint64_t null_floor_numerator,null_floor_denominator;
+ uint64_t delta_numerator,delta_denominator;
+ uint64_t sealed_analysis_identity,expected_replication_identity;
+ const wm_independent_interventional_coverage_replication_audit_certificate* replication;
+ const wm_independent_interventional_coverage_replication_audit_summary* replication_summary;
+}wm_exact_binomial_replication_coverage_test_request;
+typedef struct wm_exact_binomial_replication_coverage_test_certificate{
+ uint32_t struct_size,abi_version,accepted,status,complete,abstained;
+ uint32_t test_revision,abstention_reason,stratum_index,test_direction;
+ uint32_t equality_policy,covered_count,trial_count,minimum_trial_count;
+ uint32_t arithmetic_limb_limit,exact_integer_arithmetic,tail_computed;
+ uint32_t significant_against_floor,valid_negative_result,empirical_at_or_above_floor;
+ uint32_t bernoulli_sampling_proven,independence_proven,identically_distributed_proven;
+ uint32_t population_representativeness_proven,future_coverage_proven;
+ uint32_t guaranteed_coverage_proven,population_transport_proven;
+ uint32_t universal_causal_identification_proven,dynamics_model_truth_proven;
+ uint32_t objective_validity_proven,safety_proven,controller_authorized,runtime_active;
+ uint32_t hardware_approved,execution_authorized,policy_authorized,safety_authorized;
+ uint32_t reserved0,reserved1;
+ uint64_t test_evidence_hash,test_id,test_provenance_hash,sealed_analysis_identity;
+ uint64_t replication_identity,replication_id;
+ uint64_t null_floor_numerator,null_floor_denominator,delta_numerator,delta_denominator;
+ wm_exact_binomial_big_uint tail_numerator,tail_denominator;
+ wm_exact_binomial_big_uint comparison_left,comparison_right;
+}wm_exact_binomial_replication_coverage_test_certificate;
+typedef struct wm_exact_binomial_replication_coverage_test_summary{
+ uint32_t struct_size,abi_version,status,accepted,complete,abstained,proposal_only;
+ uint32_t abstention_reason,stratum_index,covered_count,trial_count;
+ uint32_t significant_against_floor,valid_negative_result,exact_integer_arithmetic;
+ uint32_t bernoulli_sampling_proven,independence_proven,identically_distributed_proven;
+ uint32_t population_representativeness_proven,future_coverage_proven;
+ uint32_t guaranteed_coverage_proven,population_transport_proven;
+ uint32_t universal_causal_identification_proven,dynamics_model_truth_proven;
+ uint32_t objective_validity_proven,safety_proven,controller_authorized,runtime_active;
+ uint32_t hardware_approved,execution_authorized,policy_authorized,safety_authorized;
+ uint64_t test_id,replication_id,null_floor_numerator,null_floor_denominator;
+ uint64_t delta_numerator,delta_denominator;
+}wm_exact_binomial_replication_coverage_test_summary;
+WM_KIN_API uint32_t wm_test_exact_binomial_replication_coverage(const wm_exact_binomial_replication_coverage_test_request*,wm_exact_binomial_replication_coverage_test_certificate*,wm_exact_binomial_replication_coverage_test_summary*);
+#ifdef __cplusplus
+}
+#endif
+#endif

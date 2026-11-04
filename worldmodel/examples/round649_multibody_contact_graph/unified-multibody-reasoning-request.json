@@ -1,0 +1,42 @@
+{
+  "schema": "worldmodel.unified-multibody-reasoning-request.v1",
+  "request_id": "round649-zero-code-multibody-next-state",
+  "provider_id": "worldmodel.builtin.nonvisual-multibody-reasoning.v1",
+  "gate_8_evidence_identity": "b51bc33a6ef46f1bc5d085544a60f1feca031876c8e343389e001f98ee97764c",
+  "evidence_files": {
+    "gate1":"round-649-multibody-contact-graph-scene-contract-evidence.json",
+    "gate2":"round-649-multibody-contact-candidate-witness-evidence.json",
+    "gate3":"round-649-multibody-continuous-event-order-evidence.json",
+    "gate4":"round-649-multibody-contact-frame-jacobian-evidence.json",
+    "gate5":"round-649-multibody-coupled-delassus-evidence.json",
+    "gate6":"round-649-multibody-monolithic-coulomb-response-evidence.json",
+    "gate7":"round-649-multibody-event-driven-transition-evidence.json",
+    "gate8":"round-649-multibody-contact-lifecycle-audit-evidence.json",
+    "predecessor":"round-648-packaging-regression-seal-evidence.json"
+  },
+  "inputs": {
+    "mesh":"round648_coupled_multicontact/nonlocal-tetrahedral-chain.json",
+    "scene":"round649_multibody_contact_graph/multibody-scene.json",
+    "candidate_query":"round649_multibody_contact_graph/contact-candidate-query.json",
+    "event_query":"round649_multibody_contact_graph/continuous-event-order-query.json",
+    "jacobian_query":"round649_multibody_contact_graph/contact-jacobian-query.json",
+    "delassus_query":"round649_multibody_contact_graph/coupled-delassus-query.json",
+    "response_query":"round649_multibody_contact_graph/monolithic-coulomb-response-query.json",
+    "transition_query":"round649_multibody_contact_graph/event-driven-transition-query.json",
+    "lifecycle_query":"round649_multibody_contact_graph/contact-lifecycle-query.json"
+  },
+  "uncertainty": {
+    "sphere_radius_interval_m":[0.099,0.101],
+    "rigid_mass_interval_kg":[1.9,2.1],
+    "rigid_principal_inertia_interval_kg_m2":[0.0075,0.0085],
+    "minimum_corner_delassus_eigenvalue_kg_inverse":0.0008,
+    "minimum_corner_cross_block_frobenius_kg_inverse":1.0
+  },
+  "refinement": {"substep_counts":[1,2,4,8],"minimum_observed_convergence_rate":0.9},
+  "output": {"include_full_next_state":true,"include_certificates":true},
+  "user_code_files": [],
+  "callbacks": [],
+  "network_access": false,
+  "modalities": {"image_input":false,"image_output":false,"video_input":false,"video_output":false},
+  "authority": {"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

@@ -1,0 +1,28 @@
+{
+  "schema": "worldmodel.round711.nested-domain-safe-correction-preregistration.v1",
+  "round": 711,
+  "status": "frozen_before_training_data_collection",
+  "hypothesis": "State-conditioned correction selected on whole held-out physical collection domains will generalize more safely than random-fold or task-static shrinkage.",
+  "training_data": {
+    "source": "new training-only simulator collection",
+    "tasks": ["PickCube-v1", "PushCube-v1", "PegInsertionSide-v1"],
+    "independent_seed_domains": 6,
+    "episodes_per_task_per_domain": 12,
+    "counterfactual_action_pairs_per_state": 64,
+    "stratification": ["task", "domain", "initial geometry", "contact regime", "training-only utility quantile"],
+    "evaluation_seed_reuse_forbidden": true
+  },
+  "validation": {
+    "outer_split": "leave-one-seed-domain-out",
+    "inner_split": "domain-disjoint model and threshold selection",
+    "required_overall_metrics": ["masked terminal-state MAE", "absolute terminal-utility error", "actor quaternion geodesic error"],
+    "minimum_task_improvements": "at least two of three metrics for every task in every outer domain",
+    "recursive_fallback": "mandatory when held-out safety support is insufficient",
+    "randomly_mixed_fold_only_evidence": "insufficient"
+  },
+  "allowed_inputs": ["structured state", "state mask", "two actions", "task geometry", "task identity", "residual magnitude", "ensemble disagreement", "recursive utility"],
+  "forbidden_inputs": ["round703 evaluation", "round705 evaluation", "round707 evaluation", "round709 evaluation", "round684 protected acceptance"],
+  "authorization": "fresh development evaluation only after collection, training, and nested-domain verification pass",
+  "round684_seeds_opened": false,
+  "hardware_dispatch_count": 0
+}

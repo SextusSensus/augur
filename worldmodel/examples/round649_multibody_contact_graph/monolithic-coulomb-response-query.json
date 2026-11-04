@@ -1,0 +1,16 @@
+{
+  "schema": "worldmodel.multibody-monolithic-coulomb-response-query.v1",
+  "query_id": "round649-two-contact-rigid-angular-coulomb",
+  "gate_5_evidence_identity": "1ef53fe3036d4c641b1d7b0caf52d10c8f6a698b50995cbf2f18acbb348b4310",
+  "normal_impact_law": {"restitution":0.0,"both_contacts_active_required":true},
+  "friction_coefficients": {"environment:sphere--moving-ceiling":0.3,"interbody:sphere--chain-face":0.4},
+  "friction_law": "coulomb_disk_maximum_dissipation",
+  "expected_regimes": {"environment:sphere--moving-ceiling":"sliding","interbody:sphere--chain-face":"sliding"},
+  "angular_grid_count": 128,
+  "angular_refinement_iterations": 80,
+  "maximum_normal_complementarity_residual_n_m": 1e-9,
+  "maximum_coulomb_residual_n_s": 1e-9,
+  "maximum_sticking_speed_m_s": 1e-9,
+  "maximum_sliding_alignment_residual": 1e-5,
+  "authority": {"state_validation_permitted":true,"dynamics_execution_permitted":false,"hardware_dispatch_permitted":false,"safety_approval_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

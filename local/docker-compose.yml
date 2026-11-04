@@ -1,0 +1,32 @@
+# Augur GPU box, standalone. From the repo root:
+#   cp local/.env.example local/.env   # optional: set AUGUR_API_KEY to require a bearer token
+#   docker compose -f local/docker-compose.yml up -d --build
+# Health (no key needed): http://localhost:8787/health
+name: augur
+services:
+  augur:
+    build:
+      context: ..
+      dockerfile: local/Dockerfile
+    image: augur-gpu:local
+    environment:
+      AUGUR_API_KEY: ${AUGUR_API_KEY:-}   # empty = no auth; the port below stays host-only
+      AUGUR_MAX_CAPTURE_BYTES: ${AUGUR_MAX_CAPTURE_BYTES:-68719476736}   # capture zip cap (64 GiB)
+    ports:
+      - "127.0.0.1:8787:8787"   # host-only; other containers reach it as http://augur:8787
+    volumes:
+      - augur-mnt:/mnt     # engine venvs, model weights, caches, scratch (the bootstrap scripts write here)
+      - augur-data:/data   # job requests, status, worker logs, artifacts
+    shm_size: 8gb
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    restart: unless-stopped
+
+volumes:
+  augur-mnt:
+  augur-data:

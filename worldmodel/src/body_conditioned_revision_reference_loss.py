@@ -1,0 +1,60 @@
+"""Autograd-auditable reference implementation of the Round 639 revision loss."""
+from __future__ import annotations
+import hashlib,json,math,shutil,tempfile
+from pathlib import Path
+from typing import Any,Mapping
+import torch
+import torch.nn.functional as F
+from .body_conditioned_causal_episode_manifest import canonical
+from .body_conditioned_failure_directed_revision_objective import inspect_revision_objective
+from .body_conditioned_revision_trajectory_batch import inspect_revision_batch
+from .contracts import ContractValidationError
+
+FIELDS={"schema","revision_batch_id","predictions","authority"};ROW_FIELDS={"causal_group_id","branch_id","state","contact_logit","constraint_logit","log_scale","uncertainty"};AUTHORITY={"reference_loss_only":True,"optimizer_step_permitted":False,"checkpoint_update_permitted":False,"external_improvement_claimed":False,"hardware_dispatch_permitted":False,"deployment_approved":False,"physical_execution_authorized":False}
+def reject(c:bool,m:str)->None:
+    if c:raise ContractValidationError(m)
+def load(p:Path)->dict[str,Any]:
+    try:v=json.loads(p.read_text())
+    except (OSError,json.JSONDecodeError) as exc:raise ContractValidationError("revision loss JSON is unreadable") from exc
+    reject(not isinstance(v,dict),"revision loss root differs");return v
+def sha(p:Path)->str:return hashlib.sha256(p.read_bytes()).hexdigest()
+def vector(v:Any,n:int)->bool:return isinstance(v,list) and len(v)==n and all(not isinstance(x,bool) and isinstance(x,(int,float)) and math.isfinite(float(x)) for x in v)
+def validate_predictions(raw:Mapping[str,Any],batch:Mapping[str,Any])->dict[str,Any]:
+    reject(not isinstance(raw,Mapping) or set(raw)!=FIELDS or raw.get("schema")!="worldmodel.revision-loss-predictions.v1" or raw.get("revision_batch_id")!=batch["revision_batch_id"],"revision loss prediction lineage differs")
+    expected={(g["causal_group_id"],b["branch_id"]) for g in batch["causal_groups"] for b in g["branches"]};rows=raw.get("predictions");reject(not isinstance(rows,list) or len(rows)!=len(expected),"revision loss prediction population differs");seen=set()
+    for row in rows:
+        reject(not isinstance(row,Mapping) or set(row)!=ROW_FIELDS,"revision loss prediction fields differ");key=(row.get("causal_group_id"),row.get("branch_id"));reject(key not in expected or key in seen,"revision loss prediction identity differs");seen.add(key)
+        reject(not isinstance(row.get("state"),list) or len(row["state"])!=3 or not all(vector(x,4) for x in row["state"]),"revision loss state prediction differs")
+        for field in ("contact_logit","constraint_logit","uncertainty"):reject(not vector(row.get(field),3),f"revision loss {field} differs")
+        reject(any(float(x)<0 for x in row["uncertainty"]),"revision loss uncertainty domain differs")
+        reject(not isinstance(row.get("log_scale"),list) or len(row["log_scale"])!=3 or not all(vector(x,4) for x in row["log_scale"]),"revision loss scale differs")
+    reject(seen!=expected or raw.get("authority")!=AUTHORITY,"revision loss authority or coverage differs");return dict(raw)
+def compute_reference_loss(prediction:Mapping[str,Any],batch:Mapping[str,Any],objective:Mapping[str,Any],requires_grad:bool=True)->tuple[dict[str,float],dict[str,torch.Tensor]]:
+    target={(g["causal_group_id"],b["branch_id"]):b for g in batch["causal_groups"] for b in g["branches"]};ordered=sorted(prediction["predictions"],key=lambda x:(x["causal_group_id"],x["branch_id"]));dtype=torch.float64
+    state=torch.tensor([r["state"] for r in ordered],dtype=dtype,requires_grad=requires_grad);contact=torch.tensor([r["contact_logit"] for r in ordered],dtype=dtype,requires_grad=requires_grad);constraint=torch.tensor([r["constraint_logit"] for r in ordered],dtype=dtype,requires_grad=requires_grad);log_scale=torch.tensor([r["log_scale"] for r in ordered],dtype=dtype,requires_grad=requires_grad);uncertainty=torch.tensor([r["uncertainty"] for r in ordered],dtype=dtype,requires_grad=requires_grad)
+    targets=torch.tensor([[target[(r["causal_group_id"],r["branch_id"])]["targets"][h][:4] for h in range(3)] for r in ordered],dtype=dtype);contact_y=torch.tensor([[target[(r["causal_group_id"],r["branch_id"])]["targets"][h][4] for h in range(3)] for r in ordered],dtype=dtype);constraint_y=torch.tensor([[target[(r["causal_group_id"],r["branch_id"])]["targets"][h][5] for h in range(3)] for r in ordered],dtype=dtype)
+    hw=torch.tensor(objective["horizon_weights"],dtype=dtype).view(1,3,1);sw=torch.tensor(objective["state_weights"],dtype=dtype).view(1,1,4);error=state-targets;delta=float(objective["loss_terms"]["state_huber"]["delta"]);abs_error=error.abs();huber=torch.where(abs_error<=delta,0.5*error.square()/delta,abs_error-0.5*delta);state_loss=(huber*sw*hw).sum()/(state.shape[0]*sw.sum())
+    event=(F.binary_cross_entropy_with_logits(contact,contact_y,reduction="none")+F.binary_cross_entropy_with_logits(constraint,constraint_y,reduction="none"));event_loss=(event*hw.squeeze(-1)).sum()/(state.shape[0]*2)
+    minimum=float(objective["loss_terms"]["heteroscedastic_gaussian_nll"]["minimum_scale"]);scale=log_scale.exp().clamp_min(minimum);nll=0.5*((error/scale).square()+2*torch.log(scale));nll_loss=(nll*sw*hw).sum()/(state.shape[0]*sw.sum())
+    mse=(error.square()*sw).sum(dim=2)/sw.sum();rmse=torch.sqrt(mse.mean(dim=0)+1e-18);ratios=objective["loss_terms"]["relative_drift_hinge"]["maximum_ratios"];drift_loss=F.relu(rmse[1]-float(ratios["1:4"])*rmse[0]).square()+F.relu(rmse[2]-float(ratios["1:8"])*rmse[0]).square()
+    aleatoric_radius=torch.sqrt(scale.square().mean(dim=2)+1e-18);total_uncertainty=uncertainty+aleatoric_radius;limits=torch.tensor([objective["loss_terms"]["uncertainty_sharpness_hinge"]["maximum_radius_by_horizon"][str(h)] for h in (1,4,8)],dtype=dtype);sharpness_excess=F.relu(total_uncertainty-limits).square().mean();coverage_deficit=F.relu(torch.sqrt(mse+1e-18)-total_uncertainty).square().mean();sharpness_loss=sharpness_excess+coverage_deficit
+    sample_error=torch.sqrt(mse+1e-18);rank_terms=[];sep=float(objective["loss_terms"]["selective_risk_pairwise_hinge"]["minimum_error_separation"]);margin=float(objective["loss_terms"]["selective_risk_pairwise_hinge"]["margin"])
+    for h in range(3):
+        for i in range(state.shape[0]):
+            for j in range(state.shape[0]):
+                if float(sample_error[i,h].detach()-sample_error[j,h].detach())>sep:rank_terms.append(F.relu(torch.tensor(margin,dtype=dtype)-(total_uncertainty[i,h]-total_uncertainty[j,h])))
+    rank_loss=torch.stack(rank_terms).mean() if rank_terms else uncertainty.sum()*0
+    index={(r["causal_group_id"],r["branch_id"]):i for i,r in enumerate(ordered)};cf=[]
+    for group in batch["causal_groups"]:
+        a,b=group["branches"];ia=index[(group["causal_group_id"],a["branch_id"])];ib=index[(group["causal_group_id"],b["branch_id"])];cf.append((((state[ia]-state[ib])-(targets[ia]-targets[ib])).square()*sw.squeeze(0)).mean())
+    counterfactual_loss=torch.stack(cf).mean();raw_losses={"state_huber":state_loss,"event_binary_cross_entropy":event_loss,"heteroscedastic_gaussian_nll":nll_loss,"relative_drift_hinge":drift_loss,"uncertainty_sharpness_hinge":sharpness_loss,"selective_risk_pairwise_hinge":rank_loss,"counterfactual_effect_mse":counterfactual_loss};weighted={name:value*float(objective["loss_terms"][name]["weight"]) for name,value in raw_losses.items()};total=sum(weighted.values());values={**{f"raw.{k}":float(v.detach()) for k,v in raw_losses.items()},**{f"weighted.{k}":float(v.detach()) for k,v in weighted.items()},"total":float(total.detach()),"drift_rmse_h1":float(rmse[0].detach()),"drift_rmse_h4":float(rmse[1].detach()),"drift_rmse_h8":float(rmse[2].detach()),"mean_aleatoric_radius":float(aleatoric_radius.mean().detach()),"mean_epistemic_radius":float(uncertainty.mean().detach()),"mean_total_uncertainty_radius":float(total_uncertainty.mean().detach()),"raw_uncertainty_sharpness_excess":float(sharpness_excess.detach()),"raw_uncertainty_coverage_deficit":float(coverage_deficit.detach()),"selective_pair_count":float(len(rank_terms))};tensors={"state":state,"contact_logit":contact,"constraint_logit":constraint,"log_scale":log_scale,"uncertainty":uncertainty,"total":total};return values,tensors
+def build_reference_loss(predictions_path:Path,batch_package:Path,batch_source:Path,objective_package:Path,objective_source:Path,evidence_paths:Mapping[str,Path],output:Path)->dict[str,Any]:
+    batch=inspect_revision_batch(batch_package,batch_source,objective_package,objective_source,evidence_paths)["batch"];objective=inspect_revision_objective(objective_package,objective_source,evidence_paths)["objective"];prediction=validate_predictions(load(predictions_path),batch);values,tensors=compute_reference_loss(prediction,batch,objective);tensors["total"].backward();grads={name:{"element_count":value.numel(),"finite":bool(torch.isfinite(value.grad).all()),"l2_norm":float(torch.linalg.vector_norm(value.grad))} for name,value in tensors.items() if name!="total"};report={"schema":"worldmodel.revision-reference-loss-report.v1","revision_objective_id":objective["revision_objective_id"],"revision_batch_id":batch["revision_batch_id"],"prediction_sha256":sha(predictions_path),"losses":values,"gradients":grads,"all_gradients_finite":all(v["finite"] for v in grads.values()),"prediction_rows":4,"horizon_points":12,"reference_backend":"pytorch-float64-autograd","optimizer_steps":0,"actual_training_executed":False,"checkpoint_updated":False,"hardware_dispatch_performed":False,"deployment_approved":False,"physical_execution_authorized":False};report["reference_loss_report_id"]=hashlib.sha256(canonical(report)).hexdigest()
+    with tempfile.TemporaryDirectory(dir=output.parent,prefix=output.name+".tmp-") as directory:
+        temp=Path(directory);(temp/"reference_loss_report.json").write_bytes(canonical(report));manifest={"schema":"worldmodel.revision-reference-loss-package.v1","reference_loss_report_id":report["reference_loss_report_id"],"files":{"reference_loss_report.json":sha(temp/"reference_loss_report.json")}};(temp/"artifact_manifest.json").write_bytes(canonical(manifest));
+        if output.exists():shutil.rmtree(output)
+        shutil.copytree(temp,output)
+    return inspect_reference_loss(output,predictions_path,batch_package,batch_source,objective_package,objective_source,evidence_paths)
+def inspect_reference_loss(package:Path,predictions_path:Path,batch_package:Path,batch_source:Path,objective_package:Path,objective_source:Path,evidence_paths:Mapping[str,Path])->dict[str,Any]:
+    manifest=load(package/"artifact_manifest.json");report=load(package/"reference_loss_report.json");reject(manifest.get("schema")!="worldmodel.revision-reference-loss-package.v1" or set(manifest.get("files",{}))!={"reference_loss_report.json"} or sha(package/"reference_loss_report.json")!=manifest["files"]["reference_loss_report.json"],"reference loss package differs");batch=inspect_revision_batch(batch_package,batch_source,objective_package,objective_source,evidence_paths)["batch"];objective=inspect_revision_objective(objective_package,objective_source,evidence_paths)["objective"];prediction=validate_predictions(load(predictions_path),batch);values,tensors=compute_reference_loss(prediction,batch,objective);tensors["total"].backward();grads={name:{"element_count":value.numel(),"finite":bool(torch.isfinite(value.grad).all()),"l2_norm":float(torch.linalg.vector_norm(value.grad))} for name,value in tensors.items() if name!="total"};expected={k:v for k,v in report.items() if k!="reference_loss_report_id"};expected.update({"losses":values,"gradients":grads});identity=hashlib.sha256(canonical(expected)).hexdigest();reject(report!={**expected,"reference_loss_report_id":identity} or manifest.get("reference_loss_report_id")!=identity,"reference loss identity differs");return {"package":manifest,"report":report}
+__all__=["build_reference_loss","compute_reference_loss","inspect_reference_loss","validate_predictions"]

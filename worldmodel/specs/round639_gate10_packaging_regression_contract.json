@@ -1,0 +1,51 @@
+{
+  "schema": "worldmodel.round639.gate10-packaging-regression-contract.v1",
+  "status": "frozen-before-execution",
+  "frozen_before_execution": true,
+  "round": 639,
+  "required_gate_evidence_identities": {
+    "round-639-failure-directed-revision-objective-evidence.json": "d47a98d631457b0d303ddacc534b5e558f0fd083e5875ebcd9cfb6650218e195",
+    "round-639-revision-trajectory-batch-evidence.json": "d6efa425efff0f918610a55161da1dca1654d5f86388bce48b2e8b4152759b39",
+    "round-639-revision-reference-loss-evidence.json": "63c51e841e45cfb866751db92fd9c36493f71aaef05c4c78d5a46f8d84d72c62",
+    "round-639-revision-horizon-drift-audit-evidence.json": "062d668e6a4307ee4d1cd188c921434f7c8adb500ce51485aec593bc3e8ae0d9",
+    "round-639-revision-proper-uncertainty-audit-evidence.json": "2adc93b35bbb1b3e00d0fe1908e154e7f813b1104a056df995e4ba2762b0366b",
+    "round-639-revision-selective-risk-audit-evidence.json": "449cb56610c17c33b26b72d7823d52d3430cae0eca12246ef4f0c93ee407de56",
+    "round-639-revision-counterfactual-preservation-evidence.json": "3383bcdf2e7005e670287d3e49326203dd16226dd27a4e458dfda793bffa210c",
+    "round-639-revision-backend-adapter-evidence.json": "70c238ae7646842d470a59f294faf4b90ccd549a470cc53a80c5513bd3053f35",
+    "round-639-revision-no-code-workflow-evidence.json": "1dce5677d488d1fb3f7afdaa4178c298aacf1a789a39fc5086a9df9e40f238ec"
+  },
+  "required_source_installed_files": [
+    "src/__init__.py",
+    "src/contracts.py",
+    "src/body_conditioned_failure_directed_revision_objective.py",
+    "src/body_conditioned_revision_trajectory_batch.py",
+    "src/body_conditioned_revision_reference_loss.py",
+    "src/body_conditioned_revision_horizon_drift_audit.py",
+    "src/body_conditioned_revision_proper_uncertainty_audit.py",
+    "src/body_conditioned_revision_selective_risk_audit.py",
+    "src/body_conditioned_revision_counterfactual_preservation.py",
+    "src/body_conditioned_revision_backend_adapter.py",
+    "src/body_conditioned_revision_no_code_workflow.py"
+  ],
+  "required_installed_clis": [
+    "build_body_conditioned_failure_directed_revision_objective.py",
+    "build_body_conditioned_revision_trajectory_batch.py",
+    "build_body_conditioned_revision_reference_loss.py",
+    "build_body_conditioned_revision_horizon_drift_audit.py",
+    "build_body_conditioned_revision_proper_uncertainty_audit.py",
+    "build_body_conditioned_revision_selective_risk_audit.py",
+    "build_body_conditioned_revision_counterfactual_preservation.py",
+    "build_body_conditioned_revision_backend_adapter.py",
+    "build_body_conditioned_revision_no_code_workflow.py"
+  ],
+  "required_predecessor": {
+    "file": "round-638-packaging-regression-seal-evidence.json",
+    "evidence_identity": "7ab0d2a524a6a546cfabc5811949dfba2c3ee63bc4cf949fb8202e9a07c68317"
+  },
+  "required_focused_gates": 9,
+  "required_focused_checks": 144,
+  "required_complete_registered_tests": 420,
+  "training_execution_forbidden": true,
+  "hardware_dispatch_forbidden": true,
+  "physical_execution_authorized": false
+}

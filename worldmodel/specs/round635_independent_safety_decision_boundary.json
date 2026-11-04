@@ -1,0 +1,16 @@
+{
+  "schema": "worldmodel.round635.independent-safety-decision-boundary.v1",
+  "status": "frozen-before-implementation",
+  "round": 635,
+  "predecessor_round": 634,
+  "predecessor_evidence_identity": "039383721b5ffb4b1b4700759e06859866d811e4f4c8f5cadcd178caf81d2280",
+  "model_output_contract": ["candidate_id", "action_receipt", "terminal_branch_receipt"],
+  "independent_safety_owner": "model-external-safety-supervisor",
+  "untrained_model_disposition": "mandatory_abstention",
+  "unresolved_evidence_disposition": "mandatory_abstention",
+  "raw_actuator_values_from_model_forbidden": true,
+  "training_execution_forbidden": true,
+  "hardware_dispatch_forbidden": true,
+  "physical_execution_authorized": false,
+  "seal_gates": 10
+}

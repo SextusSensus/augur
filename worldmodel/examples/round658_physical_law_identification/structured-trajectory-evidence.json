@@ -1,0 +1,37 @@
+{
+  "schema":"worldmodel.round658.structured-trajectory-evidence.v1",
+  "dataset_id":"round658-damped-oscillator-evidence",
+  "revision":1,
+  "trajectories":[
+    {
+      "trajectory_id":"validation-positive-pulse",
+      "split_role":"validation",
+      "provenance":{"source_id":"round658-fixture-generator-v1","source_kind":"repository_fixture","revision":"1","license":"CC0-1.0"},
+      "transitions":[
+        {"sequence_index":0,"timestamp_interval":[0.0,0.0],"state_before":{"position":[0.3,0.302],"velocity":[-0.101,-0.099]},"action_interval":[0.99,1.01],"state_after":{"position":[0.289,0.291],"velocity":[-0.109,-0.107]},"quantity_dimensions":{"position":[1,0,0,0,0,0,0],"velocity":[1,0,-1,0,0,0,0],"force":[1,1,-2,0,0,0,0]},"coordinate_frames":{"position":"world","velocity":"world","force":"actuator"}},
+        {"sequence_index":1,"timestamp_interval":[0.1,0.1],"state_before":{"position":[0.289,0.291],"velocity":[-0.109,-0.107]},"action_interval":[0.49,0.51],"state_after":{"position":[0.275,0.277],"velocity":[-0.14,-0.138]},"quantity_dimensions":{"position":[1,0,0,0,0,0,0],"velocity":[1,0,-1,0,0,0,0],"force":[1,1,-2,0,0,0,0]},"coordinate_frames":{"position":"world","velocity":"world","force":"actuator"}},
+        {"sequence_index":2,"timestamp_interval":[0.2,0.2],"state_before":{"position":[0.275,0.277],"velocity":[-0.14,-0.138]},"action_interval":[-0.01,0.01],"state_after":{"position":[0.256,0.258],"velocity":[-0.192,-0.19]},"quantity_dimensions":{"position":[1,0,0,0,0,0,0],"velocity":[1,0,-1,0,0,0,0],"force":[1,1,-2,0,0,0,0]},"coordinate_frames":{"position":"world","velocity":"world","force":"actuator"}}
+      ]
+    },
+    {
+      "trajectory_id":"calibration-rest-release",
+      "split_role":"calibration",
+      "provenance":{"source_id":"round658-fixture-generator-v1","source_kind":"repository_fixture","revision":"1","license":"CC0-1.0"},
+      "transitions":[
+        {"sequence_index":0,"timestamp_interval":[0.0,0.0],"state_before":{"position":[0.499,0.501],"velocity":[-0.001,0.001]},"action_interval":[-0.01,0.01],"state_after":{"position":[0.489,0.491],"velocity":[-0.101,-0.099]},"quantity_dimensions":{"position":[1,0,0,0,0,0,0],"velocity":[1,0,-1,0,0,0,0],"force":[1,1,-2,0,0,0,0]},"coordinate_frames":{"position":"world","velocity":"world","force":"actuator"}},
+        {"sequence_index":1,"timestamp_interval":[0.1,0.1],"state_before":{"position":[0.489,0.491],"velocity":[-0.101,-0.099]},"action_interval":[-0.01,0.01],"state_after":{"position":[0.469,0.471],"velocity":[-0.196,-0.194]},"quantity_dimensions":{"position":[1,0,0,0,0,0,0],"velocity":[1,0,-1,0,0,0,0],"force":[1,1,-2,0,0,0,0]},"coordinate_frames":{"position":"world","velocity":"world","force":"actuator"}},
+        {"sequence_index":2,"timestamp_interval":[0.2,0.2],"state_before":{"position":[0.469,0.471],"velocity":[-0.196,-0.194]},"action_interval":[-0.01,0.01],"state_after":{"position":[0.441,0.443],"velocity":[-0.286,-0.284]},"quantity_dimensions":{"position":[1,0,0,0,0,0,0],"velocity":[1,0,-1,0,0,0,0],"force":[1,1,-2,0,0,0,0]},"coordinate_frames":{"position":"world","velocity":"world","force":"actuator"}}
+      ]
+    },
+    {
+      "trajectory_id":"calibration-alternating-force",
+      "split_role":"calibration",
+      "provenance":{"source_id":"round658-fixture-generator-v1","source_kind":"repository_fixture","revision":"1","license":"CC0-1.0"},
+      "transitions":[
+        {"sequence_index":0,"timestamp_interval":[0.0,0.0],"state_before":{"position":[-0.201,-0.199],"velocity":[0.199,0.201]},"action_interval":[1.99,2.01],"state_after":{"position":[-0.17,-0.168],"velocity":[0.334,0.336]},"quantity_dimensions":{"position":[1,0,0,0,0,0,0],"velocity":[1,0,-1,0,0,0,0],"force":[1,1,-2,0,0,0,0]},"coordinate_frames":{"position":"world","velocity":"world","force":"actuator"}},
+        {"sequence_index":1,"timestamp_interval":[0.1,0.1],"state_before":{"position":[-0.17,-0.168],"velocity":[0.334,0.336]},"action_interval":[-1.01,-0.99],"state_after":{"position":[-0.139,-0.137],"velocity":[0.309,0.311]},"quantity_dimensions":{"position":[1,0,0,0,0,0,0],"velocity":[1,0,-1,0,0,0,0],"force":[1,1,-2,0,0,0,0]},"coordinate_frames":{"position":"world","velocity":"world","force":"actuator"}},
+        {"sequence_index":2,"timestamp_interval":[0.2,0.2],"state_before":{"position":[-0.139,-0.137],"velocity":[0.309,0.311]},"action_interval":[0.99,1.01],"state_after":{"position":[-0.101,-0.099],"velocity":[0.379,0.381]},"quantity_dimensions":{"position":[1,0,0,0,0,0,0],"velocity":[1,0,-1,0,0,0,0],"force":[1,1,-2,0,0,0,0]},"coordinate_frames":{"position":"world","velocity":"world","force":"actuator"}}
+      ]
+    }
+  ]
+}

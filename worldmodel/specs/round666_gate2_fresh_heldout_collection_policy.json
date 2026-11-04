@@ -1,0 +1,15 @@
+{
+  "schema":"worldmodel.round666.fresh-heldout-collection-policy.v1",
+  "status":"frozen-before-collection",
+  "round":666,
+  "gate":2,
+  "gate1_evidence_identity":"feda10460b0ac9e55a9eaaadc32acb6ef1cd5d1019d66f653ebfa88437ad456b",
+  "episodes":48,
+  "steps_per_episode":64,
+  "base_seed":666000,
+  "arrays":{"state":{"shape":[48,65,13],"dtype":"float64"},"action":{"shape":[48,64,3],"dtype":"float64"},"reward":{"shape":[48,64],"dtype":"float64"},"done":{"shape":[48,64],"dtype":"bool"},"seed":{"shape":[48],"dtype":"int64"},"initial_cube":{"shape":[48,3],"dtype":"float64"},"goal":{"shape":[48,3],"dtype":"float64"}},
+  "policy":{"approach_steps":12,"behind_cube_offset_metres":0.09,"approach_clearance_metres":0.035,"push_overshoot_metres":0.035,"exploration_noise_std_metres":0.0008,"exploration_noise_clip_metres":0.0015,"action_component_clip_metres":0.006},
+  "quality_thresholds":{"minimum_contact_episode_fraction":0.70,"minimum_moved_episode_fraction":0.60,"moved_cube_distance_metres":0.03,"minimum_median_cube_displacement_metres":0.04,"maximum_initial_cube_position_error_metres":0.0005,"terminal_count":48},
+  "determinism":{"byte_identical_recollection_required":true,"canonical_npz_entry_order":["state.npy","action.npy","reward.npy","done.npy","seed.npy","initial_cube.npy","goal.npy"],"zip_timestamp":"1980-01-01T00:00:00","compression":"deflate level 9"},
+  "claim_boundary":{"structured_nonvisual_only":true,"heldout_role_precommitted":true,"heldout_targets_opened":false,"inference_executed":false,"training_executed":false,"hardware_dispatch_performed":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

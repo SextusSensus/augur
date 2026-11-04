@@ -1,0 +1,20 @@
+{
+  "schema":"worldmodel.round662.external-ur5-source-contract.v1",
+  "status":"frozen-before-round662-audit-split-inference-or-training",
+  "round":662,
+  "gate":1,
+  "predecessor":{"file":"round-661-packaging-regression-seal-evidence.json","evidence_identity":"2e7397211c6cc9defdd625379f48bb2bf31ce7d01fc1a13299095471dcd7886e"},
+  "dataset":{"id":"lerobot/berkeley_autolab_ur5","revision":"c4e26a697fc4c04776b0558f83e563d14be0109f","license":"cc-by-4.0","public":true,"gated":false,"source_family":"Berkeley AUTOLAB UR5 Demonstration Dataset","physical_platform":"Universal Robots UR5 arm","collection_domain":"offline real-robot manipulation","publisher_robot_type_field":"unknown"},
+  "primary_provenance":{"dataset_homepage":"https://sites.google.com/view/berkeley-ur5/home","tfds_catalog":"https://www.tensorflow.org/datasets/catalog/berkeley_autolab_ur5","oxe_repository":"https://github.com/google-deepmind/open_x_embodiment","lerobot_dataset":"https://huggingface.co/datasets/lerobot/berkeley_autolab_ur5"},
+  "required_files":[
+    {"path":"README.md","bytes":4866,"sha256":"24b57f8aca0fa9f946ecab5d35de38414cd15719fa9b954c63fde5587a5660e2","kind":"dataset_card"},
+    {"path":"data/chunk-000/file-000.parquet","bytes":4863218,"sha256":"3f0d7ecbc3b81c9e18285f579ec9df50a5e83f9a4a2661ae836e7d9298afd9f4","kind":"structured_data"},
+    {"path":"meta/episodes/chunk-000/file-000.parquet","bytes":659947,"sha256":"321fdb3269f62276aaaabdf71bcbf10eaca21a5a56416978ce9eee29a9c7c0ae","kind":"episode_metadata"},
+    {"path":"meta/info.json","bytes":3165,"sha256":"4df0741c5bd3800bb54cd1bcad634e0bc0a0618031a9c6609c032a011475fb3f","kind":"dataset_metadata"},
+    {"path":"meta/stats.json","bytes":8356,"sha256":"7c4e0d2fae562ebb856ccf91ba85364732f26a444399e7a2a3ae3efcfb562306","kind":"publisher_statistics"},
+    {"path":"meta/tasks.parquet","bytes":2495,"sha256":"18168887d7a75564d07d87521c332189751dab9742b0c83b47ffa10d188d5c1b","kind":"task_metadata"}
+  ],
+  "expected":{"file_count":6,"total_bytes":5542047,"data_shard_count":1,"total_episodes":1000,"total_frames":97939,"total_tasks":5,"fps":5,"state_dimension":8,"action_dimension":7,"video_stream_count_in_publisher_schema":3},
+  "semantic_qualification_required":{"gate":2,"minimum_fields":["original_state_component_meanings","converted_state_component_selection","action_component_meanings","state_frame","action_frame","rotation_representation","gripper_convention","time_step_semantics"],"original_to_converted_state_dimension_change":"15_to_8","inference_from_repository_name_forbidden":true,"inference_from_numeric_range_alone_forbidden":true,"training_before_qualification_forbidden":true},
+  "forbidden":{"path_prefixes":["videos/"],"extensions":[".mp4",".avi",".mov",".mkv",".webm",".jpg",".jpeg",".png"],"visual_processing":true,"split_materialization":true,"target_opening":true,"inference":true,"training":true,"hardware_dispatch":true,"deployment":true,"physical_execution":true}
+}

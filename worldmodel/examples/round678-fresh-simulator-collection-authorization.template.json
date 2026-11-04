@@ -1,0 +1,23 @@
+{
+  "schema": "worldmodel.round678.fresh-simulator-collection-authorization.v1",
+  "round": 678,
+  "authorized": false,
+  "single_use": true,
+  "runner_sha256": "REPLACE_WITH_SEALED_COLLECTION_RUNNER_SHA256",
+  "collector_core_sha256": "REPLACE_WITH_SEALED_COLLECTOR_CORE_SHA256",
+  "collection_spec_sha256": "REPLACE_WITH_FROZEN_COLLECTION_SPEC_SHA256",
+  "training_tensor_sha256": "7149889279473391875f1c1e909ebaa3be03a05931ac626ebea40e69927d73c3",
+  "simulator_revision_id": "REPLACE_WITH_PINNED_SIMULATOR_REVISION_ID",
+  "episode_count": 90,
+  "candidate_count": 8,
+  "seed_base": 67881000,
+  "training_authorized": false,
+  "choice_execution_authorized": false,
+  "protected_outcome_open_authorized": false,
+  "hardware_dispatch_authorized": false,
+  "retry_authorized": false,
+  "authorized_by": "REQUIRES_INDEPENDENT_OPERATOR",
+  "authorization_nonce": "REQUIRES_UNIQUE_NONCE",
+  "custodian_identity": "REQUIRES_INDEPENDENT_CUSTODIAN",
+  "authorization_id": "REPLACE_WITH_CANONICAL_AUTHORIZATION_ID"
+}

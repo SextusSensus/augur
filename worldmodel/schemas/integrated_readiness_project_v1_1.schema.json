@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "worldmodel-integrated-readiness-project/1.1",
+  "title": "Integrated Readiness Project with Sealed Evaluation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "project", "resolved_recipe_plan", "record_derived_dataset_manifest", "envelope_policy_manifest", "embodiment_manifest", "sealed_evaluation_reservation", "action", "export"],
+  "properties": {
+    "schema_version": {"const": "worldmodel-integrated-readiness-project/1.1"},
+    "project": {"type": "object"},
+    "resolved_recipe_plan": {"$ref": "#/$defs/artifact"}, "record_derived_dataset_manifest": {"$ref": "#/$defs/artifact"},
+    "envelope_policy_manifest": {"$ref": "#/$defs/artifact"}, "embodiment_manifest": {"$ref": "#/$defs/artifact"},
+    "sealed_evaluation_reservation": {"$ref": "#/$defs/artifact"},
+    "action": {"const": "resolve-readiness-only"}, "export": {"type": "object"}
+  },
+  "$defs": {"artifact": {"type": "object", "additionalProperties": false, "required": ["path", "sha256"], "properties": {"path": {"type": "string", "minLength": 1}, "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}}}
+}

@@ -1,0 +1,11 @@
+{
+  "schema_version": "worldmodel-round32/1.0",
+  "round31_config": "round31_invariant_support.json",
+  "round31_evidence": "../data/round-31-invariant-support.json",
+  "minimum_calibration_position_coverage": 0.95,
+  "minimum_heldout_position_coverage": 0.60,
+  "minimum_valid_position_improvement_fraction": 0.20,
+  "outputs": {
+    "evidence": "../data/round-32-partial-forecast.json"
+  }
+}

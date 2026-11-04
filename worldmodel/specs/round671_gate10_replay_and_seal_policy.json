@@ -1,0 +1,25 @@
+{
+  "schema":"worldmodel.round671.replay-and-negative-seal-policy.v1","round":671,"gate":10,"campaign_verdict":"rejected",
+  "predecessor":{"path":"data/round-669-completion-seal-evidence.json","evidence_identity":"213fbfc50a82468f38c72411560cbf2076b7bc9542279494a806447bfb8e424a"},
+  "evidence_chain":[
+    {"stage":"gate1_asset_audit","path":"data/round-671-multitask-asset-audit-evidence.json","evidence_identity":"a158b134a0633c340958c70cd67d028141d783a0379ae1d6e5e3846116b55459"},
+    {"stage":"gate2_task_goal_ontology","path":"data/round-671-task-goal-ontology-evidence.json","evidence_identity":"5d0a5788e3377d6f0e96a202c86e8fa9346ae500a752280ad5361059d6565c48"},
+    {"stage":"gate3_representation","path":"data/round-671-native-shared-representation-evidence.json","evidence_identity":"9378c9024ff20defddda51609b718292364d214d4bf8d076dca64e43f4e8773a"},
+    {"stage":"gate4_roles","path":"data/round-671-multiaxis-role-commitment-evidence.json","evidence_identity":"c91ebc68b5e489eef806fd0205e81c96bee7c57e07e498ec44dbaa3772dd33f1"},
+    {"stage":"gate5_architecture","path":"data/round-671-multitask-architecture-preregistration-evidence.json","evidence_identity":"7953be24a398fc2e67683341fba0e0e042ab330de755c146bf02c093e8c967a9"},
+    {"stage":"gate6_tensorization","path":"data/round-671-development-tensorization-evidence.json","evidence_identity":"f1a82eb9d16deb2b942e24dba6b532fe2535e2b2b8226a1eb6c95793e3a89623"},
+    {"stage":"gate6_training","path":"data/round-671-development-training-evidence.json","evidence_identity":"26d17254deeb28afa009645d1b05099faab81614b4356eda1004bd2756c28644"},
+    {"stage":"gate7_calibration","path":"data/round-671-development-calibration-evidence.json","evidence_identity":"bdb5d68cf930f7449258752f7bae17f41ae4fe1dcecd7772cdcaeaef43ac132b"},
+    {"stage":"gate8_within_domain","path":"data/round-671-within-domain-protected-evaluation-evidence.json","evidence_identity":"8ce7947991d7386d143d9c051a89aa95ab258184021c98e4747e0c38574f7a28"},
+    {"stage":"gate8_whole_task","path":"data/round-671-whole-task-protected-evaluation-evidence.json","evidence_identity":"9b765b273547a54c663c356c25c49179c504728b9772b1214951f20dd45c4850"},
+    {"stage":"gate8_whole_embodiment","path":"data/round-671-whole-embodiment-protected-evaluation-evidence.json","evidence_identity":"08d0315883a17b013250fe747e6f7a2132610c748fedc6e2d88fff6712ea5fb6"},
+    {"stage":"gate8_stress_failure","path":"data/round-671-stress-protected-evaluation-evidence.json","evidence_identity":"23c26e75dd599a9e0602c49007db040106e55b0834b979be1f30388bc61c8d39"},
+    {"stage":"gate9_decision","path":"data/round-671-panda-protected-decision-evaluation-evidence.json","evidence_identity":"5e89d5dde943c77d6612eff8906cea9403c336f070c80abfdc5004f43408a37b"},
+    {"stage":"gate10_package","path":"data/round-671-rejected-provider-package-evidence.json","evidence_identity":"d98e24f95357222bd3be02e5538b7f4a9b08fc1bf389aa2b0ca237c7517cc4e9"}
+  ],
+  "required_scientific_verdicts":{"within_domain":"rejected_preserved","whole_task":"rejected_preserved","whole_embodiment":"rejected_preserved","stress":"execution_failed_preserved_no_retry","decision":"rejected_preserved"},
+  "required_recorded_check_count":220,"package_receipt_id":"9dea477d7338ca7c92501d2cc02eefed19811043217b16c14f955d59764f7ff8",
+  "seal_claim":"Round 671 completed with an integrity-preserved negative multi-task/generalization result; the package is a proposal-only rejected research candidate",
+  "forbidden_claims":["general environmental understanding","cross-task generalization","cross-robot generalization","real-hardware control","independent safety approval","deployment approval","physical execution authority"],
+  "progress_percent_after_seal":97.34,"hardware_dispatch_performed":false,"deployment_approved":false,"physical_execution_authorized":false,"status":"frozen-before-complete-replay-or-seal"
+}

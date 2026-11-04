@@ -1,0 +1,6 @@
+ContractIdentity identity
+string decision
+TypedVector command
+string proposal_sha256
+string decision_sha256
+string reason

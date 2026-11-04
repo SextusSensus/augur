@@ -1,0 +1,27 @@
+#ifndef WORLDMODEL_CANONICAL_LIVE_STATE_REVALIDATION_H
+#define WORLDMODEL_CANONICAL_LIVE_STATE_REVALIDATION_H
+#include "worldmodel_canonical_fresh_recommendation.h"
+#include "worldmodel_live_state_revalidation.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_CANONICAL_LIVE_STATE_REVALIDATION_ABI_VERSION UINT32_C(74)
+#define WM_CANONICAL_LIVE_STATE_REVALIDATION_SCHEMA UINT32_C(1)
+#define WM_CANONICAL_KIND_FRESH_RECOMMENDATION UINT32_C(4)
+#define WM_CANONICAL_LIVE_STATE_REVALIDATION_BYTES UINT32_C(160)
+typedef struct wm_canonical_live_state_revalidation_certificate {
+ uint32_t struct_size,abi_version,accepted,status,revalidated,abstained;
+ uint32_t episode_match,state_match,observation_nondecreasing,time_match;
+ uint32_t child_kind,child_logical_abi,child_canonical_abi,reserved0;
+ uint64_t revalidation_evidence_hash,sample_id,episode_id,state_hash,observation_id;
+ uint64_t clock_domain_id,sample_time,candidate_id,objective_id,action_space_id;
+ uint64_t provenance_hash,child_digest;
+} wm_canonical_live_state_revalidation_certificate;
+WM_KIN_API uint32_t wm_encode_canonical_live_state_revalidation(const wm_live_state_revalidation_certificate*,unsigned char*,size_t,size_t*);
+WM_KIN_API uint32_t wm_decode_canonical_live_state_revalidation(const unsigned char*,size_t,wm_canonical_live_state_revalidation_certificate*);
+WM_KIN_API uint32_t wm_digest_canonical_live_state_revalidation(const wm_live_state_revalidation_certificate*,uint64_t*);
+WM_KIN_API uint32_t wm_resolve_canonical_live_state_revalidation(const wm_canonical_live_state_revalidation_certificate*,const wm_fresh_recommendation_certificate*,wm_live_state_revalidation_certificate*);
+#ifdef __cplusplus
+}
+#endif
+#endif

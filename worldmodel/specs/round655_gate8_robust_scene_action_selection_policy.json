@@ -1,0 +1,16 @@
+{
+  "schema":"worldmodel.robust-scene-action-selection-policy.v1",
+  "policy_id":"round655-context-filtered-four-objective-minimax",
+  "round_655_gate7_evidence_identity":"b753afb9d9297eb15392931e4bc930315a498ab8569a6e1be4f55f50ee94da38",
+  "round_655_gate7_constraint_receipt_id":"9bc585e203a9b03c5ac9a0b4997e9e4a81e75efb74e14897cbbc3889d9bb8414",
+  "round_655_gate6_reachable_scene_receipt_id":"04d24c82ee51363e3efa354de905f930568576f551cf1c6211d4b5d7896ba976",
+  "goal":{"name":"acquire_cube_attachment","desired_relation":{"cube_attached_to_robot":true},"current_context":"sequence_201_unattached_scene"},
+  "objective_weights":{"goal_loss":0.55,"risk_loss":0.20,"uncertainty_loss":0.15,"information_deficit":0.10},
+  "objective_definitions":{"goal_loss":"terminal_desired_relation_failure_indicator","risk_loss":"interval_zero_to_clearance_reference_over_minimum_clearance_plus_reference","uncertainty_loss":"interval_zero_to_terminal_sum_position_width_m_over_one_meter","information_deficit":"zero_only_when_causal_effect_is_robustly_observable"},
+  "normalization":{"clearance_reference_m":0.05,"position_width_reference_m":1.0,"maximum_term":1.0},
+  "eligibility":{"same_current_scene_context_required":true,"all_universal_constraints_must_pass":true,"conditional_place_context_is_not_current_context":true,"invalid_affordances_excluded":true},
+  "selection":{"method":"minimize_worst_case_weighted_interval_score","robust_dominance_margin":0.01,"tie_or_overlap":"abstain","expected_selected_family":"grasp"},
+  "required_dispositions":{"push":"evaluated","grasp":"evaluated","place":"context_ineligible","traverse":"constraint_invalid","open":"constraint_invalid"},
+  "failure_policy":{"missing_candidate_disposition":"refuse","incomplete_constraint_domains":"refuse","nonfinite_objective":"refuse","score_interval_overlap":"abstain","insufficient_margin":"abstain","stale_or_mismatched_lineage":"refuse"},
+  "claim_policy":{"selection_is_advisory_not_proposal":true,"selection_is_not_dispatch":true,"selection_is_not_independent_safety_approval":true,"bounded_fixture_only":true}
+}

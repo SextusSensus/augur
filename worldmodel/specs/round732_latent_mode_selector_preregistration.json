@@ -1,0 +1,50 @@
+{
+  "schema": "worldmodel.round732.latent-mode-selector-preregistration.v1",
+  "round": 732,
+  "status": "frozen_before_selection_role_evaluation",
+  "source": {
+    "round731_training_result_id": "0dbdad5831ef4489ff762ce2d8f053b4c9e763697dccfc6bddb34904b33d98d5",
+    "round731_capacity_verification_evidence_id": "87dca99f9252be91e9abce60adc6ec85c4eff7f59e6d88856514894c9fccc4ed",
+    "selection_role_block": 3,
+    "calibration_role_block": 4
+  },
+  "selector_input": {
+    "per_candidate": "nine predicted physical utilities from three members times three latent modes plus learned mode probabilities",
+    "actual_successors_or_utilities_available_at_inference": false,
+    "direct_policy_head": false
+  },
+  "candidate_rules_in_fixed_order": [
+    "probability_weighted_mean",
+    "unweighted_mean",
+    "unweighted_median",
+    "minimum_utility",
+    "worst_three_cvar",
+    "maximum_utility",
+    "mean_plus_one_std",
+    "mean_plus_two_std",
+    "aligned_scenario_vote_count",
+    "aligned_scenario_minimax_regret"
+  ],
+  "selection": {
+    "role_file": "selection.npz",
+    "criterion": "maximize epsilon-optimal rate, then minimize mean oracle regret, then fixed rule order",
+    "calibration_and_outer_files_forbidden": true
+  },
+  "calibration_go_no_go": {
+    "role_file": "calibration.npz",
+    "epsilon_optimal_rate_minimum": 0.97,
+    "mean_selected_oracle_regret_maximum": 0.01,
+    "both_required": true,
+    "new_outer_collection_forbidden_until_pass_and_independent_verification": true
+  },
+  "future_outer_release": {
+    "per_block_epsilon_optimal_rate_minimum": 0.95,
+    "per_block_mean_selected_oracle_regret_maximum": 0.005,
+    "fresh_closed_loop_forbidden_until_pass": true
+  },
+  "firewall": {
+    "previously_opened_outer_blocks_used": false,
+    "round684_acceptance_seeds_unopened": true,
+    "hardware_dispatch_count": 0
+  }
+}

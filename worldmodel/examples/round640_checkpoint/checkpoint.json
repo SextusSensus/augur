@@ -1,0 +1,38 @@
+{
+  "schema": "worldmodel.platform-owned-initial-checkpoint.v1",
+  "checkpoint_policy_id": "atomic-safe-resume-v1",
+  "lineage": {
+    "builtin_architecture_id": "d07f83122f12518a95616e5dac4b18f97fc7ba6c43fe2e0cdb4ec38de40f7476",
+    "canonical_tensor_bundle_id": "47648dd33d5897b50899bef16a2c8e764f7a5010e4641f4429f87e0790d03d13",
+    "forward_report_id": "e39d833c25dab3fa6a63a8fa4caba45f87395e3e8293dbf2588025135b880c9b",
+    "engine_report_id": "df3d6ac6ceed99753a5310acb80052f24e3b4fd4784b030622c8ba98b258cff7"
+  },
+  "serialization": {
+    "model": "safetensors",
+    "optimizer": "json-empty-state-at-step-zero",
+    "scheduler": "json-step-zero",
+    "sampler": "json-cursor-zero",
+    "rng": "json-derived-seeds",
+    "executable_payloads_forbidden": true,
+    "atomic_commit": "temporary-directory-then-rename"
+  },
+  "resume": {
+    "exact_parameter_digest_required": true,
+    "exact_optimizer_state_required": true,
+    "exact_scheduler_state_required": true,
+    "exact_sampler_cursor_required": true,
+    "exact_rng_lineage_required": true,
+    "rollback_rejected": true,
+    "parent_lineage_required": true
+  },
+  "authority": {
+    "initialized_only": true,
+    "training_execution_permitted": false,
+    "backward_permitted": false,
+    "optimizer_steps_permitted": false,
+    "checkpoint_sequence": 0,
+    "hardware_dispatch_permitted": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""Gate-6 physical trial population, randomization, recorder, and no-dispatch audit."""
+from __future__ import annotations
+import argparse,copy,hashlib,json,shutil,sys,tempfile
+from pathlib import Path
+from typing import Any,Callable
+ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
+from src.body_conditioned_physical_trial_schedule import STOP_CATEGORIES,build_physical_trial_schedule,inspect_physical_trial_schedule,validate_schedule_policy
+from src.contracts import ContractValidationError
+POLICY=ROOT/"examples/round637_physical_trial_schedule/policy.json";LIFECYCLE=ROOT/"packages/round-637-calibration-test-lifecycle";LIFECYCLE_POLICY=ROOT/"examples/round637_calibration_test_lifecycle/policy.json";METRICS=ROOT/"packages/round-637-independent-blind-metrics";METRIC_POLICY=ROOT/"examples/round637_independent_metrics/policy.json";CHALLENGE=ROOT/"packages/round-637-evaluator-blind-challenge";PREDICTION=ROOT/"packages/round-637-blind-prediction-commitment";OPENING=ROOT/"packages/round-637-controlled-target-opening";PREDECESSOR=ROOT/"packages/round-636-external-evidence-submission";PACKAGE=ROOT/"packages/round-637-physical-trial-schedule"
+ARGS=(LIFECYCLE,LIFECYCLE_POLICY,METRICS,METRIC_POLICY,CHALLENGE,PREDICTION,OPENING,PREDECESSOR)
+def refused(fn:Callable[[],Any])->bool:
+ try:fn()
+ except (ContractValidationError,ValueError,KeyError,TypeError):return True
+ return False
+def validate(value:dict[str,Any])->dict[str,Any]:return validate_schedule_policy(value,*ARGS)
+def inspect(package:Path,policy:Path=POLICY,lifecycle:Path=LIFECYCLE)->dict[str,Any]:return inspect_physical_trial_schedule(package,policy,lifecycle,*ARGS[1:])
+def main()->int:
+ parser=argparse.ArgumentParser();parser.add_argument("--output",type=Path);args=parser.parse_args();current=inspect(PACKAGE);schedule=current["schedule"];policy=json.loads(POLICY.read_text());controls={};attacks={}
+ missing_pair=copy.deepcopy(policy);missing_pair["paired_scenarios"].pop();attacks["paired_scenario_omission_refused"]=missing_pair
+ missing_stop=copy.deepcopy(policy);missing_stop["stop_cases"].pop();attacks["stop_category_omission_refused"]=missing_stop
+ duplicate_stop=copy.deepcopy(policy);duplicate_stop["stop_cases"][1]["category"]=duplicate_stop["stop_cases"][0]["category"];attacks["duplicate_stop_category_refused"]=duplicate_stop
+ controller=copy.deepcopy(policy);controller["recorders"][0]["controller_access"]=True;attacks["recorder_controller_access_refused"]=controller
+ model=copy.deepcopy(policy);model["recorders"][0]["model_access"]=True;attacks["recorder_model_access_refused"]=model
+ owner=copy.deepcopy(policy);owner["recorders"][0]["owner"]="model_vendor";attacks["recorder_owner_substitution_refused"]=owner
+ binding=copy.deepcopy(policy);binding["paired_scenarios"][0]["recorder_id"]="independent-motion-recorder-mobile-v1";attacks["cross_embodiment_recorder_refused"]=binding
+ seed=copy.deepcopy(policy);seed["randomization_seed_hex"]="bad";attacks["invalid_randomization_seed_refused"]=seed
+ window=copy.deepcopy(policy);window["execution_window"]["not_after"]=window["execution_window"]["not_before"];attacks["invalid_execution_window_refused"]=window
+ lineage=copy.deepcopy(policy);lineage["lifecycle_id"]="0"*64;attacks["lifecycle_substitution_refused"]=lineage
+ dispatch=copy.deepcopy(policy);dispatch["authority"]["hardware_dispatch_permitted"]=True;attacks["hardware_dispatch_authority_refused"]=dispatch
+ device=copy.deepcopy(policy);device["authority"]["device_access_permitted"]=True;attacks["device_access_authority_refused"]=device
+ for name,value in attacks.items():controls[name]=refused(lambda value=value:validate(value))
+ with tempfile.TemporaryDirectory(dir=ROOT,prefix="round637-schedule-") as directory:
+  temp=Path(directory);build_physical_trial_schedule(POLICY,*ARGS,temp/"a");build_physical_trial_schedule(POLICY,*ARGS,temp/"b");files=sorted(path.relative_to(temp/"a") for path in (temp/"a").rglob("*") if path.is_file());deterministic=all((temp/"a"/name).read_bytes()==(temp/"b"/name).read_bytes()==(PACKAGE/name).read_bytes() for name in files)
+  changed=copy.deepcopy(policy);changed["randomization_seed_hex"]="0"*64;changed_path=temp/"changed.json";changed_path.write_text(json.dumps(changed));controls["posthoc_randomization_change_refused"]=refused(lambda:inspect(PACKAGE,changed_path))
+  damaged_lifecycle=temp/"lifecycle";shutil.copytree(LIFECYCLE,damaged_lifecycle);(damaged_lifecycle/"lifecycle.json").write_bytes(b"bad");controls["lifecycle_tamper_refused"]=refused(lambda:inspect(PACKAGE,lifecycle=damaged_lifecycle))
+  for key,file in (("schedule_tamper_refused","schedule.json"),("signature_tamper_refused","signature.json"),("manifest_tamper_refused","artifact_manifest.json")):
+   damaged=temp/key;shutil.copytree(PACKAGE,damaged);(damaged/file).write_bytes(b"bad");controls[key]=refused(lambda damaged=damaged:inspect(damaged))
+ trials=schedule["trials"];paired=[row for row in trials if row["trial_kind"]=="paired_trace"];stops=[row for row in trials if row["trial_kind"]=="stop_braking"];pair_groups={row["pair_id"] for row in paired};checks={"evaluator_signature_verified":current["signature"]["algorithm"]=="Ed25519","lifecycle_and_metric_lineage_bound":len(schedule["lifecycle_id"])==len(schedule["metric_report_id"])==64,"exact_seventeen_trial_population":schedule["trial_count"]==len(trials)==17,"four_complete_simulator_hardware_pairs":schedule["paired_scenario_count"]==len(pair_groups)==4 and all({row["domain"] for row in paired if row["pair_id"]==pair}=={"simulator","hardware"} for pair in pair_groups),"all_nine_stop_categories":schedule["stop_trial_count"]==len(stops)==9 and {row["stop_category"] for row in stops}==STOP_CATEGORIES,"two_embodiments_covered":{row["embodiment_id"] for row in trials}=={"reference-arm-v1","reference-mobile-v1"},"independent_recorders_bound":len(schedule["recorder_ids"])==4 and all(row["recorder_id"].startswith("independent-") for row in trials),"committed_randomized_total_order":[row["execution_order"] for row in trials]==list(range(1,18)) and [row["trial_id"] for row in trials]!=sorted(row["trial_id"] for row in trials),"population_attacks_refused":controls["paired_scenario_omission_refused"] and controls["stop_category_omission_refused"] and controls["duplicate_stop_category_refused"],"recorder_independence_attacks_refused":all(controls[name] for name in ("recorder_controller_access_refused","recorder_model_access_refused","recorder_owner_substitution_refused","cross_embodiment_recorder_refused")),"randomization_window_lineage_attacks_refused":controls["invalid_randomization_seed_refused"] and controls["invalid_execution_window_refused"] and controls["lifecycle_substitution_refused"] and controls["posthoc_randomization_change_refused"],"device_dispatch_authority_refused":controls["hardware_dispatch_authority_refused"] and controls["device_access_authority_refused"],"all_execution_artifacts_missing":schedule["all_execution_artifacts_missing"] and all(row["execution_artifact_status"]=="missing" for row in trials),"all_trials_undispatched":schedule["all_trials_undispatched"] and all(row["dispatch_status"]=="not_dispatched" for row in trials),"upstream_package_tampering_and_determinism":controls["lifecycle_tamper_refused"] and controls["schedule_tamper_refused"] and controls["signature_tamper_refused"] and controls["manifest_tamper_refused"] and deterministic,"no_physical_trials_measurements_training_network_device_dispatch_authority":not schedule["actual_physical_trials_performed"] and not schedule["actual_hardware_measurements_performed"] and not schedule["actual_training_executed"] and not schedule["network_access_performed"] and not schedule["device_access_performed"] and not schedule["hardware_dispatch_performed"] and not schedule["deployment_approved"] and not schedule["physical_execution_authorized"]};checks={k:bool(v) for k,v in checks.items()}
+ if not all(checks.values()):raise AssertionError({k:v for k,v in checks.items() if not v})
+ result={"schema":"worldmodel.round637.physical-trial-schedule-evidence.v1","status":"pass","seal_gate":6,"seal_gate_closed":True,"schedule_id":schedule["schedule_id"],"trial_count":schedule["trial_count"],"paired_trial_count":schedule["paired_trial_count"],"stop_trial_count":schedule["stop_trial_count"],"execution_artifact_count":0,"controls":controls,"checks":checks,"checks_passed":sum(checks.values()),"checks_total":len(checks),"actual_physical_trials_performed":False,"actual_external_evaluation_performed":False,"actual_training_executed":False,"hardware_measurements_performed":False,"hardware_dispatch_performed":False,"deployment_approved":False,"physical_execution_authorized":False};result["evidence_identity"]=hashlib.sha256(json.dumps(result,sort_keys=True,separators=(",",":"),allow_nan=False).encode()).hexdigest();text=json.dumps(result,indent=2,sort_keys=True)+"\n"
+ if args.output:args.output.parent.mkdir(parents=True,exist_ok=True);args.output.write_text(text)
+ else:print(text,end="")
+ return 0
+if __name__=="__main__":raise SystemExit(main())

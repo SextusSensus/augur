@@ -1,0 +1,43 @@
+{
+  "schema": "worldmodel.structured-counterfactual-action-request.v1",
+  "request_id": "round634-planar-mobile-counterfactual",
+  "environment_state_id": "b9722142bd92a370fb077fe3e0c85864ac6d5b775c16bface0ce55615f89380d",
+  "environment_timestamp_ns": 1002000001,
+  "request_timestamp_ns": 1002000001,
+  "maximum_state_age_ns": 100000000,
+  "capability_manifest_sha256": "adba4ece728de594e2e5bb28cf0129f5f9606b24deaf71d1827b7ce56f554652",
+  "controlled_body_id": "robot-base",
+  "horizon_steps": 8,
+  "action_semantics": {
+    "type": "body-frame-planar-acceleration-proposal",
+    "units": "m/s^2",
+    "channels": ["linear_acceleration_x", "linear_acceleration_y"],
+    "model_channel_indices": [0, 1],
+    "minimum": [-0.4, -0.4],
+    "maximum": [0.4, 0.4],
+    "required_capability": "planar-base-acceleration-proposal"
+  },
+  "supported_capabilities": ["planar-base-acceleration-proposal"],
+  "candidates": [
+    {"candidate_id": "northwest", "values": [-0.4, 0.4]},
+    {"candidate_id": "north", "values": [0.0, 0.4]},
+    {"candidate_id": "northeast", "values": [0.4, 0.4]},
+    {"candidate_id": "west", "values": [-0.4, 0.0]},
+    {"candidate_id": "east", "values": [0.4, 0.0]},
+    {"candidate_id": "southwest", "values": [-0.4, -0.4]},
+    {"candidate_id": "south", "values": [0.0, -0.4]},
+    {"candidate_id": "southeast", "values": [0.4, -0.4]}
+  ],
+  "scoring_policy": {
+    "minimum_member_feasibility": 0.0,
+    "maximum_constraint_probability": 1.0,
+    "epistemic_penalty": 0.1,
+    "aleatoric_penalty": 0.05
+  },
+  "authority": {
+    "raw_actuator_values_requested": false,
+    "dispatch_requested": false,
+    "execution_authorized": false,
+    "physical_execution_authorized": false
+  }
+}

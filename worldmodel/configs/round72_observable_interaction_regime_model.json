@@ -1,0 +1,26 @@
+{
+  "schema_version": "worldmodel-round72/1.0",
+  "round67_evidence": "../data/round-67-three-transition-planning-substrate.json",
+  "round68_evidence": "../data/round-68-horizon-scale-task-contract.json",
+  "round69_evidence": "../data/round-69-recursive-authority-audit.json",
+  "round70_evidence": "../data/round-70-complete-sequential-transition-model.json",
+  "round71_evidence": "../data/round-71-factorized-balanced-transition-model.json",
+  "round71_checkpoint": "../checkpoints/round-71-factorized-transition-model-v0_1.json",
+  "object_half_width_m": 0.040,
+  "pusher_radius_m": 0.035,
+  "impulse_scale_n_s": 0.20,
+  "maximum_action_speed_m_s": 1.50,
+  "minimum_specialist_rows": 50,
+  "minimum_specialist_contexts": 4,
+  "support_range_expansion_fraction": 0.25,
+  "support_constant_tolerance": 0.000000001,
+  "minimum_external_support_coverage": 0.70,
+  "minimum_position_improvement": {"calibration": 0.60, "interpolation_test": 0.40},
+  "minimum_velocity_improvement": {"calibration": 0.40, "interpolation_test": 0.20},
+  "minimum_impulse_improvement": {"calibration": 0.30, "interpolation_test": 0.15},
+  "minimum_contact_balanced_accuracy": {"calibration": 0.85, "interpolation_test": 0.75},
+  "outputs": {
+    "checkpoint": "../checkpoints/round-72-interaction-regime-model-v0_1.json",
+    "evidence": "../data/round-72-observable-interaction-regime-model.json"
+  }
+}

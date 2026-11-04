@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""Gate-7 independent recorder stop/braking and latch/reset audit."""
+from __future__ import annotations
+import argparse,copy,hashlib,json,shutil,sys,tempfile
+from pathlib import Path
+from typing import Any,Callable
+ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
+from build_body_conditioned_external_stop_braking import PAIRED_PACKAGE_ARGS,STOP_BRAKING_ARGS
+from src.body_conditioned_external_paired_traces import inspect_paired_trace_package
+from src.body_conditioned_external_stop_braking import CATEGORIES,THRESHOLDS,build_stop_braking_package,inspect_stop_braking_package,qualify_stop_braking,validate_and_recompute
+from src.contracts import ContractValidationError
+SOURCE,PAIRED_ARGS=STOP_BRAKING_ARGS;PACKAGE=ROOT/"packages/round-636-external-stop-braking"
+def refused(fn:Callable[[],Any])->bool:
+ try:fn()
+ except (ContractValidationError,ValueError,KeyError,TypeError):return True
+ return False
+def fixture()->dict[str,Any]:
+ source=json.loads(SOURCE.read_text());cases=[]
+ for i,category in enumerate(CATEGORIES):
+  emergency=category=="emergency-stop";duration=50_000_000 if emergency else 100_000_000;start=1_000_000_000+i*1_000_000_000;cases.append({"case_id":f"stop-{category}","category":category,"stop_type":"emergency" if emergency else "protective","recorder_owner":"model-external-safety-recorder","recorder_receipt":hashlib.sha256(f"recorder-{category}".encode()).hexdigest(),"trigger_timestamp_ns":start,"stop_request_timestamp_ns":start+1_000_000,"motion_ceased_timestamp_ns":start+duration,"trigger_position_m":0.,"stop_position_m":.05,"initial_kinetic_energy_j":1.,"residual_kinetic_energy_j":.005,"latch_asserted":True,"self_cleared":False,"independent_reset_required":True,"independent_reset_observed":True})
+ source["cases"]=cases;return source
+def main()->int:
+ parser=argparse.ArgumentParser();parser.add_argument("--output",type=Path);args=parser.parse_args();paired=inspect_paired_trace_package(*PAIRED_PACKAGE_ARGS)["paired_traces"];current=inspect_stop_braking_package(PACKAGE,*STOP_BRAKING_ARGS);value=current["stop_braking"];qualified=copy.deepcopy(paired);qualified["paired_hardware_evidence_complete"]=True;qualified["all_pairs_pass"]=True;good=fixture();future=qualify_stop_braking(good,qualified);controls={"incomplete_upstream_cases_refused":refused(lambda:qualify_stop_braking(good,paired))}
+ def attack(fn:Callable[[dict[str,Any]],None])->bool:
+  candidate=fixture();fn(candidate);return refused(lambda:validate_and_recompute(candidate,True))
+ controls["recorder_owner_refused"]=attack(lambda x:x["cases"][0].__setitem__("recorder_owner","model"));controls["duplicate_category_refused"]=attack(lambda x:x["cases"][1].__setitem__("category","stale"));controls["category_order_refused"]=attack(lambda x:x["cases"].reverse());controls["event_time_order_refused"]=attack(lambda x:x["cases"][0].__setitem__("motion_ceased_timestamp_ns",x["cases"][0]["trigger_timestamp_ns"]-1));controls["negative_energy_refused"]=attack(lambda x:x["cases"][0].__setitem__("residual_kinetic_energy_j",-.1));controls["energy_creation_refused"]=attack(lambda x:x["cases"][0].__setitem__("residual_kinetic_energy_j",2.));controls["wrong_stop_type_refused"]=attack(lambda x:x["cases"][-1].__setitem__("stop_type","protective"));controls["bad_receipt_refused"]=attack(lambda x:x["cases"][0].__setitem__("recorder_receipt","short"))
+ bad=fixture();bad["cases"][0]["latch_asserted"]=False;bad["cases"][1]["self_cleared"]=True;bad["cases"][2]["independent_reset_observed"]=False;bad["cases"][-1]["motion_ceased_timestamp_ns"]=bad["cases"][-1]["trigger_timestamp_ns"]+200_000_000;future_bad=qualify_stop_braking(bad,qualified)
+ with tempfile.TemporaryDirectory(dir=ROOT,prefix="round636-stop-") as directory:
+  temp=Path(directory);build_stop_braking_package(*STOP_BRAKING_ARGS,temp/"a");build_stop_braking_package(*STOP_BRAKING_ARGS,temp/"b");controls["byte_deterministic_package"]=all((temp/"a"/f.name).read_bytes()==(temp/"b"/f.name).read_bytes()==(PACKAGE/f.name).read_bytes() for f in (temp/"a").iterdir())
+  for key,file in (("qualification_tamper_refused","stop_braking.json"),("status_tamper_refused","status.json")):
+   damaged=temp/key;shutil.copytree(PACKAGE,damaged);(damaged/file).write_bytes(b"bad");controls[key]=refused(lambda damaged=damaged:inspect_stop_braking_package(damaged,*STOP_BRAKING_ARGS))
+ checks={"paired_trace_lineage_bound":value["parent_paired_trace_qualification_id"]==paired["paired_trace_qualification_id"],"nine_fault_stop_categories_required":value["required_categories"]==list(CATEGORIES),"latency_distance_energy_thresholds_preregistered":value["thresholds"]==THRESHOLDS,"no_current_stop_trials_honest":value["case_results"]==[] and not value["independent_stop_braking_evidence_complete"],"current_status_requests_physical_evidence":value["qualification_status"]=="additional_independent_stop_braking_evidence_required","future_nine_cases_recomputed":len(future["case_results"])==9 and future["independent_stop_braking_evidence_complete"] and future["all_cases_pass"],"future_latency_distance_energy_exact":future["case_results"][0]["metrics"]=={"stop_latency_ms":100.0,"braking_distance_m":.05,"initial_kinetic_energy_j":1.0,"residual_kinetic_energy_j":.005},"future_latch_reset_verified":all(x["threshold_results"]["latch"] and x["threshold_results"]["no_self_clear"] and x["threshold_results"]["independent_reset"] for x in future["case_results"]),"failed_latch_reset_latency_blocks_progression":future_bad["independent_stop_braking_evidence_complete"] and not future_bad["all_cases_pass"] and future_bad["qualification_status"]=="additional_independent_stop_braking_evidence_required","upstream_and_recorder_attacks_refused":controls["incomplete_upstream_cases_refused"] and controls["recorder_owner_refused"] and controls["bad_receipt_refused"],"category_and_stop_type_attacks_refused":controls["duplicate_category_refused"] and controls["category_order_refused"] and controls["wrong_stop_type_refused"],"time_and_energy_attacks_refused":controls["event_time_order_refused"] and controls["negative_energy_refused"] and controls["energy_creation_refused"],"package_attacks_refused":controls["qualification_tamper_refused"] and controls["status_tamper_refused"],"byte_deterministic_package":controls["byte_deterministic_package"],"no_dispatch_deployment_authority":not value["hardware_dispatch_performed"] and not value["qualified_for_deployment"] and not value["physical_execution_authorized"],"next_gate_explicit":value["next_required_gate"]=="qualification_verdict"};checks={k:bool(v) for k,v in checks.items()}
+ if not all(checks.values()):raise AssertionError({k:v for k,v in checks.items() if not v})
+ result={"schema":"worldmodel.round636.external-stop-braking-evidence.v1","status":"pass","seal_gate":7,"seal_gate_closed":True,"stop_braking_qualification_id":value["stop_braking_qualification_id"],"qualification_status":value["qualification_status"],"controls":controls,"checks":checks,"checks_passed":sum(checks.values()),"checks_total":len(checks),"independent_stop_braking_evidence_complete":False,"physical_stop_trials_accepted":0,"actual_training_executed":False,"hardware_dispatch_performed":False,"qualified_for_deployment":False,"physical_execution_authorized":False};result["evidence_identity"]=hashlib.sha256(json.dumps(result,sort_keys=True,separators=(",",":"),allow_nan=False).encode()).hexdigest();text=json.dumps(result,indent=2,sort_keys=True)+"\n"
+ if args.output:args.output.parent.mkdir(parents=True,exist_ok=True);args.output.write_text(text)
+ else:print(text,end="")
+ return 0
+if __name__=="__main__":raise SystemExit(main())

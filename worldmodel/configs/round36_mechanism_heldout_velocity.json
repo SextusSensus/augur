@@ -1,0 +1,16 @@
+{
+  "schema_version": "worldmodel-round36/1.0",
+  "round35_config": "round35_physics_residual_velocity.json",
+  "round35_evidence": "../data/round-35-physics-residual-velocity.json",
+  "round34_evidence": "../data/round-34-velocity-substrate.json",
+  "ridge_candidates": [0.00000001, 0.000001, 0.0001, 0.01, 1.0, 100.0, 10000.0],
+  "blend_candidates": [0.10, 0.25, 0.50, 0.75, 1.0],
+  "minimum_source_physics_improvement": 0.10,
+  "minimum_calibration_coverage": 0.95,
+  "minimum_interpolation_coverage": 0.80,
+  "maximum_speed_m_s": 2.0,
+  "outputs": {
+    "checkpoint": "../checkpoints/round-36-mechanism-robust-velocity-v0_1.json",
+    "evidence": "../data/round-36-mechanism-heldout-velocity.json"
+  }
+}

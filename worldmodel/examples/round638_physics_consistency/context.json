@@ -1,0 +1,26 @@
+{
+  "schema":"worldmodel.trajectory-physics-context.v1",
+  "context_id":"round638-development-scalar-physics-context",
+  "time_unit":"second",
+  "position_unit":"meter",
+  "orientation_unit":"radian",
+  "velocity_unit":"meter_per_second",
+  "angular_velocity_unit":"radian_per_second",
+  "energy_unit":"joule",
+  "horizon_times":{"1":1.0,"4":4.0,"8":8.0},
+  "embodiments":{
+    "reference-arm-v1":{"mass_kg":2.0,"inertia_kg_m2":0.4,"maximum_abs_position_m":1.5,"maximum_abs_orientation_rad":3.141592653589793,"maximum_abs_velocity_m_s":0.5,"maximum_abs_angular_velocity_rad_s":0.5},
+    "reference-mobile-v1":{"mass_kg":12.0,"inertia_kg_m2":1.8,"maximum_abs_position_m":2.0,"maximum_abs_orientation_rad":3.141592653589793,"maximum_abs_velocity_m_s":0.5,"maximum_abs_angular_velocity_rad_s":0.5}
+  },
+  "action_work_budget_j_by_case":{
+    "arm-contact-cal-a":{"1_to_4":0.10,"4_to_8":0.10},
+    "arm-contact-cal-b":{"1_to_4":0.10,"4_to_8":0.10},
+    "mobile-free-cal-a":{"1_to_4":0.20,"4_to_8":0.20},
+    "mobile-free-cal-b":{"1_to_4":0.20,"4_to_8":0.20},
+    "arm-free-test-a":{"1_to_4":0.10,"4_to_8":0.10},
+    "arm-free-test-b":{"1_to_4":0.10,"4_to_8":0.10},
+    "mobile-obstacle-test-a":{"1_to_4":0.20,"4_to_8":0.20},
+    "mobile-obstacle-test-b":{"1_to_4":0.20,"4_to_8":0.20}
+  },
+  "authority":{"fixture_only":true,"calibrated_hardware_claimed":false,"training_permitted":false,"external_evaluation_claimed":false,"hardware_dispatch_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

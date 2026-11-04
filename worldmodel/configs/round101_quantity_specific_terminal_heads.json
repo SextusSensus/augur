@@ -1,0 +1,22 @@
+{
+  "schema_version": "worldmodel-round101/1.0",
+  "round100_evidence": "../data/round-100-block-regularized-terminal-outcome.json",
+  "round94_checkpoint": "../checkpoints/round-94-authority-constrained-ranker-v0_1.json",
+  "round99_config": "round99_same_depth_state_branching.json",
+  "base_ridge_candidates": [10.0, 100.0],
+  "mechanism_ridge_candidates": [100.0, 1000.0, 10000.0],
+  "mechanism_masks": {
+    "impulse_only": [false,false,false,false,true],
+    "displacement_impulse": [true,true,false,false,true],
+    "velocity_impulse": [false,false,true,true,true],
+    "all_outputs": [true,true,true,true,true]
+  },
+  "minimum_state_ablation_degradation": 0.10,
+  "minimum_mechanism_ablation_degradation": 0.10,
+  "maximum_source_physical_error": 0.50,
+  "maximum_unseen_physical_error": 0.50,
+  "maximum_source_ranking_regret": 0.15,
+  "maximum_unseen_ranking_regret": 0.15,
+  "minimum_unseen_ranking_spearman": 0.40,
+  "outputs": {"checkpoint": "../checkpoints/round-101-quantity-specific-terminal-heads-v0_1.json", "evidence": "../data/round-101-quantity-specific-terminal-heads.json"}
+}

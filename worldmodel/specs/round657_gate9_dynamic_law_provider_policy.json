@@ -1,0 +1,11 @@
+{
+  "schema":"worldmodel.round657.dynamic-law-provider-policy.v1",
+  "status":"frozen-before-execution",
+  "round_657_gate8_evidence_identity":"ae49cbdcff4ffcbfdf127b247f796ce390241e1be8a5ffd7500c17b505fb4c85",
+  "round_657_gate8_receipt_id":"2022ca443f7dc1425aa01794af37429451eff70fbbc93f3e52df755f4b6e5b32",
+  "resource_bounds":{"maximum_events":32,"maximum_active_laws":1,"maximum_revision":1000000},
+  "lifecycle_semantics":{"sequence_strictly_increasing":true,"revision_strictly_increasing_per_key":true,"upsert_requires_law_and_request":true,"delete_requires_existing_key":true,"delete_removes_executable_law":true,"every_event_recomputes_or_abstains":true},
+  "freshness_semantics":{"law_and_request_loaded_at_event_time":true,"content_sha256_bound_to_event":true,"prior_selection_never_reused":true,"deleted_law_never_executed":true},
+  "failure_policy":{"stale_predecessor":"refuse","unknown_operation":"refuse","duplicate_or_nonmonotonic_sequence":"refuse","stale_revision":"refuse","missing_law_file":"refuse","missing_request_file":"refuse","path_escape":"refuse","invalid_law":"refuse","invalid_request":"refuse","delete_unknown_key":"refuse","no_active_law":"abstain"},
+  "claim_policy":{"dynamic_fixture_is_not_external_service":true,"law_update_is_not_law_discovery":true,"proposal_is_not_dispatch":true,"fixture_execution_is_not_training":true}
+}

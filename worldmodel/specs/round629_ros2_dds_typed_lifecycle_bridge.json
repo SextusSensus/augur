@@ -1,0 +1,43 @@
+{
+  "schema": "worldmodel.round629-ros2-dds-typed-lifecycle-bridge.v1",
+  "protocol_identity": "round629-preregistered-2026-08-17",
+  "status": "frozen-before-implementation",
+  "container": {
+    "reference": "docker.io/library/ros:jazzy-ros-base",
+    "platform": "linux/amd64",
+    "manifest_digest": "sha256:1dfbed5c7ae2dcbe90f8689476adaac21c8da866738f44dec45c01669d91c40b",
+    "ros_distribution": "jazzy",
+    "official_source_revision": "0038f1c3a11aa0fc573d698b39ab5c204aad5a40"
+  },
+  "topology": {
+    "nodes": ["state_source", "reasoning_client", "safety_gateway", "virtual_device"],
+    "communication_boundary": "actual_ros2_graph_and_dds_only",
+    "unique_domain_per_run": true,
+    "bounded_discovery": true
+  },
+  "embodiments": ["arm6_gripper", "mobile_manipulator"],
+  "minimums": {
+    "typed_capabilities": 8,
+    "vendor_layouts": 4,
+    "closed_active_lifecycles": 32,
+    "shadow_lifecycles": 8,
+    "shadow_device_commands": 0,
+    "seal_gates": 10
+  },
+  "required_fault_families": [
+    "kill", "hang", "disconnect", "delay", "duplicate", "reorder",
+    "corrupt", "oversize", "nonfinite", "deadline", "lifespan",
+    "freshness", "clock_origin", "sequence", "heartbeat"
+  ],
+  "required_transformations": [
+    "vendor_order", "channel_order", "axis_sign", "unit_scale",
+    "clock_origin", "capability_order", "node_start_order",
+    "dds_participant_enumeration"
+  ],
+  "authority": {
+    "virtual_execution_only": true,
+    "physical_execution_authorized": false,
+    "hardware_approved": false,
+    "safety_certified": false
+  }
+}

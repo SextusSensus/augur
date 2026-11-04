@@ -1,0 +1,10 @@
+{
+  "schema":"worldmodel.round658.dynamic-calibrated-law-sequence.v1",
+  "sequence_id":"load-update-delete-reload-typed-calibrated-law",
+  "events":[
+    {"sequence":1,"operation":"upsert","law_key":"damped-contact-law","revision":1,"request_file":"typed-calibrated-law-revision-request.json","request_sha256":"9b96a834af40283ca3e0ffaa4f3dcbcfaf538b6bc61c00904f2f1794ef25a55d","expected_request_id":"round658-typed-calibrated-law-revision-v1"},
+    {"sequence":2,"operation":"upsert","law_key":"damped-contact-law","revision":2,"request_file":"typed-calibrated-law-revision-request-wide-prior.json","request_sha256":"27b76e773d306b8332182ef3ec5f486b2c274c7ec27cc226b307c4900347c84c","expected_request_id":"round658-typed-calibrated-law-revision-wide-prior-v2"},
+    {"sequence":3,"operation":"delete","law_key":"damped-contact-law","revision":3,"expected_status":"abstained"},
+    {"sequence":4,"operation":"upsert","law_key":"damped-contact-law","revision":4,"request_file":"typed-calibrated-law-revision-request.json","request_sha256":"9b96a834af40283ca3e0ffaa4f3dcbcfaf538b6bc61c00904f2f1794ef25a55d","expected_request_id":"round658-typed-calibrated-law-revision-v1"}
+  ]
+}

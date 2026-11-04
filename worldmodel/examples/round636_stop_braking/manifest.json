@@ -1,0 +1,7 @@
+{
+  "schema":"worldmodel.external-independent-stop-braking-source.v1",
+  "required_categories":["stale","communication","sensor","obstacle","human","limit","drive","protective-stop","emergency-stop"],
+  "thresholds":{"protective_stop_latency_ms_max":250.0,"emergency_stop_latency_ms_max":100.0,"protective_stop_distance_m_max":0.2,"emergency_stop_distance_m_max":0.1,"residual_kinetic_energy_j_max":0.01},
+  "cases":[],
+  "policy":{"recorder_owner":"model-external-safety-recorder","independent_from_model_and_controller":true,"latch_required":true,"self_clear_forbidden":true,"independent_reset_required":true,"hardware_measurement_required":true,"dispatch_performed":false,"physical_execution_authorized":false}
+}

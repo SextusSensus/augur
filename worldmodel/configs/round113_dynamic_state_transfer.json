@@ -1,0 +1,25 @@
+{
+  "schema_version": "worldmodel-round113/1.0",
+  "round112_evidence": "../data/round-112-residual-gain-calibration.json",
+  "round112_checkpoint": "../checkpoints/round-112-residual-gain-calibration-v0_1.json",
+  "round112_config": "round112_residual_gain_calibration.json",
+  "round109_config": "round109_prephysics_state_intervention.json",
+  "round101_checkpoint": "../checkpoints/round-101-quantity-specific-terminal-heads-v0_1.json",
+  "simulator": "../simulators/pybullet_dynamic_state_bridge.py",
+  "source_initial_velocities_m_s": [[-0.08,0.0],[0.0,0.0],[0.08,0.0]],
+  "heldout_initial_velocities_m_s": [[0.0,0.06]],
+  "ridge": 100.0,
+  "absolute_consistency_weight": 0.1,
+  "residual_gain": 0.5,
+  "minimum_state_ablation_degradation": 0.10,
+  "minimum_mechanism_ablation_degradation": 0.10,
+  "maximum_source_physical_error": 0.50,
+  "maximum_unseen_physical_error": 0.50,
+  "maximum_source_ranking_regret": 0.15,
+  "maximum_unseen_ranking_regret": 0.15,
+  "minimum_unseen_ranking_spearman": 0.40,
+  "outputs": {
+    "checkpoint": "../checkpoints/round-113-dynamic-state-transfer-v0_1.json",
+    "evidence": "../data/round-113-dynamic-state-transfer.json"
+  }
+}

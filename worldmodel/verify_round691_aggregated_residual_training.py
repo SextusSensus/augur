@@ -1,0 +1,13 @@
+from __future__ import annotations
+import json
+from pathlib import Path
+import torch
+from src.round680_decision_head import canonical_id,sha256,tensor_tree_hash
+from src.round688_residual_dynamics import ResidualSuccessorModel
+def main()->None:
+ root=Path(__file__).resolve().parent;d=root/"build-round691-aggregated-residual-training";r=json.loads((d/"training-result.json").read_text());rc=[];hs=[]
+ for x in r["runs"]:
+  cp=root/x["checkpoint_path"];tp=root/x["trace_path"];c=torch.load(cp,map_location="cpu",weights_only=False);m=ResidualSuccessorModel();m.load_state_dict(c["model_state_dict"],strict=True);t=json.loads(tp.read_text());h=tensor_tree_hash(m.state_dict());hs.append(h);rc.append(c.get("schema")=="worldmodel.round691.aggregated-residual-successor-checkpoint.v1" and c.get("optimizer_steps")==6000 and c.get("evaluation_access_count")==c.get("round684_access_count")==c.get("round692_access_count")==0 and sha256(cp)==x["checkpoint_sha256"] and sha256(tp)==x["trace_sha256"] and h==x["parameter_hash"] and t[0]["step"]==1 and t[-1]["step"]==6000)
+ checks={"schema_status":r.get("status")=="terminal_training_complete_evaluations_unopened","identity":r.get("result_id")==canonical_id({k:v for k,v in r.items() if k!="result_id"}),"targets":r.get("target_manifest_id")=="e888d582f6224aabffc6de863cef879a4fb922d00819205c12c33ce456d966c0" and r.get("target_verification_evidence_id")=="b84a59a6ac4be1700946912ee685f647291db0a2007bd8c6b8de013727b738d3","freeze":r.get("preregistration_sha256")==sha256(root/"specs/round691_on_policy_physical_dynamics_aggregation.json"),"members":len(r["runs"])==r.get("member_count")==3,"seeds":{x["seed"] for x in r["runs"]}=={69101,69102,69103},"checkpoints":all(rc),"unique":len(set(hs))==3,"parameters":all(x["trainable_parameter_count"]==409468 for x in r["runs"]),"steps":r.get("total_optimizer_steps")==18000,"consumption":sum(x["transitions_consumed"] for x in r["runs"])==9216000,"terminal_only":all("terminal" in x["checkpoint_path"] for x in r["runs"]),"firewall":r.get("evaluation_access_count")==r.get("round684_access_count")==r.get("round692_access_count")==0,"no_hardware":r.get("hardware_dispatch_count")==0};checks={k:bool(v) for k,v in checks.items()};e={"schema":"worldmodel.round691.aggregated-residual-training-verification.v1","round":691,"status":"passed" if all(checks.values()) else "failed","checks_passed":sum(checks.values()),"checks_total":len(checks),"checks":checks,"training_result_id":r["result_id"],"evaluations_opened":False};e["evidence_id"]=canonical_id(e);(d/"training-verification.json").write_text(json.dumps(e,indent=2)+"\n");print(json.dumps(e,indent=2));
+ if not all(checks.values()):raise SystemExit(1)
+if __name__=="__main__":main()

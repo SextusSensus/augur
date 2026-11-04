@@ -1,0 +1,18 @@
+{
+  "schema":"worldmodel.round658.physical-law-identification-contract.v1",
+  "status":"frozen-before-execution",
+  "frozen_before_execution":true,
+  "contract_id":"round658-evidence-bound-physical-law-identification",
+  "round_657_seal_evidence_identity":"6086f8d6535516014fcb424f8b8db503ed220718ff6c349c087737a44bf2b8e0",
+  "parameter_families":["inertial","viscous_damping","elastic_stiffness","coulomb_friction","normal_restitution"],
+  "observation_fields":["trajectory_id","sequence_index","timestamp_interval","state_before","action_interval","state_after","quantity_dimensions","coordinate_frames","provenance"],
+  "identification_stages":["schema_validation","provenance_binding","unit_frame_validation","temporal_ordering","law_parameter_binding","interval_residual_construction","identifiability_analysis","feasible_parameter_contraction","heldout_prediction_validation","calibrated_law_emission"],
+  "identifiability_obligations":{"parameter_units_match_law":true,"excitation_rank_is_explicit":true,"unobservable_parameters_remain_unresolved":true,"parameter_coupling_is_reported":true,"prior_bounds_are_declared":true,"noise_bounds_are_declared":true,"heldout_trajectories_are_disjoint":true,"empty_feasible_set_fails_closed":true},
+  "evidence_invariants":{"observations_are_content_addressed":true,"sequence_order_is_monotonic":true,"actions_are_interventions_not_labels":true,"uncertainty_is_propagated":true,"missing_values_are_not_silently_imputed":true,"train_calibration_validation_roles_are_explicit":true},
+  "solver_requirements":{"interval_outer_approximation":true,"deterministic_contraction":true,"storage_order_invariance":true,"bounded_iterations":true,"feasibility_witnesses":true,"infeasibility_witnesses":true},
+  "resource_bounds":{"maximum_trajectories":4096,"maximum_transitions":1000000,"maximum_parameters":1024,"maximum_solver_iterations":10000,"maximum_branch_cells":65536,"maximum_heldout_horizon":1024},
+  "mandatory_abstention":["unknown_law","dimension_mismatch","ambiguous_frame","nonmonotonic_time","invalid_interval","unbounded_noise","insufficient_excitation","nonidentifiable_parameter","empty_feasible_set","heldout_leakage","resource_budget_exhausted","stale_evidence_revision"],
+  "claim_policy":{"identified_interval_is_not_exact_truth":true,"fixture_recovery_is_not_external_calibration":true,"heldout_fit_is_not_open_world_generalization":true,"parameter_identification_is_not_policy_training":true,"calibrated_law_is_not_dispatch_authority":true},
+  "modalities":{"image_input":false,"image_output":false,"video_input":false,"video_output":false},
+  "authority":{"proposal_only":true,"dispatch_authorized":false,"safety_approval_received":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

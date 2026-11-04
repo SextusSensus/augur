@@ -1,0 +1,17 @@
+{
+  "schema":"worldmodel.round658.interval-residual-construction-policy.v1",
+  "status":"frozen-before-execution",
+  "round":658,
+  "gate":3,
+  "law":{"law_id":"damped-driven-oscillator","equation":"mass*acceleration+damping*velocity+stiffness*position-force=0","integration_semantics":"endpoint_velocity_finite_difference","regressor_state_semantics":"state_before"},
+  "parameter_order":["mass","damping","stiffness"],
+  "parameter_dimensions":{"mass":[0,1,0,0,0,0,0],"damping":[0,1,-1,0,0,0,0],"stiffness":[0,1,-2,0,0,0,0]},
+  "coefficient_order":["acceleration","velocity","position"],
+  "coefficient_dimensions":{"acceleration":[1,0,-2,0,0,0,0],"velocity":[1,0,-1,0,0,0,0],"position":[1,0,0,0,0,0,0]},
+  "residual_dimension":[1,1,-2,0,0,0,0],
+  "required_split_role":"calibration",
+  "interval_arithmetic":{"outward_binary64_rounding":true,"subtraction_all_endpoint_combinations":true,"division_requires_positive_denominator":true,"each_term_enclosed_independently":true,"residual_hulls_all_uncertainty":true},
+  "construction_invariants":{"one_constraint_per_calibration_transition":true,"validation_transitions_excluded":true,"trajectory_receipt_bound":true,"transition_identity_bound":true,"parameter_order_explicit":true,"zero_residual_is_feasibility_not_truth":true},
+  "resource_bounds":{"maximum_constraints":1000000,"maximum_parameters":1024},
+  "mandatory_abstention":["stale_ingestion_evidence","dataset_content_mismatch","unknown_law","missing_calibration_transition","nonpositive_time_step","dimension_mismatch","ambiguous_frame","invalid_interval","nonfinite_residual","validation_leakage","resource_budget_exhausted","unsupported_discretization"]
+}

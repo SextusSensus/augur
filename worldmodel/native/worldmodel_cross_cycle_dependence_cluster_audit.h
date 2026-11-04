@@ -1,0 +1,113 @@
+#ifndef WORLDMODEL_CROSS_CYCLE_DEPENDENCE_CLUSTER_AUDIT_H
+#define WORLDMODEL_CROSS_CYCLE_DEPENDENCE_CLUSTER_AUDIT_H
+#include "worldmodel_cross_cycle_evidence_nonreuse_audit.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_CROSS_CYCLE_DEPENDENCE_CLUSTER_AUDIT_ABI_VERSION UINT32_C(176)
+#define WM_DEPENDENCE_CLUSTER_AXIS_COUNT UINT32_C(7)
+#define WM_CLUSTER_AXIS_BATCH UINT32_C(0)
+#define WM_CLUSTER_AXIS_OPERATOR UINT32_C(1)
+#define WM_CLUSTER_AXIS_ENVIRONMENT UINT32_C(2)
+#define WM_CLUSTER_AXIS_PLATFORM UINT32_C(3)
+#define WM_CLUSTER_AXIS_PARENT_DATASET UINT32_C(4)
+#define WM_CLUSTER_AXIS_GENERATOR_PROCESS UINT32_C(5)
+#define WM_CLUSTER_AXIS_CAMPAIGN UINT32_C(6)
+#define WM_DEPENDENCE_CLUSTER_COMPLETE UINT32_C(1)
+#define WM_DEPENDENCE_CLUSTER_ABSTAINED UINT32_C(2)
+#define WM_DEPENDENCE_CLUSTER_ABSTAIN_LINEAGE_UNAVAILABLE UINT32_C(1)
+#define WM_DEPENDENCE_CLUSTER_ABSTAIN_CAPACITY UINT32_C(2)
+typedef struct wm_presealed_dependence_cluster_row {
+ uint32_t canonical_index,cycle_index,stratum_index,novelty_mask;
+ uint32_t lineage_available,reserved0,reserved1,reserved2;
+ uint64_t unit_identity,collection_batch_id,operator_controller_id;
+ uint64_t environment_instance_id,platform_instance_id,parent_dataset_id;
+ uint64_t generator_process_id,temporal_campaign_id;
+} wm_presealed_dependence_cluster_row;
+typedef struct wm_presealed_dependence_cluster_manifest {
+ uint32_t struct_size,abi_version,proposal_only,manifest_revision;
+ uint32_t unit_count,cycle_count,stratum_count,reserved0;
+ uint64_t manifest_evidence_hash,manifest_id,manifest_provenance_hash,sealing_identity;
+ wm_presealed_dependence_cluster_row rows[WM_MAX_CROSS_CYCLE_EVIDENCE_UNITS];
+} wm_presealed_dependence_cluster_manifest;
+typedef struct wm_presealed_dependence_cluster_policy_row {
+ uint32_t canonical_index,novelty_mask;
+ uint32_t minimum_distinct_clusters[WM_DEPENDENCE_CLUSTER_AXIS_COUNT];
+ uint32_t maximum_cluster_multiplicity[WM_DEPENDENCE_CLUSTER_AXIS_COUNT];
+ uint32_t reserved0,reserved1;
+} wm_presealed_dependence_cluster_policy_row;
+typedef struct wm_presealed_dependence_cluster_policy {
+ uint32_t struct_size,abi_version,proposal_only,policy_revision;
+ uint32_t stratum_count,reserved0,reserved1,reserved2;
+ uint64_t policy_evidence_hash,policy_id,policy_provenance_hash,sealing_identity;
+ wm_presealed_dependence_cluster_policy_row strata[WM_MAX_NOVELTY_STRATA];
+} wm_presealed_dependence_cluster_policy;
+typedef struct wm_cross_cycle_dependence_cluster_request {
+ uint32_t struct_size,abi_version,proposal_only,audit_revision;
+ uint32_t certificate_unit_capacity,certificate_stratum_capacity,expected_unit_count,reserved0;
+ uint64_t audit_evidence_hash,audit_id,audit_provenance_hash;
+ uint64_t expected_nonreuse_certificate_identity,expected_nonreuse_summary_identity;
+ uint64_t expected_acquisition_manifest_identity,expected_nonreuse_policy_identity;
+ uint64_t expected_nonreuse_policy_semantics_identity;
+ uint64_t expected_cluster_manifest_identity,expected_cluster_policy_identity;
+ uint64_t expected_cluster_policy_semantics_identity;
+ const wm_cross_cycle_evidence_nonreuse_certificate* nonreuse_certificate;
+ const wm_cross_cycle_evidence_nonreuse_summary* nonreuse_summary;
+ const wm_presealed_cross_cycle_acquisition_manifest* acquisition_manifest;
+ const wm_presealed_cross_cycle_nonreuse_policy* nonreuse_policy;
+ const wm_presealed_dependence_cluster_manifest* cluster_manifest;
+ const wm_presealed_dependence_cluster_policy* cluster_policy;
+} wm_cross_cycle_dependence_cluster_request;
+typedef struct wm_dependence_cluster_axis_result {
+ uint32_t distinct_cluster_count,maximum_multiplicity,cross_cycle_reuse_count;
+ uint32_t minimum_required,maximum_allowed,requirement_met,reserved0,reserved1;
+} wm_dependence_cluster_axis_result;
+typedef struct wm_dependence_cluster_stratum_result {
+ uint32_t canonical_index,novelty_mask,unit_count,failed_axis_mask;
+ uint32_t passed_axis_count,failed_axis_count,cluster_sufficiency_attained;
+ uint32_t nonreuse_policy_satisfied,reserved0,reserved1;
+ wm_dependence_cluster_axis_result axes[WM_DEPENDENCE_CLUSTER_AXIS_COUNT];
+} wm_dependence_cluster_stratum_result;
+typedef struct wm_cross_cycle_dependence_cluster_certificate {
+ uint32_t struct_size,abi_version,accepted,status,complete,abstained;
+ uint32_t audit_revision,abstention_reason,unit_count,evaluated_unit_count;
+ uint32_t cycle_count,stratum_count,evaluated_stratum_count;
+ uint32_t sufficient_stratum_count,insufficient_stratum_count;
+ uint32_t simultaneously_insufficient_stratum_count,canonical_cluster_order;
+ uint32_t one_to_one_unit_binding,exact_cluster_arithmetic;
+ uint32_t family_cluster_sufficient,valid_positive_cluster_audit,valid_negative_cluster_audit;
+ uint32_t statistical_independence_proven,unbiased_sampling_proven;
+ uint32_t causal_sufficiency_proven,training_causality_proven,future_persistence_proven;
+ uint32_t arbitrary_environment_generalization_proven,general_robotics_competence_proven;
+ uint32_t safety_proven,controller_authorized,runtime_active,hardware_approved;
+ uint32_t execution_authorized,policy_authorized,safety_authorized,reserved0,reserved1;
+ uint64_t audit_evidence_hash,audit_id,audit_provenance_hash;
+ uint64_t nonreuse_certificate_identity,nonreuse_audit_id;
+ uint64_t acquisition_manifest_identity,acquisition_manifest_id;
+ uint64_t nonreuse_policy_identity,nonreuse_policy_id;
+ uint64_t cluster_manifest_identity,cluster_manifest_id;
+ uint64_t cluster_policy_identity,cluster_policy_id,sealing_identity;
+ uint32_t failure_indices[WM_MAX_NOVELTY_STRATA];
+ wm_dependence_cluster_stratum_result results[WM_MAX_NOVELTY_STRATA];
+} wm_cross_cycle_dependence_cluster_certificate;
+typedef struct wm_cross_cycle_dependence_cluster_summary {
+ uint32_t struct_size,abi_version,status,accepted,complete,abstained,proposal_only;
+ uint32_t abstention_reason,unit_count,evaluated_unit_count,cycle_count,stratum_count;
+ uint32_t evaluated_stratum_count,sufficient_stratum_count,insufficient_stratum_count;
+ uint32_t simultaneously_insufficient_stratum_count,canonical_cluster_order;
+ uint32_t one_to_one_unit_binding,exact_cluster_arithmetic,family_cluster_sufficient;
+ uint32_t valid_positive_cluster_audit,valid_negative_cluster_audit;
+ uint32_t statistical_independence_proven,unbiased_sampling_proven;
+ uint32_t causal_sufficiency_proven,training_causality_proven,future_persistence_proven;
+ uint32_t arbitrary_environment_generalization_proven,general_robotics_competence_proven;
+ uint32_t safety_proven,execution_authorized;
+ uint64_t audit_id,nonreuse_audit_id,acquisition_manifest_id;
+ uint64_t nonreuse_policy_id,cluster_manifest_id,cluster_policy_id;
+} wm_cross_cycle_dependence_cluster_summary;
+WM_KIN_API uint32_t wm_audit_cross_cycle_dependence_clusters(
+ const wm_cross_cycle_dependence_cluster_request*,wm_cross_cycle_dependence_cluster_certificate*,
+ wm_cross_cycle_dependence_cluster_summary*);
+#ifdef __cplusplus
+}
+#endif
+#endif

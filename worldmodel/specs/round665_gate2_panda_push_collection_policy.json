@@ -1,0 +1,16 @@
+{
+  "schema":"worldmodel.round665.panda-push-collection-policy.v1",
+  "status":"frozen-before-collection",
+  "round":665,
+  "gate":2,
+  "gate1_evidence_identity":"e27ee2dc2392ab341f5ba22171134782dc2d4ff2cebed14b1126cf94a746fa41",
+  "episodes":320,
+  "steps_per_episode":64,
+  "base_seed":665000,
+  "arrays":{"state":{"shape":[320,65,13],"dtype":"float64"},"action":{"shape":[320,64,3],"dtype":"float64"},"reward":{"shape":[320,64],"dtype":"float64"},"done":{"shape":[320,64],"dtype":"bool"},"seed":{"shape":[320],"dtype":"int64"},"initial_cube":{"shape":[320,3],"dtype":"float64"},"goal":{"shape":[320,3],"dtype":"float64"}},
+  "precollection_revision":{"rejected_candidate":"zero-pose IK initialization with collision-active settling and 0.012 m action clip","rejection_reason":"infeasible IK branch caused reset displacement and failed frozen contact/reset-quality thresholds","training_or_protected_target_accessed":false,"remediation":"safe-pose IK initialization, collision-isolated settling, explicit motor limits, and 0.006 m action clip"},
+  "policy":{"approach_steps":12,"behind_cube_offset_metres":0.09,"approach_clearance_metres":0.035,"push_overshoot_metres":0.035,"exploration_noise_std_metres":0.0008,"exploration_noise_clip_metres":0.0015,"action_component_clip_metres":0.006},
+  "quality_thresholds":{"minimum_contact_episode_fraction":0.70,"minimum_moved_episode_fraction":0.60,"moved_cube_distance_metres":0.03,"minimum_median_cube_displacement_metres":0.04,"maximum_initial_cube_position_error_metres":0.0005,"terminal_count":320},
+  "determinism":{"byte_identical_recollection_required":true,"canonical_npz_entry_order":["state.npy","action.npy","reward.npy","done.npy","seed.npy","initial_cube.npy","goal.npy"],"zip_timestamp":"1980-01-01T00:00:00","compression":"deflate level 9"},
+  "claim_boundary":{"structured_nonvisual_only":true,"episode_roles_assigned":false,"prediction_targets_materialized":false,"test_targets_opened":false,"inference_executed":false,"training_executed":false,"hardware_dispatch_performed":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

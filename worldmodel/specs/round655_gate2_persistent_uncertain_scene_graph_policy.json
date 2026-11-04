@@ -1,0 +1,30 @@
+{
+  "schema": "worldmodel.persistent-uncertain-scene-graph-policy.v1",
+  "policy_id": "round655-atomic-six-type-scene-reconciliation",
+  "round_655_gate1_evidence_identity": "4a1822672185738ad8dc219a73cfb5172bca18f224071542580856e7b2283900",
+  "round_655_gate1_contract_receipt_id": "98c8e10507494d3298a0774e172feb3da07238c8c904f3593c6bd0a35aca6f40",
+  "required_entity_types": ["robot_body", "rigid_object", "support_surface", "obstacle", "articulated_fixture", "agent"],
+  "canonical_state": {
+    "frame": "world",
+    "units": "SI",
+    "position_representation": "closed_axis_intervals_m",
+    "velocity_representation": "closed_axis_intervals_m_s",
+    "orientation_representation": "unit_quaternion_xyzw",
+    "geometry_representation": "local_axis_aligned_half_extent_m",
+    "uncertainty_must_not_collapse": true
+  },
+  "reconciliation": {
+    "sequence_must_increase_by_one": true,
+    "time_must_strictly_increase": true,
+    "stable_entity_id_and_type": true,
+    "observed_entity_replaces_kinematic_state": true,
+    "occluded_entity_uses_bounded_constant_velocity": true,
+    "occlusion_acceleration_bound_m_s2": 1.0,
+    "deleted_entity_carries_no_state": true,
+    "atomic_commit": true
+  },
+  "required_provenance": ["provider_id", "observation_receipt", "calibration_receipt", "source_frame", "source_time_ns"],
+  "limits": {"maximum_entities": 32, "maximum_occlusion_ns": 100000000, "maximum_position_interval_width_m": 0.05, "maximum_velocity_interval_width_m_s": 0.2},
+  "failure_policy": {"unknown_or_duplicate_identity": "refuse", "missingness_not_explicit": "refuse", "invalid_uncertainty_or_geometry": "refuse", "capacity_or_horizon_exceeded": "abstain"},
+  "claim_policy": {"scene_graph_is_structured_state_not_raw_perception": true, "relation_candidates_are_not_physical_relation_certificates": true, "scene_graph_is_not_affordance_inference": true, "proposal_is_not_dispatch": true, "bounded_fixture_only": true}
+}

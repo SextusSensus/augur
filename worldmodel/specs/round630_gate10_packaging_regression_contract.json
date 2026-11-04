@@ -1,0 +1,59 @@
+{
+  "authority": {
+    "physical_execution_authorized": false,
+    "virtual_execution_only": true
+  },
+  "canonical_image_id": "sha256:d50d93a16542ae18b6f967ef1ed5b637ec720424b30a82e5ff4f0f003543cac0",
+  "evidence_identity": {
+    "algorithm": "sha256-canonical-json-without-evidence-identity",
+    "required": true
+  },
+  "frozen_before_execution": true,
+  "minimums": {
+    "authoritative_round630_evidence_files": 9,
+    "clean_container_builds": 1,
+    "installed_module_parity_files": 3,
+    "predecessor_rounds_audited": 3,
+    "registered_tests_passed": 393,
+    "registered_tests_total": 393,
+    "source_read_only_ros_builds": 1,
+    "strict_host_builds": 1
+  },
+  "predecessor_requirements": {
+    "round624_gateway_groups_passed": 8,
+    "round628_tests_passed": 6,
+    "round628_tests_total": 6,
+    "round629_authoritative_evidence_files": 9,
+    "round629_authoritative_evidence_gates_pass": 83
+  },
+  "required_installed_modules": [
+    "reset_isolation_nodes.py",
+    "safety_fault_nodes.py",
+    "transport_nodes.py"
+  ],
+  "required_round630_evidence_identities": {
+    "round-630-gazebo-closed-lifecycle-evidence.json": "4a1f747726a1eaa8e581e4e310295e33eeb946b60ed25cf6605e1893af411ff3",
+    "round-630-gazebo-dual-embodiment-model-evidence.json": "0df435fe9f4fdd0ab5ba748837d5f212febdf3e641f5f7e47e03543b92e1b280",
+    "round-630-gazebo-dual-transport-evidence.json": "dc1fbd07d0d5d8cda5c8dcd0fbde9b4f7d1bb4e625c9f6fd321128e05d589005",
+    "round-630-gazebo-independent-physical-audit-evidence.json": "ff51e28cc1c8202ee8f40c0d7701246c7d8d8798a8bf5d7fe1a6a58379078a59",
+    "round-630-gazebo-pinned-runtime-evidence.json": "df5e7cf71f4d92582adaf8afc4efcdaa3d80e7851a3bfabeef6094c9af66e422",
+    "round-630-gazebo-reach-push-task-evidence.json": "3ffde47d9f7da341c30f8428e1ab714685b9254b2abbe97f34b3b3f436315bf4",
+    "round-630-gazebo-reset-isolation-evidence.json": "5e7666e85d81bf3496c6f03f6bd167c42f1383958cb1cbc295b374788bd18155",
+    "round-630-gazebo-safety-fault-containment-evidence.json": "1393ae45b7dfed60350487931cdf564f10ec4b26d5ca37dd1ee073a5c8f2d0a5",
+    "round-630-gazebo-time-refinement-transform-evidence.json": "329b2d7c0a39daccbb233fc2ebfe96f14228af24474bda085b049c1a8549036d"
+  },
+  "required_round630_evidence": [
+    "round-630-gazebo-pinned-runtime-evidence.json",
+    "round-630-gazebo-dual-embodiment-model-evidence.json",
+    "round-630-gazebo-dual-transport-evidence.json",
+    "round-630-gazebo-closed-lifecycle-evidence.json",
+    "round-630-gazebo-reach-push-task-evidence.json",
+    "round-630-gazebo-independent-physical-audit-evidence.json",
+    "round-630-gazebo-time-refinement-transform-evidence.json",
+    "round-630-gazebo-safety-fault-containment-evidence.json",
+    "round-630-gazebo-reset-isolation-evidence.json"
+  ],
+  "schema": "worldmodel.round630.gate10-packaging-regression-contract.v1",
+  "seal_gate": 10,
+  "status": "frozen-before-execution"
+}

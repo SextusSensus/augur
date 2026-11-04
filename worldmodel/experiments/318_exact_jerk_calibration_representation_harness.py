@@ -1,0 +1,35 @@
+"""Round 318 sealed exact integer jerk-calibration representation audit."""
+import copy,hashlib,importlib.util,json,sys
+from pathlib import Path
+import numpy as np
+ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
+spec=importlib.util.spec_from_file_location("r316",ROOT/"experiments"/"316_bounded_angular_jerk_reachable_set_harness.py");r=importlib.util.module_from_spec(spec);spec.loader.exec_module(r)
+from src.contracts import ContractValidationError
+from src.integer_angular_jerk_calibration import MAX_QUANTA,calibrate_integer_angular_jerk,deserialize_integer_angular_jerk_calibration,dispatch_integer_angular_jerk_bound,integer_coverage,serialize_integer_angular_jerk_calibration
+from src.sealed_evaluation import canonical
+
+def records(prefix,embodiment,regime,values):return[{"episode_id":f"{prefix}-{i:03d}","embodiment":embodiment,"motion_regime":regime,"maximum_angular_jerk_quanta":value}for i,value in enumerate(values)]
+def datasets():
+ arm=[1_000_000+i*190_000 for i in range(44)]+[9_500_000,9_600_000,9_700_000,9_800_000,9_900_000]
+ mobile=[200_000+i*45_000 for i in range(44)]+[2_200_000,2_250_000,2_300_000,2_350_000,2_400_000]
+ calibration=records("cal-arm","arm_v1","aggressive",arm)+records("cal-mobile","mobile_v1","smooth",mobile)
+ evaluation=records("eval-arm","arm_v1","aggressive",[9_000_000]*92+[11_000_000]*8)+records("eval-mobile","mobile_v1","smooth",[2_100_000]*91+[3_000_000]*9)
+ return calibration,evaluation
+def main():
+ prior_path=ROOT/"data"/"round-317-angular-jerk-bound-calibration.json";prior_bytes=prior_path.read_bytes();prior=json.loads(prior_bytes);cal,evaluation=datasets();model=calibrate_integer_angular_jerk(cal,minimum_group_episodes=20);replay=calibrate_integer_angular_jerk(cal,minimum_group_episodes=20);permuted=calibrate_integer_angular_jerk(cal[::-1],minimum_group_episodes=20);payload=serialize_integer_angular_jerk_calibration(model);restored=deserialize_integer_angular_jerk_calibration(payload);audit=integer_coverage(model,evaluation);audit_restored=integer_coverage(restored,evaluation)
+ arm=model["groups"]["arm_v1::aggressive"];dispatch=dispatch_integer_angular_jerk_bound(model,"arm_v1","aggressive");unsupported=dispatch_integer_angular_jerk_bound(model,"unknown","impact");exact=arm["rank_one_based"]==45 and arm["angular_jerk_bound_quanta"]==9_500_000 and dispatch["angular_jerk_bound"]==9_500_000.0
+ low=calibrate_integer_angular_jerk(cal,alpha_numerator=2,alpha_denominator=10,minimum_group_episodes=20);high=calibrate_integer_angular_jerk(cal,alpha_numerator=5,alpha_denominator=100,minimum_group_episodes=20);monotone=all(low["groups"][k]["angular_jerk_bound_quanta"]<=model["groups"][k]["angular_jerk_bound_quanta"]<=high["groups"][k]["angular_jerk_bound_quanta"]for k in model["groups"]);coverage=all(row["empirical_coverage"]>=.9 and row["clopper_pearson_interval"][0]<=row["empirical_coverage"]<=row["clopper_pearson_interval"][1]for row in audit["groups"].values());no_leak=not set(model["fit_episode_ids"])&{x["episode_id"]for x in evaluation}
+ world,_,_=r.r.r.r.x.r.h.h.run();p0=world["observed_world"]["temporal_world"]["bodies"][0]["pose"]["position"];fixture=r.r.belief(p0+np.array([0,.02,0]),axes=(.04,.005,.003),omega=(0,0,0));fixture["angular_acceleration_world"]=np.zeros(3);fixture["angular_acceleration_covariance"]=np.zeros((3,3));nominal=r.feedback(world,fixture);bounded_belief=copy.deepcopy(fixture);bounded_belief["angular_jerk_bound"]=dispatch["angular_jerk_bound"];bounded=r.feedback(world,bounded_belief)
+ malformed=0
+ for value in (True,1.5,-1,MAX_QUANTA+1):
+  bad=copy.deepcopy(cal);bad[0]["maximum_angular_jerk_quanta"]=value
+  try:calibrate_integer_angular_jerk(bad)
+  except ContractValidationError:malformed+=1
+ overflow_model=copy.deepcopy(model);overflow_model["jerk_quantum_rad_s3"]=MAX_QUANTA
+ try:dispatch_integer_angular_jerk_bound(overflow_model,"arm_v1","aggressive")
+ except ContractValidationError:malformed+=1
+ source_hash=hashlib.sha256((ROOT/"src"/"integer_angular_jerk_calibration.py").read_bytes()).hexdigest();prior_hash=hashlib.sha256(prior_bytes).hexdigest();nongrant=all(not x["authority"]["execution_authorized"]for x in(model,audit,dispatch,unsupported,nominal,bounded))
+ gates=[("round317_exact_fixture_negative_evidence_is_immutable",prior["result"]=="FAIL"and prior["summary"]["gates_passed"]==9 and prior_hash=="a789df6d923323364ec57cc0c447486d16645015926152f5e01d6b0374063376"),("integer_schema_rejects_boolean_fraction_negative_and_overflow",malformed==5),("rank45_integer_bound_and_si_dispatch_are_exact",exact),("serialization_preserves_integer_values_and_unit_scale",restored==model and isinstance(restored["jerk_quantum_rad_s3"],int)and isinstance(restored["groups"]["arm_v1::aggressive"]["angular_jerk_bound_quanta"],int)),("rank_bound_permutation_and_canonical_round_trip_are_exact",model==replay==permuted==restored),("coverage_decisions_and_exact_intervals_survive_round_trip",audit==audit_restored and coverage),("calibration_is_sealed_isolated_monotone_and_group_specific",no_leak and monotone and unsupported["status"]=="abstained_unsupported_angular_jerk_group"),("exact_calibrated_bound_reaches_round316_unchanged",nominal["selected_action"]is not None and bounded["selected_action"]is None and bounded_belief["angular_jerk_bound"]==9_500_000.0),("source_data_hashes_and_finite_work_are_exact",len(source_hash)==64 and len(model["calibration_data_sha256"])==64 and len(model["fit_episode_ids"])==98 and sum(x["episodes"]for x in audit["groups"].values())==200),("all_artifacts_dispatches_audits_and_safety_outputs_are_nongranting",nongrant)]
+ result="PASS"if all(v for _,v in gates)else"FAIL";out={"round":318,"title":"Exact integer representation for angular-jerk calibration","result":result,"gates":[{"name":n,"pass":bool(v)}for n,v in gates],"summary":{"gates_passed":sum(bool(v)for _,v in gates),"gates_total":len(gates),"arm_rank":arm["rank_one_based"],"arm_bound_quanta":arm["angular_jerk_bound_quanta"],"jerk_quantum_rad_s3":model["jerk_quantum_rad_s3"],"dispatched_bound_rad_s3":dispatch["angular_jerk_bound"],"group_coverages":{k:v["empirical_coverage"]for k,v in audit["groups"].items()},"nominal_status":nominal["status"],"bounded_status":bounded["status"],"source_sha256":source_hash,"calibration_data_sha256":model["calibration_data_sha256"],"round317_evidence_sha256":prior_hash,"proposal_only":True,"runtime_active":False,"hardware_approved":False,"execution_authorized":False,"project_complete":False},"claims":{"demonstrated":"Integer jerk quanta make grouped split-conformal order statistics, canonical serialization, coverage decisions, and bounded-safety dispatch exactly reproducible.","not_demonstrated":"Sensor-derived jerk validity, deployment exchangeability, universal conditional coverage, hardware safety, or authority."}}
+ (ROOT/"data"/"round-318-exact-jerk-calibration-representation.json").write_bytes(canonical(out));print(json.dumps(out,indent=2,sort_keys=True));return 0 if result=="PASS"else 1
+if __name__=="__main__":raise SystemExit(main())

@@ -1,0 +1,17 @@
+{
+  "schema_version": "worldmodel-round67/1.0",
+  "simulator": "../simulators/pybullet_mechanism_bridge.py",
+  "round63_config": "round63_richer_physical_decision_substrate.json",
+  "round63_evidence": "../data/round-63-richer-physical-decision-substrate.json",
+  "round64_evidence": "../data/round-64-dimensioned-target-state-objective.json",
+  "round64_suite": "../checkpoints/round-64-target-objective-suite-v0_1.json",
+  "horizon": 3,
+  "maximum_energy_j": 20.0,
+  "maximum_dominant_first_action_fraction": 0.70,
+  "minimum_distinct_first_actions": 3,
+  "minimum_unique_margin": 0.02,
+  "minimum_margin_fraction": 0.75,
+  "outputs": {
+    "evidence": "../data/round-67-three-transition-planning-substrate.json"
+  }
+}

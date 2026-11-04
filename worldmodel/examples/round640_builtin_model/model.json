@@ -1,0 +1,35 @@
+{
+  "schema": "worldmodel.builtin-physical-recurrent-model.v1",
+  "model_id": "builtin-physical-recurrent-model-small-v1",
+  "lineage": {
+    "builtin_architecture_id": "d07f83122f12518a95616e5dac4b18f97fc7ba6c43fe2e0cdb4ec38de40f7476",
+    "canonical_tensor_bundle_id": "47648dd33d5897b50899bef16a2c8e764f7a5010e4641f4429f87e0790d03d13"
+  },
+  "runtime": {
+    "dtype": "float64",
+    "device": "cpu",
+    "job_seed": 640003,
+    "residual_component_scales": [0.01, 0.02, 0.05, 0.05],
+    "aleatoric_log_scale_bounds": [-9.0, 3.0],
+    "event_logits_clamp": 20.0,
+    "deterministic_algorithms": true
+  },
+  "analytic_proposal": {
+    "position_update": "position+dt*linear_velocity",
+    "orientation_update": "orientation+dt*angular_velocity",
+    "linear_velocity_update": "linear_velocity+dt*action_0",
+    "angular_velocity_update": "angular_velocity+dt*action_1",
+    "unused_action_policy": "action_2-enters-learned-core-only"
+  },
+  "authority": {
+    "platform_owned": true,
+    "forward_only_fixture": true,
+    "backward_permitted": false,
+    "training_execution_permitted": false,
+    "optimizer_steps_permitted": false,
+    "checkpoint_writes_permitted": false,
+    "hardware_dispatch_permitted": false,
+    "deployment_approved": false,
+    "physical_execution_authorized": false
+  }
+}

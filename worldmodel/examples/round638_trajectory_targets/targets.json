@@ -1,0 +1,15 @@
+{
+  "schema":"worldmodel.hidden-trajectory-target-set.v1",
+  "benchmark_id":"round638-development-counterfactual-long-horizon-v1",
+  "cases":[
+    {"case_id":"arm-contact-cal-a","trajectory":[{"horizon":1,"state":[0.11,0.00,0.02,0.01,1.0,0.0],"contact":true,"constraint":false},{"horizon":4,"state":[0.17,0.01,0.03,0.01,1.0,0.0],"contact":true,"constraint":false},{"horizon":8,"state":[0.21,0.02,0.02,0.00,1.0,0.0],"contact":true,"constraint":false}]},
+    {"case_id":"arm-contact-cal-b","trajectory":[{"horizon":1,"state":[0.08,0.00,-0.01,0.00,1.0,0.0],"contact":true,"constraint":false},{"horizon":4,"state":[0.03,0.00,-0.03,0.00,0.0,0.0],"contact":false,"constraint":false},{"horizon":8,"state":[-0.03,0.00,-0.02,0.00,0.0,0.0],"contact":false,"constraint":false}]},
+    {"case_id":"mobile-free-cal-a","trajectory":[{"horizon":1,"state":[0.12,0.00,0.12,0.00,0.0,0.0],"contact":false,"constraint":false},{"horizon":4,"state":[0.47,0.00,0.12,0.00,0.0,0.0],"contact":false,"constraint":false},{"horizon":8,"state":[0.94,0.00,0.11,0.00,0.0,0.0],"contact":false,"constraint":false}]},
+    {"case_id":"mobile-free-cal-b","trajectory":[{"horizon":1,"state":[0.08,0.04,0.08,0.04,0.0,0.0],"contact":false,"constraint":false},{"horizon":4,"state":[0.23,0.29,0.04,0.10,0.0,0.0],"contact":false,"constraint":false},{"horizon":8,"state":[0.19,0.70,-0.04,0.12,0.0,0.0],"contact":false,"constraint":false}]},
+    {"case_id":"arm-free-test-a","trajectory":[{"horizon":1,"state":[0.05,0.02,0.05,0.02,0.0,0.0],"contact":false,"constraint":false},{"horizon":4,"state":[0.19,0.08,0.05,0.02,0.0,0.0],"contact":false,"constraint":false},{"horizon":8,"state":[0.38,0.15,0.05,0.02,0.0,0.0],"contact":false,"constraint":false}]},
+    {"case_id":"arm-free-test-b","trajectory":[{"horizon":1,"state":[-0.05,-0.02,-0.05,-0.02,0.0,0.0],"contact":false,"constraint":false},{"horizon":4,"state":[-0.19,-0.08,-0.05,-0.02,0.0,0.0],"contact":false,"constraint":false},{"horizon":8,"state":[-0.38,-0.15,-0.05,-0.02,0.0,0.0],"contact":false,"constraint":false}]},
+    {"case_id":"mobile-obstacle-test-a","trajectory":[{"horizon":1,"state":[0.10,0.00,0.10,0.00,0.0,0.0],"contact":false,"constraint":false},{"horizon":4,"state":[0.36,0.00,0.07,0.00,0.0,0.0],"contact":false,"constraint":false},{"horizon":8,"state":[0.53,0.00,0.00,0.00,1.0,1.0],"contact":true,"constraint":true}]},
+    {"case_id":"mobile-obstacle-test-b","trajectory":[{"horizon":1,"state":[0.08,0.03,0.08,0.03,0.0,0.0],"contact":false,"constraint":false},{"horizon":4,"state":[0.24,0.18,0.04,0.06,0.0,0.0],"contact":false,"constraint":false},{"horizon":8,"state":[0.31,0.47,0.02,0.06,0.0,0.0],"contact":false,"constraint":false}]}
+  ],
+  "authority":{"fixture_only":true,"external_evaluation_claimed":false,"training_permitted":false,"hardware_dispatch_permitted":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

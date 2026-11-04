@@ -1,0 +1,15 @@
+{
+  "schema":"worldmodel.round665.panda-push-typed-transition-policy.v1",
+  "status":"frozen-before-target-materialization",
+  "round":665,
+  "gate":4,
+  "gate3_evidence_identity":"52d9f0aaa350f0b08b789cd982d7f1b175ac45c7972d401bf23561242bb0b8f7",
+  "dataset_sha256":"4dca483f44a54bb46c93e9c3ff2ed14ab6876ea905915fe573c0c0027bad7c8c",
+  "state":{"dimension":13,"continuous_indices":[0,1,2,3,4,5,6,7,8,9,10,11],"contact_index":12,"continuous_order":["eef_x","eef_y","eef_z","cube_x","cube_y","cube_z","cube_vx","cube_vy","cube_vz","goal_x","goal_y","goal_z"],"continuous_position_unit":"metre","continuous_velocity_unit":"metre per second","frame":"PyBullet world frame","contact_type":"binary hybrid mode"},
+  "action":{"dimension":3,"order":["eef_delta_x","eef_delta_y","eef_delta_z"],"unit":"metre per action interval","frame":"PyBullet world frame"},
+  "one_step_training":{"transitions":12288,"arrays":["state","action","next_continuous_state","next_contact","episode_id","step_id"]},
+  "evaluation_windows":{"maximum_horizon":10,"horizons":[1,5,10],"windows_per_episode":55,"action_sequence_shape":[55,10,3],"role_window_counts":{"train":10560,"calibration":2640,"heldout":2640,"stress":1760},"input_arrays":["initial_state","action_sequence","episode_id","step_id"]},
+  "protected_target_commitments":{"algorithm":"SHA-256 over little-endian float64 future continuous states then uint8 contact modes in horizon-major episode/step order","roles":["calibration","heldout","stress"],"targets_written":false},
+  "artifact_format":{"canonical_npz":true,"fixed_zip_timestamp":"1980-01-01T00:00:00","compression":"deflate level 9"},
+  "claim_boundary":{"train_targets_materialized":true,"calibration_targets_opened":false,"heldout_targets_opened":false,"stress_targets_opened":false,"inference_executed":false,"training_executed":false,"hardware_dispatch_performed":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

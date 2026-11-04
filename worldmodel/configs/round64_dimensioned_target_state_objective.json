@@ -1,0 +1,22 @@
+{
+  "schema_version": "worldmodel-round64/1.0",
+  "round63_evidence": "../data/round-63-richer-physical-decision-substrate.json",
+  "impulse_scale_n_s": 0.20,
+  "action_speed_scale_m_s": 1.50,
+  "goals": {
+    "hold": {"target_displacement_m": 0.000, "error_scale_m": 0.010, "overshoot_scale_m": 0.010, "overshoot_weight": 1.00, "contact_weight": 1.00, "impulse_weight": 1.00, "action_weight": 0.50},
+    "micro_place": {"target_displacement_m": 0.015, "error_scale_m": 0.010, "overshoot_scale_m": 0.010, "overshoot_weight": 0.50, "contact_weight": 0.20, "impulse_weight": 0.40, "action_weight": 0.15},
+    "precision_place": {"target_displacement_m": 0.040, "error_scale_m": 0.015, "overshoot_scale_m": 0.015, "overshoot_weight": 0.75, "contact_weight": 0.10, "impulse_weight": 0.25, "action_weight": 0.10},
+    "controlled_place": {"target_displacement_m": 0.080, "error_scale_m": 0.020, "overshoot_scale_m": 0.020, "overshoot_weight": 0.50, "contact_weight": 0.10, "impulse_weight": 0.20, "action_weight": 0.08},
+    "rapid_place": {"target_displacement_m": 0.160, "error_scale_m": 0.030, "overshoot_scale_m": 0.030, "overshoot_weight": 0.20, "contact_weight": 0.05, "impulse_weight": 0.05, "action_weight": 0.02},
+    "gentle_place": {"target_displacement_m": 0.060, "error_scale_m": 0.020, "overshoot_scale_m": 0.020, "overshoot_weight": 1.00, "contact_weight": 0.50, "impulse_weight": 1.00, "action_weight": 0.15}
+  },
+  "minimum_distinct_actions": 3,
+  "maximum_dominant_action_fraction": 0.70,
+  "minimum_unique_margin": 0.02,
+  "minimum_margin_fraction": 0.75,
+  "outputs": {
+    "suite": "../checkpoints/round-64-target-objective-suite-v0_1.json",
+    "evidence": "../data/round-64-dimensioned-target-state-objective.json"
+  }
+}

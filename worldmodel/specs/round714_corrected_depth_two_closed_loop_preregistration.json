@@ -1,0 +1,13 @@
+{
+  "schema": "worldmodel.round714.corrected-depth-two-closed-loop-preregistration.v1",
+  "round": 714,
+  "status": "frozen_before_closed_loop_seed_access",
+  "authorization_evidence_id": "7661b576783b43f30bbaee624e4d328f15e0fbf358e4cc7a6173bae437d64b05",
+  "planner": {"rollout_depth": 2, "first_candidates": 8, "second_candidates_per_branch": 8, "first_successor": "Round695 arbitrated dynamics", "terminal_successor": "Round713 field-separated hard-fallback correction", "root_score": "maximum corrected second-step task utility", "discount": null, "uncertainty_penalty": 0.0},
+  "campaign": {"seed_base": 714000, "episodes_per_task": 12, "macro_decisions_per_episode": 8, "epsilon": 0.005, "permutation_tolerance": 0.000001},
+  "acceptance_gates": ["epsilon-optimal rate >= 0.95", "pooled advantage > 0", "each-task advantage >= 0", "each-task mean regret <= 0.005", "all episodes nonconstant", "finite", "pre-outcome decisions", "post-freeze counterfactuals", "permutation consistency", "exact replay"],
+  "all_ten_gates_required": true,
+  "round684_seeds_opened": false,
+  "hardware_dispatch_count": 0,
+  "image_video_or_3d_generation_used": false
+}

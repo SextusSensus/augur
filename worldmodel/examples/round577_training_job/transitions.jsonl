@@ -1,0 +1,10 @@
+{"row_id":"train-001","role":"train","state":[0,0,1,0],"action":[0.2,0],"next_state":[0.2,0,1,0],"contact":false}
+{"row_id":"train-002","role":"train","state":[0.2,0,1,0],"action":[0.2,0],"next_state":[0.4,0,1,0],"contact":false}
+{"row_id":"train-003","role":"train","state":[0.4,0,1,0],"action":[0.3,0],"next_state":[0.7,0,1,0],"contact":false}
+{"row_id":"train-004","role":"train","state":[0.7,0,1,0],"action":[0.3,0],"next_state":[1,0,1.2,0],"contact":true}
+{"row_id":"validation-001","role":"validation","state":[0,0,1,0],"action":[0.1,0],"next_state":[0.1,0,1,0],"contact":false}
+{"row_id":"validation-002","role":"validation","state":[0.8,0,1,0],"action":[0.2,0],"next_state":[1,0,1.1,0],"contact":true}
+{"row_id":"calibration-001","role":"calibration","state":[0,0,1,0],"action":[0.15,0],"next_state":[0.15,0,1,0],"contact":false}
+{"row_id":"calibration-002","role":"calibration","state":[0.85,0,1,0],"action":[0.15,0],"next_state":[1,0,1.08,0],"contact":true}
+{"row_id":"test-001","role":"test","state":[0,0,1,0],"action":[0.25,0],"next_state":[0.25,0,1,0],"contact":false}
+{"row_id":"test-002","role":"test","state":[0.75,0,1,0],"action":[0.25,0],"next_state":[1,0,1.15,0],"contact":true}

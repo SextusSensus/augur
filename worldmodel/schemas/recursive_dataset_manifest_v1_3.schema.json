@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "worldmodel-recursive-dataset-manifest/1.3",
+  "title": "Continuous Recursive Physical Dataset Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "record_schema", "trajectory_contract", "dataset", "contract", "required_fields", "roles", "coverage", "artifacts"],
+  "properties": {
+    "schema_version": {"const": "worldmodel-recursive-dataset-manifest/1.3"},
+    "record_schema": {"const": "worldmodel-canonical-physical-transition/1.0"},
+    "trajectory_contract": {
+      "type": "object", "additionalProperties": false,
+      "required": ["depth_start", "depth_end", "ordering", "continuity", "invariant_fields"],
+      "properties": {
+        "depth_start": {"const": 1}, "depth_end": {"const": 9},
+        "ordering": {"const": "strict-contiguous"}, "continuity": {"const": "exact-post-to-next-pre"},
+        "invariant_fields": {"const": ["role", "mechanism_fingerprint"]}
+      }
+    },
+    "dataset": {"type": "object"},
+    "contract": {"type": "object"},
+    "required_fields": {
+      "type": "array", "minItems": 11, "maxItems": 11, "uniqueItems": true,
+      "items": {"enum": ["pre_robot_position_m", "pre_object_position_m", "pre_object_velocity_m_s", "action_vector_m_s", "duration_s", "post_robot_position_m", "post_object_position_m", "post_object_velocity_m_s", "contact_occurred", "normal_impulse_n_s", "mechanism_fingerprint"]}
+    },
+    "roles": {"type": "object"},
+    "coverage": {"type": "object"},
+    "artifacts": {
+      "type": "array", "minItems": 2,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["role", "path", "sha256"],
+        "properties": {
+          "role": {"enum": ["fit_observational", "fit_on_policy", "calibration", "test"]},
+          "path": {"type": "string", "minLength": 1}, "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+        }
+      }
+    }
+  }
+}

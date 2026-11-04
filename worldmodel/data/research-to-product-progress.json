@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "date": "2026-08-22",
+  "through_round": 676,
+  "active_round": 677,
+  "weighted_completion_percent": 97.34,
+  "public_shorthand_percent": 97,
+  "categories": [
+    {"id":"scientific_direction","weight":5,"completion":99,"contribution":4.95},
+    {"id":"core_contracts_sdk","weight":8,"completion":100,"contribution":8.00},
+    {"id":"robot_physics_reasoning","weight":12,"completion":99,"contribution":11.88},
+    {"id":"causal_counterfactual_search","weight":8,"completion":98,"contribution":7.84},
+    {"id":"verification_uncertainty_governance","weight":7,"completion":100,"contribution":7.00},
+    {"id":"persistent_environment_state","weight":10,"completion":100,"contribution":10.00},
+    {"id":"multiobject_contact_agent_dynamics","weight":10,"completion":100,"contribution":10.00},
+    {"id":"goal_conditioned_planning_policy","weight":8,"completion":99,"contribution":7.92},
+    {"id":"perception_integration","weight":5,"completion":82,"contribution":4.10},
+    {"id":"embodiment_adapters","weight":5,"completion":99,"contribution":4.95},
+    {"id":"simulator_hardware_integration","weight":5,"completion":86,"contribution":4.30},
+    {"id":"independent_safety_supervisor","weight":5,"completion":88,"contribution":4.40},
+    {"id":"end_to_end_benchmarks","weight":4,"completion":100,"contribution":4.00},
+    {"id":"no_code_training_pipeline","weight":3,"completion":100,"contribution":3.00},
+    {"id":"actual_training_validation","weight":3,"completion":100,"contribution":3.00},
+    {"id":"product_onboarding","weight":2,"completion":100,"contribution":2.00}
+  ],
+  "next_milestone": {
+    "percent": 100,
+    "name": "research-to-product completion",
+    "required_round": null,
+    "certified": false,
+    "remaining_gate": "Round 676 completed 42,000 optimizer steps across eleven zero-retry runs, one-use calibration on 30 fresh episodes, and exact protected evaluation on 90 fresh episodes. The atomic verdict is accepted 12/12 and independently verified; matched-action accuracy is 0.67703, its Wilson lower bound is 0.64250 above 0.125 chance, and mean true advantage is 0.069334. This repairs the bounded three-task simulator claim but earns no automatic percentage because that simulator scope was already counted. Product completion still requires calibrated perception integration, authentic HIL and real-robot trials, independent physical-safety validation, broader counterfactual and measured-physics evidence, continuous supervised feedback, maintained real embodiment adapters, publication synthesis, deployment approval, and physical execution authority."
+  },
+  "update_policy": "Evidence-gated at every sealed round; weights remain fixed unless a documented rubric revision is approved."
+}

@@ -1,0 +1,38 @@
+#ifndef WORLDMODEL_CANONICAL_CONTINUOUS_ACTUATOR_DERATING_H
+#define WORLDMODEL_CANONICAL_CONTINUOUS_ACTUATOR_DERATING_H
+#include "worldmodel_canonical_dynamic_envelope_coupling.h"
+#include "worldmodel_continuous_actuator_derating.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_CANONICAL_CONTINUOUS_ACTUATOR_DERATING_ABI_VERSION UINT32_C(80)
+#define WM_CANONICAL_CONTINUOUS_ACTUATOR_DERATING_SCHEMA UINT32_C(1)
+#define WM_CANONICAL_KIND_DYNAMIC_ENVELOPE_COUPLING UINT32_C(10)
+#define WM_CANONICAL_CONTINUOUS_ACTUATOR_DERATING_BASE_BYTES UINT32_C(128)
+#define WM_MAX_CANONICAL_CONTINUOUS_ACTUATOR_DERATING_BYTES UINT32_C(5760)
+typedef struct wm_canonical_continuous_actuator_derating_certificate {
+ uint32_t struct_size,abi_version,accepted,status,valid,abstained,dimension,actuator_revision;
+ uint32_t child_kind,child_logical_abi,child_canonical_abi,reserved0;
+ uint64_t actuator_evidence_hash,actuator_model_id,actuator_provenance_hash,electrical_thermal_sample_id;
+ uint64_t embodiment_id,state_sample_id,candidate_id,action_space_id,child_digest;
+ uint64_t channel_ids[WM_MAX_ACTION_INTENT_AXES],actuator_ids[WM_MAX_ACTION_INTENT_AXES];
+ double motor_constant_lower[WM_MAX_ACTION_INTENT_AXES],motor_constant_upper[WM_MAX_ACTION_INTENT_AXES];
+ double continuous_current_lower[WM_MAX_ACTION_INTENT_AXES],continuous_current_upper[WM_MAX_ACTION_INTENT_AXES];
+ double transmission_lower[WM_MAX_ACTION_INTENT_AXES],transmission_upper[WM_MAX_ACTION_INTENT_AXES];
+ double efficiency_lower[WM_MAX_ACTION_INTENT_AXES],efficiency_upper[WM_MAX_ACTION_INTENT_AXES];
+ double supply_voltage_lower[WM_MAX_ACTION_INTENT_AXES],supply_voltage_upper[WM_MAX_ACTION_INTENT_AXES];
+ double back_emf_abs_lower[WM_MAX_ACTION_INTENT_AXES],back_emf_abs_upper[WM_MAX_ACTION_INTENT_AXES];
+ double resistance_lower[WM_MAX_ACTION_INTENT_AXES],resistance_upper[WM_MAX_ACTION_INTENT_AXES];
+ double thermal_factor_lower[WM_MAX_ACTION_INTENT_AXES],thermal_factor_upper[WM_MAX_ACTION_INTENT_AXES];
+ double demand_lower[WM_MAX_ACTION_INTENT_AXES],demand_upper[WM_MAX_ACTION_INTENT_AXES];
+ double current_capacity[WM_MAX_ACTION_INTENT_AXES],derated_force_capacity[WM_MAX_ACTION_INTENT_AXES];
+} wm_canonical_continuous_actuator_derating_certificate;
+WM_KIN_API uint32_t wm_canonical_continuous_actuator_derating_size(const wm_continuous_actuator_derating_certificate*,size_t*);
+WM_KIN_API uint32_t wm_encode_canonical_continuous_actuator_derating(const wm_continuous_actuator_derating_certificate*,unsigned char*,size_t,size_t*);
+WM_KIN_API uint32_t wm_decode_canonical_continuous_actuator_derating(const unsigned char*,size_t,wm_canonical_continuous_actuator_derating_certificate*);
+WM_KIN_API uint32_t wm_digest_canonical_continuous_actuator_derating(const wm_continuous_actuator_derating_certificate*,uint64_t*);
+WM_KIN_API uint32_t wm_resolve_canonical_continuous_actuator_derating(const wm_canonical_continuous_actuator_derating_certificate*,const wm_dynamic_envelope_coupling_certificate*,wm_continuous_actuator_derating_certificate*);
+#ifdef __cplusplus
+}
+#endif
+#endif

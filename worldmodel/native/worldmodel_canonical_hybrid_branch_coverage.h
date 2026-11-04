@@ -1,0 +1,30 @@
+#ifndef WORLDMODEL_CANONICAL_HYBRID_BRANCH_COVERAGE_H
+#define WORLDMODEL_CANONICAL_HYBRID_BRANCH_COVERAGE_H
+#include "worldmodel_canonical_hybrid_mode_reset.h"
+#include "worldmodel_hybrid_branch_coverage.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define WM_CANONICAL_HYBRID_BRANCH_COVERAGE_ABI_VERSION UINT32_C(86)
+#define WM_CANONICAL_HYBRID_BRANCH_COVERAGE_SCHEMA UINT32_C(1)
+#define WM_CANONICAL_KIND_HYBRID_BRANCH_RESET UINT32_C(15)
+#define WM_CANONICAL_HYBRID_BRANCH_COVERAGE_BASE_BYTES UINT32_C(192)
+#define WM_MAX_CANONICAL_HYBRID_BRANCH_COVERAGE_BYTES UINT32_C(576)
+typedef struct wm_canonical_hybrid_branch_coverage_certificate {
+ uint32_t struct_size,abi_version,accepted,status,valid,abstained,coverage_revision,branch_count,coverage_class,overlap_pair_count;
+ uint64_t coverage_evidence_hash,branch_family_id,coverage_provenance_hash,guard_coordinate_id,clock_domain_id,event_sample_id,event_time,embodiment_id,state_sample_id,source_mode_id,candidate_id,action_space_id;
+ double domain_lower,domain_upper,covered_lower,covered_upper;
+ uint32_t child_kind,child_logical_abi,child_canonical_abi,reserved0;
+ uint64_t guard_ids[WM_MAX_HYBRID_BRANCHES],transition_ids[WM_MAX_HYBRID_BRANCHES],target_modes[WM_MAX_HYBRID_BRANCHES];
+ double guard_lowers[WM_MAX_HYBRID_BRANCHES],guard_uppers[WM_MAX_HYBRID_BRANCHES];
+ uint64_t child_digests[WM_MAX_HYBRID_BRANCHES];
+} wm_canonical_hybrid_branch_coverage_certificate;
+WM_KIN_API uint32_t wm_canonical_hybrid_branch_coverage_size(const wm_hybrid_branch_coverage_certificate*,size_t*);
+WM_KIN_API uint32_t wm_encode_canonical_hybrid_branch_coverage(const wm_hybrid_branch_coverage_certificate*,unsigned char*,size_t,size_t*);
+WM_KIN_API uint32_t wm_decode_canonical_hybrid_branch_coverage(const unsigned char*,size_t,wm_canonical_hybrid_branch_coverage_certificate*);
+WM_KIN_API uint32_t wm_digest_canonical_hybrid_branch_coverage(const wm_hybrid_branch_coverage_certificate*,uint64_t*);
+WM_KIN_API uint32_t wm_resolve_canonical_hybrid_branch_coverage(const wm_canonical_hybrid_branch_coverage_certificate*,const wm_hybrid_mode_reset_certificate*,size_t,wm_hybrid_branch_coverage_certificate*);
+#ifdef __cplusplus
+}
+#endif
+#endif

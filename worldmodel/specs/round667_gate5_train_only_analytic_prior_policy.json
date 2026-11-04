@@ -1,0 +1,13 @@
+{
+  "schema":"worldmodel.round667.train-only-analytic-prior-policy.v1",
+  "status":"frozen-before_identification",
+  "round":667,
+  "gate":5,
+  "gate4_evidence_identity":"312932862ad31a056381acd47f4871be9a3703408fce7a0656f295eeb43a9c79",
+  "train_artifact_sha256":"3b564be34ed54cc40d45b4d25c3f92583198e8295fb24e55a9f0be5e581dcf0d",
+  "time_step_seconds":0.05,
+  "equations":{"eef_position":"eef_next=eef+diag(action_gain)*action","cube_position":"cube_position_next=cube_position+dt*cube_velocity","cube_velocity":"cube_velocity_next=diag(velocity_retention)*cube_velocity","goal":"goal_next=goal","contact":"contact_next=current_contact"},
+  "identification":{"method":"train-only closed-form diagonal least squares","epsilon":1e-12,"action_gain_bounds":[0.0,2.0],"velocity_retention_bounds":[0.0,1.0]},
+  "normalization":{"input_floor":1e-8,"residual_floor":1e-8,"train_only":true},
+  "claim_boundary":{"protected_role_artifacts_read":false,"protected_targets_opened":false,"decision_outcomes_materialized":false,"neural_training_executed":false,"learned_claim_authorized":false,"hardware_dispatch_performed":false,"deployment_approved":false,"physical_execution_authorized":false}
+}

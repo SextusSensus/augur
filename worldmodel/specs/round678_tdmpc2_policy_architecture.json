@@ -1,0 +1,55 @@
+{
+  "schema": "worldmodel.round678.tdmpc2-policy-architecture.v1",
+  "round": 678,
+  "status": "frozen_before_zero_step_initialization_optimizer_or_training",
+  "observation_encoding": {
+    "width": 341,
+    "ordered_blocks": [
+      ["masked_state", 124],
+      ["node_feature_mask", 124],
+      ["edge_features", 72],
+      ["task_geometry", 6],
+      ["task_geometry_mask", 6],
+      ["previous_action", 8],
+      ["embodiment_one_hot", 1]
+    ],
+    "task_identity": "separate learned three-task embedding for TD-MPC2 and separate task policy dispatch",
+    "normalization": "development_train-only statistics to be frozen in the training preflight; zero-step uses raw finite encoding"
+  },
+  "tdmpc2": {
+    "source_commit": "e9f59321933cbc8e11a002b842adc7d4ffae8ff1",
+    "upstream_class": "common.world_model.WorldModel",
+    "model_size_millions_label": 5,
+    "enc_dim": 256,
+    "mlp_dim": 512,
+    "latent_dim": 512,
+    "num_enc_layers": 2,
+    "num_q": 5,
+    "task_dim": 64,
+    "action_dim": 8,
+    "num_bins": 101,
+    "candidate_score": "mean decoded Q across all five Q networks for each exact supplied action",
+    "public_pretrained_checkpoint": false,
+    "native_planner_primary_track": false
+  },
+  "task_specific_policy": {
+    "policy_count": 3,
+    "one_policy_per_task": true,
+    "architecture": "Linear(341,256)-LayerNorm-SiLU-Linear(256,256)-LayerNorm-SiLU-Linear(256,8)-Tanh",
+    "total_trainable_parameter_count": 469272,
+    "candidate_score": "negative squared normalized action distance from policy output",
+    "shared_parameters_between_tasks": false
+  },
+  "zero_step_authority": {
+    "fresh_architecture_initialization": true,
+    "forward_inference": true,
+    "optimizer_creation": false,
+    "backward": false,
+    "parameter_update": false,
+    "calibration_access": false,
+    "protected_access": false,
+    "hardware_dispatch": false,
+    "deployment_approved": false,
+    "physical_execution": false
+  }
+}

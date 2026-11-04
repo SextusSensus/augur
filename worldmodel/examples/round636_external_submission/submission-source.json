@@ -1,0 +1,34 @@
+{
+  "schema": "worldmodel.external-evidence-submission-source.v1",
+  "company_id": "example-robotics-company",
+  "run_id": "round636-initialized-fixture",
+  "model_family": "body-conditioned-nonvisual-world-model",
+  "checkpoint_id": "86c294b8e96bd7b6c91da4662512afc34a75e0634c24c3fe3634702b2a33e625",
+  "checkpoint_state": "initialized_only",
+  "embodiment_ids": ["industrial-arm", "mobile-manipulator"],
+  "artifacts": [
+    {"kind": "checkpoint_manifest", "status": "present", "path": "packages/round-633-body-conditioned-initial-checkpoint/artifact_manifest.json", "sha256": "6e67410234880cddd2b826f31b2a8cf6b97834a598ecbde7cb7c7e4c25a6038f"},
+    {"kind": "training_recipe", "status": "present", "path": "examples/round633_training_execution/recipe.json", "sha256": "3abc5e0da614f058bdf59ec7f47ae051cf7a775f97cafede5ed09e1d811c4d56"},
+    {"kind": "training_log", "status": "missing", "path": null, "sha256": null},
+    {"kind": "validation_report", "status": "missing", "path": null, "sha256": null},
+    {"kind": "calibration_report", "status": "missing", "path": null, "sha256": null},
+    {"kind": "test_report", "status": "missing", "path": null, "sha256": null},
+    {"kind": "simulator_trace", "status": "missing", "path": null, "sha256": null},
+    {"kind": "hardware_trace", "status": "missing", "path": null, "sha256": null},
+    {"kind": "stop_braking_report", "status": "missing", "path": null, "sha256": null}
+  ],
+  "claims": {
+    "training_executed": false,
+    "heldout_evaluated": false,
+    "calibrated": false,
+    "hardware_measured": false,
+    "safety_certified": false,
+    "qualified_for_deployment": false
+  },
+  "authority": {
+    "qualification_requested": true,
+    "deployment_requested": false,
+    "hardware_dispatch_requested": false,
+    "physical_execution_authorized": false
+  }
+}

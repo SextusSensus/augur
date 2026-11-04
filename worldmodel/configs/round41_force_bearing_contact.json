@@ -1,0 +1,7 @@
+{
+  "schema_version": "worldmodel-round41/1.0",
+  "round40_config": "round40_contact_substrate.json",
+  "round40_evidence": "../data/round-40-contact-substrate.json",
+  "impulse_threshold_n_s": 0.000001,
+  "outputs": {"evidence": "../data/round-41-force-bearing-contact.json"}
+}
