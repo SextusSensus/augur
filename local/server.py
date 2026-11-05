@@ -25,6 +25,7 @@ import threading
 import time
 import traceback
 import uuid
+import zipfile
 from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -56,6 +57,11 @@ TERMINAL = {"complete", "error", "cancelled"}
 mimetypes.add_type("model/gltf-binary", ".glb")
 mimetypes.add_type("text/plain", ".log")
 STATIC = HERE / "static"  # the dashboard's viewer code and vendored libraries (static/vendor/README.md)
+OFFLINE = HERE / "offline"  # the offline viewer page and its little server, for GET /jobs/<id>/viewer.zip
+OFFLINE_FILES = ("index.html", "serve.py", "README.txt")
+VIEWER_FILES = ("viewer.js", "vendor/three/build/three.module.min.js", "vendor/three/build/three.core.min.js",
+                "vendor/three/examples/jsm/controls/OrbitControls.js", "vendor/three/LICENSE",
+                "vendor/gaussian-splats-3d/build/gaussian-splats-3d.module.js", "vendor/gaussian-splats-3d/LICENSE")
 STATIC_TYPES = {".js": "application/javascript", ".wasm": "application/wasm"}  # nothing else is served from it
 # The dashboard page's policy. Each source beyond 'self' is there for one named need.
 PAGE_CSP = "; ".join([
@@ -532,6 +538,8 @@ class Handler(BaseHTTPRequestHandler):
                 raise ApiError(401, "missing or wrong Authorization: Bearer <AUGUR_API_KEY>")
             if method == "GET" and path.startswith("/files/"):
                 return self.send_file(unquote(path[len("/files/"):]))
+            if method == "GET" and (match := re.fullmatch(r"/jobs/([0-9a-f]{32})/viewer\.zip", path)):
+                return self.send_viewer_zip(match[1])
             if method == "GET" and path == "/jobs":
                 return self.send_json(200, {"jobs": job_list()})
             if method == "GET" and (match := re.fullmatch(r"/jobs/([0-9a-f]{32})", path)):
@@ -633,6 +641,37 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             shutil.copyfileobj(stream, self.wfile)
 
+
+    def send_viewer_zip(self, job_id: str) -> None:
+        """GET /jobs/<id>/viewer.zip: a spatial job's splat with the dashboard's own viewer, to open offline.
+        Streamed (the splat can be hundreds of MB), so there is no Content-Length: the connection ends it."""
+        folder = f"spatial-jobs/{job_id}"
+        splat = next((blob(f"{folder}/{name}").path for name in ("scene-splat.ply", "scene.splat")
+                      if blob(f"{folder}/{name}").path.is_file()), None)
+        if splat is None:
+            raise ApiError(404, "no splat for that job; viewer.zip is for finished spatial jobs")
+        scene = {}
+        for name in ("status.json", "reconstruction.json"):  # reconstruction.json wins where both have a field
+            with contextlib.suppress(OSError, ValueError):
+                scene.update(json.loads(blob(f"{folder}/{name}").path.read_text()))
+        scene = {"splat": splat.name, "format": "ply" if splat.suffix == ".ply" else "splat", "job_id": job_id,
+                 "viewer_camera": scene.get("viewer_camera"), "up": scene.get("up")}
+        top = f"augur-{job_id[:8]}"
+        self.send_response(200)
+        self.send_header("Content-Type", "application/zip")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Content-Disposition", f'attachment; filename="{top}-viewer.zip"')
+        self.end_headers()
+        self.close_connection = True
+        # wfile can't seek, so zipfile writes data descriptors after each entry; the splat is stored as is.
+        with zipfile.ZipFile(self.wfile, "w", zipfile.ZIP_STORED) as archive:
+            for name in OFFLINE_FILES:
+                archive.write(OFFLINE / name, f"{top}/{name}", zipfile.ZIP_DEFLATED)
+            for name in VIEWER_FILES:
+                archive.write(STATIC / name, f"{top}/{name}", zipfile.ZIP_DEFLATED)
+            archive.writestr(f"{top}/scene.json", json.dumps(scene, indent=2), zipfile.ZIP_DEFLATED)
+            with splat.open("rb") as source, archive.open(f"{top}/{splat.name}", "w", force_zip64=True) as target:
+                shutil.copyfileobj(source, target, 1 << 20)
 
     def send_page(self) -> None:
         self.send_bytes((HERE / "dashboard.html").read_bytes(), "text/html; charset=utf-8", PAGE_CSP)

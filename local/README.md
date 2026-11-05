@@ -136,8 +136,11 @@ Open `http://127.0.0.1:8787/` in a browser. The tab and the open job live in the
 then draws it in the browser:
 
 - **Splat**: `scene-splat.ply` (else `scene.splat`, or a worldgen `worlds/<id>-world.ply`) with
-  `@mkkellogg/gaussian-splats-3d`, starting at the job's `viewer_camera` (worldgen: its manifest's
-  `start`), the way `spatial/frontend` does.
+  `@mkkellogg/gaussian-splats-3d`, starting at `reconstruction.json`'s `viewer_camera` (worldgen:
+  its manifest's `start`). The orbit axis is world up, never the camera's own up (that carries the
+  phone's roll and pitch): `reconstruction.json` `"up"` when present, else +Y, except older DA3 jobs
+  whose world is the first camera's OpenCV frame (y down), detected by `viewer_camera.up` pointing
+  down. The arrow keys pan and no longer roll; **Level** turns the view to the horizon with no roll.
 - **Points** (`scene.ply`), **GLB** (`scene.glb`) and **Cinematic** (`cinematic.mp4`) are one click
   away; use them if a splat fails to load.
 - **Objects**: the delivered `.glb` with three.js under neutral studio lighting (RoomEnvironment).
@@ -146,6 +149,14 @@ then draws it in the browser:
 
 Closing the viewer or switching views frees its WebGL context, workers and blob URLs at once. The
 same GPU runs the jobs.
+
+**Download** (in the viewer, and on a finished job's detail): the splat (`scene-splat.ply`), the compact
+`scene.splat`, the point cloud (`scene.ply`), the `.glb` when there is one, and **Offline viewer (.zip)**.
+That zip, `GET /jobs/<id>/viewer.zip`, holds `index.html`, the same `viewer.js` and vendored libraries,
+the splat and `scene.json` (splat file, start camera, world up), and opens the same level view with no
+Augur server and no network. Browsers block module scripts and `fetch()` on `file://` pages, and the
+splat can be hundreds of MB, so it is not embedded: run the bundled `serve.py` (Python 3 stdlib; it
+serves the folder on `127.0.0.1:8800` and opens the browser) or any static server in the folder.
 
 The libraries are vendored under `static/vendor/` (versions, sources and hashes are in its
 README), so the dashboard works offline. Only the Geist fonts come from Google Fonts, with a system
@@ -255,6 +266,16 @@ curl -s -H "$AUTH" -X POST $AUGUR/jobs/$JOB/cancel
   - Spatial, framecrafter and viewcrafter have no cancel support and are stopped at once.
   - Stopping means SIGTERM to the worker's whole process group, then SIGKILL 60 s later.
 - **Finished job:** nothing changes; the response carries its final state.
+
+### `GET /jobs/{id}/viewer.zip`: offline 3D view
+
+A spatial job's splat with the dashboard's viewer (see Dashboard). Same key rule as `/files/`; 404 when
+the job has no `scene-splat.ply` or `scene.splat`. Streamed without a Content-Length (the connection end
+marks the end), the splat stored uncompressed.
+
+```bash
+curl -s -H "$AUTH" -o viewer.zip $AUGUR/jobs/$JOB/viewer.zip && unzip viewer.zip && python augur-*/serve.py
+```
 
 ### `GET /files/<path>`: download
 

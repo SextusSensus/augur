@@ -116,6 +116,31 @@ for bad in ("../secret.js", "..%2Fsecret.js", "%2E%2E/secret.js", "..%5Csecret.j
     assert code in (400, 404) and b"secret" not in data and b"not served" not in data, (bad, code, data)
 server.STATIC = saved_static
 
+# GET /jobs/<id>/viewer.zip: the splat, its start camera and the offline viewer, behind the key.
+zid = "f" * 32
+splat_bytes = b"ply\nformat binary_little_endian 1.0\nend_header\n" + os.urandom(3 << 20)  # 3 MB: several stream chunks
+viewer_camera = {"position": [0, 1.5, 0], "look_at": [0, 1.4, -5], "up": [0.1, 0.99, 0], "fov": 60}
+localgcs.Client().bucket("local").blob(f"spatial-jobs/{zid}/scene-splat.ply").upload_from_string(splat_bytes)
+localgcs.Client().bucket("local").blob(f"spatial-jobs/{zid}/reconstruction.json").upload_from_string(
+    json.dumps({"viewer_camera": viewer_camera, "up": [0, 1, 0], "extrinsic": [[0]] * 100}))
+assert call("GET", f"/jobs/{zid}/viewer.zip", key=None)[0] == 401
+assert call("GET", f"/jobs/{zid}/viewer.zip", key="wrong")[0] == 401
+assert call("GET", f"/jobs/{'0' * 32}/viewer.zip")[0] == 404
+assert call("GET", "/jobs/..%2F..%2Fx/viewer.zip")[0] == 404
+code, data, kind = call("GET", f"/jobs/{zid}/viewer.zip")
+assert code == 200 and kind == "application/zip", (code, kind)
+with zipfile.ZipFile(io.BytesIO(data)) as archive:
+    assert archive.testzip() is None
+    top = f"augur-{zid[:8]}/"
+    names = set(archive.namelist())
+    expected = {"index.html", "serve.py", "README.txt", "scene.json", "scene-splat.ply", *server.VIEWER_FILES}
+    assert names == {top + name for name in expected}, names ^ {top + name for name in expected}
+    assert archive.read(top + "scene-splat.ply") == splat_bytes
+    assert archive.read(top + "viewer.js") == (server.STATIC / "viewer.js").read_bytes()
+    scene = json.loads(archive.read(top + "scene.json"))
+    assert scene == {"splat": "scene-splat.ply", "format": "ply", "job_id": zid, "viewer_camera": viewer_camera, "up": [0, 1, 0]}, scene
+    assert b"importmap" in archive.read(top + "index.html")
+
 # Boundary validation.
 assert call("POST", "/jobs/nope", {})[0] == 404
 assert call("POST", "/jobs/object", {"request": {"mode": "image"}, "files": {"../x.png": "AAAA"}})[0] == 400

@@ -1,25 +1,46 @@
 // 3D viewers for the Augur dashboard (local/dashboard.html loads this on first use).
-// Each viewer draws a downloaded file (a Blob) into `stage` and returns { reset() }. The caller aborts
-// `signal` on close, on a switch and after a failed load; that frees the renderer, workers and GPU
-// context at once, because the same GPU runs the jobs.
+// Each viewer draws a downloaded file (a Blob) into `stage` and returns { reset(), level() }. The caller
+// aborts `signal` on close, on a switch and after a failed load; that frees the renderer, workers and GPU
+// context at once, because the same GPU runs the jobs. local/server.py ships this file in viewer.zip too.
+// `scene` is reconstruction.json (or the same fields): viewer_camera {position, look_at, up, fov} and "up".
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
-const vec3 = (value, fallback) => Array.isArray(value) && value.length === 3 && value.every(Number.isFinite) ? value : fallback;
+const vec3 = (value, fallback) => Array.isArray(value) && value.length === 3 && value.every(Number.isFinite)
+  && value.some(Boolean) ? value : fallback;
 const fovOf = (camera) => Number.isFinite(camera?.fov) && camera.fov > 1 && camera.fov < 179 ? camera.fov : null;
 const onAbort = (signal, fn) => signal.aborted ? fn() : signal.addEventListener("abort", fn, { once: true });
 
-// The spatial worker's viewer_camera, with the upstream spatial frontend's defaults (OpenCV world:
-// y down, z forward; start at the origin looking down +z).
-const homeOf = (camera = {}) => ({
-  up: vec3(camera.up, [0, -1, 0]), position: vec3(camera.position, [0, 0, 0]), target: vec3(camera.look_at, [0, 0, 5]),
-});
+/** Start pose and world up. The camera's own up (viewer_camera.up) carries the phone's roll and pitch, so
+ * it is never the orbit axis. World up is reconstruction.json "up" (gravity-levelled exports); without it,
+ * +Y, except for older DA3 jobs, whose world is the first camera's OpenCV frame (y down): there the
+ * camera's up points along -Y and so does the world's. */
+export function homeOf(scene = {}) {
+  const camera = scene.viewer_camera || {};
+  const up = new THREE.Vector3(...vec3(scene.up, vec3(camera.up, [0, 1, 0])[1] < 0 ? [0, -1, 0] : [0, 1, 0])).normalize();
+  return {
+    up: up.toArray(), position: vec3(camera.position, [0, 0, 0]),
+    target: vec3(camera.look_at, [0, 0, up.y < 0 ? 5 : -5]), fov: fovOf(camera),
+  };
+}
 
-/** Gaussian splats with @mkkellogg/gaussian-splats-3d. format: "ply" (3DGS PLY) or "splat" (antimatter15). */
-export async function splat(stage, blob, { format, camera, signal }) {
+/** Level: no roll (camera up = world up) and the view turned to the horizon, same spot, same heading. */
+function levelView(camera, controls, up) {
+  const axis = new THREE.Vector3(...up);
+  const offset = controls.target.clone().sub(camera.position);
+  const flat = offset.clone().projectOnPlane(axis);
+  camera.up.copy(axis);
+  if (flat.lengthSq() > 1e-12 * offset.lengthSq()) controls.target.copy(camera.position).add(flat.setLength(offset.length()));
+  controls.update();
+}
+
+/** Gaussian splats with @mkkellogg/gaussian-splats-3d. format: "ply" (3DGS PLY) or "splat" (antimatter15).
+ * The library loads both formats as stored (no axis flip); only its default camera up, [0, 1, 0], is
+ * replaced here by the scene's world up. */
+export async function splat(stage, blob, { format, scene, signal }) {
   const GS = await import("@mkkellogg/gaussian-splats-3d");
   signal.throwIfAborted();
-  const home = homeOf(camera);
+  const home = homeOf(scene);
   const root = stage.appendChild(document.createElement("div"));
   root.className = "viewer-root";
   const viewer = new GS.Viewer({
@@ -28,6 +49,11 @@ export async function splat(stage, blob, { format, camera, signal }) {
     gpuAcceleratedSort: false, antialiased: true,
   });
   const renderer = viewer.renderer;
+  // Its window key handler rolls the camera on the left/right arrows; the horizon stays level instead.
+  window.removeEventListener("keydown", viewer.keyDownListener);
+  for (const controls of [viewer.perspectiveControls, viewer.orthographicControls]) {
+    if (controls) controls.maxPolarAngle = Math.PI - 0.1;  // its default (0.75 pi) jumps a camera looking up
+  }
   const url = URL.createObjectURL(blob);  // blob: URLs have no extension, so the format is passed explicitly
   onAbort(signal, () => {
     URL.revokeObjectURL(url);
@@ -59,18 +85,26 @@ export async function splat(stage, blob, { format, camera, signal }) {
   }
   signal.throwIfAborted();
   URL.revokeObjectURL(url);  // the viewer holds its own copy of the splats now
-  const fov = fovOf(camera);
-  if (fov) { viewer.camera.fov = fov; viewer.camera.updateProjectionMatrix(); }
+  if (home.fov) { viewer.camera.fov = home.fov; viewer.camera.updateProjectionMatrix(); }
   viewer.start();
+  const settle = () => {
+    viewer.transitioningCameraTarget = false;  // a click on a splat glides the target there
+    viewer.controls.clearDampedRotation();  // leftover drag momentum would carry on past the reset
+    viewer.controls.clearDampedPan();
+  };
   return {
+    camera: viewer.camera, controls: viewer.controls,
     reset() {
-      viewer.transitioningCameraTarget = false;  // a click on a splat glides the target there
-      viewer.controls.clearDampedRotation();  // leftover drag momentum would carry on past the reset
-      viewer.controls.clearDampedPan();
-      viewer.camera.up.fromArray(home.up).normalize();  // the viewer's arrow keys roll the camera
+      settle();
+      viewer.camera.up.fromArray(home.up);
       viewer.camera.position.fromArray(home.position);
       viewer.controls.target.fromArray(home.target);
       viewer.controls.update();
+      viewer.forceRenderNextFrame();
+    },
+    level() {
+      settle();
+      levelView(viewer.camera, viewer.controls, home.up);
       viewer.forceRenderNextFrame();
     },
   };
@@ -127,6 +161,13 @@ function scene3(stage, signal, up) {
       controls.update();
       dirty = true;
     },
+    level() {
+      controls.enableDamping = false;
+      controls.update();
+      controls.enableDamping = true;
+      levelView(camera, controls, up);
+      dirty = true;
+    },
     /** Start at `start` ({position, target}), or frame `object` from `direction` when start is null. */
     frame(object, start, direction) {
       const sphere = new THREE.Box3().setFromObject(object).getBoundingSphere(new THREE.Sphere());
@@ -144,14 +185,14 @@ function scene3(stage, signal, up) {
 }
 
 /** A PLY point cloud (scene.ply): same world frame and start camera as the splat. */
-export async function points(stage, blob, { camera, signal }) {
+export async function points(stage, blob, { scene, signal }) {
   const { PLYLoader } = await import("three/addons/loaders/PLYLoader.js");
   const geometry = new PLYLoader().parse(await blob.arrayBuffer());
   signal.throwIfAborted();
   geometry.computeBoundingSphere();
-  const home = homeOf(camera);
+  const home = homeOf(scene);
   const view = scene3(stage, signal, home.up);
-  view.camera.fov = fovOf(camera) || view.camera.fov;
+  view.camera.fov = home.fov || view.camera.fov;
   // ~1 point per input pixel. three sizes attenuated points as if the fov were 90°, so scale up for this one.
   const size = Math.max((geometry.boundingSphere?.radius || 1) / 500, 0.002) / Math.tan(THREE.MathUtils.degToRad(view.camera.fov / 2));
   const cloud = new THREE.Points(geometry, new THREE.PointsMaterial({ size, vertexColors: geometry.hasAttribute("color") }));
@@ -160,7 +201,8 @@ export async function points(stage, blob, { camera, signal }) {
   return view;
 }
 
-/** A glTF binary (object meshes with PBR + EXT_texture_webp, or the spatial scene.glb point cloud). */
+/** A glTF binary (object meshes with PBR + EXT_texture_webp, or the spatial scene.glb point cloud).
+ * glTF is +Y up by definition, so no scene up applies; the camera frames the model's bounds. */
 export async function glb(stage, blob, { signal, direction = [0.6, 0.4, 1] }) {
   const [{ GLTFLoader }, { RoomEnvironment }] = await Promise.all([
     import("three/addons/loaders/GLTFLoader.js"), import("three/addons/environments/RoomEnvironment.js")]);
