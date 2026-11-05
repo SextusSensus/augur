@@ -22,6 +22,8 @@ import zipfile
 from pathlib import Path
 
 import localgcs
+import mentra_import
+import npu_annotate
 
 MAX_CAPTURE = int(os.environ.get("AUGUR_MAX_CAPTURE_BYTES", 64 * 1024**3))
 MAX_ENTRIES = int(os.environ.get("AUGUR_MAX_CAPTURE_ENTRIES", 200_000))  # a long run is tens of thousands of depth PNGs
@@ -44,6 +46,12 @@ MIN_SHARPNESS_RATIO = float(os.environ.get("AUGUR_MIN_SHARPNESS_RATIO", 0.6))  #
 MIN_VIEW_SEP = float(os.environ.get("AUGUR_MIN_VIEW_SEP", 0.01))  # metres (view direction weighted 1 m/rad)
 SEED_HOLDOUT_GAP_S = 0.1  # seed depth this close to a held-out frame is left out: no held-out depth in the fit
 MAX_FIT_FRAMES = 1000
+# LiDAR job defaults (CAPTURE_DEPTH.md "Results"): 600 frames at 20 steps per frame beat 300 by
+# 0.8 dB held-out on b55e9c11 in ~11 min of fit; `fit_frames` 300 is the fast option (~5 min).
+DEFAULT_FIT_FRAMES = int(os.environ.get("AUGUR_FIT_FRAMES", 600))
+STEPS_PER_FIT_FRAME = 20
+MIN_FIT_STEPS = int(os.environ.get("AUGUR_MIN_FIT_STEPS", 6000))  # short scans: 40 frames x 20 = 800 steps under-trains
+LIDAR_MAX_POINTS = 2_000_000
 # DepthCaptureImpl.swift:12-21: the app records ARFrame.smoothedSceneDepth and/or sceneDepth.
 DEPTH_MODES = {"sceneDepth": "sceneDepth", "smoothedSceneDepth": "smoothedSceneDepth (temporally filtered)",
                "both": "smoothedSceneDepth (temporally filtered), sceneDepth when ARKit had no smoothed map"}
@@ -160,7 +168,8 @@ def root_of(bundle: Path) -> Path:
     level = [bundle]
     for _ in range(4):
         for folder in level:
-            if (folder / "run.json").is_file() or any((folder / name).is_dir() for name in STREAMS):
+            if (folder / "run.json").is_file() or any((folder / name).is_dir() for name in STREAMS) \
+                    or mentra_import.is_run(folder):
                 return folder
         level = [child for folder in level for child in sorted(folder.iterdir()) if child.is_dir()]
     return bundle
@@ -469,6 +478,8 @@ def _device(root: Path) -> str | None:
 
 
 def summarize(root: Path) -> dict:
+    if mentra_import.is_run(root):
+        return mentra_import.summarize(root, jpeg_size)
     found = scan(root)
     run, segments, frames, poses = found["run"], found["segments"], found["frames"], found["poses"]
     problems = list(found["problems"])
@@ -486,7 +497,7 @@ def summarize(root: Path) -> dict:
     imu = root / "imu" / "capture_bundle" / "imu.jsonl"
     first = next((segment for segment in segments if segment.get("width")), {})
     return {
-        "run_id": run.get("id"), "device": _device(root), "started_at": started, "ended_at": ended,
+        "run_id": run.get("id"), "device": _device(root), "synthetic": run.get("synthetic") is True, "started_at": started, "ended_at": ended,
         "duration_s": round(duration, 3) if duration else None, "streams": streams,
         "video": {"segments": len(segments), "frames": len(frames), "width": first.get("width"),
                   "height": first.get("height"), "rotation": first.get("rotation")},
@@ -627,6 +638,15 @@ def spread(frames: list[dict], count: int, by_pose: bool, min_sep: float = 0.0) 
     return sorted(chosen)
 
 
+def npu_store(bucket_name: str, capture_id: str):
+    """store(name, data) for npu_annotate: saves under captures/<id>/npu/ and returns its gs:// URL."""
+    def store(name: str, data: bytes) -> str:
+        path = f"captures/{capture_id}/npu/{name}"
+        _bucket(bucket_name).blob(path).upload_from_string(data)
+        return f"gs://{bucket_name}/{path}"
+    return store
+
+
 def spatial_inputs(bucket_name: str, capture_id: str, options: dict) -> tuple[dict, dict[str, bytes], dict]:
     """Pick and decode frames. Returns (spatial request, {jpeg name: bytes}, report for the caller).
 
@@ -634,10 +654,14 @@ def spatial_inputs(bucket_name: str, capture_id: str, options: dict) -> tuple[di
     frames at the fit size, each with its LiDAR depth, fitted without DA3. Otherwise "da3":
     `frames` full-size frames. Either way every HOLDOUT_EVERY-th frame only scores the result."""
     load(bucket_name, capture_id)  # 404 for unknown ids
+    mentra_root = root_of(_dir(bucket_name, capture_id) / "bundle")
+    if mentra_import.is_run(mentra_root):
+        return mentra_import.spatial_inputs(mentra_root, capture_id, options, ApiError,
+                                            store=npu_store(bucket_name, capture_id))
     count = options.get("frames", 24)
     if not isinstance(count, int) or not 3 <= count <= 100:
         raise ApiError(400, "frames must be an integer from 3 to 100")
-    fit_count = options.get("fit_frames", 200)
+    fit_count = options.get("fit_frames", DEFAULT_FIT_FRAMES)
     if not isinstance(fit_count, int) or not 3 <= fit_count <= MAX_FIT_FRAMES:
         raise ApiError(400, f"fit_frames must be an integer from 3 to {MAX_FIT_FRAMES}")
     seed_all_depth = options.get("seed_all_depth", os.environ.get("AUGUR_SEED_ALL_DEPTH", "1") not in ("0", "false"))
@@ -731,6 +755,9 @@ def spatial_inputs(bucket_name: str, capture_id: str, options: dict) -> tuple[di
     files = {f"capture-{capture_id[:8]}-{n:03d}.jpg": images[p] for n, p in enumerate(picked)}
     request = {k: v for k, v in options.items() if k not in ("frames", "fit_frames", "use_poses", "seed_all_depth")}
     request["geometry"] = geometry
+    if geometry == "lidar":  # each fitted frame is seen ~20 times whatever the count
+        request.setdefault("optimization_steps", max(MIN_FIT_STEPS, STEPS_PER_FIT_FRAME * fit_count))
+        request.setdefault("max_points", LIDAR_MAX_POINTS)
     holdout = []
     if problem is None:
         # Frames: ARKit pose = camera-to-world, right-handed, +Y up, camera looking down -Z, metres.
@@ -788,6 +815,15 @@ def spatial_inputs(bucket_name: str, capture_id: str, options: dict) -> tuple[di
               "seed_depth_frames": len(request.get("seed_depth_urls") or []),
               "sync_ms": {"tolerance": SYNC_TOLERANCE * 1000, "pose": stats(pose_sync), "depth": stats(depth_sync)},
               "vetting": vetting}
+    # NPU (Windows service, optional): person masks keep people and the wearer's arms out of the world;
+    # boxes are labelled objects for the robotics data. Names carry the decode size: a mask fits one size.
+    names = [f"{candidates[p]['movie'].stem}-{candidates[p]['index']:06d}-{'x'.join(map(str, jpeg_size(images[p]) or (0, 0)))}"
+             for p in picked]
+    npu = npu_annotate.annotate([images[p] for p in picked], names, npu_store(bucket_name, capture_id))
+    if npu and npu.get("mask_urls"):
+        request["mask_urls"] = npu.pop("mask_urls")
+        request["mask_boxes"] = npu.pop("mask_boxes")
+    report["npu"] = npu
     request["capture_report"] = report
     return request, files, report
 

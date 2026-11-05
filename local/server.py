@@ -52,6 +52,7 @@ CANCEL_GRACE = float(os.environ.get("AUGUR_CANCEL_GRACE", 60))
 IMPORT_WORKERS = max(1, int(os.environ.get("AUGUR_IMPORT_WORKERS", 1)))
 KILL_GRACE = 60  # SIGTERM -> SIGKILL, like `timeout --kill-after=60s` in the startup scripts
 JOB_RE = re.compile(r"[0-9a-f]{32}")
+SERVER_ID = os.environ.get("AUGUR_SERVER_ID") or f"port-{os.environ.get('AUGUR_PORT', '8787')}"
 SAFE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
 TERMINAL = {"complete", "error", "cancelled"}
 mimetypes.add_type("model/gltf-binary", ".glb")
@@ -107,7 +108,8 @@ KINDS = {
 
 # ponytail: one runner thread = one GPU job at a time. Run one server per GPU, pinned with
 # CUDA_VISIBLE_DEVICES; add per-GPU queues only if a box must serve several GPUs from one URL.
-# ponytail: jobs live in memory plus their files; a restart forgets preparing/queued/running jobs (files stay).
+# ponytail: jobs live in memory plus their files; a restart forgets preparing/queued/running jobs (files stay)
+# and reloads finished ones from their files (restore_jobs), so a restart never hides a run.
 # A job's phase goes preparing (capture jobs only: its import is running) -> queued -> running -> finished.
 jobs: dict[str, dict] = {}
 pending: deque[str] = deque()
@@ -255,7 +257,93 @@ def write_inputs(kind: str, job_id: str, request: dict, files: dict[str, bytes])
     kind, writes = prepare(kind, job_id, request, files)
     for name, value in writes.items():
         blob(name).upload_from_string(json.dumps(value) if isinstance(value, dict) else value)
+    # What restore_jobs() needs after a restart: several kinds share one storage prefix.
+    save_job_record(job_id, kind, submitted_at=time.time())
     return kind
+
+
+def save_job_record(job_id: str, kind: str, **fields) -> None:
+    """job.json: kind, owner server and (capture jobs) the import to redo, merged into what is there."""
+    path = blob(f"{KINDS[kind]['prefix'].format(id=job_id)}/job.json")
+    try:
+        record = json.loads(path.download_as_text())
+    except (localgcs.NotFound, OSError, ValueError):
+        record = {}
+    path.upload_from_string(json.dumps({**record, "kind": kind, "server": SERVER_ID, **fields}))
+
+
+def restore_jobs() -> int:
+    """After a restart: finished jobs (complete or error) come back listed and viewable; cancelled ones
+    stay hidden (files untouched). Jobs this server had queued, importing or running when it stopped
+    are queued again from their saved inputs (job.json "server" says whose they are: 8787 and 8788
+    share /data, and the other server's jobs are left alone). Returns how many were restored."""
+    root = localgcs.Client().bucket(BUCKET).path
+    restored, requeued = 0, []
+    for prefix in dict.fromkeys(spec["prefix"] for spec in KINDS.values()):
+        for status_path in (root / prefix.split("/{id}")[0]).glob("*/status.json"):
+            folder, job_id = status_path.parent, status_path.parent.name
+            if not JOB_RE.fullmatch(job_id) or job_id in jobs:
+                continue
+            try:
+                meta = json.loads((folder / "job.json").read_text())
+            except (OSError, ValueError):
+                meta = {}
+            try:
+                status = json.loads(status_path.read_text())
+                request = json.loads((folder / "request.json").read_text()) if (folder / "request.json").is_file() else {}
+            except (OSError, ValueError):
+                continue
+            kind = meta.get("kind") or guess_kind(prefix, request)
+            if kind not in KINDS or KINDS[kind]["prefix"] != prefix:
+                continue
+            state = status.get(KINDS[kind]["status_key"])
+            if state == "cancelled":
+                continue
+            if state not in TERMINAL:
+                if meta.get("server") == SERVER_ID and (request or meta.get("capture_id")):
+                    requeued.append((meta.get("submitted_at") or status_path.stat().st_mtime, job_id, kind, meta, request))
+                continue
+            submitted = meta.get("submitted_at") or ((folder / "request.json").stat().st_mtime
+                                                     if (folder / "request.json").is_file() else status_path.stat().st_mtime)
+            jobs[job_id] = {"id": job_id, "kind": kind, "phase": "finished", "proc": None, "cancel_at": None,
+                            "submitted_at": submitted}
+            restored += 1
+    # Jobs that never wrote a status (queued, or still importing) have job.json but no status.json.
+    for prefix in dict.fromkeys(spec["prefix"] for spec in KINDS.values()):
+        for meta_path in (root / prefix.split("/{id}")[0]).glob("*/job.json"):
+            folder, job_id = meta_path.parent, meta_path.parent.name
+            if not JOB_RE.fullmatch(job_id) or job_id in jobs or (folder / "status.json").exists():
+                continue
+            try:
+                meta = json.loads(meta_path.read_text())
+                request = json.loads((folder / "request.json").read_text()) if (folder / "request.json").is_file() else {}
+            except (OSError, ValueError):
+                continue
+            if meta.get("server") == SERVER_ID and meta.get("kind") in KINDS and (request or meta.get("capture_id")):
+                requeued.append((meta.get("submitted_at") or meta_path.stat().st_mtime, job_id, meta["kind"], meta, request))
+    for submitted, job_id, kind, meta, request in sorted(requeued, key=lambda item: item[0]):
+        job = {"id": job_id, "kind": kind, "proc": None, "cancel_at": None, "submitted_at": submitted}
+        if request:  # inputs are written: back in the GPU queue, in submission order
+            job["phase"] = "queued"
+            jobs[job_id] = job
+            pending.append(job_id)
+        else:  # the capture import never finished: redo it
+            job.update(phase="preparing", message="Waiting for another capture import to finish")
+            jobs[job_id] = job
+            imports.put((job, meta["capture_id"], meta.get("options") or {}))
+        restored += 1
+    return restored
+
+
+def guess_kind(prefix: str, request: dict) -> str:
+    """Kind of a job written before job.json, from its storage prefix and request (prepare's payloads)."""
+    if prefix.startswith("spatial-jobs"):
+        if request.get("task") == "generative_cinematic":
+            return "framecrafter" if len(request.get("image_urls") or []) >= 3 else "viewcrafter"
+        return "spatial"
+    if prefix.startswith("model-jobs"):
+        return "object"
+    return "worldgen" if "scene_type" in request else "panorama"
 
 
 def enqueue(kind: str, request: dict, files: dict[str, bytes]) -> dict:
@@ -274,7 +362,8 @@ def artifacts(job: dict) -> list[dict]:
     spec = KINDS[job["kind"]]
     patterns = [spec["prefix"] + "/**/*", *spec["extra"]]
     paths = {path for pattern in patterns for path in root.glob(pattern.format(id=job["id"]))
-             if path.is_file() and not path.name.startswith(".tmp-")}
+             if path.is_file() and not path.name.startswith(".tmp-")
+             and path.relative_to(root).as_posix() != f"{prefix_of(job)}/job.json"}  # bookkeeping, not output
     names = sorted(path.relative_to(root).as_posix() for path in paths)
     return [{"name": name, "url": "/files/" + quote(name), "bytes": (root / name).stat().st_size} for name in names]
 
@@ -443,6 +532,7 @@ def capture_spatial_job(capture_id: str, options: dict) -> dict:
     capture_import.add_job(BUCKET, capture_id, job_id)  # 404 for an unknown capture, before any job exists
     job = {"id": job_id, "kind": "spatial", "phase": "preparing", "proc": None, "cancel_at": None,
            "submitted_at": time.time(), "message": "Waiting for another capture import to finish"}
+    save_job_record(job_id, "spatial", submitted_at=job["submitted_at"], capture_id=capture_id, options=options)
     with cond:
         jobs[job_id] = job
     imports.put((job, capture_id, options))
@@ -698,6 +788,7 @@ class Handler(BaseHTTPRequestHandler):
 def make_server(host: str, port: int) -> ThreadingHTTPServer:
     if not API_KEY:
         print("no AUGUR_API_KEY: every endpoint is open; keep the port bound to 127.0.0.1", flush=True)
+    print(f"restored {restore_jobs()} jobs from storage (finished, and this server's unfinished ones requeued)", flush=True)
     threading.Thread(target=runner, name="gpu-runner", daemon=True).start()
     # ponytail: daemon threads; a server stop abandons an import mid-decode (its ffmpeg child runs
     # to its end on its own) and forgets preparing jobs, like queued ones.

@@ -4,6 +4,9 @@ import functools
 import json
 import math
 import os
+# gsplat JIT-builds one shared kernel cache (TORCH_EXTENSIONS_DIR). Every job path must build it with
+# the same archs as worker-bootstrap.sh, or LiDAR and photo jobs rebuild it for each other (~11 min).
+os.environ.setdefault("TORCH_CUDA_ARCH_LIST", "8.0;8.6;12.0")
 if os.environ.get("LOCAL_STORAGE_ROOT"):
     import localgcs as storage  # local GPU box: same Blob API over a directory
 else:
@@ -46,11 +49,26 @@ DEPTH_LOSS_WEIGHT = float(os.environ.get("SPATIAL_DEPTH_LOSS_WEIGHT", 0.5))  # x
 MIN_HOLDOUT_PSNR = float(os.environ.get("SPATIAL_MIN_HOLDOUT_PSNR", 18.0))
 DRIFT_WINDOWS = int(os.environ.get("SPATIAL_DRIFT_WINDOWS", 6))
 DRIFT_WARN_RATIO = float(os.environ.get("SPATIAL_DRIFT_WARN_RATIO", 2.0))
+EVAL_TRAIN_VIEWS = int(os.environ.get("SPATIAL_EVAL_TRAIN_VIEWS", 100))  # fitted views scored (evenly spaced)
 DRIFT_MIN_M = float(os.environ.get("SPATIAL_DRIFT_MIN_M", 0.05))  # a late residual under this is not drift worth flagging
 FLYTHROUGH_FRAMES = int(os.environ.get("SPATIAL_FLYTHROUGH_FRAMES", 450))  # 15 s at 30 fps
 FLYTHROUGH_HFOV_DEG = float(os.environ.get("SPATIAL_FLYTHROUGH_HFOV_DEG", 75))
 FLYTHROUGH_CLEARANCE_M = float(os.environ.get("SPATIAL_FLYTHROUGH_CLEARANCE_M", 0.3))
 FLYTHROUGH_MIN_COVERAGE = float(os.environ.get("SPATIAL_FLYTHROUGH_MIN_COVERAGE", 0.85))
+
+
+def cinematic_options(request: dict) -> dict:
+    """Per-job cinematic knobs (video only; the fit and the saved splat are unchanged):
+    cinematic_supersample (render N x larger, box-average down), cinematic_clean (drop isolated
+    floaters from the video), cinematic_smooth (moving-average window over the capture cameras)."""
+    return {"supersample": int(request.get("cinematic_supersample") or 1),
+            "clean": bool(request.get("cinematic_clean")),
+            "window": int(request.get("cinematic_smooth") or 9)}
+# Photo/glasses worlds (DA3): drop what moved during the capture (arms, opened doors, flying pixels).
+TRANSIENT_FILTER = os.environ.get("SPATIAL_TRANSIENT_FILTER", "1").strip().lower() not in ("0", "false", "no", "off")
+TRANSIENT_TOL = float(os.environ.get("SPATIAL_TRANSIENT_TOL", 0.06))  # depth agreement between views, as a fraction
+TRANSIENT_MAX_VIEW_FRACTION = float(os.environ.get("SPATIAL_TRANSIENT_MAX_VIEW_FRACTION", 0.25))  # more flagged = distrust the view's verdict
+PERSON_MARGIN = float(os.environ.get("SPATIAL_PERSON_MARGIN", 0.016))  # NPU person masks grown by this share of the width
 
 
 def option(request: dict, key: str, env: str, default):
@@ -65,15 +83,17 @@ def option(request: dict, key: str, env: str, default):
 
 def fit_options(request: dict) -> dict:
     """The LiDAR path's ablatable fit options (local/CAPTURE_DEPTH.md, "Fit options")."""
-    weight = option(request, "depth_loss_weight", "SPATIAL_DEPTH_LOSS_WEIGHT", DEPTH_LOSS_WEIGHT)
-    return {"densify": option(request, "densify", "SPATIAL_DENSIFY", "default"),
-            "appearance": option(request, "appearance", "SPATIAL_APPEARANCE", False),
-            "pose_refine": option(request, "pose_refine", "SPATIAL_POSE_REFINE", False),
-            "antialiased": option(request, "antialiased", "SPATIAL_ANTIALIASED", False),
-            "sh_degree": min(1, max(0, option(request, "sh_degree", "SPATIAL_SH_DEGREE", 0))),
-            "depth_weight": weight,
-            "depth_weight_end": option(request, "depth_loss_weight_end", "SPATIAL_DEPTH_LOSS_WEIGHT_END", weight),
-            "eval_pose_steps": option(request, "eval_pose_steps", "SPATIAL_EVAL_POSE_STEPS", 0)}
+    # Defaults: job 1f54c29e's settings, chosen by the user on how the result looks (2026-11-05).
+    # mcmc + appearance give ~3M Gaussians and the best colour-aligned score (25.4 dB) at ~0.6 dB
+    # lower raw held-out PSNR and about twice the fit time of "default" without appearance.
+    return {"densify": option(request, "densify", "SPATIAL_DENSIFY", "mcmc"),
+            "appearance": option(request, "appearance", "SPATIAL_APPEARANCE", True),
+            "pose_refine": option(request, "pose_refine", "SPATIAL_POSE_REFINE", True),
+            "antialiased": option(request, "antialiased", "SPATIAL_ANTIALIASED", True),
+            "sh_degree": min(1, max(0, option(request, "sh_degree", "SPATIAL_SH_DEGREE", 1))),
+            "depth_weight": option(request, "depth_loss_weight", "SPATIAL_DEPTH_LOSS_WEIGHT", 2.0),
+            "depth_weight_end": option(request, "depth_loss_weight_end", "SPATIAL_DEPTH_LOSS_WEIGHT_END", 0.2),
+            "eval_pose_steps": option(request, "eval_pose_steps", "SPATIAL_EVAL_POSE_STEPS", 100)}
 
 client = storage.Client(project=PROJECT_ID)
 bucket = client.bucket(BUCKET)
@@ -150,6 +170,18 @@ def write_web_splat(source: Path, destination: Path) -> int:
     return count
 
 
+def upright(path: Path) -> None:
+    """Apply a photo's EXIF orientation in place, so DA3 sees it the way the phone showed it (capture
+    frames carry none and are left untouched)."""
+    from PIL import ImageOps
+
+    with Image.open(path) as image:
+        if image.getexif().get(0x0112, 1) == 1:
+            return
+        turned = ImageOps.exif_transpose(image)
+    turned.save(path, quality=95)
+
+
 def unproject(depth: np.ndarray, extrinsic: np.ndarray, intrinsic: np.ndarray) -> np.ndarray:
     height, width = depth.shape
     u, v = np.meshgrid(np.arange(width), np.arange(height))
@@ -160,6 +192,244 @@ def unproject(depth: np.ndarray, extrinsic: np.ndarray, intrinsic: np.ndarray) -
     ], axis=-1)
     rotation, translation = extrinsic[:, :3], extrinsic[:, 3]
     return (camera.reshape(-1, 3) - translation) @ rotation
+
+
+def free_space_votes(points, depths, extrinsics, intrinsics, valid, skip: int | None = None,
+                     tol: float = TRANSIENT_TOL) -> tuple[np.ndarray, np.ndarray]:
+    """(violations, support) per world point (N, 3) over the views. A view supports a point when its
+    depth at the point's pixel agrees within `tol`; it violates it when it saw over (1 + tol) times
+    farther through that pixel, so the point was not there when that view was taken (a moving arm,
+    an opened door, a flying pixel). Seeing something nearer is occlusion: neither. `valid` (views,
+    H, W) marks the depths trusted as evidence; view `skip` is not consulted."""
+    points = np.asarray(points, np.float64)
+    violations = np.zeros(len(points), np.int32)
+    support = np.zeros(len(points), np.int32)
+    for view, (depth, extrinsic, intrinsic, ok) in enumerate(zip(depths, extrinsics, intrinsics, valid)):
+        if view == skip:
+            continue
+        extrinsic, intrinsic = np.asarray(extrinsic, np.float64), np.asarray(intrinsic, np.float64)
+        camera = points @ extrinsic[:3, :3].T + extrinsic[:3, 3]
+        index = np.flatnonzero(camera[:, 2] > 1e-6)
+        z = camera[index, 2]
+        u = np.round(intrinsic[0, 0] * camera[index, 0] / z + intrinsic[0, 2]).astype(np.int64)
+        v = np.round(intrinsic[1, 1] * camera[index, 1] / z + intrinsic[1, 2]).astype(np.int64)
+        inside = (u >= 0) & (u < depth.shape[1]) & (v >= 0) & (v < depth.shape[0])
+        index, z, u, v = index[inside], z[inside], u[inside], v[inside]
+        seen = depth[v, u]
+        usable = ok[v, u] & np.isfinite(seen) & (seen > 0)
+        index, z, seen = index[usable], z[usable], seen[usable]
+        violations[index] += z * (1 + tol) < seen
+        support[index] += np.abs(z - seen) <= tol * seen
+    return violations, support
+
+
+def transient(violations: np.ndarray, support: np.ndarray) -> np.ndarray:
+    """Moved content: seen through by at least two views and by more views than saw it there."""
+    return (violations >= 2) & (violations > support)
+
+
+def depth_consensus(depths, extrinsics, intrinsics, valid, sample: int = 3000, seed: int = 0):
+    """DA3 reads each view's depth with its own small scale error (a few percent), which a fixed
+    tolerance would take for motion. Per view pair, the median log(depth seen by j / depth from i)
+    over points that roughly agree estimates c_j - c_i; least squares (sum c = 0) gives each view's
+    log scale c. Returns (scales, tolerance): depths / scales agree across views, and tolerance is
+    TRANSIENT_TOL widened to 3 robust sigma of what is left (capped at 0.15)."""
+    depths = np.asarray(depths)
+    count = len(depths)
+    rng = np.random.default_rng(seed)
+    rows, values, leftovers = [], [], []
+    samples = []
+    for view, (depth, extrinsic, intrinsic) in enumerate(zip(depths, extrinsics, intrinsics)):
+        good = np.flatnonzero((valid[view] & np.isfinite(depth) & (depth > 0)).reshape(-1))
+        pick = rng.choice(good, min(sample, len(good)), replace=False) if len(good) else good
+        samples.append(unproject(depth, extrinsic, intrinsic)[pick])
+    for i in range(count):
+        for j in range(count):
+            if i == j or not len(samples[i]):
+                continue
+            extrinsic, intrinsic = np.asarray(extrinsics[j], np.float64), np.asarray(intrinsics[j], np.float64)
+            camera = samples[i] @ extrinsic[:3, :3].T + extrinsic[:3, 3]
+            front = camera[:, 2] > 1e-6
+            camera = camera[front]
+            u = np.round(intrinsic[0, 0] * camera[:, 0] / camera[:, 2] + intrinsic[0, 2]).astype(np.int64)
+            v = np.round(intrinsic[1, 1] * camera[:, 1] / camera[:, 2] + intrinsic[1, 2]).astype(np.int64)
+            inside = (u >= 0) & (u < depths.shape[2]) & (v >= 0) & (v < depths.shape[1])
+            u, v, z = u[inside], v[inside], camera[inside, 2]
+            seen = depths[j][v, u]
+            ok = valid[j][v, u] & np.isfinite(seen) & (seen > 0)
+            ratio = np.log(seen[ok] / z[ok])
+            ratio = ratio[np.abs(ratio) < 0.2]  # same surface, give or take scale: not occlusion or motion
+            if len(ratio) >= 50:
+                row = np.zeros(count)
+                row[j], row[i] = 1.0, -1.0
+                rows.append(row)
+                values.append(float(np.median(ratio)))
+                leftovers.append((i, j, ratio))
+    if len(rows) < count:  # too little overlap to say: no correction, the fixed tolerance
+        return np.ones(count), TRANSIENT_TOL
+    system = np.vstack(rows + [np.ones(count)])
+    logs = np.linalg.lstsq(system, np.array(values + [0.0]), rcond=None)[0]
+    residual = np.concatenate([ratio - (logs[j] - logs[i]) for i, j, ratio in leftovers])
+    sigma = 1.4826 * float(np.median(np.abs(residual - np.median(residual))))
+    return np.exp(logs), float(min(0.15, max(TRANSIENT_TOL, 3.0 * sigma)))
+
+
+def transient_pixels(depths, extrinsics, intrinsics, valid, tol: float = TRANSIENT_TOL) -> np.ndarray:
+    """(views, H, W): True where a view's own depth puts its pixel somewhere other views saw through.
+    Pass depths already divided by depth_consensus scales.
+    ponytail: O(views^2 x pixels) in numpy: ~7 s at 24 x 224x406, minutes at 100 views; subsample
+    the evidence views or move it to the GPU when that matters."""
+    depths = np.asarray(depths)
+    masks = np.zeros(depths.shape, bool)
+    for view, (depth, extrinsic, intrinsic) in enumerate(zip(depths, extrinsics, intrinsics)):
+        votes = free_space_votes(unproject(depth, extrinsic, intrinsic), depths, extrinsics, intrinsics,
+                                 valid, skip=view, tol=tol)
+        masks[view] = transient(*votes).reshape(depth.shape) & np.isfinite(depth) & (depth > 0)
+    return masks
+
+
+def moving_content(depths, extrinsics, intrinsics, valid) -> tuple[np.ndarray, np.ndarray, dict]:
+    """The transient filter end to end: (masks, depths on the consensus scale, report). A view with
+    more than TRANSIENT_MAX_VIEW_FRACTION flagged is left untouched: that much 'motion' in one view is
+    more likely its own depth error than a moving arm."""
+    scales, tol = depth_consensus(depths, extrinsics, intrinsics, valid)
+    agreed = np.asarray(depths) / scales[:, None, None]
+    masks = transient_pixels(agreed, extrinsics, intrinsics, valid, tol=tol)
+    fractions = masks.reshape(len(masks), -1).mean(axis=1)
+    skipped = [int(view) for view in np.flatnonzero(fractions > TRANSIENT_MAX_VIEW_FRACTION)]
+    masks[skipped] = False
+    report = {"tolerance": round(tol, 4), "view_scale": {"min": round(float(scales.min()), 4),
+              "max": round(float(scales.max()), 4)}, "views_skipped": skipped,
+              "per_view_fraction": [round(float(f), 4) for f in masks.reshape(len(masks), -1).mean(axis=1)]}
+    return masks, agreed, report
+
+
+def read_masks(request: dict, root: Path, count: int) -> list[np.ndarray | None]:
+    """Per view: the NPU person mask (True = person, incl. the wearer's arms) or None. A mask that
+    fails to download or decode is skipped: the masks only ever improve a job."""
+    masks = []
+    boxes_per_view = request.get("mask_boxes") or []
+    for index, url in enumerate((request.get("mask_urls") or [])[:count]):
+        mask = None
+        if url:
+            try:
+                path = root / f"mask-{index:04d}.png"
+                download(url, path)
+                with Image.open(path) as image:
+                    mask = np.asarray(image.convert("L")) > 127
+            except Exception as error:  # noqa: BLE001
+                print(f"mask {index} unusable: {type(error).__name__}: {error}", flush=True)
+        boxes = boxes_per_view[index] if index < len(boxes_per_view) else None
+        if mask is not None and boxes:
+            mask = add_boxes(mask, boxes)
+        masks.append(mask)
+    return masks + [None] * (count - len(masks))
+
+
+def add_boxes(mask: np.ndarray, boxes) -> np.ndarray:
+    """The mask with normalised [x, y, width, height] boxes filled in."""
+    mask = mask.copy()
+    height, width = mask.shape
+    for x, y, w, h in boxes:
+        left, top = max(0, int(x * width)), max(0, int(y * height))
+        mask[top:min(height, int(np.ceil((y + h) * height))), left:min(width, int(np.ceil((x + w) * width)))] = True
+    return mask
+
+
+def widen(mask: np.ndarray, fraction: float = PERSON_MARGIN) -> np.ndarray:
+    """Grow a person mask by `fraction` of its width: the segmenter works at 1/16 resolution and
+    comes up short at fingers and sleeve edges."""
+    for _ in range(max(1, round(fraction * mask.shape[1]))):
+        mask = dilate(mask)
+    return mask
+
+
+def resize_mask(mask: np.ndarray, shape) -> np.ndarray:
+    """Nearest-neighbour resize of a boolean mask to (height, width)."""
+    rows = np.arange(shape[0]) * mask.shape[0] // shape[0]
+    cols = np.arange(shape[1]) * mask.shape[1] // shape[1]
+    return mask[np.ix_(rows, cols)]
+
+
+def on_masked_surface(points, depths, extrinsics, intrinsics, masks, tol: float = TRANSIENT_TOL) -> np.ndarray:
+    """Per world point: True when some view sees it as the visible surface (depth agrees within tol)
+    at a masked pixel, i.e. the point is part of a masked person in that view."""
+    points = np.asarray(points, np.float64)
+    hit = np.zeros(len(points), bool)
+    for depth, extrinsic, intrinsic, mask in zip(depths, extrinsics, intrinsics, masks):
+        if mask is None or not mask.any():
+            continue
+        extrinsic, intrinsic = np.asarray(extrinsic, np.float64), np.asarray(intrinsic, np.float64)
+        camera = points @ extrinsic[:3, :3].T + extrinsic[:3, 3]
+        index = np.flatnonzero(camera[:, 2] > 1e-6)
+        z = camera[index, 2]
+        u = np.round(intrinsic[0, 0] * camera[index, 0] / z + intrinsic[0, 2]).astype(np.int64)
+        v = np.round(intrinsic[1, 1] * camera[index, 1] / z + intrinsic[1, 2]).astype(np.int64)
+        inside = (u >= 0) & (u < depth.shape[1]) & (v >= 0) & (v < depth.shape[0])
+        index, z, u, v = index[inside], z[inside], u[inside], v[inside]
+        seen = depth[v, u]
+        agree = mask[v, u] & np.isfinite(seen) & (np.abs(z - seen) <= tol * np.maximum(seen, 1e-6))
+        hit[index[agree]] = True
+    return hit
+
+
+def dilate(mask: np.ndarray) -> np.ndarray:
+    """One-pixel 4-neighbour dilation of a 2-D boolean mask (covers DA3's soft object edges)."""
+    out = mask.copy()
+    out[1:] |= mask[:-1]
+    out[:-1] |= mask[1:]
+    out[:, 1:] |= mask[:, :-1]
+    out[:, :-1] |= mask[:, 1:]
+    return out
+
+
+def drop_transient_gaussians(source: Path, destination: Path, depths, extrinsics, intrinsics, valid,
+                             tol: float = TRANSIENT_TOL, people=None) -> int:
+    """Write `source` (3DGS PLY) to `destination` without the Gaussians other views saw through.
+    Each Gaussian came from one view's pixel, which agrees with it by construction: that one support
+    vote is discounted so seeds are judged like the cloud's pixels (which skip their own view).
+    Returns how many were dropped."""
+    vertices = PlyData.read(source)["vertex"].data
+    means = np.column_stack([vertices["x"], vertices["y"], vertices["z"]])
+    violations, support = free_space_votes(means, depths, extrinsics, intrinsics, valid, tol=tol)
+    moved = transient(violations, np.maximum(support - 1, 0))
+    if people is not None:  # NPU person masks: seeds that are a masked person's surface in some view
+        moved |= on_masked_surface(means, depths, extrinsics, intrinsics, people, tol=tol)
+    PlyData([PlyElement.describe(vertices[~moved], "vertex")], text=False).write(destination)
+    return int(moved.sum())
+
+
+def level_flythrough(splat_path: Path, destination: Path, extrinsics, points, antialiased: bool,
+                     level: np.ndarray, cine: dict | None = None) -> dict:
+    """The fly-through for a world that is not gravity-level yet (DA3): planned in the levelled frame
+    publish() will use (`level`, the same rotation), following the wearer's view (pitch kept, roll
+    removed), rendered from the fitted splat in its own frame."""
+    from scipy.spatial import cKDTree
+
+    to_level = np.eye(4)
+    to_level[:3, :3] = level
+    world_to_camera = np.tile(np.eye(4), (len(extrinsics), 1, 1))
+    world_to_camera[:, :3, :4] = np.asarray(extrinsics, np.float64)[:, :3, :4]
+    levelled = np.asarray(points, np.float64) @ level.T
+    tree = cKDTree(levelled)
+
+    def nearest(query):
+        distance, index = tree.query(query, workers=-1)
+        return distance, levelled[index]
+
+    # x_level = L x, so a world-to-camera V becomes V L^T there, and a planned V' comes back as V' L.
+    cine = cine or cinematic_options({})
+    path, moved = flythrough((world_to_camera @ to_level.T)[:, :3, :4], FLYTHROUGH_FRAMES, window=cine["window"],
+                             nearest=nearest, clearance=FLYTHROUGH_CLEARANCE_M, follow_view=True)
+    width, height = 1512, 840
+    focal = (width / 2) / math.tan(math.radians(FLYTHROUGH_HFOV_DEG) / 2)
+    flight = render_video(splat_path, destination, (np.asarray(path, np.float64) @ to_level).astype(np.float32),
+                          [[focal, 0.0, (width - 1) / 2], [0.0, focal, (height - 1) / 2], [0.0, 0.0, 1.0]],
+                          width, height, antialiased=antialiased, min_coverage=FLYTHROUGH_MIN_COVERAGE,
+                          near_m=FLYTHROUGH_CLEARANCE_M, supersample=cine["supersample"], clean=cine["clean"])
+    flight.update(nudged=moved, hfov_deg=FLYTHROUGH_HFOV_DEG, clearance_m=FLYTHROUGH_CLEARANCE_M, follows_view=True,
+                  smooth_window=cine["window"])
+    return flight
 
 
 def viewer_camera(extrinsics: np.ndarray, intrinsics: np.ndarray, image_shape: tuple[int, int]) -> dict:
@@ -179,6 +449,336 @@ def viewer_camera(extrinsics: np.ndarray, intrinsics: np.ndarray, image_shape: t
         "up": up.tolist(),
         "fov": float(np.degrees(2.0 * np.arctan(height / (2.0 * fy)))),
     }
+
+
+# ---- Photo / glasses jobs (DA3 path): held-out frames, SfM cameras, seeds ---------------------
+# Per-job options so each part the Mentra diagnosis blamed (augur-robotics-out/mentra-quality) can be
+# measured and replaced without a server restart. Frames: OpenCV cameras (x right, y down, z forward),
+# world-to-camera 3x4. Pixel centres: this file's numpy geometry (unproject, the transient filter, the
+# undistortion maps) puts them at integers; COLMAP, DA3 (rays through (i + 0.5) / W) and gsplat put
+# them at +0.5. Every K handed to DA3 or gsplat, or read back from DA3, is in that convention.
+
+SFM_FOCAL_PRIOR = 0.6  # focal guess x long side: ~80 deg across (Mentra Live is ~90); COLMAP's 1.2 is ~45 deg
+SEED_SOURCES = ("da3_gs", "da3_gs_aligned", "depth_points")
+
+
+def photo_options(request: dict) -> dict:
+    """The DA3 path's per-job options (request field, else env knob, else default). Absent, each keeps
+    today's behaviour: nothing held out, DA3 cameras, DA3's own Gaussians as seeds, DA3's VRAM-derived
+    resolution and view count, export cut at opacity 0.015, no depth prior. eval_max_side is the size
+    held-out frames are scored at (960: the iPhone corridor reference, job 1f54c29e, was scored there)."""
+    # A request that brings its cameras (ARKit, prepare_nerfstudio_job.py's "nerfstudio_colmap") uses
+    # them, and its pose_source says where they came from: only a pose-free photo job picks DA3 or SfM.
+    pose = "da3" if request.get("extrinsics") else option(request, "pose_source", "SPATIAL_POSE_SOURCE", "da3")
+    chosen = {
+        "holdout_every": option(request, "holdout_every", "SPATIAL_HOLDOUT_EVERY", 0),
+        "pose_source": pose,
+        "seed_source": option(request, "seed_source", "SPATIAL_SEED_SOURCE", "depth_points" if pose == "sfm" else "da3_gs"),
+        "da3_process_res": option(request, "da3_process_res", "SPATIAL_DA3_PROCESS_RES", 0) // 14 * 14,
+        "da3_max_views": option(request, "da3_max_views", "SPATIAL_DA3_MAX_VIEWS", 0),
+        "export_min_opacity": option(request, "export_min_opacity", "SPATIAL_EXPORT_MIN_OPACITY", 0.015),
+        "da3_depth_weight": option(request, "da3_depth_weight", "SPATIAL_DA3_DEPTH_WEIGHT", 0.0),
+        "sfm_min_registered": option(request, "sfm_min_registered", "SPATIAL_SFM_MIN_REGISTERED", 0.7),
+        "eval_max_side": option(request, "eval_max_side", "SPATIAL_EVAL_MAX_SIDE", 960),
+    }
+    if pose == "sfm" and chosen["seed_source"] == "da3_gs":
+        chosen["seed_source"] = "da3_gs_aligned"  # DA3's raw Gaussians are not in the SfM cameras' frame
+    problems = [message for bad, message in (
+        (pose not in ("da3", "sfm"), 'pose_source must be "da3" or "sfm"'),
+        (chosen["seed_source"] not in SEED_SOURCES, f"seed_source must be one of {', '.join(SEED_SOURCES)}"),
+        (chosen["holdout_every"] < 0 or chosen["holdout_every"] == 1, "holdout_every must be 0 (off) or at least 2"),
+        (chosen["da3_process_res"] and not 140 <= chosen["da3_process_res"] <= 1008, "da3_process_res must be 140-1008"),
+        (chosen["da3_max_views"] < 0, "da3_max_views must be 0 (automatic) or more"),
+        (not 0 <= chosen["export_min_opacity"] < 1, "export_min_opacity must be in [0, 1)"),
+        (chosen["da3_depth_weight"] < 0, "da3_depth_weight must be 0 or more"),
+        (not 0 < chosen["sfm_min_registered"] <= 1, "sfm_min_registered must be in (0, 1]"),
+        (not 64 <= chosen["eval_max_side"] <= 4096, "eval_max_side must be 64-4096")) if bad]
+    if problems:
+        raise ValueError("; ".join(problems))
+    return chosen
+
+
+def holdout_split(count: int, every: int) -> list[int]:
+    """Views held out of the fit to score it: every `every`-th, half a step in (capture_import's rule).
+    Never all of them; 0 = none."""
+    held = [n for n in range(count) if every > 1 and n % every == every // 2]
+    return held if len(held) < count else []
+
+
+def da3_budget(count: int, aspect: float, low_vram: bool, vram_gb: float, res: int = 0,
+               max_views: int = 0) -> tuple[int, int]:
+    """(DA3 process_res, views it takes) for `count` views of short/long side ratio `aspect`. On a small
+    card the peak is ~4.7 GiB fixed (weights, CUDA context, one-frame head chunk) plus ~0.3 GiB per
+    square 504 px view (backbone features + GS head and adapter), scaling with pixels: process_res
+    shrinks to fit every view, and below 280 px fewer views are kept. `res` fixes the resolution and
+    `max_views` caps the views (0 = automatic for either)."""
+    wanted = min(count, max_views) if max_views else count
+    if not low_vram:
+        return res or 504, wanted
+    fit = max(1.0, 0.85 * (vram_gb - 4.7) / (0.3 * aspect))
+    process_res = res or max(280, min(504, int(504 * (fit / wanted) ** 0.5) // 14 * 14))
+    return process_res, min(wanted, max(1, int(fit * (504 / process_res) ** 2)))
+
+
+def opencv_k(fx: float, fy: float, cx: float, cy: float) -> np.ndarray:
+    """3x3 K with pixel centres at integers (this file's convention) from COLMAP's (centres at +0.5)."""
+    return np.array([[fx, 0.0, cx - 0.5], [0.0, fy, cy - 0.5], [0.0, 0.0, 1.0]])
+
+
+def distort(x, y, k1: float, k2: float, p1: float, p2: float):
+    """COLMAP/OpenCV "OPENCV" lens model on normalised camera coordinates (z = 1): radial k1, k2 and
+    tangential p1, p2. Pixel = (fx x' + cx, fy y' + cy)."""
+    r2 = x * x + y * y
+    radial = 1 + k1 * r2 + k2 * r2 * r2
+    return x * radial + 2 * p1 * x * y + p2 * (r2 + 2 * x * x), y * radial + p1 * (r2 + 2 * y * y) + 2 * p2 * x * y
+
+
+def undistort_points(xd, yd, k1: float, k2: float, p1: float, p2: float, rounds: int = 100):
+    """distort()'s inverse by fixed-point iteration; NaN where it does not converge, i.e. past the
+    polynomial's fold, which a fit can put inside the image corners (163110's does)."""
+    xd, yd = np.asarray(xd, np.float64), np.asarray(yd, np.float64)
+    x, y = xd.copy(), yd.copy()
+    with np.errstate(over="ignore", invalid="ignore"):  # past the fold it runs off to infinity: that is the answer
+        for _ in range(rounds):
+            dx, dy = distort(x, y, k1, k2, p1, p2)
+            x, y = x + (xd - dx), y + (yd - dy)
+        dx, dy = distort(x, y, k1, k2, p1, p2)
+        lost = ~(np.hypot(dx - xd, dy - yd) < 1e-9)
+    return np.where(lost, np.nan, x), np.where(lost, np.nan, y)
+
+
+def undistortion(k, dist, width: int, height: int) -> tuple[np.ndarray, tuple[int, int], np.ndarray, np.ndarray]:
+    """(K, (width, height), map_x, map_y) of the pinhole image that undistorts a `width` x `height` image
+    taken through `k` (pixel centres at integers) and OPENCV `dist` (k1, k2, p1, p2). Same focal
+    lengths, and as large as fits without a blank pixel, like COLMAP's undistorter: barrel distortion
+    bows the input's edges outward, so the rectangle is bounded where each edge comes in most.
+    map_x/map_y say where each output pixel samples the input (cv2.remap)."""
+    fx, fy, cx, cy = float(k[0][0]), float(k[1][1]), float(k[0][2]), float(k[1][2])
+    u, v = np.linspace(0, width - 1, 4 * width), np.linspace(0, height - 1, 4 * height)
+
+    def inward(us, vs):  # the input's outermost pixel centres, undistorted (normalised)
+        return undistort_points((us - cx) / fx, (vs - cy) / fy, *dist)
+
+    left, right = np.nanmax(inward(np.zeros_like(v), v)[0]), np.nanmin(inward(np.full_like(v, width - 1), v)[0])
+    top, bottom = np.nanmax(inward(u, np.zeros_like(u))[1]), np.nanmin(inward(u, np.full_like(u, height - 1))[1])
+    size = [int((right - left) * fx + 1e-6) + 1, int((bottom - top) * fy + 1e-6) + 1]  # 719.9999 is 720 pixels
+    centre = [-left * fx, -top * fy]
+    for _ in range(64):  # whatever the lens, every output pixel must sample inside the input: trim until so
+        grid = np.meshgrid((np.arange(size[0]) - centre[0]) / fx, (np.arange(size[1]) - centre[1]) / fy)
+        dx, dy = distort(*grid, *dist)
+        map_x, map_y = (fx * dx + cx).astype(np.float32), (fy * dy + cy).astype(np.float32)
+        if map_x.min() >= -1e-3 and map_x.max() <= width - 1 + 1e-3 and map_y.min() >= -1e-3 and map_y.max() <= height - 1 + 1e-3:
+            break
+        size, centre = [size[0] - 2, size[1] - 2], [centre[0] - 1, centre[1] - 1]
+    else:
+        raise ValueError(f"no undistorted rectangle fits inside the image for distortion {list(dist)}")
+    return np.array([[fx, 0.0, centre[0]], [0.0, fy, centre[1]], [0.0, 0.0, 1.0]]), (size[0], size[1]), map_x, map_y
+
+
+def raw_to_pinhole(u, v, camera, k):
+    """Raw image pixel coordinates (centres at integers) in the undistorted pinhole image of K `k`
+    (centres at integers, as undistortion() returns it) through COLMAP's OPENCV `camera` (fx, fy, cx,
+    cy with centres at +0.5, k1, k2, p1, p2): the inverse of undistortion()'s maps, NaN past the
+    lens model's fold. Scoring warps pinhole renders back into the raw frames with it."""
+    fx, fy, cx, cy, *dist = camera
+    x, y = undistort_points((np.asarray(u, np.float64) - (cx - 0.5)) / fx, (np.asarray(v, np.float64) - (cy - 0.5)) / fy, *dist)
+    return k[0][0] * x + k[0][2], k[1][1] * y + k[1][2]
+
+
+def undistort_mask(mask: np.ndarray, maps, size: tuple[int, int]) -> np.ndarray:
+    """A person mask (any resolution, covering the raw image) through the same undistortion (nearest)."""
+    import cv2
+
+    raw = resize_mask(np.asarray(mask, bool), (size[1], size[0])).astype(np.uint8)
+    return cv2.remap(raw, maps[0], maps[1], cv2.INTER_NEAREST, borderMode=cv2.BORDER_REPLICATE) > 0
+
+
+def umeyama(source: np.ndarray, target: np.ndarray) -> tuple[float, np.ndarray, np.ndarray]:
+    """Least-squares similarity (scale, R, t) with target ~ scale R source + t (Umeyama 1991)."""
+    source, target = np.asarray(source, np.float64), np.asarray(target, np.float64)
+    a, b = source - source.mean(axis=0), target - target.mean(axis=0)
+    u, d, vt = np.linalg.svd(b.T @ a / len(a))
+    sign = np.diag([1.0, 1.0, 1.0 if np.linalg.det(u @ vt) >= 0 else -1.0])
+    turn = u @ sign @ vt
+    scale = float(np.trace(np.diag(d) @ sign) / max((a * a).sum() / len(a), 1e-18))
+    return scale, turn, target.mean(axis=0) - scale * turn @ source.mean(axis=0)
+
+
+def sim3_between(w2c_from, w2c_to) -> tuple[float, np.ndarray, np.ndarray]:
+    """(scale, R, t) with X_to = scale R X_from + t, for the same cameras given in two worlds that
+    differ by a similarity (DA3 moves supplied cameras into its own metric world that way when
+    align_to_input_ext_scale is off). R averages R_to^T R_from over the cameras; scale and t fit the
+    camera centres."""
+    a, b = np.asarray(w2c_from, np.float64)[:, :3, :4], np.asarray(w2c_to, np.float64)[:, :3, :4]
+    u, _, vt = np.linalg.svd(np.einsum("nji,njk->ik", b[:, :, :3], a[:, :, :3]))
+    turn = u @ np.diag([1.0, 1.0, np.sign(np.linalg.det(u @ vt)) or 1.0]) @ vt
+    p = -np.einsum("nji,nj->ni", a[:, :, :3], a[:, :, 3]) @ turn.T
+    q = -np.einsum("nji,nj->ni", b[:, :, :3], b[:, :, 3])
+    p0, q0 = p - p.mean(axis=0), q - q.mean(axis=0)
+    scale = float((p0 * q0).sum() / max((p0 * p0).sum(), 1e-18))
+    return scale, turn, q.mean(axis=0) - scale * p.mean(axis=0)
+
+
+def move_cameras(w2c, scale: float, turn, shift) -> np.ndarray:
+    """World-to-camera 3x4s re-expressed in the world X' = scale R X + t: same view directions,
+    centres moved, camera-frame distances scaled (every world point keeps its pixel)."""
+    m = np.asarray(w2c, np.float64)[:, :3, :4]
+    rotation = m[:, :, :3] @ np.asarray(turn, np.float64).T
+    centre = scale * -np.einsum("nji,nj->ni", m[:, :, :3], m[:, :, 3]) @ np.asarray(turn, np.float64).T + shift
+    return np.concatenate([rotation, -np.einsum("nij,nj->ni", rotation, centre)[..., None]], axis=2)
+
+
+def gaussian_sim3(means, depths, extrinsics, intrinsics, sample: int = 50_000, seed: int = 0):
+    """(scale, R, t, median residual): the similarity taking DA3's Gaussians (means (views, H, W, 3), one
+    per pixel, in the frame DA3's Gaussian head built them in) onto the same pixels' depth back-projected
+    through the published cameras. DA3's nested metric model scales depth and cameras after that head
+    ran (~0.78 on the Mentra jobs), and with supplied cameras the head works in a normalised
+    first-camera frame: unaligned, those seeds miss the cameras they are fitted to."""
+    means = np.asarray(means, np.float64).reshape(-1, 3)
+    targets = np.concatenate([unproject(d, np.asarray(e, np.float64)[:3, :4], np.asarray(k, np.float64))
+                              for d, e, k in zip(depths, extrinsics, intrinsics)])
+    good = np.flatnonzero(np.isfinite(means).all(axis=1) & np.isfinite(targets).all(axis=1)
+                          & (np.asarray(depths).reshape(-1) > 0))
+    pick = np.random.default_rng(seed).choice(good, min(sample, len(good)), replace=False)
+    source, target = means[pick], targets[pick]
+    fit = umeyama(source, target)
+    miss = np.linalg.norm(fit[0] * source @ fit[1].T + fit[2] - target, axis=1)
+    fit = umeyama(source[miss <= np.percentile(miss, 80)], target[miss <= np.percentile(miss, 80)])  # less sky and edges
+    miss = np.linalg.norm(fit[0] * source @ fit[1].T + fit[2] - target, axis=1)
+    return fit[0], fit[1], fit[2], float(np.median(miss))
+
+
+def align_gaussian_ply(source: Path, destination: Path, scale: float, turn, shift) -> None:
+    """Write `source` (3DGS PLY) moved by x -> scale R x + t: means and log-scales here, then
+    level_gaussian_ply turns means, rotations and SH about the origin (shifted by R^T t first)."""
+    vertices = PlyData.read(source)["vertex"].data.copy()
+    before = np.asarray(turn, np.float64).T @ np.asarray(shift, np.float64)
+    for i, axis in enumerate("xyz"):
+        vertices[axis] = scale * vertices[axis] + before[i]
+    for i in range(3):
+        vertices[f"scale_{i}"] += math.log(scale)
+    PlyData([PlyElement.describe(vertices, "vertex")], text=False).write(destination)
+    level_gaussian_ply(destination, np.asarray(turn, np.float64))
+
+
+def keep_views(prediction, index: list[int]) -> None:
+    """Keep only views `index` of a DA3 Prediction, in place: held-out frames get DA3's cameras but
+    never seed or fit the splat. Its Gaussians are (1, views * H * W, ...) blocks in view order."""
+    import dataclasses
+
+    count = len(prediction.depth)
+    for name in ("depth", "sky", "conf", "extrinsics", "intrinsics", "processed_images"):
+        if getattr(prediction, name, None) is not None:
+            setattr(prediction, name, getattr(prediction, name)[index])
+    if prediction.gaussians is not None:
+        def pick(tensor):
+            return tensor.reshape(tensor.shape[0], count, -1, *tensor.shape[2:])[:, index].reshape(
+                tensor.shape[0], -1, *tensor.shape[2:])
+
+        prediction.gaussians = type(prediction.gaussians)(**{
+            field.name: pick(getattr(prediction.gaussians, field.name)) for field in dataclasses.fields(prediction.gaussians)})
+
+
+def native_intrinsics(intrinsics, processed_hw, native_hw) -> np.ndarray:
+    """DA3's K at its processed size, scaled to the input image's (DA3 resizes each axis, no crop)."""
+    k = np.asarray(intrinsics, np.float32).copy()
+    k[:, 0, :] *= native_hw[1] / processed_hw[1]
+    k[:, 1, :] *= native_hw[0] / processed_hw[0]
+    return k
+
+
+def solve_sfm(paths: list[str], work: Path) -> dict:
+    """pycolmap structure-from-motion on the CPU over the job's own images: SIFT, exhaustive matching,
+    incremental mapping with one shared OPENCV camera (fx fy cx cy k1 k2 p1 p2; principal point held at
+    the centre) and relaxed absolute-pose thresholds, since a frame after a fast head turn at ~1 fps
+    shares few points with the model. The Mentra diagnosis's settings (augur-robotics-out/
+    mentra-quality/sfm): 142/142 frames of run 163110 at 0.96 px. Returns the largest model."""
+    import pycolmap
+
+    folder, names = Path(paths[0]).parent, [Path(path).name for path in paths]
+    assert all(Path(path).parent == folder for path in paths), "SfM reads the images from one folder"
+    with Image.open(paths[0]) as first:
+        width, height = first.size
+    focal, threads = SFM_FOCAL_PRIOR * max(width, height), os.cpu_count() or 4
+    work.mkdir(parents=True, exist_ok=True)
+    database, clock = work / "database.db", [time.monotonic()]
+    reader = pycolmap.ImageReaderOptions()
+    reader.camera_model, reader.camera_params = "OPENCV", f"{focal},{focal},{width / 2},{height / 2},0,0,0,0"
+    extraction = pycolmap.FeatureExtractionOptions()
+    extraction.num_threads, extraction.use_gpu = threads, False
+    pycolmap.extract_features(database, folder, image_names=names, camera_mode=pycolmap.CameraMode.SINGLE,
+                              reader_options=reader, extraction_options=extraction, device=pycolmap.Device.cpu)
+    clock.append(time.monotonic())
+    matching = pycolmap.FeatureMatchingOptions()
+    matching.num_threads, matching.use_gpu = threads, False
+    # ponytail: exhaustive is O(frames^2), ~1 min for 100 frames; sequential + loop detection past a few hundred.
+    pycolmap.match_exhaustive(database, matching_options=matching, device=pycolmap.Device.cpu)
+    clock.append(time.monotonic())
+    mapper = pycolmap.IncrementalPipelineOptions()
+    mapper.num_threads = mapper.mapper.num_threads = threads
+    mapper.random_seed = mapper.mapper.random_seed = 1
+    mapper.mapper.abs_pose_min_num_inliers, mapper.mapper.abs_pose_min_inlier_ratio = 15, 0.15  # defaults 30, 0.25
+    mapper.mapper.init_min_num_inliers = 50  # default 100
+    assert mapper.mapper.abs_pose_min_num_inliers == 15, "this pycolmap returns copies of nested options"
+    (work / "sparse").mkdir(exist_ok=True)
+    models = pycolmap.incremental_mapping(database, folder, work / "sparse", options=mapper)
+    clock.append(time.monotonic())
+    if not models:
+        raise RuntimeError("structure-from-motion registered no frames")
+    model = max(models.values(), key=lambda candidate: candidate.num_reg_images())
+    camera = next(iter(model.cameras.values()))
+    view = {name: n for n, name in enumerate(names)}
+    return {"w2c": {view[model.images[i].name]: np.asarray(model.images[i].cam_from_world().matrix(), np.float64)
+                    for i in model.reg_image_ids()},
+            "camera": [float(value) for value in camera.params], "camera_model": str(camera.model_name),
+            "width": width, "height": height, "pycolmap": pycolmap.__version__,
+            "mean_reprojection_error_px": round(float(model.compute_mean_reprojection_error()), 4),
+            "points3D": int(model.num_points3D()), "model_sizes": sorted((m.num_reg_images() for m in models.values()), reverse=True),
+            "timings_s": dict(zip(("extract", "match", "map"), (round(b - a, 1) for a, b in zip(clock, clock[1:]))))}
+
+
+def sfm_cameras(paths: list[str], root: Path, min_registered: float) -> dict:
+    """SfM cameras for the job's images, undistorted to one pinhole camera: {"views": undistorted PNG per
+    image (None if unregistered), "w2c": (images, 3, 4) SfM-world cameras (NaN if unregistered), "K"
+    (pixel centres at +0.5, for DA3 and gsplat), "size" (width, height), "maps" (for masks), "lens"
+    (for scoring against the raw frames, gaussian_refiner._lens_warp), "report"}. Raises when under
+    `min_registered` of them register."""
+    import cv2
+
+    solved = solve_sfm(paths, root / "sfm")
+    registered = sorted(solved["w2c"])
+    if len(registered) < min_registered * len(paths):
+        raise RuntimeError(f"structure-from-motion registered {len(registered)} of {len(paths)} frames, "
+                           f"under sfm_min_registered {min_registered:g}")
+    assert solved["camera_model"] == "OPENCV", solved["camera_model"]
+    fx, fy, cx, cy, *dist = solved["camera"]
+    clock = time.monotonic()
+    k, size, map_x, map_y = undistortion(opencv_k(fx, fy, cx, cy), dist, solved["width"], solved["height"])
+    views = [None] * len(paths)
+    for i in registered:
+        views[i] = str(root / f"undistorted-{i:04d}.png")
+        raw = cv2.imread(paths[i], cv2.IMREAD_COLOR)
+        assert raw is not None and raw.shape[:2] == (solved["height"], solved["width"]), f"image {i} is not {solved['width']}x{solved['height']}"
+        cv2.imwrite(views[i], cv2.remap(raw, map_x, map_y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE),
+                    [cv2.IMWRITE_PNG_COMPRESSION, 1])
+    w2c = np.full((len(paths), 3, 4), np.nan)
+    for i in registered:
+        w2c[i] = solved["w2c"][i]
+    edge = k.copy()  # DA3 and gsplat put pixel centres at +0.5; the maps above put them at integers
+    edge[:2, 2] += 0.5
+    report = {key: solved[key] for key in ("pycolmap", "mean_reprojection_error_px", "points3D", "model_sizes")}
+    report.update(
+        frames=len(paths), registered=len(registered), unregistered_views=[i for i in range(len(paths)) if i not in solved["w2c"]],
+        settings="SIFT, exhaustive matching, incremental mapper (abs-pose 15 inliers / 0.15 ratio, init 50), one OPENCV "
+                 f"camera, principal point fixed at the centre, focal prior {SFM_FOCAL_PRIOR} x long side",
+        camera_opencv=dict(zip(("fx", "fy", "cx", "cy", "k1", "k2", "p1", "p2"), [round(v, 6) for v in solved["camera"]])),
+        camera_convention="COLMAP pixels (centres at +0.5), raw images",
+        undistorted={"width": size[0], "height": size[1], "fx": round(float(edge[0, 0]), 4), "fy": round(float(edge[1, 1]), 4),
+                     "cx": round(float(edge[0, 2]), 4), "cy": round(float(edge[1, 2]), 4), "convention": "COLMAP pixels (centres at +0.5)"},
+        timings_s={**solved["timings_s"], "undistort": round(time.monotonic() - clock, 1)})
+    return {"views": views, "w2c": w2c, "K": edge.astype(np.float32), "size": size, "maps": (map_x, map_y),
+            "lens": (size, functools.partial(raw_to_pinhole, camera=solved["camera"], k=k)),
+            "raw_size": (solved["width"], solved["height"]), "registered": registered, "report": report}
 
 
 # ---- LiDAR (iOS captures, local/CAPTURE_DEPTH.md) ----------------------------------------------
@@ -345,11 +945,12 @@ def lidar_cloud(depths, extrinsics, depth_intrinsics, image_paths, limit: int) -
     return voxel_downsample(np.concatenate(points), np.concatenate(colors), LIDAR_VOXEL_M, limit)
 
 
-def depth_scale_ratios(depths, extrinsics, depth_intrinsics, prediction) -> list[float | None]:
-    """Per DA3 view: median of LiDAR z / DA3 depth where LiDAR points project into DA3's image."""
+def depth_scale_ratios(depths, extrinsics, depth_intrinsics, prediction, da3_intrinsics) -> list[float | None]:
+    """Per DA3 view: median of LiDAR z / DA3 depth where LiDAR points project into DA3's image
+    (da3_intrinsics: DA3's K with pixel centres at integers, main()'s k_int)."""
     ratios = []
     for depth, extrinsic, intrinsic, da3_depth, da3_extrinsic, da3_k in zip(
-            depths, extrinsics, depth_intrinsics, prediction.depth, prediction.extrinsics, prediction.intrinsics):
+            depths, extrinsics, depth_intrinsics, prediction.depth, prediction.extrinsics, da3_intrinsics):
         if depth is None:
             ratios.append(None)
             continue
@@ -380,7 +981,8 @@ def clear_path(centres: np.ndarray, nearest, clearance: float, rounds: int = 8) 
     return centres, int(moved.sum())
 
 
-def flythrough(extrinsics: np.ndarray, count: int, window: int = 9, nearest=None, clearance: float = 0.0):
+def flythrough(extrinsics: np.ndarray, count: int, window: int = 9, nearest=None, clearance: float = 0.0,
+               follow_view: bool = False):
     """`count` OpenCV world-to-camera matrices along the moving average of the capture trajectory
     (free space: the phone was there), looking level along the smoothed direction of travel
     (the cameras' own smoothed view where the walker stood still), pushed `clearance` metres
@@ -405,9 +1007,14 @@ def flythrough(extrinsics: np.ndarray, count: int, window: int = 9, nearest=None
     look = average(rotation[:, 2]) * level  # rows of R are the camera axes in world: +Z looks forward
     still = np.linalg.norm(travel, axis=1) < 1e-3  # under 1 mm per fitted frame: standing, maybe turning
     travel[still] = look[still] / np.maximum(np.linalg.norm(look[still], axis=1, keepdims=True), 1e-9) * 1e-3
-    z = resample(travel)
+    z = resample(average(rotation[:, 2]) if follow_view else travel)  # follow_view: where the wearer looked
     z /= np.maximum(np.linalg.norm(z, axis=1, keepdims=True), 1e-12)
     y = np.tile([0.0, -1.0, 0.0], (count, 1))  # OpenCV +Y points down
+    if follow_view:  # keep the pitch, drop the roll: down made perpendicular to each look direction
+        y -= np.sum(y * z, axis=1, keepdims=True) * z
+        flat = np.linalg.norm(y, axis=1) < 1e-3  # looking straight up or down: no horizon to keep
+        y[flat] = np.cross(z[flat], [1.0, 0.0, 0.0])
+        y /= np.maximum(np.linalg.norm(y, axis=1, keepdims=True), 1e-12)
     centres, moved = clear_path(resample(centres), nearest, clearance) if nearest is not None else (resample(centres), 0)
     path = np.tile(np.eye(4), (count, 1, 1))
     path[:, :3, :3] = np.stack([np.cross(y, z), y, z], axis=1)
@@ -423,12 +1030,14 @@ def fit_budget(request: dict, low_vram: bool, vram_gb: float) -> tuple[int, int 
     # Fit-time calibration knobs: densification stops at the Gaussian budget
     # (~0.7 KB of VRAM each while fitting); the fit resolution can be capped too.
     max_side = min(max_side, int(os.environ.get("SPATIAL_REFINE_MAX_SIDE") or max_side))
-    return max_side, int(os.environ.get("SPATIAL_REFINE_MAX_GAUSSIANS") or (vram_gb - 2) * 500_000)
+    # Per-job "gaussian_budget" overrides the card estimate (an out-of-memory fit fails that job only).
+    return max_side, int(request.get("gaussian_budget") or os.environ.get("SPATIAL_REFINE_MAX_GAUSSIANS")
+                         or (vram_gb - 2) * 500_000)
 
 
 def lidar_limit(request: dict) -> int:
-    return min(int(request.get("max_points", 1_000_000)),
-               int(os.environ.get("SPATIAL_LIDAR_MAX_POINTS") or request.get("gaussian_max_gaussians", 500_000)))
+    """LiDAR seed points: SPATIAL_LIDAR_MAX_POINTS (default 2M), capped by the request's max_points."""
+    return min(int(request.get("max_points", 2_000_000)), int(os.environ.get("SPATIAL_LIDAR_MAX_POINTS") or 2_000_000))
 
 
 def lidar_world(request: dict, root: Path, views: list[str], depths: list, train: list[int],
@@ -438,6 +1047,7 @@ def lidar_world(request: dict, root: Path, views: list[str], depths: list, train
     if not request.get("extrinsics") or not request.get("intrinsics") or not any(depths[i] is not None for i in train):
         raise ValueError("geometry lidar needs extrinsics, intrinsics and depth_urls with confidence maps")
     extrinsics = np.asarray(request["extrinsics"], dtype=np.float32)[:, :3, :4]
+    people = [None if mask is None else widen(mask) for mask in read_masks(request, root, len(views))]  # NPU person masks
     intrinsics = np.asarray(request["intrinsics"], dtype=np.float32)
     depth_intrinsics = request.get("depth_intrinsics") or [None] * len(views)
     options = fit_options(request)
@@ -469,6 +1079,7 @@ def lidar_world(request: dict, root: Path, views: list[str], depths: list, train
             depth_weight_end=options["depth_weight_end"], densify=options["densify"],
             antialiased=options["antialiased"], sh_degree=options["sh_degree"],
             appearance=options["appearance"], pose_refine=options["pose_refine"],
+            masks=[people[i] for i in train] if any(people[i] is not None for i in train) else None,
         )
         fitted_extrinsics = refinement.pop("refined_extrinsics")  # the cameras the splat agrees with
         splat_path = optimized_path
@@ -490,12 +1101,16 @@ def lidar_world(request: dict, root: Path, views: list[str], depths: list, train
         # 1512x840 like the DA3 path's HD cinematic, at SPATIAL_FLYTHROUGH_HFOV_DEG across.
         width, height = 1512, 840
         focal = (width / 2) / math.tan(math.radians(FLYTHROUGH_HFOV_DEG) / 2)
-        path, moved = flythrough(fitted_extrinsics, FLYTHROUGH_FRAMES, nearest=nearest, clearance=FLYTHROUGH_CLEARANCE_M)
+        cine = cinematic_options(request)
+        path, moved = flythrough(fitted_extrinsics, FLYTHROUGH_FRAMES, window=cine["window"], nearest=nearest,
+                                 clearance=FLYTHROUGH_CLEARANCE_M)
         flight = render_video(splat_path, cinematic_path, path,
                               [[focal, 0.0, (width - 1) / 2], [0.0, focal, (height - 1) / 2], [0.0, 0.0, 1.0]],
                               width, height, antialiased=options["antialiased"],
-                              min_coverage=FLYTHROUGH_MIN_COVERAGE, near_m=FLYTHROUGH_CLEARANCE_M)
-        flight.update(nudged=moved, hfov_deg=FLYTHROUGH_HFOV_DEG, clearance_m=FLYTHROUGH_CLEARANCE_M)
+                              min_coverage=FLYTHROUGH_MIN_COVERAGE, near_m=FLYTHROUGH_CLEARANCE_M,
+                              supersample=cine["supersample"], clean=cine["clean"])
+        flight.update(nudged=moved, hfov_deg=FLYTHROUGH_HFOV_DEG, clearance_m=FLYTHROUGH_CLEARANCE_M,
+                      smooth_window=cine["window"])
     except Exception as error:
         cinematic_path, cinematic_error = None, f"{type(error).__name__}: {error}"
     return {
@@ -507,27 +1122,38 @@ def lidar_world(request: dict, root: Path, views: list[str], depths: list, train
                   "lidar_points_added": int(len(points)), "depth_scale_ratio": None, **seeding,
                   "depth_loss_weight": options["depth_weight"] if refinement else 0.0, "fit_options": options,
                   "flythrough": flight, "cinematic_error": cinematic_error,
+                  "npu_masked_views": int(sum(people[i] is not None for i in train)),
                   "timings_s": dict(zip(("seed", "fit", "flythrough"), (round(b - a, 1) for a, b in zip(clock, clock[1:] + [time.monotonic()]))))},
     }
 
 
 def evaluate(request: dict, root: Path, views: list[str], depths: list, train: list[int], holdout: list[int],
-             splat_path: Path, max_side: int, fitted_extrinsics=None, options: dict | None = None) -> tuple[dict, Path | None]:
+             splat_path: Path, max_side: int, fitted_extrinsics=None, options: dict | None = None,
+             cameras=None, masks: list | None = None, lens=None) -> tuple[dict, Path | None]:
     """Render the splat from the capture's own cameras, one view at a time: held-out frames (never
-    fitted) and the fitted ones for comparison. Writes compare.mp4 for the held-out frames.
+    fitted) and the fitted ones for comparison, every frame area-resized to max_side. Writes
+    compare.mp4 for the held-out frames.
     Fitted frames use the cameras the fit refined (fitted_extrinsics); held-out frames keep their
-    ARKit cameras, and with eval_pose_steps their aligned scores add a test-time pose fit."""
-    extrinsics = np.asarray(request["extrinsics"], dtype=np.float32)[:, :3, :4].copy()
+    ARKit cameras (or `cameras`, (extrinsics, intrinsics) for every view, when a photo job estimated
+    them), and with eval_pose_steps their aligned scores add a test-time pose fit. `masks` (person
+    masks per view, None where absent) add scores without the masked pixels: hands move. `lens`:
+    `views` are raw frames and the cameras pinhole ones (SfM), see evaluate_views."""
+    extrinsics, intrinsics = cameras if cameras is not None else (request["extrinsics"], request["intrinsics"])
+    extrinsics = np.asarray(extrinsics, dtype=np.float32)[:, :3, :4].copy()
     if fitted_extrinsics is not None:
         extrinsics[train] = fitted_extrinsics
-    intrinsics = np.asarray(request["intrinsics"], dtype=np.float32)
+    intrinsics = np.asarray(intrinsics, dtype=np.float32)
     options = options or fit_options(request)
     compare_path = root / "compare.mp4" if holdout else None
     rows = []
-    for indices, path, steps in ((holdout, compare_path, options["eval_pose_steps"]), (train, None, 0)):
+    # Fitted views only show how well the fit memorised them: an even sample is enough (and 1000 of
+    # them took minutes). Held-out views are always all scored.
+    scored_train = [train[i] for i in sorted({round(i) for i in np.linspace(0, len(train) - 1, min(len(train), EVAL_TRAIN_VIEWS))})] if train else []
+    for indices, path, steps in ((holdout, compare_path, options["eval_pose_steps"]), (scored_train, None, 0)):
         scored = evaluate_views(splat_path, [views[i] for i in indices], extrinsics[indices], intrinsics[indices],
                                 [depths[i] for i in indices], max_side=max_side, compare_path=path,
-                                antialiased=options["antialiased"], align_steps=steps) if indices else []
+                                antialiased=options["antialiased"], align_steps=steps,
+                                masks=[masks[i] for i in indices] if masks else None, lens=lens) if indices else []
         rows += [{"view": i, "holdout": path is not None, **row} for i, row in zip(indices, scored)]
     rows.sort(key=lambda row: row["view"])
     times = request.get("view_timestamps")
@@ -537,6 +1163,15 @@ def evaluate(request: dict, root: Path, views: list[str], depths: list, train: l
         return round(float(reduce(values)), digits) if values else None
 
     median = functools.partial(mean, reduce=np.median, digits=4)
+
+    def ci95(part, key):  # Student-t interval of the mean: 12 views leave it ~+-2 dB wide at the corridor's per-view spread
+        values = np.array([row[key] for row in part if row[key] is not None], np.float64)
+        if len(values) < 3:
+            return None
+        z, df = 1.959964, len(values) - 1  # t quantile by Cornish-Fisher: within 0.01 from 5 views
+        half = (z + (z ** 3 + z) / (4 * df) + (5 * z ** 5 + 16 * z ** 3 + 3 * z) / (96 * df ** 2)) * values.std(ddof=1) / math.sqrt(len(values))
+        return [round(float(values.mean() - half), 3), round(float(values.mean() + half), 3)]
+
     windows = []
     for chunk in np.array_split(np.arange(len(rows)), max(1, min(DRIFT_WINDOWS, len(rows)))):
         part = [rows[i] for i in chunk]
@@ -553,10 +1188,23 @@ def evaluate(request: dict, root: Path, views: list[str], depths: list, train: l
                             f"to {worst[1]:.3f} m (views {worst[0]['views']}): tracking drift or a failed fit late in the capture")
     held = [row for row in rows if row["holdout"]]
     fitted = [row for row in rows if not row["holdout"]]
+    masked = [row for row in held if row.get("psnr_masked") is not None]
     block = {"holdout_views": holdout, "holdout_psnr": mean(held, "psnr"), "holdout_ssim": mean(held, "ssim"),
              "holdout_psnr_color": mean(held, "psnr_color"), "holdout_psnr_aligned": mean(held, "psnr_aligned"),
              "holdout_ssim_aligned": mean(held, "ssim_aligned"), "eval_pose_steps": options["eval_pose_steps"],
-             "gate_metric": "holdout_psnr (raw: ARKit camera, no colour fit)",
+             "holdout_psnr_ci95": ci95(held, "psnr"), "holdout_psnr_aligned_ci95": ci95(held, "psnr_aligned"),
+             "gate_metric": f"holdout_psnr (raw: {'ARKit' if cameras is None else 'estimated'} camera, no colour fit)",
+             # What every score here is measured against: change either and scores stop being comparable.
+             "eval_max_side": max_side, "eval_target": "the frame as captured, area-resized (exact pixel overlap) to eval_max_side" + (
+                 "; the pinhole (undistorted) render is warped through the SfM lens into it, uncovered pixels left out"
+                 if lens else ""),
+             "align_protocol": "eval_pose_steps of pose + colour fit at half resolution, K scaled per axis (pixel centres "
+                               "at +0.5); aligned scores of earlier jobs (e.g. 1f54c29e) had a half-res K 0.5 px off",
+             "masked_metric": "holdout_psnr_masked / holdout_psnr_aligned_masked leave out person pixels (NPU masks, widened) "
+                              "and average only the holdout_masked_views views that had a mask; holdout_psnr_on_masked_views "
+                              "is the unmasked score of those same views. The pose and colour fits still see every pixel.",
+             "holdout_masked_views": len(masked), "holdout_psnr_on_masked_views": mean(masked, "psnr"),
+             "holdout_psnr_masked": mean(held, "psnr_masked"), "holdout_psnr_aligned_masked": mean(held, "psnr_aligned_masked"),
              "train_psnr": mean(fitted, "psnr"), "train_ssim": mean(fitted, "ssim"),
              "train_psnr_aligned": mean(fitted, "psnr_aligned"),
              "holdout_depth_residual_m": median(held, "depth_residual_m"),
@@ -567,22 +1215,23 @@ def evaluate(request: dict, root: Path, views: list[str], depths: list, train: l
 
 def judge(request: dict, root: Path, views: list[str], depths: list, train: list[int], holdout: list[int],
           splat_path: Path, max_side: int, refinement_error: str | None, fitted_extrinsics=None,
-          options: dict | None = None) -> tuple[dict, Path | None]:
-    """Jobs that came with cameras (captures) are scored against their held-out frames; that
-    score sets reconstruction.json "quality". Other jobs are left exactly as before. A drift
-    warning is listed in quality_reasons but alone does not make the quality "poor"."""
-    if not request.get("extrinsics") or not (holdout or request.get("geometry") == "lidar"):
+          options: dict | None = None, cameras=None, masks: list | None = None, lens=None) -> tuple[dict, Path | None]:
+    """Jobs that came with cameras (captures), and photo jobs given `cameras` (holdout_every or SfM),
+    are scored against their held-out frames; that score sets reconstruction.json "quality". Other
+    jobs are left exactly as before. A drift warning is listed in quality_reasons but alone does not
+    make the quality "poor"."""
+    if cameras is None and (not request.get("extrinsics") or not (holdout or request.get("geometry") == "lidar")):
         return {}, None
     status("running", 92, "scoring the splat against held-out frames")
     started = time.monotonic()
     evaluation, compare_path, reasons = None, None, []
     try:
         evaluation, compare_path = evaluate(request, root, views, depths, train, holdout, splat_path, max_side,
-                                            fitted_extrinsics, options)
+                                            fitted_extrinsics, options, cameras, masks, lens)
     except Exception as error:
         reasons.append(f"evaluation failed: {type(error).__name__}: {error}")
     if evaluation and evaluation["holdout_psnr"] is None:
-        reasons.append("no held-out frames to score (set AUGUR_CAPTURE_HOLDOUT_EVERY)")
+        reasons.append("no held-out frames to score (set AUGUR_CAPTURE_HOLDOUT_EVERY, or holdout_every for photo jobs)")
     elif evaluation and evaluation["holdout_psnr"] < MIN_HOLDOUT_PSNR:
         reasons.append(f"held-out PSNR {evaluation['holdout_psnr']:.1f} dB is below SPATIAL_MIN_HOLDOUT_PSNR "
                        f"({MIN_HOLDOUT_PSNR:g} dB)")
@@ -596,10 +1245,167 @@ def judge(request: dict, root: Path, views: list[str], depths: list, train: list
             "quality_reasons": reasons + (evaluation["warnings"] if evaluation else [])}, compare_path
 
 
+# ---- levelling: every export has +Y up --------------------------------------------------------
+# ARKit worlds are gravity-aligned (+Y up) and pass through untouched. A photo upload's DA3 world is
+# its first camera's frame, tilted however that photo was held, so it is turned until up is +Y.
+
+def rotation_to_y(up: np.ndarray) -> np.ndarray:
+    """The smallest rotation taking unit vector `up` to +Y."""
+    up = np.asarray(up, np.float64) / np.linalg.norm(up)
+    axis, cos = np.cross(up, [0.0, 1.0, 0.0]), up[1]
+    if np.linalg.norm(axis) < 1e-9:
+        return np.eye(3) if cos > 0 else np.diag([1.0, -1.0, -1.0])  # already up, or upside down
+    skew = np.array([[0, -axis[2], axis[1]], [axis[2], 0, -axis[0]], [-axis[1], axis[0], 0]])
+    return np.eye(3) + skew + skew @ skew * (1 - cos) / np.dot(axis, axis)
+
+
+def level_rotation(extrinsics, points: np.ndarray | None = None, seed: int = 0) -> tuple[np.ndarray, str]:
+    """(rotation making the world's up +Y, "camera_roll", "camera_mean" or "floor_plane").
+
+    Up starts from the cameras. People rarely roll a camera, but they pitch it a lot (a Mentra
+    wearer looks ~50° down at a counter), so up is the direction perpendicular to every camera's x
+    axis ("camera_roll") when the cameras face enough different ways; else the mean of their up
+    axes ("camera_mean", which assumes no pitch). That up is replaced by the normal of a RANSAC floor
+    plane when one dominates the lowest quarter of the points, lies within 30° of it, and sits below
+    the median camera."""
+    rotation = np.asarray(extrinsics, np.float64)[:, :3, :3]
+    up = -rotation[:, 1].mean(axis=0)
+    up /= np.linalg.norm(up)
+    prior = "camera_mean"
+    right = rotation[:, 0]  # each camera's x axis in world
+    values, vectors = np.linalg.eigh(right.T @ right)
+    # ponytail: zero roll is trusted when the x axes span a plane (yaw spread), the leftover (roll
+    # noise) is small next to it, and almost no frame is rolled 90°; one viewing direction or a
+    # portrait/landscape mix falls back to the camera mean (inputs are EXIF-turned upright first).
+    # A camera whose x axis is far from horizontal under the zero-roll answer is a 90°-rolled
+    # (portrait) frame, not roll noise: more than a tenth of those and the answer is not trusted.
+    rolled = np.abs(right @ vectors[:, 0]) > math.sin(math.radians(30))
+    if (len(right) >= 3 and values[1] >= 0.03 * len(right) and values[0] <= 0.25 * values[1]
+            and rolled.mean() <= 0.1):
+        up = vectors[:, 0] * (np.sign(vectors[:, 0] @ up) or 1.0)
+        prior = "camera_roll"
+    centres = -np.einsum("nji,nj->ni", rotation, np.asarray(extrinsics, np.float64)[:, :3, 3])
+    points = np.asarray(points if points is not None else np.zeros((0, 3)), np.float64)
+    points = points[np.isfinite(points).all(axis=1)]
+    if len(points) < 100:
+        return rotation_to_y(up), prior
+    rng = np.random.default_rng(seed)
+    height = points @ up
+    low = points[height <= np.percentile(height, 25)]
+    low = low[rng.choice(len(low), min(len(low), 100_000), replace=False)]
+    tolerance = 0.01 * float(np.percentile(np.linalg.norm(points - np.median(points, axis=0), axis=1), 90))
+    best, best_count = None, 0.2 * len(low)  # a floor must hold a fifth of the low points
+    for _ in range(300):
+        a, b, c = low[rng.choice(len(low), 3, replace=False)]
+        normal = np.cross(b - a, c - a)
+        if np.linalg.norm(normal) < 1e-12:
+            continue
+        normal /= np.linalg.norm(normal)
+        normal *= np.sign(normal @ up) or 1.0
+        if normal @ up < math.cos(math.radians(30)):
+            continue
+        count = int((np.abs((low - a) @ normal) < tolerance).sum())
+        if count > best_count:
+            best, best_count = (a, normal), count
+    if best is None:
+        return rotation_to_y(up), prior
+    inliers = low[np.abs((low - best[0]) @ best[1]) < tolerance]
+    normal = np.linalg.svd(inliers - inliers.mean(axis=0), full_matrices=False)[2][2]  # least-squares plane
+    normal *= np.sign(normal @ up) or 1.0
+    if np.median(centres @ normal) <= inliers.mean(axis=0) @ normal:  # cameras below it: a ceiling, not a floor
+        return rotation_to_y(up), prior
+    return rotation_to_y(normal), "floor_plane"
+
+
+def matrix_quaternion(rotation: np.ndarray) -> np.ndarray:
+    """(w, x, y, z) of a rotation matrix."""
+    m = np.asarray(rotation, np.float64)
+    w = math.sqrt(max(0.0, 1 + m[0, 0] + m[1, 1] + m[2, 2])) / 2
+    x = math.copysign(math.sqrt(max(0.0, 1 + m[0, 0] - m[1, 1] - m[2, 2])) / 2, m[2, 1] - m[1, 2])
+    y = math.copysign(math.sqrt(max(0.0, 1 - m[0, 0] + m[1, 1] - m[2, 2])) / 2, m[0, 2] - m[2, 0])
+    z = math.copysign(math.sqrt(max(0.0, 1 - m[0, 0] - m[1, 1] + m[2, 2])) / 2, m[1, 0] - m[0, 1])
+    return np.array([w, x, y, z])
+
+
+def rotate_gaussians(means: np.ndarray, quats: np.ndarray, rotation: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Gaussians (world means, (w, x, y, z) quaternions) turned by `rotation` about the origin.
+    Scales are per-axis in each Gaussian's own frame, so they do not change."""
+    w0, x0, y0, z0 = matrix_quaternion(rotation)
+    w, x, y, z = np.asarray(quats, np.float64).T
+    turned = np.stack([w0 * w - x0 * x - y0 * y - z0 * z, w0 * x + x0 * w + y0 * z - z0 * y,
+                       w0 * y - x0 * z + y0 * w + z0 * x, w0 * z + x0 * y - y0 * x + z0 * w], axis=1)
+    return np.asarray(means, np.float64) @ np.asarray(rotation).T, turned
+
+
+def rotate_sh1(rest: np.ndarray, rotation: np.ndarray) -> np.ndarray:
+    """Degree-1 SH rests (N, 9), Inria layout f_rest_<channel * 3 + k>, turned with the world.
+    3DGS and gsplat evaluate degree 1 as c . (-y, z, -x) of the view direction, i.e. c . P d with
+    P below; directions turn as d' = R d, so keeping every colour needs c' = P R P^T c."""
+    p = np.array([[0.0, -1.0, 0.0], [0.0, 0.0, 1.0], [-1.0, 0.0, 0.0]])
+    turn = p @ np.asarray(rotation, np.float64) @ p.T
+    return (np.asarray(rest, np.float64).reshape(len(rest), 3, 3) @ turn.T).reshape(len(rest), 9)
+
+
+def level_gaussian_ply(path: Path, rotation: np.ndarray) -> None:
+    """Rewrite a Gaussian PLY turned by `rotation`: means, rotations and degree-1 view-dependent
+    colour (SH rests). Higher SH degrees are refused rather than written wrong."""
+    ply = PlyData.read(path)
+    vertices = ply["vertex"].data.copy()
+    rests = sorted((name for name in vertices.dtype.names if name.startswith("f_rest_")), key=lambda name: int(name[7:]))
+    if rests and len(rests) != 9:
+        raise ValueError(f"levelling SH with {len(rests)} rests (degree above 1) is not supported")
+    if rests:
+        turned = rotate_sh1(np.column_stack([vertices[name] for name in rests]), rotation)
+        for i, name in enumerate(rests):
+            vertices[name] = turned[:, i]
+    means, quats = rotate_gaussians(np.column_stack([vertices[a] for a in "xyz"]),
+                                    np.column_stack([vertices[f"rot_{i}"] for i in range(4)]), rotation)
+    for i, axis in enumerate("xyz"):
+        vertices[axis] = means[:, i]
+    for i in range(4):
+        vertices[f"rot_{i}"] = quats[:, i]
+    if {"nx", "ny", "nz"} <= set(vertices.dtype.names):
+        normals = np.column_stack([vertices[a] for a in ("nx", "ny", "nz")]) @ np.asarray(rotation).T
+        for i, axis in enumerate(("nx", "ny", "nz")):
+            vertices[axis] = normals[:, i]
+    PlyData([PlyElement.describe(vertices, "vertex")], text=False).write(path)
+
+
+def level_outputs(points, extrinsics, paths: list, glb_path: Path | None, rotation: np.ndarray):
+    """Bake `rotation` into the point cloud, the Gaussian PLYs, the GLB and the cameras."""
+    for path in dict.fromkeys(paths):  # the raw and optimised splat may be one file
+        level_gaussian_ply(path, rotation)
+    if glb_path:
+        import trimesh
+
+        transform = np.eye(4)
+        transform[:3, :3] = rotation
+        scene = trimesh.load(glb_path)
+        scene.apply_transform(transform)
+        scene.export(glb_path)
+    turned = np.array(extrinsics, np.float64)
+    turned[:, :3, :3] = turned[:, :3, :3] @ rotation.T  # world' = R world, so w2c' = w2c R^T
+    return (np.asarray(points, np.float64) @ rotation.T).astype(np.float32), turned.astype(np.float32)
+
+
 def publish(request: dict, root: Path, *, model_id: str, input_count: int, points, colors, splat_path: Path,
             raw_splat_path: Path, cinematic_path: Path | None, glb_path: Path | None, extrinsics, intrinsics,
-            image_shape, refinement, refinement_error, extra: dict, compare_path: Path | None = None, **_) -> None:
-    """Write reconstruction.json and upload every artifact (shared by the DA3 and LiDAR paths)."""
+            image_shape, refinement, refinement_error, extra: dict, compare_path: Path | None = None,
+            arkit_world: bool | None = None, **_) -> None:
+    """Write reconstruction.json and upload every artifact (shared by the DA3 and LiDAR paths).
+    Worlds in ARKit cameras' frame are already gravity-level and metric; every other world (DA3's,
+    or SfM cameras moved into it) is levelled first. arkit_world None: the job's request cameras
+    are ARKit's when it has any."""
+    arkit = bool(request.get("extrinsics")) if arkit_world is None else arkit_world
+    if arkit:
+        level, up_source = np.eye(3), "arkit_gravity"
+    else:
+        level, up_source = level_rotation(extrinsics, points)
+        points, extrinsics = level_outputs(points, extrinsics, [splat_path, raw_splat_path], glb_path, level)
+    # DA3 worlds are in DA3's own metric estimate (Mentra: ~30% short against counter and eye height).
+    extra = {**extra, "up": [0.0, 1.0, 0.0], "up_source": up_source,
+             "scale_source": "arkit" if arkit else "da3_estimate",
+             "level_rotation": np.round(level, 6).tolist()}
     ply_path = root / "scene.ply"
     write_binary_ply(ply_path, points, colors)
     web_splat_path = root / "scene.splat"
@@ -675,6 +1481,7 @@ def main() -> None:
         for index, url in enumerate(request["image_urls"]):
             path = root / f"input-{index:04d}.jpg"
             download(url, path)
+            upright(path)
             image_paths.append(str(path))
         # Capture jobs (local/capture_import.py) bring cameras, LiDAR depth and frames held out of
         # the fit to score it; photo uploads have none of these and run exactly as before.
@@ -698,6 +1505,31 @@ def main() -> None:
             world["extra"].update(geometry="lidar", depth_source=request.get("depth_source"),
                                   capture=request.get("capture_report"), **verdict)
             return publish(request, root, compare_path=compare_path, **world)
+
+        photo = photo_options(request)  # the DA3 path's options: a LiDAR request never reads them
+        if photo["holdout_every"] and not request.get("extrinsics"):
+            # Photo jobs: every k-th image only scores the result. It still gets a camera (DA3's or
+            # SfM's) but never seeds or fits the splat.
+            holdout = holdout_split(len(views), photo["holdout_every"])
+            train = [index for index in range(len(views)) if index not in holdout]
+        arkit = bool(request.get("extrinsics"))  # ARKit cameras: their world is gravity-level and metric
+        npu_masks = read_masks(request, root, len(views))
+        raw_views, raw_masks = views, npu_masks  # held-out frames are scored as captured, even after undistortion
+        sfm, sfm_report = None, None
+        if photo["pose_source"] == "sfm" and not arkit:
+            status("running", 10, "solving cameras and the lens from the images (structure-from-motion, CPU)")
+            try:
+                sfm = sfm_cameras(views, root, photo["sfm_min_registered"])
+            except Exception as error:  # DA3 estimates the cameras instead: every option as if pose_source were da3
+                sfm_report = {"fallback": f"DA3 cameras used: {type(error).__name__}: {error}"}
+                photo = photo_options({**request, "pose_source": "da3"})
+        if sfm:
+            posed = set(sfm["registered"])
+            sfm_report = {**sfm["report"], "unposed_train_views": [i for i in train if i not in posed],
+                          "unposed_holdout_views": [i for i in holdout if i not in posed]}
+            train, holdout = [i for i in train if i in posed], [i for i in holdout if i in posed]
+            views = sfm["views"]  # undistorted pinhole images from here on, masks with them
+            npu_masks = [None if mask is None else undistort_mask(mask, sfm["maps"], sfm["raw_size"]) for mask in npu_masks]
 
         status("running", 20, "loading the Gaussian world model")
         model_id = "depth-anything/DA3NESTED-GIANT-LARGE"
@@ -723,49 +1555,99 @@ def main() -> None:
         status("running", 38, "estimating cameras, depth, and Gaussian appearance")
         export_dir = root / "exports"
         export_dir.mkdir()
-        image_paths = [views[i] for i in train]
-        supplied_extrinsics = np.asarray(request["extrinsics"], dtype=np.float32)[train] if request.get("extrinsics") else None
-        supplied_intrinsics = np.asarray(request["intrinsics"], dtype=np.float32)[train] if request.get("intrinsics") else None
-        process_res = 504
-        if low_vram:
-            # Peak is ~4.7 GiB fixed (weights, CUDA context, one-frame head chunk) plus ~0.3 GiB per
-            # square 504 px view (backbone features + GS head and adapter), scaling with pixels.
-            # Shrink process_res to fit all views; below 280 px keep evenly spaced views instead.
-            with Image.open(image_paths[0]) as first:
-                aspect = min(first.size) / max(first.size)
-            fit = max(1.0, 0.85 * (vram_gb - 4.7) / (0.3 * aspect))
-            process_res = max(280, min(504, int(504 * (fit / len(image_paths)) ** 0.5) // 14 * 14))
-            keep = max(1, int(fit * (504 / process_res) ** 2))
-            if len(image_paths) > keep:
-                index = np.linspace(0, len(image_paths) - 1, keep).round().astype(int)
-                image_paths = [image_paths[i] for i in index]
-                train = [train[i] for i in index]
-                supplied_extrinsics = None if supplied_extrinsics is None else supplied_extrinsics[index]
-                supplied_intrinsics = None if supplied_intrinsics is None else supplied_intrinsics[index]
+        # DA3's views: held-out frames need its cameras unless SfM posed them (they never seed or fit),
+        # then as many fitted frames as the card takes, evenly spaced (da3_budget). With SfM cameras
+        # every registered frame is fitted all the same; DA3 only seeds.
+        must = holdout if not arkit and sfm is None else []
+        pool = list(train)
+        with Image.open(views[(pool or must)[0]]) as first:
+            aspect = min(first.size) / max(first.size)
+        process_res, keep = da3_budget(len(must) + len(pool), aspect, low_vram, vram_gb,
+                                       photo["da3_process_res"], photo["da3_max_views"])
+        if len(must) + len(pool) > keep:
+            pool = [pool[i] for i in np.linspace(0, len(pool) - 1, max(1, keep - len(must))).round().astype(int)]
+        da3_views = sorted(must + pool)
+        image_paths = [views[i] for i in da3_views]
+        supplied_extrinsics = np.asarray(request["extrinsics"], dtype=np.float32)[da3_views] if arkit else None
+        supplied_intrinsics = np.asarray(request["intrinsics"], dtype=np.float32)[da3_views] if request.get("intrinsics") else None
+        da3_extrinsics, da3_intrinsics = supplied_extrinsics, supplied_intrinsics
+        if sfm:
+            da3_extrinsics = np.tile(np.eye(4, dtype=np.float32), (len(da3_views), 1, 1))
+            da3_extrinsics[:, :3, :4] = sfm["w2c"][da3_views]
+            da3_intrinsics = np.repeat(sfm["K"][None], len(da3_views), axis=0)
+        gs_seeds = photo["seed_source"] != "depth_points"
+        own = {}  # DA3's own predicted cameras (its depth's frame), which it swaps for the supplied ones (api.py)
+        if sfm:
+            align = model._align_to_input_extrinsics_intrinsics
+
+            def keep_own(extrinsics, intrinsics, prediction, *args, **kwargs):
+                own["w2c"] = np.asarray(prediction.extrinsics, np.float64)[:, :3, :4].copy()
+                return align(extrinsics, intrinsics, prediction, *args, **kwargs)
+
+            model._align_to_input_extrinsics_intrinsics = keep_own
         prediction = model.inference(
             image_paths,
-            extrinsics=supplied_extrinsics,
-            intrinsics=supplied_intrinsics,
-            align_to_input_ext_scale=True,
-            infer_gs=True,
+            extrinsics=da3_extrinsics,
+            intrinsics=da3_intrinsics,
+            # SfM cameras carry no scale: DA3 keeps its metric depth and moves them into its world instead.
+            align_to_input_ext_scale=sfm is None,
+            infer_gs=gs_seeds,
             ref_view_strategy="saddle_balanced",
             process_res=process_res,
-            export_dir=str(export_dir),
-            export_format="glb-gs_ply-gs_video",
-            conf_thresh_percentile=float(request.get("confidence_percentile", 50.0)),
-            num_max_points=int(request["max_points"]),
-            show_cameras=False,
-            export_kwargs={
-                "gs_ply": {"gs_views_interval": 1},
-                "gs_video": {
-                    "trj_mode": "interpolate_smooth",
-                    "chunk_size": 1,
-                    "vis_depth": None,
-                    "output_name": "cinematic.mp4",
-                    "video_quality": "high",
-                },
-            },
+            export_dir=None,
         )
+        cameras, held_cameras = None, None
+        if sfm:  # every frame's SfM camera, moved into DA3's metric world the way DA3 moved its own views
+            prediction.extrinsics = np.asarray(prediction.extrinsics, np.float32)[:, :3, :4]
+            scale, turn, shift = sim3_between(da3_extrinsics, prediction.extrinsics)
+            cameras = move_cameras(sfm["w2c"], scale, turn, shift).astype(np.float32)
+            miss = float(np.abs(cameras[da3_views] - prediction.extrinsics).max())
+            # True by DA3's construction (one Umeyama Sim3 of the supplied cameras): this guards that contract.
+            assert miss <= 1e-3 * max(1.0, float(np.abs(prediction.extrinsics).max())), \
+                f"DA3 did not move the SfM cameras by one similarity (off by {miss})"
+            sfm_report["sim3_to_da3_metric"] = {"scale": round(scale, 6), "rotation": np.round(turn, 6).tolist(),
+                                                "translation": np.round(shift, 6).tolist(), "max_camera_residual": miss}
+            if own:  # DA3's depth sits in its own cameras; seeds and votes back-project it through the SfM ones
+                rotation = np.einsum("nij,nkj->nik", own["w2c"][:, :, :3], prediction.extrinsics[:, :, :3])
+                degrees = np.degrees(np.arccos(np.clip((np.trace(rotation, axis1=1, axis2=2) - 1) / 2, -1.0, 1.0)))
+                gap = np.linalg.norm(-np.einsum("nji,nj->ni", own["w2c"][:, :, :3], own["w2c"][:, :, 3])
+                                     + np.einsum("nji,nj->ni", prediction.extrinsics[:, :, :3], prediction.extrinsics[:, :, 3]), axis=1)
+                sfm_report["da3_pose_agreement"] = {
+                    "about": "per DA3 view: DA3's own camera vs the SfM camera after DA3's Sim3 (degrees, DA3-metric metres)",
+                    "rotation_deg": {"median": round(float(np.median(degrees)), 4), "max": round(float(degrees.max()), 4)},
+                    "centre_m": {"median": round(float(np.median(gap)), 4), "max": round(float(gap.max()), 4)},
+                    "per_view": [[view, round(float(d), 3), round(float(g), 4)] for view, d, g in zip(da3_views, degrees, gap)]}
+        if must:  # DA3 posed the held-out frames: keep their cameras, drop their pixels and Gaussians
+            position = {view: n for n, view in enumerate(da3_views)}
+            with Image.open(views[must[0]]) as first:
+                native_hw = first.size[::-1]
+            held = [position[i] for i in must]
+            held_cameras = (np.asarray(prediction.extrinsics, np.float32)[held][:, :3, :4],
+                            native_intrinsics(np.asarray(prediction.intrinsics)[held], prediction.depth.shape[1:], native_hw))
+            keep_views(prediction, [position[i] for i in pool])
+            image_paths = [views[i] for i in pool]
+        if sfm is None:
+            train = pool  # DA3's cameras: only the views DA3 saw can be fitted
+        # DA3's K (supplied and rescaled by it, or its own: cx = W / 2) puts pixel centres at +0.5; the
+        # numpy geometry below puts them at integers. Read as-is, every back-projected pixel sat half a
+        # DA3 pixel off (~2.3 native px at 280 px), in each view's own direction. gsplat keeps DA3's K.
+        k_int = np.asarray(prediction.intrinsics, np.float64).copy()
+        k_int[:, :2, 2] -= 0.5
+        # DA3's inference() appends its own gs_video export whenever Gaussians are exported (api.py),
+        # rendering hundreds of views with the model still on the card: on 8 GB that thrashes for
+        # minutes or dies in cuDNN. Export only the GLB and the Gaussian PLY; the cinematic renders the
+        # fitted splat later (level_flythrough).
+        from depth_anything_3.utils.export import export as da3_export
+
+        da3_export(prediction, "glb-gs_ply" if gs_seeds else "glb", str(export_dir),
+                   glb={"conf_thresh_percentile": float(request.get("confidence_percentile", 50.0)),
+                        "num_max_points": int(request["max_points"]), "show_cameras": False},
+                   gs_ply={"gs_views_interval": 1})
+        seed_sim3 = None
+        if photo["seed_source"] == "da3_gs_aligned":  # before the GPU Gaussians are let go
+            means = prediction.gaussians.means[0].float().reshape(*prediction.depth.shape, 3).cpu().numpy()
+            seed_sim3 = gaussian_sim3(means, prediction.depth, prediction.extrinsics, k_int)
+            del means
         if low_vram:
             # The refiner needs the card; nothing below uses the network or DA3's GPU Gaussians.
             del model
@@ -774,9 +1656,7 @@ def main() -> None:
         status("running", 72, "cleaning geometry and packaging the world")
         points = np.concatenate([
             unproject(depth, extrinsic, intrinsic)
-            for depth, extrinsic, intrinsic in zip(
-                prediction.depth, prediction.extrinsics, prediction.intrinsics
-            )
+            for depth, extrinsic, intrinsic in zip(prediction.depth, prediction.extrinsics, k_int)
         ], axis=0).astype(np.float32)
         confidence = prediction.conf.reshape(-1)
         colors = prediction.processed_images.reshape(-1, 3).astype(np.uint8)
@@ -784,17 +1664,37 @@ def main() -> None:
         threshold = np.percentile(
             finite_confidence, float(request.get("confidence_percentile", 50.0))
         )
-        valid = np.isfinite(points).all(axis=1) & np.isfinite(confidence) & (confidence >= threshold)
+        # Moving arms, opened doors and the bottle in hand are baked into a still world otherwise:
+        # every pixel whose point other views saw straight through leaves the cloud, the seed
+        # Gaussians and the fit's loss.
+        trusted = np.isfinite(prediction.conf) & (prediction.conf >= threshold)
+        people = np.stack([widen(resize_mask(npu_masks[i], prediction.depth.shape[1:])) if npu_masks[i] is not None
+                           else np.zeros(prediction.depth.shape[1:], bool) for i in pool])
+        trusted &= ~people  # a person is not evidence about the room
+        moved, agreed_depth, transient_detail = np.zeros(np.shape(prediction.depth), bool), prediction.depth, {}
+        if TRANSIENT_FILTER and len(prediction.depth) >= 3:
+            status("running", 74, "filtering out content that moved during the capture")
+            moved, agreed_depth, transient_detail = moving_content(prediction.depth, prediction.extrinsics, k_int, trusted)
+        geometric = moved.copy()
+        moved |= people
+        valid = (np.isfinite(points).all(axis=1) & np.isfinite(confidence) & (confidence >= threshold)
+                 & ~moved.reshape(-1))
+        seed_xyz = seed_rgb = None
+        if photo["seed_source"] == "depth_points":  # the cloud's pixels, on DA3's per-view consensus scale
+            seed_xyz = np.concatenate([unproject(depth, extrinsic, intrinsic) for depth, extrinsic, intrinsic
+                                       in zip(agreed_depth, prediction.extrinsics, k_int)]).astype(np.float32)
+            usable = valid & np.isfinite(seed_xyz).all(axis=1)
+            seed_xyz, seed_rgb = seed_xyz[usable], colors[usable]
         points, colors = points[valid], colors[valid]
         # LiDAR on the DA3 path (a capture sent with geometry "da3"): DA3 was aligned to the supplied
         # ARKit cameras (align_to_input_ext_scale keeps them and rescales its depth), so its world is
         # ARKit's metric world and measured points drop straight in.
-        lidar_depths = [depths[i] for i in train]
-        lidar_k = [(request.get("depth_intrinsics") or [None] * len(views))[i] for i in train]
+        lidar_depths = [depths[i] for i in pool]
+        lidar_k = [(request.get("depth_intrinsics") or [None] * len(views))[i] for i in pool]
         lidar_xyz, lidar_rgb, ratios = np.zeros((0, 3), np.float32), np.zeros((0, 3), np.uint8), None
         if supplied_extrinsics is not None and any(depth is not None for depth in lidar_depths):
             lidar_xyz, lidar_rgb = lidar_cloud(lidar_depths, supplied_extrinsics, lidar_k, image_paths, lidar_limit(request))
-            ratios = depth_scale_ratios(lidar_depths, supplied_extrinsics, lidar_k, prediction)
+            ratios = depth_scale_ratios(lidar_depths, supplied_extrinsics, lidar_k, prediction, k_int)
         max_points = int(request["max_points"]) - len(lidar_xyz)
         if len(points) > max_points:
             rng = np.random.default_rng(0)
@@ -806,28 +1706,75 @@ def main() -> None:
 
         status("running", 84, "uploading splat and cinematic outputs")
         exported = [path for path in export_dir.rglob("*") if path.is_file()]
-        splat_candidates = [
-            path for path in exported
-            if path.suffix.lower() == ".ply" and ("gs" in path.name.lower() or "splat" in path.name.lower())
-        ]
-        if not splat_candidates:
-            splat_candidates = [path for path in exported if path.suffix.lower() == ".ply"]
-        video_candidates = [path for path in exported if path.suffix.lower() in {".mp4", ".webm"}]
         glb_candidates = [path for path in exported if path.suffix.lower() in {".glb", ".gltf"}]
-        if not splat_candidates:
-            raise RuntimeError("Gaussian export completed without a splat artifact")
-        raw_splat_path = max(splat_candidates, key=lambda path: path.stat().st_size)
+        seeding = {"source": photo["seed_source"]}
+        if seed_xyz is not None:  # like the LiDAR path's seeds: round, opacity 0.5, sized from neighbours
+            limit = int(request.get("gaussian_max_gaussians", 500_000))
+            if len(seed_xyz) > limit:  # ponytail: an even random cut; voxel-fuse like seed_cloud() if coverage gets patchy
+                pick = np.sort(np.random.default_rng(0).choice(len(seed_xyz), limit, replace=False))
+                seed_xyz, seed_rgb = seed_xyz[pick], seed_rgb[pick]
+            if not len(seed_xyz):
+                raise RuntimeError("no depth pixel passed the confidence threshold to seed the fit")
+            raw_splat_path = root / "scene-splat-seed.ply"
+            PlyData([PlyElement.describe(seed_rows(seed_xyz, seed_rgb), "vertex")], text=False).write(raw_splat_path)
+            seeding["seeds"] = int(len(seed_xyz))
+        else:
+            splat_candidates = [
+                path for path in exported
+                if path.suffix.lower() == ".ply" and ("gs" in path.name.lower() or "splat" in path.name.lower())
+            ]
+            if not splat_candidates:
+                splat_candidates = [path for path in exported if path.suffix.lower() == ".ply"]
+            if not splat_candidates:
+                raise RuntimeError("Gaussian export completed without a splat artifact")
+            raw_splat_path = max(splat_candidates, key=lambda path: path.stat().st_size)
+            if seed_sim3 is not None:
+                aligned_path = root / "scene-splat-aligned.ply"
+                align_gaussian_ply(raw_splat_path, aligned_path, *seed_sim3[:3])
+                raw_splat_path = aligned_path
+                seeding["sim3_to_cameras"] = {
+                    "scale": round(seed_sim3[0], 6),
+                    "rotation_deg": round(math.degrees(math.acos(max(-1.0, min(1.0, (np.trace(seed_sim3[1]) - 1) / 2)))), 4),
+                    "translation": np.round(seed_sim3[2], 6).tolist(), "median_residual": round(seed_sim3[3], 6)}
         splat_path = raw_splat_path
         refinement = None
         refinement_error = None
         max_side, max_total_gaussians = fit_budget(request, low_vram, vram_gb)
+        options = fit_options(request)
+        published_extrinsics = cameras[train] if sfm else prediction.extrinsics
+        transient_report = {"filter": TRANSIENT_FILTER, "pixels": int(moved.sum()),
+                            "pixel_fraction": round(float(moved.mean()), 4) if moved.size else 0.0, **transient_detail,
+                            "geometric_fraction": round(float(geometric.mean()), 4) if geometric.size else 0.0,
+                            "npu_person_fraction": round(float(people.mean()), 4) if people.size else 0.0,
+                            "npu_masked_views": int(sum(mask is not None for mask in npu_masks))}
+        if moved.any() and seed_xyz is None:  # depth-point seeds already leave moved pixels out
+            static_path = root / "scene-splat-static.ply"
+            transient_report["seed_gaussians_dropped"] = drop_transient_gaussians(
+                raw_splat_path, static_path, agreed_depth, prediction.extrinsics, k_int, trusted,
+                tol=transient_detail.get("tolerance", TRANSIENT_TOL), people=people if people.any() else None)
+            splat_path = static_path
         if request.get("optimize_gaussians", False):
             status("running", 78, "optimizing one coherent Gaussian scene")
             optimized_path = root / "scene-splat-optimized.ply"
             try:
                 refinement_images = prediction.processed_images
                 refinement_intrinsics = prediction.intrinsics
-                if request.get("gaussian_use_original_images", False):
+                refinement_extrinsics = prediction.extrinsics
+                fit_masks = [dilate(mask) for mask in moved] if moved.any() else None
+                fit_depths, fit_depth_weight, fit_depth_end = (lidar_depths if ratios is not None else None), DEPTH_LOSS_WEIGHT, None
+                position = {view: n for n, view in enumerate(pool)}  # fitted view -> its DA3 view, if it had one
+                if photo["da3_depth_weight"] > 0 and ratios is None:  # DA3's depth as a soft prior, decaying to a tenth
+                    fit_depths = [np.where(trusted[position[i]] & ~moved[position[i]], agreed_depth[position[i]], 0.0)
+                                  if i in position else None for i in train]
+                    fit_depth_weight, fit_depth_end = photo["da3_depth_weight"], 0.1 * photo["da3_depth_weight"]
+                if sfm:  # every registered frame, undistorted, at its SfM camera; masks follow each view
+                    refinement_images = [np.asarray(Image.open(views[i]).convert("RGB")) for i in train]
+                    refinement_intrinsics = np.repeat(sfm["K"][None], len(train), axis=0)
+                    refinement_extrinsics = cameras[train]
+                    fit_masks = [dilate(moved[position[i]]) if i in position
+                                 else None if npu_masks[i] is None else widen(npu_masks[i]) for i in train]
+                    fit_masks = fit_masks if any(mask is not None and mask.any() for mask in fit_masks) else None
+                elif request.get("gaussian_use_original_images", False):
                     native_images = [np.asarray(Image.open(path).convert("RGB")) for path in image_paths]
                     native_shapes = {(image.shape[0], image.shape[1]) for image in native_images}
                     if len(native_shapes) != 1:
@@ -839,53 +1786,107 @@ def main() -> None:
                     refinement_intrinsics[:, 0, :] *= native_width / processed_width
                     refinement_intrinsics[:, 1, :] *= native_height / processed_height
                 refinement = refine_gaussians(
-                    raw_splat_path,
+                    splat_path,
                     optimized_path,
                     refinement_images,
-                    prediction.extrinsics,
+                    refinement_extrinsics,
                     refinement_intrinsics,
                     iterations=int(request.get("optimization_steps", 600)),
                     max_side=max_side,
                     max_gaussians=int(request.get("gaussian_max_gaussians", 500_000)),
                     max_total_gaussians=max_total_gaussians,
                     # Depth maps cover each image's whole field of view, which DA3's resize keeps.
-                    depths=lidar_depths if ratios is not None else None,
-                    depth_weight=DEPTH_LOSS_WEIGHT,
+                    depths=fit_depths,
+                    depth_weight=fit_depth_weight,
+                    depth_weight_end=fit_depth_end,
                     extra_points=lidar_xyz,
                     extra_colors=lidar_rgb,
+                    densify=options["densify"], antialiased=options["antialiased"],
+                    sh_degree=options["sh_degree"], appearance=options["appearance"],
+                    pose_refine=options["pose_refine"],
+                    masks=fit_masks,
+                    min_opacity=photo["export_min_opacity"],
                 )
-                refinement.pop("refined_extrinsics")  # no pose refinement on this path: unchanged
+                fitted = refinement.pop("refined_extrinsics")  # the fit's cameras, nudged to agree with the splat
+                if options["pose_refine"]:
+                    published_extrinsics = np.asarray(fitted, np.float32)[:, :3, :4]
                 splat_path = optimized_path
             except Exception as error:
                 refinement_error = f"{type(error).__name__}: {error}"
-        cinematic_path = max(video_candidates, key=lambda path: path.stat().st_size) if video_candidates else None
         glb_path = max(glb_candidates, key=lambda path: path.stat().st_size) if glb_candidates else None
-        if cinematic_path:
-            hd_cinematic = root / "cinematic-hd.mp4"
-            subprocess.run([
-                imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-i", str(cinematic_path),
-                "-vf", "scale=1512:840:flags=lanczos,unsharp=5:5:0.65:3:3:0.25",
-                "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p",
-                "-movflags", "+faststart", str(hd_cinematic),
-            ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            cinematic_path = hd_cinematic
-        extra = {}
+        cinematic_path, cinematic_error, flight = root / "cinematic-hd.mp4", None, None
+        try:
+            # The level publish() will use: ARKit cameras are already gravity-level.
+            level = np.eye(3) if arkit else level_rotation(published_extrinsics, points)[0]
+            flight = level_flythrough(splat_path, cinematic_path, published_extrinsics, points,
+                                      options["antialiased"] and refinement is not None, level,
+                                      cinematic_options(request))
+        except Exception as error:
+            cinematic_path, cinematic_error = None, f"{type(error).__name__}: {error}"
+        applied = ("densify", "appearance", "antialiased", "sh_degree", "pose_refine")
+        extra = {"transient": transient_report, "flythrough": flight, "cinematic_error": cinematic_error,
+                 "fit_options": {key: options[key] for key in applied} if refinement else None,
+                 # Provenance: which images (request order) the published cameras are, and how they were made.
+                 "photo_options": photo,
+                 "pose_source": (request.get("pose_source") or "arkit") if arkit else "sfm" if sfm else "da3",
+                 "fitted_views": train, "da3_views": da3_views, "da3_process_res": process_res, "seeding": seeding,
+                 **({"sfm": sfm_report} if sfm_report else {})}
         if ratios is not None:
             measured = [ratio for ratio in ratios if ratio is not None]
-            extra = {"depth_views_used": len(measured), "lidar_points_added": int(len(lidar_xyz)),
+            extra |= {"depth_views_used": len(measured), "lidar_points_added": int(len(lidar_xyz)),
                      "depth_scale_ratio": {"per_view": ratios, **({"median": float(np.median(measured)),
                                            "min": min(measured), "max": max(measured)} if measured else {})},
                      "depth_loss_weight": DEPTH_LOSS_WEIGHT if refinement else 0.0}
-        verdict, compare_path = judge(request, root, views, depths, train, holdout, splat_path, max_side, refinement_error)
+        elif photo["da3_depth_weight"] > 0:  # start and end of its cosine decay
+            extra["da3_depth_loss_weight"] = [photo["da3_depth_weight"], 0.1 * photo["da3_depth_weight"]] if refinement else 0.0
+        unscored = (sfm_report or {}).get("unposed_holdout_views")  # SfM could not pose them: no camera to score
+        if (holdout or unscored) and not arkit:  # what a held-out frame did and did not touch, for reading its score
+            extra["holdout_protocol"] = (
+                f"one image in {photo['holdout_every']} held out; " + (
+                    "posed by SfM together with every other image (standard every-k-th protocol), never seen by DA3"
+                    if sfm else
+                    "posed by DA3 in one batch with the fitted images: it shaped their DA3 cameras, depth and depth "
+                    "confidence (which pixels seed and count as transient evidence), the GS-head Gaussians they seed "
+                    "from and the batch's one metric scale, before its own pixels and Gaussians were dropped")
+                + "; never seeded, fitted or used for the transient filter; scored on the frame as captured at "
+                f"eval_max_side {photo['eval_max_side']}"
+                + (f"; held-out views {unscored} were not registered by SfM and are not scored" if unscored else ""))
+        # Photo jobs are scored like captures once they have cameras for their held-out frames.
+        eval_cameras = None
+        if sfm:
+            eval_cameras = (cameras, np.repeat(sfm["K"][None], len(views), axis=0))
+        elif held_cameras is not None:
+            with Image.open(views[train[0]]) as first:
+                native_hw = first.size[::-1]
+            eval_extrinsics = np.zeros((len(views), 3, 4), np.float32)
+            eval_intrinsics = np.tile(np.eye(3, dtype=np.float32), (len(views), 1, 1))
+            eval_extrinsics[train] = np.asarray(prediction.extrinsics, np.float32)[:, :3, :4]
+            eval_intrinsics[train] = native_intrinsics(prediction.intrinsics, prediction.depth.shape[1:], native_hw)
+            eval_extrinsics[holdout], eval_intrinsics[holdout] = held_cameras
+            eval_cameras = (eval_extrinsics, eval_intrinsics)
+        # Every variant is scored the same way: against the frame as captured (an SfM render is warped
+        # back through the lens), at eval_max_side, whatever size and images the fit used.
+        eval_masks = [None if mask is None else widen(mask) for mask in raw_masks] if any(m is not None for m in raw_masks) else None
+        verdict, compare_path = judge(request, root, raw_views, depths, train, holdout, splat_path, photo["eval_max_side"],
+                                      refinement_error, published_extrinsics if refinement and options["pose_refine"] else None,
+                                      cameras=eval_cameras, masks=eval_masks, lens=sfm["lens"] if sfm else None)
+        notes = [f"pose_source sfm fell back: {sfm_report['fallback']}"] if (sfm_report or {}).get("fallback") else []
+        if unscored:
+            notes.append(f"held-out views {unscored} were not registered by SfM and are not scored: compare this "
+                         "score only with runs that scored the same views")
+        if verdict and notes:  # listed, like a drift warning; the score itself sets the quality
+            verdict["quality_reasons"] = verdict["quality_reasons"] + notes
         if verdict or ratios is not None:
             extra.update(geometry="da3", depth_source=request.get("depth_source"),
                          capture=request.get("capture_report"), **verdict)
         publish(
-            request, root, model_id=model_id, input_count=len(image_paths), points=points, colors=colors,
+            request, root, model_id=model_id, input_count=len(train), points=points, colors=colors,
             splat_path=splat_path, raw_splat_path=raw_splat_path, cinematic_path=cinematic_path, glb_path=glb_path,
-            extrinsics=prediction.extrinsics, intrinsics=prediction.intrinsics,
-            image_shape=prediction.depth.shape[-2:], refinement=refinement, refinement_error=refinement_error,
-            extra=extra, compare_path=compare_path,
+            extrinsics=published_extrinsics,
+            intrinsics=np.repeat(sfm["K"][None], len(train), axis=0) if sfm else prediction.intrinsics,
+            image_shape=(sfm["size"][1], sfm["size"][0]) if sfm else prediction.depth.shape[-2:],
+            refinement=refinement, refinement_error=refinement_error,
+            extra=extra, compare_path=compare_path, arkit_world=arkit,
         )
 
 

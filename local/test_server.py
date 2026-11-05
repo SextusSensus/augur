@@ -47,7 +47,28 @@ server.KINDS["panorama"].update(argv=[str(FAKE)], cwd=TMP)
 server.KINDS["spatial"].update(argv=["-c", "pass"])  # exits 0 without writing any status
 server.WORLDMODEL = TMP / "no-worldmodel"  # artifacts missing regardless of what the repo holds
 
+# A run finished before a restart, written by an older server (no job.json): it must come back listed.
+OLD_RUN = "ab" * 16
+(TMP / "storage" / "local" / "spatial-jobs" / OLD_RUN).mkdir(parents=True, exist_ok=True)
+(TMP / "storage" / "local" / "spatial-jobs" / OLD_RUN / "request.json").write_text(json.dumps({"image_urls": ["gs://local/x.jpg"]}))
+(TMP / "storage" / "local" / "spatial-jobs" / OLD_RUN / "status.json").write_text(json.dumps({"job_id": OLD_RUN, "state": "complete"}))
+UNFINISHED = "cd" * 16  # another server's running job: left alone
+(TMP / "storage" / "local" / "spatial-jobs" / UNFINISHED).mkdir(parents=True, exist_ok=True)
+(TMP / "storage" / "local" / "spatial-jobs" / UNFINISHED / "status.json").write_text(json.dumps({"job_id": UNFINISHED, "state": "running"}))
+QUEUED = "ef" * 16  # this server's job, queued when it stopped: comes back queued
+(TMP / "storage" / "local" / "spatial-jobs" / QUEUED).mkdir(parents=True, exist_ok=True)
+(TMP / "storage" / "local" / "spatial-jobs" / QUEUED / "request.json").write_text(json.dumps({"image_urls": ["gs://local/x.jpg"]}))
+(TMP / "storage" / "local" / "spatial-jobs" / QUEUED / "job.json").write_text(json.dumps({"kind": "spatial", "server": server.SERVER_ID, "submitted_at": 1.0}))
+OTHERS = "fa" * 16  # the other server's queued job: left alone
+(TMP / "storage" / "local" / "spatial-jobs" / OTHERS).mkdir(parents=True, exist_ok=True)
+(TMP / "storage" / "local" / "spatial-jobs" / OTHERS / "request.json").write_text(json.dumps({"image_urls": ["gs://local/x.jpg"]}))
+(TMP / "storage" / "local" / "spatial-jobs" / OTHERS / "job.json").write_text(json.dumps({"kind": "spatial", "server": "port-9999", "submitted_at": 1.0}))
+CANCELLED = "ce" * 16  # cancelled: not listed any more
+(TMP / "storage" / "local" / "spatial-jobs" / CANCELLED).mkdir(parents=True, exist_ok=True)
+(TMP / "storage" / "local" / "spatial-jobs" / CANCELLED / "status.json").write_text(json.dumps({"job_id": CANCELLED, "state": "cancelled"}))
 httpd = server.make_server("127.0.0.1", 0)
+assert OLD_RUN in server.jobs and server.jobs[OLD_RUN]["kind"] == "spatial" and UNFINISHED not in server.jobs
+assert QUEUED in server.jobs and OTHERS not in server.jobs and CANCELLED not in server.jobs
 threading.Thread(target=httpd.serve_forever, daemon=True).start()
 BASE = f"http://127.0.0.1:{httpd.server_address[1]}"
 FINISHED = {"complete", "error", "cancelled"}

@@ -26,21 +26,44 @@ def seed_rows(points: np.ndarray, colors: np.ndarray, dtype=None, log_scale: flo
     return rows
 
 
-def _fit_size(height: int, width: int, max_side: int) -> tuple[int, int, float]:
+def _fit_size(height: int, width: int, max_side: int) -> tuple[int, int]:
     scale = min(1.0, max_side / max(height, width))
-    return max(32, round(height * scale)), max(32, round(width * scale)), scale
+    return max(32, round(height * scale)), max(32, round(width * scale))
+
+
+def _shrink(image, height: int, width: int, device="cpu") -> torch.Tensor:
+    """An HWC image as a float32 tensor on `device`, area-resized to (height, width): each output pixel
+    averages the input pixels by their exact overlap with it, so pixel centres stay where K puts them.
+    torch's "area" mode (adaptive pooling) averages whole 2-3 px windows, centred up to 0.45 px off at
+    1401 -> 1280 (a third of a pixel at 1280 -> 960); cv2's INTER_AREA puts stray columns 0.8 px off."""
+    image = torch.as_tensor(np.asarray(image, np.float32), device=device)
+    if tuple(image.shape[:2]) == (height, width):
+        return image
+
+    def overlap(n_in: int, n_out: int) -> torch.Tensor:  # (n_out, n_in) weights, each row summing to 1
+        edges = torch.arange(n_out + 1, dtype=torch.float64, device=device) * (n_in / n_out)
+        left = torch.arange(n_in, dtype=torch.float64, device=device)
+        share = (torch.minimum(edges[1:, None], left + 1) - torch.maximum(edges[:-1, None], left)).clamp_min(0)
+        return (share / share.sum(dim=1, keepdim=True)).float()
+
+    rows = (overlap(image.shape[0], height) @ image.reshape(image.shape[0], -1)).reshape(height, image.shape[1], -1)
+    return (rows.permute(0, 2, 1) @ overlap(image.shape[1], width).T).permute(0, 2, 1).contiguous()
 
 
 def _logit(value: torch.Tensor, epsilon: float = 1e-4) -> torch.Tensor:
     return torch.logit(value.clamp(epsilon, 1.0 - epsilon))
 
 
-def _camera_matrices(extrinsics: np.ndarray, intrinsics: np.ndarray, scale: float, device: torch.device):
+def _camera_matrices(extrinsics: np.ndarray, intrinsics: np.ndarray, scale_xy, device: torch.device):
+    """gsplat viewmats and Ks, K scaled by (new width / old, new height / old). gsplat puts pixel centres
+    at +0.5, where an area resize scales K exactly per axis; _fit_size rounds each side on its own, so
+    one factor for both drifted up to half a pixel (1401x724 fitted at 1280: 661 rows, not 661.47)."""
     count = len(extrinsics)
     viewmats = torch.eye(4, device=device).repeat(count, 1, 1)
     viewmats[:, :3, :4] = torch.as_tensor(extrinsics, dtype=torch.float32, device=device)
     Ks = torch.as_tensor(intrinsics, dtype=torch.float32, device=device).clone()
-    Ks[:, :2, :] *= scale
+    Ks[:, 0, :] *= scale_xy[0]
+    Ks[:, 1, :] *= scale_xy[1]
     return viewmats, Ks
 
 
@@ -81,7 +104,8 @@ def _psnr(render: torch.Tensor, target: torch.Tensor) -> float:
     return round(-10.0 * math.log10(max(float(F.mse_loss(render, target)), 1e-10)), 3)
 
 
-def _ssim_loss(render: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
+def _ssim_loss(render: torch.Tensor, target: torch.Tensor, keep: torch.Tensor | None = None) -> torch.Tensor:
+    """1 - SSIM (11x11 box window) of [1, C, H, W] images, averaged over the pixels `keep` ((H, W) bool) marks."""
     kernel = 11
     padding = kernel // 2
     mu_x = F.avg_pool2d(render, kernel, stride=1, padding=padding)
@@ -93,7 +117,7 @@ def _ssim_loss(render: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
     ssim = ((2 * mu_x * mu_y + c1) * (2 * sigma_xy + c2)) / (
         (mu_x.square() + mu_y.square() + c1) * (sigma_x + sigma_y + c2)
     )
-    return 1.0 - ssim.mean()
+    return 1.0 - (ssim.mean() if keep is None else ssim.mean(dim=1)[0][keep].mean())
 
 
 def refine_gaussians(
@@ -117,6 +141,8 @@ def refine_gaussians(
     sh_degree: int = 0,
     appearance: bool = False,
     pose_refine: bool = False,
+    masks: list | None = None,
+    min_opacity: float = 0.015,
 ) -> dict:
     """Photometrically refine one Gaussian scene (DA3's, or LiDAR seeds) against its cameras.
 
@@ -133,8 +159,13 @@ def refine_gaussians(
     (render the result the same way); sh_degree 1 adds view-dependent colour; appearance learns a
     per-view colour transform (apply_affine) used only in training; pose_refine learns a per-view
     se3_exp nudge of each camera. The refined world-to-camera matrices come back under
-    "refined_extrinsics" (the caller pops them before writing the dict anywhere).
+    "refined_extrinsics" (the caller pops them before writing the dict anywhere). masks (optional,
+    one per image, None where absent, any resolution): True marks pixels the fit ignores (content
+    that moved during the capture); there the target is the render itself, so no gradient flows.
+    min_opacity: Gaussians fainter than this are left out of the written PLY (MCMC's own relocation
+    floor is 0.005; under MCMC most of the population sits below the 0.015 default).
     """
+    from gsplat import spherical_harmonics
     from gsplat.rendering import rasterization
     from gsplat.strategy import DefaultStrategy, MCMCStrategy
 
@@ -210,22 +241,32 @@ def refine_gaussians(
     if first.ndim != 3 or first.shape[-1] != 3 or any(np.asarray(image).shape != first.shape for image in images):
         raise ValueError(f"expected equal-size HWC RGB images, got {tuple(first.shape)} first")
     image_height, image_width = first.shape[:2]
-    height, width, render_scale = _fit_size(image_height, image_width, max_side)
-    # Convert and downscale one view at a time on the GPU, then keep each target on the host as
+    height, width = _fit_size(image_height, image_width, max_side)
+    # Convert and downscale one view at a time (_shrink), then keep each target on the host as
     # 8-bit RGB (the photos' own precision) and move one per step: the view count no longer
     # costs VRAM (6 MB per 960 px view as fp32 before), so captures can fit hundreds of frames.
     divisor = 255.0 if any(np.asarray(image).max() > 1.5 for image in images) else 1.0
     ground_truth = []
     for image in images:
-        image = torch.as_tensor(np.asarray(image))
-        if image.dtype == torch.uint8 and divisor == 255.0 and tuple(image.shape[:2]) == (height, width):
-            ground_truth.append(image)  # already the fit size: no copy
+        image = np.asarray(image)
+        if image.dtype == np.uint8 and divisor == 255.0 and image.shape[:2] == (height, width):
+            ground_truth.append(torch.as_tensor(image))  # already the fit size: no copy
             continue
-        resized = F.interpolate(image.to(device)[None].permute(0, 3, 1, 2).float() / divisor,
-                                size=(height, width), mode="area")[0].permute(1, 2, 0)
+        resized = _shrink(image.astype(np.float32) / divisor, height, width, device)
         ground_truth.append((resized * 255.0).round().clamp(0, 255).to(torch.uint8).cpu())
     use_depth = depth_weight > 0 and depths is not None and any(depth is not None for depth in depths)
-    viewmats, Ks = _camera_matrices(extrinsics, intrinsics, render_scale, device)
+    if masks is not None and len(masks) != len(ground_truth):
+        raise ValueError(f"{len(masks)} masks for {len(ground_truth)} images")
+    ignore = []  # nearest-neighbour resize of each mask to the fit size, kept on the host like the images
+    for mask in masks or [None] * len(ground_truth):
+        mask = None if mask is None else np.asarray(mask, bool)
+        if mask is None or not mask.any():
+            ignore.append(None)
+            continue
+        rows = np.arange(height) * mask.shape[0] // height
+        cols = np.arange(width) * mask.shape[1] // width
+        ignore.append(torch.as_tensor(mask[np.ix_(rows, cols)]))
+    viewmats, Ks = _camera_matrices(extrinsics, intrinsics, (width / image_width, height / image_height), device)
 
     params = torch.nn.ParameterDict({
         "means": means,
@@ -307,8 +348,13 @@ def refine_gaussians(
         if deltas and step >= pose_start:
             viewmat = se3_exp(deltas[camera_index])[None] @ viewmat
         colors = torch.sigmoid(params["colors"])
-        if sh_degree:
-            colors = torch.cat([((colors - 0.5) / SH_C0)[:, None], params["shN"]], dim=1)
+        if sh_degree and step >= sh_start:
+            # gsplat's own SH evaluation (what rasterization does with sh_degree, so the exported
+            # f_rest renders the same), from a detached camera centre: inside rasterization the pose
+            # gradient runs through every visible Gaussian's SH and made each step 2.5x slower.
+            centre = torch.linalg.inv(viewmat[0].detach())[:3, 3]
+            coeffs = torch.cat([((colors - 0.5) / SH_C0)[:, None], params["shN"]], dim=1)
+            colors = (spherical_harmonics(sh_degree, params["means"] - centre, coeffs) + 0.5).clamp_min(0.0)
         render, alpha, info = rasterization(
             means=params["means"],
             quats=F.normalize(params["quats"], dim=-1),
@@ -325,7 +371,6 @@ def refine_gaussians(
             far_plane=max(scene_extent * 50.0, 100.0),
             render_mode="RGB+ED" if use_depth else "RGB",  # ED: expected z-depth, sum(w z) / sum(w)
             rasterize_mode="antialiased" if antialiased else "classic",
-            sh_degree=(1 if step >= sh_start else 0) if sh_degree else None,
         )
         strategy.step_pre_backward(
             params=params, optimizers=optimizers, state=strategy_state, step=step, info=info,
@@ -334,6 +379,8 @@ def refine_gaussians(
         if affines:
             predicted = apply_affine(predicted, affines[camera_index])
         target = ground_truth[camera_index].to(device, non_blocking=True).float() / 255.0
+        if ignore[camera_index] is not None:
+            target = torch.where(ignore[camera_index].to(device, non_blocking=True)[..., None], predicted.detach(), target)
         photometric = 0.82 * F.l1_loss(predicted, target) + 0.18 * _edge_loss(predicted, target)
         opacity = torch.sigmoid(params["opacities"])
         sparsity = opacity.mean() * 5e-4
@@ -354,6 +401,8 @@ def refine_gaussians(
             lidar = F.interpolate(torch.as_tensor(lidar, dtype=torch.float32, device=device)[None, None],
                                   size=(height, width), mode="nearest")[0, 0]
             usable = (lidar > 0) & (alpha[0, ..., 0].detach() > 0.5)
+            if ignore[camera_index] is not None:
+                usable &= ~ignore[camera_index].to(device)
             if usable.any():
                 depth_loss = F.l1_loss(1.0 / render[0, ..., 3][usable].clamp_min(1e-3), 1.0 / lidar[usable])
                 weight = depth_weight if depth_weight_end is None else (
@@ -392,9 +441,9 @@ def refine_gaussians(
         alpha = torch.sigmoid(params["opacities"])
         physical_scales = torch.exp(params["scales"])
         finite = torch.isfinite(params["means"]).all(dim=1) & torch.isfinite(physical_scales).all(dim=1)
-        keep = finite & (alpha >= 0.015)
+        keep = finite & (alpha >= min_opacity)
         if keep.sum() < 10_000:
-            keep = finite & (alpha >= 0.01)
+            keep = finite & (alpha >= min(min_opacity, 0.01))
         indices = torch.where(keep)[0].cpu().numpy()
         # Densification creates new rows, so use a schema-compatible template
         # rather than indexing the original PLY population. SH rests follow the Inria layout:
@@ -450,6 +499,8 @@ def refine_gaussians(
         "initial_loss": losses[0] if losses else None,
         "final_loss": losses[-1] if losses else None,
         "fit_views": len(ground_truth),
+        "export_min_opacity": min_opacity,
+        "fitted_population": int(len(params["means"])),
         "extra_seed_gaussians": 0 if extra_points is None else int(len(extra_points)),
         "depth_loss_weight": depth_weight if use_depth else 0.0,
         "depth_views": sum(depth is not None for depth in depths) if use_depth else 0,
@@ -486,28 +537,47 @@ def _load_splat(path: Path, device: torch.device, antialiased: bool = False) -> 
     return splat, max(extent * 1e-4, 1e-4), max(extent * 50.0, 100.0)  # the fit's planes
 
 
-def _align_pose(splat: dict, viewmat: torch.Tensor, K: torch.Tensor, target: torch.Tensor, near: float, far: float,
-                steps: int) -> torch.Tensor:
+def _align_pose(draw, viewmat: torch.Tensor, target: torch.Tensor, steps: int, keep: torch.Tensor | None = None) -> torch.Tensor:
     """Test-time camera alignment, the scene frozen: `steps` Adam steps on an se3_exp nudge (and a
-    colour transform, so exposure does not pull the pose) at half resolution. Returns the viewmat."""
-    from gsplat.rendering import rasterization
-
-    height, width = target.shape[0] // 2, target.shape[1] // 2
-    small = F.interpolate(target.permute(2, 0, 1)[None], size=(height, width), mode="area")[0].permute(1, 2, 0)
-    half = K.clone()
-    half[:, :2, :2] *= 0.5
-    half[:, :2, 2] = (half[:, :2, 2] + 0.5) * 0.5 - 0.5
+    colour transform, so exposure does not pull the pose). draw(viewmat) renders the view at target's
+    size, differentiably (evaluate_views passes half resolution); `keep` marks the pixels it covers
+    (None: all). Returns the viewmat."""
     delta = torch.zeros(6, device=viewmat.device, requires_grad=True)
     affine = torch.zeros(3, 4, device=viewmat.device, requires_grad=True)
     optimizer = torch.optim.Adam([{"params": [delta], "lr": 5e-4}, {"params": [affine], "lr": 1e-2}])
     for _ in range(steps):
-        render, _, _ = rasterization(**splat, viewmats=se3_exp(delta)[None] @ viewmat, Ks=half, width=width,
-                                     height=height, packed=True, near_plane=near, far_plane=far)
-        loss = F.l1_loss(apply_affine(render[0], affine), small)
+        render = apply_affine(draw(se3_exp(delta)[None] @ viewmat), affine)
+        loss = F.l1_loss(render, target) if keep is None else F.l1_loss(render[keep], target[keep])
         optimizer.zero_grad(set_to_none=True)
         loss.backward()
         optimizer.step()
     return se3_exp(delta.detach())[None] @ viewmat
+
+
+def _lens_warp(lens, raw_hw: tuple[int, int], out_hw: tuple[int, int], device, density: float = 2.0):
+    """How a pinhole render is seen through a lens. lens = ((width, height) of the pinhole image,
+    to_pinhole), to_pinhole(u, v) taking a raw photo's pixel coordinates to the pinhole image's
+    (numpy, pixel centres at integers, NaN where the lens model has no inverse). For the raw photo
+    (raw_hw, native) shown at out_hw: (origin, scale, canvas (h, w), grid, valid). The canvas is the
+    part of the pinhole image plane that the photo sees, `density` x the output's pixel density
+    (2: grid_sample's bilinear blur stays under half an output pixel), with pinhole pixel edge e at
+    canvas edge (e - origin) * scale; grid (1, h, w, 2) samples it at each output pixel's centre
+    (grid_sample, align_corners False); valid (h, w) marks output pixels the lens maps into a canvas
+    at most 2x the pinhole image."""
+    (pin_w, pin_h), to_pinhole = lens
+    sx, sy = out_hw[1] / raw_hw[1], out_hw[0] / raw_hw[0]
+    u, v = np.meshgrid((np.arange(out_hw[1]) + 0.5) / sx - 0.5, (np.arange(out_hw[0]) + 0.5) / sy - 0.5)
+    pu, pv = (np.asarray(value, np.float64) + 0.5 for value in to_pinhole(u, v))  # pinhole edges (centres at +0.5)
+    with np.errstate(invalid="ignore"):
+        valid = (np.abs(pu - pin_w / 2) < pin_w) & (np.abs(pv - pin_h / 2) < pin_h)  # False at NaN too
+    if not valid.any():
+        raise ValueError("the lens maps no pixel of the photo into the pinhole image")
+    origin = np.floor([pu[valid].min(), pv[valid].min()]) - 1.0
+    scale = (density * sx, density * sy)
+    canvas = (int(np.ceil((pv[valid].max() + 1 - origin[1]) * scale[1])), int(np.ceil((pu[valid].max() + 1 - origin[0]) * scale[0])))
+    grid = np.stack([2 * (pu - origin[0]) * scale[0] / canvas[1] - 1, 2 * (pv - origin[1]) * scale[1] / canvas[0] - 1], axis=-1)
+    grid = torch.as_tensor(np.where(valid[..., None], grid, 0.0), dtype=torch.float32, device=device)[None]
+    return origin, scale, canvas, grid, torch.as_tensor(valid, device=device)
 
 
 def _video_writer(path: Path, width: int, height: int, fps: int, crf: int):
@@ -536,16 +606,28 @@ def evaluate_views(
     compare_path: Path | None = None,
     antialiased: bool = False,
     align_steps: int = 0,
+    masks: list | None = None,
+    lens=None,
 ) -> list[dict]:
     """Render the splat from each camera (one view at a time) and score it against its photo
-    (image paths, area-resized to the fit size): PSNR, SSIM (11x11 box window) and the median
+    (image paths, area-resized to max_side): PSNR, SSIM (11x11 box window) and the median
     |rendered - LiDAR| depth in metres where both exist. With compare_path, also writes
     photo | render | error-heat frames, 960 px wide at 2 fps.
 
     "psnr"/"ssim" are raw: the given camera, no colour fit. "psnr_color" fits a colour transform
     (fit_affine) to the photo first, with the scene frozen. "psnr_aligned"/"ssim_aligned" also
-    align the camera (_align_pose, align_steps > 0) before that fit; without alignment they equal
-    the colour-only scores. Depth residuals use the given camera."""
+    align the camera (_align_pose at half resolution, align_steps > 0) before that fit; without
+    alignment they equal the colour-only scores. Depth residuals use the given camera. masks (one
+    per image, None where absent, any resolution, True = person): "psnr_masked" and
+    "psnr_aligned_masked" score the raw and the aligned render without those pixels (the pose and
+    colour fits still see them); None for a view without a mask.
+
+    Intrinsics are at each photo's native size, pixel centres at +0.5 (gsplat's). lens (optional,
+    see _lens_warp): the photos are raw frames through a lens and the cameras are the pinhole ones
+    the splat was fitted with (intrinsics at the pinhole image's size); each view is rendered on the
+    pinhole canvas that covers the photo and warped through the lens, so it is scored against the
+    frame as captured. Pixels the lens maps nowhere are left out of every score ("scored_fraction").
+    Photos are shrunk like the fit's targets (_shrink)."""
     from gsplat.rendering import rasterization
     from PIL import Image
 
@@ -553,44 +635,96 @@ def evaluate_views(
         raise RuntimeError("rendering the splat requires CUDA")
     device = torch.device("cuda")
     splat, near, far = _load_splat(splat_path, device, antialiased)
+    warps = {}
 
-    def ssim(render, target):
-        return round(1.0 - float(_ssim_loss(render.permute(2, 0, 1)[None], target.permute(2, 0, 1)[None])), 4)
+    def warp(raw_hw, size, density):  # one lens for every view: its warp per photo size, output size, density
+        if (raw_hw, size, density) not in warps:
+            warps[raw_hw, size, density] = _lens_warp(lens, raw_hw, size, device, density)
+        return warps[raw_hw, size, density]
+
+    def draw(viewmat, K, raw_hw, size, density=2.0, **kwargs):
+        """The splat through (viewmat, K) as the photo (raw_hw) shows it at size (h, w): (render (h, w, C),
+        alpha (h, w, 1), valid (h, w) or None for every pixel). density: of the lens canvas (_lens_warp)."""
+        if lens is None:
+            Ks = K.clone()
+            Ks[:, 0, :] *= size[1] / raw_hw[1]
+            Ks[:, 1, :] *= size[0] / raw_hw[0]
+            render, alpha, _ = rasterization(**splat, viewmats=viewmat, Ks=Ks, width=size[1], height=size[0],
+                                             packed=True, near_plane=near, far_plane=far, **kwargs)
+            return render[0], alpha[0], None
+        origin, scale, canvas, grid, valid = warp(raw_hw, size, density)
+        Ks = K.clone()  # pinhole K -> the canvas's: edges move by -origin, then scale
+        Ks[:, :2, 2] -= torch.as_tensor(origin, dtype=Ks.dtype, device=device)
+        Ks[:, 0, :] *= scale[0]
+        Ks[:, 1, :] *= scale[1]
+        render, alpha, _ = rasterization(**splat, viewmats=viewmat, Ks=Ks, width=canvas[1], height=canvas[0],
+                                         packed=True, near_plane=near, far_plane=far, **kwargs)
+        seen = F.grid_sample(torch.cat([render[0], alpha[0]], dim=-1).permute(2, 0, 1)[None], grid,
+                             mode="bilinear", padding_mode="zeros", align_corners=False)[0].permute(1, 2, 0)
+        return seen[..., :-1], seen[..., -1:], valid
+
+    def pick(keep, *tensors):  # the pixels a score counts
+        return tensors if keep is None else tuple(tensor[keep] for tensor in tensors)
+
+    def ssim(render, target, keep):
+        if keep is not None:  # the windows straddling uncovered pixels see the photo there, not black
+            render = torch.where(keep[..., None], render, target)
+        return round(1.0 - float(_ssim_loss(render.permute(2, 0, 1)[None], target.permute(2, 0, 1)[None], keep)), 4)
 
     rows, writer = [], None
     try:
         for index, source in enumerate(images):
             with Image.open(source) as opened:
-                image = torch.as_tensor(np.array(opened.convert("RGB")), device=device)
-            height, width, scale = _fit_size(image.shape[0], image.shape[1], max_side)
-            target = F.interpolate(image.permute(2, 0, 1)[None].float() / 255.0, size=(height, width),
-                                   mode="area")[0].permute(1, 2, 0)
-            viewmats, Ks = _camera_matrices(extrinsics[index:index + 1], intrinsics[index:index + 1], scale, device)
+                photo = np.asarray(opened.convert("RGB"), np.float32) / 255.0
+            raw_hw = (int(photo.shape[0]), int(photo.shape[1]))
+            height, width = _fit_size(raw_hw[0], raw_hw[1], max_side)
+            target = _shrink(photo, height, width, device)
+            viewmats, K = _camera_matrices(extrinsics[index:index + 1], intrinsics[index:index + 1], (1.0, 1.0), device)
             with torch.no_grad():
-                render, alpha, _ = rasterization(**splat, viewmats=viewmats, Ks=Ks, width=width, height=height,
-                                                 packed=True, near_plane=near, far_plane=far, render_mode="RGB+ED")
-            rendered = render[0, ..., :3].clamp(0.0, 1.0)
-            colored = apply_affine(rendered, fit_affine(rendered, target)).clamp(0.0, 1.0)
-            row = {"psnr": _psnr(rendered, target), "ssim": ssim(rendered, target), "psnr_color": _psnr(colored, target),
-                   "psnr_aligned": None, "ssim_aligned": None, "depth_residual_m": None}
+                render, alpha, valid = draw(viewmats, K, raw_hw, (height, width), render_mode="RGB+ED")
+            rendered = render[..., :3].clamp(0.0, 1.0)
+            colored = apply_affine(rendered, fit_affine(*pick(valid, rendered, target))).clamp(0.0, 1.0)
+            row = {"psnr": _psnr(*pick(valid, rendered, target)), "ssim": ssim(rendered, target, valid),
+                   "psnr_color": _psnr(*pick(valid, colored, target)),
+                   "psnr_aligned": None, "ssim_aligned": None, "depth_residual_m": None,
+                   "psnr_masked": None, "psnr_aligned_masked": None, "masked_fraction": None}
+            if valid is not None:
+                row["scored_fraction"] = round(float(valid.float().mean()), 4)
+            mask = None if masks is None or masks[index] is None else np.asarray(masks[index], bool)
+            keep = None
+            if mask is not None:  # nearest-neighbour to the scored size, like the fit's own masks
+                small = torch.as_tensor(mask[np.ix_(np.arange(height) * mask.shape[0] // height,
+                                                    np.arange(width) * mask.shape[1] // width)], device=device)
+                keep = ~small if valid is None else ~small & valid
+                row["masked_fraction"] = round(float(small.float().mean()), 4)
+                row["psnr_masked"] = _psnr(rendered[keep], target[keep]) if keep.any() else None
             if align_steps > 0:
-                aligned_view = _align_pose(splat, viewmats, Ks, target, near, far, align_steps)
+                half = (height // 2, width // 2)
+                small_target = F.interpolate(target.permute(2, 0, 1)[None], size=half, mode="area")[0].permute(1, 2, 0)
+                # ponytail: the pose search samples a canvas at the half size's own density (bilinear blur is
+                # symmetric, so the pose optimum holds); 2x would cost ~3 min more per job on 8 GB.
+                aligned_view = _align_pose(lambda view: draw(view, K, raw_hw, half, density=1.0)[0], viewmats, small_target,
+                                           align_steps, None if lens is None else warp(raw_hw, half, 1.0)[4])
                 with torch.no_grad():
-                    aligned, _, _ = rasterization(**splat, viewmats=aligned_view, Ks=Ks, width=width, height=height,
-                                                  packed=True, near_plane=near, far_plane=far)
-                aligned = aligned[0].clamp(0.0, 1.0)
-                colored = apply_affine(aligned, fit_affine(aligned, target)).clamp(0.0, 1.0)
-            row["psnr_aligned"], row["ssim_aligned"] = _psnr(colored, target), ssim(colored, target)
+                    aligned = draw(aligned_view, K, raw_hw, (height, width))[0].clamp(0.0, 1.0)
+                colored = apply_affine(aligned, fit_affine(*pick(valid, aligned, target))).clamp(0.0, 1.0)
+            row["psnr_aligned"], row["ssim_aligned"] = _psnr(*pick(valid, colored, target)), ssim(colored, target, valid)
+            if keep is not None and keep.any():
+                row["psnr_aligned_masked"] = _psnr(colored[keep], target[keep])
             lidar = depths[index] if depths is not None else None
             if lidar is not None:
                 lidar = F.interpolate(torch.as_tensor(lidar, dtype=torch.float32, device=device)[None, None],
                                       size=(height, width), mode="nearest")[0, 0]
-                usable = (lidar > 0) & (alpha[0, ..., 0] > 0.5)
+                usable = (lidar > 0) & (alpha[..., 0] > 0.5)
+                if valid is not None:
+                    usable &= valid
                 if usable.any():
-                    row["depth_residual_m"] = round(float((render[0, ..., 3][usable] - lidar[usable]).abs().median()), 4)
+                    row["depth_residual_m"] = round(float((render[..., 3][usable] - lidar[usable]).abs().median()), 4)
             rows.append(row)
             if compare_path is not None:
-                panel = torch.cat([target, rendered, _heat((rendered - target).abs().mean(dim=-1, keepdim=True))], dim=1)
+                shown = rendered if valid is None else rendered * valid[..., None]
+                error = (shown - target).abs().mean(dim=-1, keepdim=True)
+                panel = torch.cat([target, shown, _heat(error if valid is None else error * valid[..., None])], dim=1)
                 out_width = 960
                 out_height = max(2, round(panel.shape[0] * out_width / panel.shape[1] / 2) * 2)
                 panel = F.interpolate(panel.permute(2, 0, 1)[None], size=(out_height, out_width),
@@ -603,34 +737,82 @@ def evaluate_views(
     return rows
 
 
+def supersample_k(intrinsic, factor: int) -> np.ndarray:
+    """K for a render `factor` times larger whose factor x factor pixel blocks average back exactly
+    onto the original pixels (pixel centres at integers: c' = (c + 0.5) * factor - 0.5)."""
+    k = np.array(intrinsic, np.float64)
+    k[0, 0] *= factor
+    k[1, 1] *= factor
+    k[:2, 2] = (k[:2, 2] + 0.5) * factor - 0.5
+    return k
+
+
+def isolated(means: np.ndarray, neighbours: int = 8, ratio: float = 4.0) -> np.ndarray:
+    """Floaters: Gaussians whose mean distance to their `neighbours` nearest is over `ratio` times the
+    median of their neighbours' own such distance. Local, so sparse far-field surfaces are kept.
+    Video-only cleanup; the saved splat keeps them."""
+    from scipy.spatial import cKDTree
+
+    distances, index = cKDTree(means).query(means, k=neighbours + 1, workers=-1)
+    spacing = distances[:, 1:].mean(axis=1)
+    return spacing > ratio * np.median(spacing[index[:, 1:]], axis=1)
+
+
 def render_video(splat_path: Path, destination: Path, viewmats: np.ndarray, intrinsic, width: int, height: int,
-                 fps: int = 30, antialiased: bool = False, min_coverage: float = 0.0, near_m: float = 0.0) -> dict:
+                 fps: int = 30, antialiased: bool = False, min_coverage: float = 0.0, near_m: float = 0.0,
+                 supersample: int = 1, clean: bool = False) -> dict:
     """Render the splat along OpenCV world-to-camera matrices (N, 4, 4) with one 3x3 K into an mp4.
-    A frame is left out when under `min_coverage` of it is opaque (mostly unfitted space) or over a
-    fifth of it is nearer than `near_m` (the camera is in or against a surface). Returns the counts."""
+    A frame is left out when over a fifth of it is nearer than `near_m` (the camera is in or against
+    a surface), or when its opaque share is under `min_coverage` and under 80% of the path's median
+    (mostly unfitted space; a sparse scene is not judged against a dense one). supersample: render
+    that many times larger and box-average down (less splat shimmer). clean: leave isolated floaters
+    out of the video. Returns the counts."""
     from gsplat.rendering import rasterization
 
     if not torch.cuda.is_available():
         raise RuntimeError("rendering the splat requires CUDA")
     device = torch.device("cuda")
     splat, near, far = _load_splat(splat_path, device, antialiased)
-    Ks = torch.as_tensor(intrinsic, dtype=torch.float32, device=device)[None]
+    dropped = 0
+    if clean:
+        keep = torch.as_tensor(~isolated(splat["means"].cpu().numpy()), device=device)
+        dropped = int((~keep).sum())
+        splat = {key: value[keep] if torch.is_tensor(value) and len(value) == len(keep) else value
+                 for key, value in splat.items()}
+    supersample = max(1, int(supersample))
+    Ks = torch.as_tensor(supersample_k(intrinsic, supersample), dtype=torch.float32, device=device)[None]
+
+    def draw(viewmat):
+        with torch.no_grad():
+            image, alpha = rasterization(**splat, viewmats=torch.as_tensor(viewmat, dtype=torch.float32, device=device)[None],
+                                         Ks=Ks, width=width * supersample, height=height * supersample, packed=True,
+                                         near_plane=near, far_plane=far, render_mode="RGB+ED")[:2]
+            if supersample > 1:  # (1, H, W, C) -> box average of each supersample x supersample block
+                image, alpha = (F.avg_pool2d(x.permute(0, 3, 1, 2), supersample).permute(0, 2, 3, 1) for x in (image, alpha))
+            return image, alpha
+
+    if min_coverage > 0:  # a cheap first pass at a quarter size: how opaque this path's frames are
+        small = width // 4, height // 4
+        quarter = torch.as_tensor(intrinsic, dtype=torch.float32, device=device).clone()
+        quarter[:2] *= 0.25
+        coverage = [float(rasterization(**splat, viewmats=torch.as_tensor(viewmat, dtype=torch.float32, device=device)[None],
+                                        Ks=quarter[None], width=small[0], height=small[1], packed=True, near_plane=near,
+                                        far_plane=far)[1].mean()) for viewmat in viewmats]
+        min_coverage = min(min_coverage, 0.8 * float(np.median(coverage)))
     writer = _video_writer(destination, width, height, fps=fps, crf=18)
-    counts = {"frames": 0, "skipped_empty": 0, "skipped_inside": 0}
+    counts = {"frames": 0, "skipped_empty": 0, "skipped_inside": 0, "min_coverage": round(min_coverage, 3),
+              "supersample": supersample, "floaters_dropped": dropped}
     try:
         for viewmat in viewmats:
-            with torch.no_grad():
-                render, alpha, _ = rasterization(**splat, viewmats=torch.as_tensor(viewmat, dtype=torch.float32, device=device)[None],
-                                                 Ks=Ks, width=width, height=height, packed=True, near_plane=near,
-                                                 far_plane=far, render_mode="RGB+ED")
+            frame, alpha = draw(viewmat)
             opaque = alpha[0, ..., 0] > 0.5
             if float(alpha.mean()) < min_coverage:
                 counts["skipped_empty"] += 1
                 continue
-            if float((opaque & (render[0, ..., 3] < near_m)).float().mean()) > 0.2:
+            if float((opaque & (frame[0, ..., 3] < near_m)).float().mean()) > 0.2:
                 counts["skipped_inside"] += 1
                 continue
-            writer.send((render[0, ..., :3].clamp(0.0, 1.0) * 255.0).round().to(torch.uint8).cpu().numpy().tobytes())
+            writer.send((frame[0, ..., :3].clamp(0.0, 1.0) * 255.0).round().to(torch.uint8).cpu().numpy().tobytes())
             counts["frames"] += 1
     finally:
         writer.close()

@@ -263,10 +263,14 @@ for frame_id, url, confidence, k in zip(ids, request["depth_urls"], request["dep
     assert close(sum(k, []), [50, 0, 23.5, 0, 50, 31.5, 0, 0, 1]), k
 assert request["view_timestamps"][0] == 0 and request["view_timestamps"] == sorted(request["view_timestamps"])
 assert request["capture_report"] is report and "fit_frames" not in request
+# LiDAR defaults: 20 steps per fitted frame, never under MIN_FIT_STEPS; 2M seed points.
+assert request["optimization_steps"] == max(capture_import.MIN_FIT_STEPS, 20 * 10) and request["max_points"] == 2_000_000
 json.dumps(request)  # the request must be plain JSON
 
-no_seed, _, _ = capture_import.spatial_inputs("local", cid, {"fit_frames": 10, "seed_all_depth": False})
+no_seed, _, _ = capture_import.spatial_inputs("local", cid, {"fit_frames": 10, "seed_all_depth": False,
+                                                               "optimization_steps": 77, "max_points": 50_000})
 assert "seed_depth_urls" not in no_seed and "seed_all_depth" not in no_seed
+assert no_seed["optimization_steps"] == 77 and no_seed["max_points"] == 50_000  # the caller's values win
 
 # geometry da3 on the same capture: full-size upright frames, depth still attached where matched.
 decoded.clear()
@@ -296,10 +300,14 @@ if np is None:
     print("SKIP: numpy is not installed, so worker.py's LiDAR helpers were not run")
 else:
     source = (HERE.parent / "spatial" / "service" / "worker.py").read_text(encoding="utf-8")
-    wanted = {"usable_depth", "unproject", "lidar_points", "voxel_downsample", "flythrough", "voxel_fuse", "clear_path"}
+    wanted = {"usable_depth", "unproject", "lidar_points", "voxel_downsample", "flythrough", "voxel_fuse", "clear_path",
+              "rotation_to_y", "level_rotation", "matrix_quaternion", "rotate_gaussians",
+              "free_space_votes", "transient", "transient_pixels", "dilate", "rotate_sh1",
+              "depth_consensus", "moving_content", "resize_mask", "on_masked_surface", "add_boxes", "widen"}
     nodes = [node for node in ast.parse(source).body
              if (isinstance(node, ast.FunctionDef) and node.name in wanted)
-             or (isinstance(node, ast.Assign) and any(getattr(target, "id", "").startswith("LIDAR_") for target in node.targets))]
+             or (isinstance(node, ast.Assign) and any(getattr(target, "id", "").startswith(("LIDAR_", "TRANSIENT_", "PERSON_"))
+                                                       for target in node.targets))]
     worker = {"np": np, "os": os, "math": math}
     future = ast.parse("from __future__ import annotations").body
     exec(compile(ast.Module(future + nodes, []), "worker.py", "exec"), worker)
@@ -375,6 +383,137 @@ else:
     cameras, moved = worker["flythrough"](near_wall[:, :3, :4], 40, nearest=nearest, clearance=0.3)
     centres = -np.einsum("nji,nj->ni", cameras[:, :3, :3], cameras[:, :3, 3])
     assert moved == 40 and (nearest(centres)[0] >= 0.3 - 1e-6).all()
+
+    # Levelling (photo uploads without ARKit gravity): tilt a level room by a known rotation and
+    # recover up within 1 degree, from the floor plane and from the cameras alone.
+    def turn(axis, degrees):
+        axis = np.asarray(axis, float) / np.linalg.norm(axis)
+        k = np.array([[0, -axis[2], axis[1]], [axis[2], 0, -axis[0]], [-axis[1], axis[0], 0]])
+        a = math.radians(degrees)
+        return np.eye(3) + math.sin(a) * k + (1 - math.cos(a)) * k @ k
+
+    def angle(a, b):
+        return math.degrees(math.acos(max(-1.0, min(1.0, float(a @ b / np.linalg.norm(a) / np.linalg.norm(b))))))
+
+    gen = np.random.default_rng(3)
+    floor = np.column_stack([gen.uniform(-4, 4, 6000), gen.normal(0, 0.003, 6000), gen.uniform(-4, 4, 6000)])
+    walls = np.column_stack([gen.choice([-4.0, 4.0], 4000), gen.uniform(0, 2.6, 4000), gen.uniform(-4, 4, 4000)])
+    ceiling = np.column_stack([gen.uniform(-4, 4, 3000), np.full(3000, 2.6), gen.uniform(-4, 4, 3000)])
+    room = np.concatenate([floor, walls, ceiling])
+    # Handheld photos at 1.5 m, pitched 3-12 deg down (so the camera mean alone is biased), yawed anywhere.
+    cams = []
+    for yaw in np.linspace(0, 330, 12):
+        c2w = np.eye(4)
+        c2w[:3, :3] = turn([0, 1, 0], yaw) @ turn([1, 0, 0], -gen.uniform(3, 12)) @ np.diag([1.0, -1.0, -1.0])  # OpenCV axes
+        c2w[:3, 3] = [gen.uniform(-1, 1), 1.5, gen.uniform(-1, 1)]
+        cams.append(np.linalg.inv(c2w))
+    cams = np.stack(cams)
+    tilt = turn([0.3, 0.2, 1.0], 23.0)  # the unknown DA3 world: the room seen from a tilted first photo
+    tilted_cams = cams.copy()
+    tilted_cams[:, :3, :3] = cams[:, :3, :3] @ tilt.T
+    level, source = worker["level_rotation"](tilted_cams[:, :3, :4], room @ tilt.T)
+    assert source == "floor_plane" and angle(level @ tilt @ [0, 1, 0], np.array([0, 1, 0])) < 1.0, (source, level @ tilt)
+    camera_only, source = worker["level_rotation"](tilted_cams[:, :3, :4])
+    assert source == "camera_roll" and angle(camera_only @ tilt @ [0, 1, 0], np.array([0, 1, 0])) < 1.0, source
+    # A dominant plane above the cameras is a ceiling: never taken for the floor.
+    _, source = worker["level_rotation"](tilted_cams[:, :3, :4], np.concatenate([ceiling, ceiling, walls[:500]]) @ tilt.T)
+    assert source == "camera_roll", source
+    # Head-worn glasses at a counter (Mentra job 02f7a088): pitched 20-80 deg down, rolled a few
+    # degrees, yawed over 150 deg. The camera mean is ~50 deg off there; zero roll must land within 3.
+    head = []
+    for yaw in gen.uniform(-75, 75, 24):
+        c2w = np.eye(4)
+        c2w[:3, :3] = (turn([0, 1, 0], yaw) @ turn([1, 0, 0], -gen.uniform(20, 80)) @ turn([0, 0, 1], gen.normal(0, 4))
+                       @ np.diag([1.0, -1.0, -1.0]))
+        head.append(np.linalg.inv(c2w))
+    head = np.stack(head)
+    head[:, :3, :3] = head[:, :3, :3] @ tilt.T
+    roll_up, source = worker["level_rotation"](head[:, :3, :4])
+    assert source == "camera_roll" and angle(roll_up @ tilt @ [0, 1, 0], np.array([0, 1, 0])) < 3.0, source
+    mean_up = -head[:, 1, :3].mean(axis=0)
+    assert angle(worker["rotation_to_y"](mean_up) @ tilt @ [0, 1, 0], np.array([0, 1, 0])) > 30  # what camera_mean gave
+    # One viewing direction (a sweep without turning): zero roll is ill-posed, so the camera mean stays.
+    same_way = []
+    for _ in range(10):
+        c2w = np.eye(4)
+        c2w[:3, :3] = turn([0, 1, 0], gen.normal(0, 2)) @ turn([1, 0, 0], -10) @ np.diag([1.0, -1.0, -1.0])
+        same_way.append(np.linalg.inv(c2w))
+    assert worker["level_rotation"](np.stack(same_way)[:, :3, :4])[1] == "camera_mean"
+    # Portrait photos never EXIF-turned (6 of 24 frames rolled 90 deg): not trusted as zero roll.
+    rolled_mix = head.copy()
+    rolled_mix[:6, :3, :3] = turn([0, 0, 1], 90) @ rolled_mix[:6, :3, :3]
+    assert worker["level_rotation"](rolled_mix[:, :3, :4])[1] == "camera_mean"
+
+    # Transient filter (photo/glasses worlds): six views of a wall 3 m away, sliding sideways; in
+    # view 0 a hand sits 0.5 m from the lens. The other views saw the wall through the hand's
+    # place, so exactly the hand's pixels go; the wall (and the occluded wall behind the hand) stays.
+    size, focal = (48, 64), 40.0
+    k = np.array([[focal, 0, 31.5], [0, focal, 23.5], [0, 0, 1]])
+    views = [np.hstack([np.eye(3), [[-0.1 * i], [0.0], [0.0]]]) for i in range(6)]  # camera i at x = 0.1 i
+    walls_seen = [np.full(size, 3.0) for _ in views]
+    hand = np.zeros(size, bool)
+    hand[18:30, 26:38] = True
+    walls_seen[0] = np.where(hand, 0.5, 3.0)
+    trusted_depth = np.ones((6, *size), bool)
+    moved_px = worker["transient_pixels"](np.stack(walls_seen), views, [k] * 6, trusted_depth)
+    assert (moved_px[0] == hand).all() and not moved_px[1:].any(), (moved_px[0].sum(), moved_px[1:].sum())
+    votes = worker["free_space_votes"](np.array([[0.0, 0.0, 3.0], [0.0, 0.0, 0.5]]), np.stack(walls_seen)[1:],
+                                       views[1:], [k] * 5, trusted_depth[1:])
+    assert list(worker["transient"](*votes)) == [False, True], votes
+    assert worker["dilate"](hand).sum() == hand.sum() + 2 * (12 + 12)  # one pixel on each side
+
+    # DA3 reads each view with its own scale error. A static wall whose views read 4% long or short
+    # (the size seen on real Mentra data) must not be flagged; the hand still must be.
+    drifted = np.stack(walls_seen) * np.array([1.04, 0.96, 1.04, 0.96, 1.04, 0.96])[:, None, None]
+    flagged, _, report = worker["moving_content"](drifted, views, [k] * 6, trusted_depth)
+    assert not flagged[1:].any() and (flagged[0] == hand).all(), (flagged[1:].sum(), (flagged[0] ^ hand).sum(), report)
+    assert report["tolerance"] >= 0.06 and report["views_skipped"] == []
+    static_only = np.stack([np.full(size, 3.0) for _ in views]) * np.array([1.04, 0.96, 1.04, 0.96, 1.04, 0.96])[:, None, None]
+    assert not worker["moving_content"](static_only, views, [k] * 6, trusted_depth)[0].any()
+    # Without the consensus scale the old fixed tolerance flags the static wall (what the review found).
+    assert worker["transient_pixels"](static_only, views, [k] * 6, trusted_depth).any()
+
+    # NPU person masks: a point is dropped only where it is the visible surface of a masked pixel.
+    mask_a = np.zeros(size, bool)
+    mask_a[18:30, 26:38] = True  # a person in view 0, in front of the wall
+    centre = np.array([0.0, 0.0, 3.0])  # wall point at view 0's image centre (pixel 31.5, 23.5 -> 32, 24)
+    hits = worker["on_masked_surface"](np.array([centre, [1.5, 0.0, 3.0], [0.0, 0.0, 1.5]]), np.stack(walls_seen)[1:2] * 0 + 3.0,
+                                       views[:1], [k], [mask_a])
+    assert list(hits) == [True, False, False], hits  # masked wall surface; unmasked wall; masked pixel but off the surface
+    assert worker["resize_mask"](mask_a, (24, 32)).sum() == mask_a.sum() // 4
+    boxed = worker["add_boxes"](np.zeros((10, 20), bool), [[0.5, 0.5, 0.25, 0.5]])  # x 10..15, y 5..10
+    assert boxed.sum() == 5 * 5 and boxed[5:, 10:15].all()
+    grown = worker["widen"](mask_a, 2 / 64)  # 2 pixels at 64 wide
+    assert grown[16, 30] and grown[31, 30] and grown[24, 24] and grown[24, 39] and not grown[15, 30] and not grown[16, 24]
+
+    # Levelling a fitted splat turns its degree-1 view-dependent colour with the world: the colour
+    # seen along direction d before equals the colour seen along R d after (3DGS SH convention).
+    def sh1(rest, direction):  # (3 colours) = sum_k c_k b_k(d), b = (-y, z, -x)
+        x, y, z = direction
+        return rest.reshape(3, 3) @ np.array([-y, z, -x])
+    rest = gen.normal(size=(1, 9))
+    spin = turn([0.3, -0.8, 0.5], 67.0)
+    for direction in gen.normal(size=(5, 3)):
+        direction /= np.linalg.norm(direction)
+        assert np.allclose(sh1(worker["rotate_sh1"](rest, spin)[0], spin @ direction), sh1(rest[0], direction))
+    assert np.allclose(worker["rotation_to_y"](np.array([0, -1.0, 0])) @ [0, -1, 0], [0, 1, 0])
+    # Gaussians turn with the world: rotation matrices compose, scales stay in the Gaussian's frame.
+    quat = np.array([[0.9, 0.1, -0.3, 0.2]]) / np.linalg.norm([0.9, 0.1, -0.3, 0.2])
+
+    def quat_matrix(q):
+        w, x, y, z = q
+        return np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y)],
+                         [2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x)],
+                         [2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)]])
+
+    assert np.allclose(quat_matrix(worker["matrix_quaternion"](tilt)), tilt, atol=1e-9)
+    means, quats = worker["rotate_gaussians"](np.array([[1.0, 2.0, 3.0]]), quat, level)
+    assert np.allclose(means[0], level @ [1, 2, 3]) and np.allclose(quat_matrix(quats[0]), level @ quat_matrix(quat[0]), atol=1e-9)
+    # Levelled cameras still see the levelled points where they saw the tilted ones.
+    point = room[123] @ tilt.T
+    w2c, w2c_level = tilted_cams[0], tilted_cams[0].copy()
+    w2c_level[:3, :3] = w2c[:3, :3] @ level.T
+    assert np.allclose(w2c_level[:3, :3] @ (level @ point) + w2c_level[:3, 3], w2c[:3, :3] @ point + w2c[:3, 3])
 
 # ---- 5. gaussian_refiner.py's pure maths (read from the file; needs torch, runs on the CPU) ------
 try:

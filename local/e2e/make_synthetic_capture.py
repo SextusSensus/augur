@@ -731,7 +731,8 @@ def _depth_frame(put, i, t, arrival, session_start, c2w, K, size, depth_size, no
 
 def _run_json(run_id: str, times: np.ndarray, k: dict) -> dict:
     started = 815504364.094128 + 3600.0 * k["seed"]  # wall clock, Apple epoch (2026-11-04 like the real run)
-    return {"id": run_id, "startedAt": started, "endedAt": started + float(times[-1] - times[0]) + 4.8}
+    # "synthetic" is not in the app's run.json: Augur tags these captures so they are never taken for real data.
+    return {"id": run_id, "startedAt": started, "endedAt": started + float(times[-1] - times[0]) + 4.8, "synthetic": True}
 
 
 def _write_side_files(put, k, run_id, times, rel, true_c2w, tracking, reasons, arrival, session_start,
