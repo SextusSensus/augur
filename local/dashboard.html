@@ -135,6 +135,14 @@
     padding: 10px clamp(16px, 3vw, 24px); border-bottom: 1px solid var(--line); }
   .viewer-bar h2 { margin: 0; flex: 1 1 160px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
   .viewer-bar button { min-height: 36px; padding: 6px 12px; }
+  .menu { position: relative; }
+  .menu summary { list-style: none; min-height: 36px; padding: 6px 12px; border-radius: var(--r-control); border: 1px solid var(--line-strong);
+    background: var(--raised); cursor: pointer; display: inline-flex; align-items: center;
+    font: 500 15px/1.5 var(--sans); text-transform: none; letter-spacing: 0; color: var(--text); }
+  .menu summary::-webkit-details-marker { display: none; }
+  .menu-list { position: absolute; right: 0; top: calc(100% + 6px); z-index: 2; display: grid; gap: 4px; min-width: 220px; padding: 6px;
+    background: var(--panel); border: 1px solid var(--line-strong); border-radius: 12px; }
+  .menu-list button { text-align: left; }
   .viewer-modes button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
   .viewer-body { position: relative; flex: 1; min-height: 0; }
   .viewer-stage, .viewer-root { position: absolute; inset: 0; overflow: hidden; touch-action: none; }
@@ -323,6 +331,8 @@
         <dl class="kv" id="detail-kv"></dl>
         <progress id="detail-progress" max="100" value="0" aria-label="Job progress"></progress>
         <p class="message" id="detail-message"></p>
+        <div class="row" id="detail-downloads" style="margin-bottom:12px"></div>
+        <p class="hint message" id="detail-download-note" role="status" aria-live="polite"></p>
         <h2>Artifacts</h2>
         <div id="artifacts"></div>
         <div class="preview" id="preview" aria-live="polite"></div>
@@ -338,8 +348,14 @@
 <dialog id="viewer" class="viewer" aria-labelledby="viewer-title">
   <div class="viewer-bar">
     <h2 id="viewer-title">3D view</h2>
+    <span class="hint message" id="viewer-note" role="status" aria-live="polite" style="margin:0"></span>
     <div class="row viewer-modes" id="viewer-modes" role="group" aria-label="Show"></div>
     <div class="row">
+      <details class="menu" id="viewer-downloads" hidden>
+        <summary>Download</summary>
+        <div class="menu-list" id="viewer-download-list"></div>
+      </details>
+      <button type="button" id="viewer-level" disabled title="Turn the view to the horizon, no roll">Level</button>
       <button type="button" id="viewer-reset" disabled>Reset view</button>
       <button type="button" id="viewer-close">Close</button>
     </div>
@@ -555,7 +571,7 @@ async function worldFromPanorama(job, button) {
 }
 
 // ---- 3D viewer -----------------------------------------------------------------------------------
-let viewerSession = null, viewerHandle = null;  // AbortController of what the dialog shows now; its reset()
+let viewerSession = null, viewerHandle = null, lastViewJob = null;  // AbortController of what the dialog shows now; its reset()
 
 function setStatus(text, progress) {  // progress: a percentage, null while busy, or "error"/"empty" for a message only
   $("viewer-status").hidden = text == null;
@@ -569,15 +585,17 @@ function setStatus(text, progress) {  // progress: a percentage, null while busy
 // What a finished job can show, from its artifact list. The splat prefers the fitted 3DGS PLY.
 function viewsOf(job) {
   const find = (pattern) => (job.artifacts || []).find((item) => pattern.test(item.name));
-  const camera = job.status?.viewer_camera;
+  // Start camera and world up: reconstruction.json ("up", viewer_camera), else what status.json has.
+  const scene = { viewer_camera: job.status?.viewer_camera, up: job.status?.up };
+  const reconstruction = find(/\/reconstruction\.json$/);
   const fitted = find(/\/scene-splat\.ply$/) || find(/^worlds\/[^/]+-world\.ply$/), splat = fitted || find(/\/scene\.splat$/);
   const cloud = find(/\/scene\.ply$/), model = find(/\.glb$/), cinematic = find(/\/cinematic\.mp4$/);
   const imageName = `panoramas/${String(job.status?.image_url || "").split("/").pop()}`;
   const image = job.kind === "panorama" && ((job.artifacts || []).find((item) => item.name === imageName) || find(/^panoramas\/.+\.(png|jpe?g|webp)$/i));
   return [
-    splat && { id: "splat", label: "Splat", item: splat, viewer: "splat", options: { format: fitted ? "ply" : "splat", camera },
+    splat && { id: "splat", label: "Splat", item: splat, viewer: "splat", options: { format: fitted ? "ply" : "splat", scene }, reconstruction,
                manifest: find(/^worlds\/[^/]+-world\.json$/), preparing: "Building the splat scene…" },
-    cloud && { id: "points", label: "Points", item: cloud, viewer: "points", options: { camera }, preparing: "Building the point cloud…" },
+    cloud && { id: "points", label: "Points", item: cloud, viewer: "points", options: { scene }, reconstruction, preparing: "Building the point cloud…" },
     model && { id: "glb", label: job.kind === "object" ? "Model" : "GLB", item: model, viewer: "glb",
                options: job.kind === "object" ? {} : { direction: [0, 0, 1] }, preparing: "Decoding the model…" },
     cinematic && { id: "cinematic", label: "Cinematic", item: cinematic, viewer: "media" },
@@ -604,16 +622,22 @@ async function view3D(job, start) {
   viewerHandle = null;
   $("viewer-title").textContent = `${titleOf(job)} · ${job.job_id.slice(0, 8)}`;
   $("viewer-modes").replaceChildren();
-  $("viewer-reset").disabled = true;
+  $("viewer-reset").disabled = $("viewer-level").disabled = true;
   $("viewer-help").hidden = true;
   $("viewer-stage").replaceChildren();
+  $("viewer-downloads").hidden = true;
+  $("viewer-note").textContent = "";
   if (!$("viewer").open) $("viewer").showModal();
   setStatus("Loading the job's files…", null);
   let views;
-  try { views = viewsOf(await (await api(`/jobs/${job.job_id}`, { signal: session.signal })).json()); }
+  try { lastViewJob = await (await api(`/jobs/${job.job_id}`, { signal: session.signal })).json(); views = viewsOf(lastViewJob); }
   catch (error) { if (!session.signal.aborted) setStatus(`Couldn't load this job: ${error.message}`, "error"); return; }
   if (session.signal.aborted) return;
   if (!views.length) return setStatus("This job has nothing to show in 3D yet.", "empty");
+  const files = downloadsOf(lastViewJob);
+  $("viewer-downloads").hidden = !files.length;
+  $("viewer-download-list").replaceChildren(...files.map((file) =>
+    el("button", { type: "button", onclick: () => { $("viewer-downloads").open = false; download(file, $("viewer-note")); } }, file.label)));
   $("viewer-modes").hidden = views.length < 2;
   $("viewer-modes").replaceChildren(...views.map((view) =>
     el("button", { type: "button", "aria-pressed": "false", "data-view": view.id, onclick: () => show(view) }, view.label)));
@@ -624,7 +648,7 @@ async function show(view) {
   viewerSession?.abort();
   const session = viewerSession = new AbortController(), { signal } = session;
   viewerHandle = null;
-  $("viewer-reset").disabled = true;
+  $("viewer-reset").disabled = $("viewer-level").disabled = true;
   $("viewer-help").hidden = true;
   $("viewer-stage").replaceChildren();
   for (const button of $("viewer-modes").children) button.setAttribute("aria-pressed", String(button.dataset.view === view.id));
@@ -646,13 +670,17 @@ async function show(view) {
       const options = { ...view.options, signal };
       if (view.manifest) {  // worldgen: its manifest has the start camera, in a y-up world
         const manifest = await (await api(view.manifest.url, { signal })).json();
-        options.camera = { up: manifest.coordinate_system?.up, position: manifest.start?.position, look_at: manifest.start?.target, fov: manifest.start?.fov };
+        options.scene = { up: manifest.coordinate_system?.up,
+          viewer_camera: { position: manifest.start?.position, look_at: manifest.start?.target, fov: manifest.start?.fov } };
+      } else if (view.reconstruction) {
+        const { viewer_camera, up } = await (await api(view.reconstruction.url, { signal })).json();
+        options.scene = { viewer_camera: viewer_camera || options.scene.viewer_camera, up: up || options.scene.up };
       }
       const viewers = await import("/static/viewer.js");
       const handle = await viewers[view.viewer]($("viewer-stage"), blob, options);
       if (signal.aborted) return;
       viewerHandle = handle;
-      $("viewer-reset").disabled = false;
+      $("viewer-reset").disabled = $("viewer-level").disabled = false;
       $("viewer-help").hidden = false;
     }
     setStatus(null);
@@ -672,6 +700,7 @@ $("viewer").addEventListener("close", () => {  // Close, Esc: release the render
 });
 $("viewer-close").addEventListener("click", () => $("viewer").close());
 $("viewer-reset").addEventListener("click", () => viewerHandle?.reset());
+$("viewer-level").addEventListener("click", () => viewerHandle?.level());
 
 // ---- Job detail (Jobs tab) -----------------------------------------------------------------------
 async function refreshDetail(token) {
@@ -694,13 +723,15 @@ async function refreshDetail(token) {
   $("cancel").disabled = TERMINAL.has(job.state);
   $("detail-view").hidden = job.state !== "complete" || !viewsOf(job).length;
   $("detail-view").textContent = job.kind === "panorama" ? "View" : "View in 3D";
+  $("detail-downloads").replaceChildren(...(job.state === "complete" ? downloadsOf(job) : []).map((file) =>
+    el("button", { type: "button", onclick: () => download(file, $("detail-download-note")) }, file.label)));
   const list = job.artifacts || [];
   $("artifacts").replaceChildren(list.length ? el("table", {}, el("tbody", {}, ...list.map((item) => el("tr", {},
     el("td", { class: "name" }, item.name.split("/").slice(2).join("/") || item.name),
     el("td", { class: "muted wide-only mono" }, bytes(item.bytes)),
     el("td", {}, el("div", { class: "row", style: "justify-content:flex-end" },
       PREVIEWABLE.test(item.name) ? el("button", { type: "button", onclick: () => preview(item) }, "View") : null,
-      el("button", { type: "button", onclick: () => download(item) }, "Download"))))))) :
+      el("button", { type: "button", onclick: () => download(item, $("detail-download-note")) }, "Download"))))))) :
     el("p", { class: "empty" }, "No files yet."));
   if ($("log").open) {
     const log = list.find((item) => item.name.endsWith("/worker.log"));
@@ -733,13 +764,39 @@ async function preview(item) {
   } catch (error) { box.replaceChildren(el("p", { class: "error-box" }, `Couldn't load preview: ${error.message}`)); }
 }
 
-async function download(item) {
+// The 3D files of a finished job, plus the offline viewer (GET /jobs/<id>/viewer.zip) for spatial ones.
+function downloadsOf(job) {
+  const id = job.job_id, tag = `augur-${id.slice(0, 8)}`;
+  const find = (pattern) => (job.artifacts || []).find((item) => pattern.test(item.name));
+  const named = (item, label) => item && { ...item, label, name: `${tag}-${item.name.split("/").pop()}` };
+  const splatPly = find(/^spatial-jobs\/[0-9a-f]{32}\/scene-splat\.ply$/), splat = find(/^spatial-jobs\/[0-9a-f]{32}\/scene\.splat$/);
+  return [
+    named(splatPly || find(/^worlds\/[^/]+-world\.ply$/), "Splat (.ply)"),
+    named(splat, "Compact splat (.splat)"),
+    named(find(/\/scene\.ply$/), "Point cloud (.ply)"),
+    named(find(/\.glb$/), "Mesh (.glb)"),
+    (splatPly || splat) && { label: "Offline viewer (.zip)", url: `/jobs/${id}/viewer.zip`, name: `${tag}-viewer.zip` },
+  ].filter(Boolean);
+}
+
+// With no key the browser streams the file to disk itself; with a key it has to go through fetch and memory.
+async function download(item, note) {
+  const name = item.name.split("/").pop();
+  if (authMode === false) {
+    el("a", { href: item.url, download: name }).click();
+    note.textContent = `Downloading ${name}; your browser shows the progress.`;
+    return;
+  }
   try {
-    const blob = await (await api(item.url)).blob();
+    note.textContent = `Downloading ${name}…`;
+    const blob = await fetchBlob(item, undefined, (loaded) => {
+      note.textContent = `Downloading ${name}: ${bytes(loaded)}${item.bytes ? ` of ${bytes(item.bytes)}` : ""}`;
+    });
     const url = URL.createObjectURL(new Blob([blob], { type: "application/octet-stream" }));  // never rendered here
-    el("a", { href: url, download: item.name.split("/").pop() }).click();
+    el("a", { href: url, download: name }).click();
     setTimeout(() => URL.revokeObjectURL(url), 10_000);
-  } catch (error) { $("preview").replaceChildren(el("p", { class: "error-box" }, `Download failed: ${error.message}`)); }
+    note.textContent = `Downloaded ${name}.`;
+  } catch (error) { note.textContent = `Download of ${name} failed: ${error.message}`; }
 }
 
 async function refresh() {
