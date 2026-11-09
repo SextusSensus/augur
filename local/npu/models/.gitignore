@@ -1,0 +1,5 @@
+# Rebuilt by ../build_models.py; the VitisAI EP compile cache lands in cache/.
+*.onnx
+*.onnx.data
+quantized_info.csv
+cache/

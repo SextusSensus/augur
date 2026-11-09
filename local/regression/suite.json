@@ -1,0 +1,1320 @@
+{
+ "about": "Reference captures for local/regression/gate.py. Each baseline is a snapshot of a finished job (held-out per-view scores, protocol, pose source, wall time) so it survives the job folder being deleted. Change a baseline only with `gate.py accept CASE JOB` or `gate.py run TIER --accept`.",
+ "thresholds": {
+  "psnr_point_drop_db": 0.3,
+  "measurable_drop_min_db": 0.1,
+  "ssim_drop": 0.01,
+  "wall_increase": 0.25
+ },
+ "tiers": {
+  "quick": [
+   "mentra-164325"
+  ],
+  "full": [
+   "mentra-164325",
+   "mentra-163110",
+   "iphone-corridor",
+   "iphone-6.9min"
+  ]
+ },
+ "cases": {
+  "mentra-164325": {
+   "capture": "d8edd5e634bb4207a1007cb2615032c4",
+   "source": "Mentra Live glasses, short run 164325 (24 frames)",
+   "options": {
+    "holdout_every": 8,
+    "frames": 100,
+    "optimization_steps": 10000,
+    "gaussian_max_gaussians": 2000000,
+    "gaussian_render_max_side": 1280,
+    "pose_source": "sfm",
+    "pose_refine": false,
+    "confidence_percentile": 0.0,
+    "sh_degree": 0,
+    "sfm_min_registered": 0.5
+   },
+   "wall_min_expected": 25,
+   "notes": "V7 options as submitted for 74ba6203 (run_variants jobs.jsonl). Only 3 held-out views: the paired CI is very wide, the point thresholds carry this case. Quality 'poor' (15.8 dB) is the honest baseline, not a target.",
+   "baseline": {
+    "job_id": "74ba620314b14c029b9457b3da8c17ba",
+    "capture_id": "d8edd5e634bb4207a1007cb2615032c4",
+    "state": "complete",
+    "message": "Gaussian world and cinematic render complete; quality poor: held-out PSNR 15.8 dB is below SPATIAL_MIN_HOLDOUT_PSNR (18 dB)",
+    "wall_s": 1502,
+    "pose_source": "sfm",
+    "sfm_fallback": null,
+    "quality": "poor",
+    "metrics": {
+     "holdout_psnr": 15.757,
+     "holdout_ssim": 0.58,
+     "holdout_psnr_aligned": 17.628,
+     "holdout_ssim_aligned": 0.6,
+     "holdout_psnr_masked": 18.29,
+     "holdout_psnr_ci95": [
+      4.378,
+      27.137
+     ],
+     "train_psnr": 17.682
+    },
+    "protocol": {
+     "eval_max_side": 960,
+     "eval_target": "the frame as captured, area-resized (exact pixel overlap) to eval_max_side; the pinhole (undistorted) render is warped through the SfM lens into it, uncovered pixels left out",
+     "align_protocol": "eval_pose_steps of pose + colour fit at half resolution, K scaled per axis (pixel centres at +0.5); aligned scores of earlier jobs (e.g. 1f54c29e) had a half-res K 0.5 px off",
+     "eval_pose_steps": 100,
+     "ssim_window": "11x11 box"
+    },
+    "holdout_views": [
+     4,
+     12,
+     20
+    ],
+    "holdout_frames": [
+     "V000012153.jpg/12153",
+     "V000012391.jpg/12391",
+     "V000012640.jpg/12640"
+    ],
+    "per_view": {
+     "4": {
+      "psnr": 18.374,
+      "ssim": 0.6867,
+      "psnr_aligned": 19.635,
+      "psnr_masked": 20.516
+     },
+     "12": {
+      "psnr": 9.861,
+      "ssim": 0.3809,
+      "psnr_aligned": 12.867,
+      "psnr_masked": 15.317
+     },
+     "20": {
+      "psnr": 19.037,
+      "ssim": 0.6714,
+      "psnr_aligned": 20.383,
+      "psnr_masked": 19.037
+     }
+    },
+    "accepted_at": "2026-11-06T09:18:22-0500",
+    "replaced": null
+   }
+  },
+  "mentra-163110": {
+   "capture": "3ee39e194e634105ad509ca3cd05a27a",
+   "source": "Mentra Live glasses, run 163110 (100 frames)",
+   "options": {
+    "holdout_every": 8,
+    "frames": 100,
+    "optimization_steps": 10000,
+    "gaussian_max_gaussians": 2000000,
+    "gaussian_render_max_side": 1280,
+    "pose_source": "sfm",
+    "pose_refine": false,
+    "confidence_percentile": 0.0,
+    "sh_degree": 0
+   },
+   "wall_min_expected": 33,
+   "notes": "V7 options as submitted for f67481df (now the server default for Mentra; pinned here so a default change cannot silently move the reference). 12 held-out views (every 8th).",
+   "baseline": {
+    "job_id": "f67481df94e945d09dec43c70ebb6f34",
+    "capture_id": "3ee39e194e634105ad509ca3cd05a27a",
+    "state": "complete",
+    "message": "Gaussian world and cinematic render complete",
+    "wall_s": 1998,
+    "pose_source": "sfm",
+    "sfm_fallback": null,
+    "quality": "good",
+    "metrics": {
+     "holdout_psnr": 18.919,
+     "holdout_ssim": 0.733,
+     "holdout_psnr_aligned": 19.639,
+     "holdout_ssim_aligned": 0.74,
+     "holdout_psnr_masked": 20.474,
+     "holdout_psnr_ci95": [
+      17.032,
+      20.807
+     ],
+     "train_psnr": 19.268
+    },
+    "protocol": {
+     "eval_max_side": 960,
+     "eval_target": "the frame as captured, area-resized (exact pixel overlap) to eval_max_side; the pinhole (undistorted) render is warped through the SfM lens into it, uncovered pixels left out",
+     "align_protocol": "eval_pose_steps of pose + colour fit at half resolution, K scaled per axis (pixel centres at +0.5); aligned scores of earlier jobs (e.g. 1f54c29e) had a half-res K 0.5 px off",
+     "eval_pose_steps": 100,
+     "ssim_window": "11x11 box"
+    },
+    "holdout_views": [
+     4,
+     12,
+     20,
+     28,
+     36,
+     44,
+     52,
+     60,
+     68,
+     76,
+     84,
+     92
+    ],
+    "holdout_frames": [
+     "V000000187.jpg/187",
+     "V000000523.jpg/523",
+     "V000000850.jpg/850",
+     "V000001219.jpg/1219",
+     "V000001529.jpg/1529",
+     "V000001900.jpg/1900",
+     "V000002214.jpg/2214",
+     "V000002550.jpg/2550",
+     "V000002900.jpg/2900",
+     "V000003241.jpg/3241",
+     "V000003591.jpg/3591",
+     "V000003933.jpg/3933"
+    ],
+    "per_view": {
+     "4": {
+      "psnr": 14.945,
+      "ssim": 0.6394,
+      "psnr_aligned": 15.716,
+      "psnr_masked": 22.346
+     },
+     "12": {
+      "psnr": 16.88,
+      "ssim": 0.6472,
+      "psnr_aligned": 17.395,
+      "psnr_masked": 17.563
+     },
+     "20": {
+      "psnr": 18.851,
+      "ssim": 0.6874,
+      "psnr_aligned": 19.619,
+      "psnr_masked": 18.851
+     },
+     "28": {
+      "psnr": 16.237,
+      "ssim": 0.6406,
+      "psnr_aligned": 16.906,
+      "psnr_masked": 16.632
+     },
+     "36": {
+      "psnr": 22.919,
+      "ssim": 0.8384,
+      "psnr_aligned": 23.047,
+      "psnr_masked": 22.919
+     },
+     "44": {
+      "psnr": 24.137,
+      "ssim": 0.855,
+      "psnr_aligned": 24.236,
+      "psnr_masked": 24.137
+     },
+     "52": {
+      "psnr": 20.861,
+      "ssim": 0.829,
+      "psnr_aligned": 22.07,
+      "psnr_masked": 20.861
+     },
+     "60": {
+      "psnr": 22.455,
+      "ssim": 0.8248,
+      "psnr_aligned": 24.343,
+      "psnr_masked": 22.455
+     },
+     "68": {
+      "psnr": 17.652,
+      "ssim": 0.7005,
+      "psnr_aligned": 18.555,
+      "psnr_masked": 17.652
+     },
+     "76": {
+      "psnr": 17.569,
+      "ssim": 0.7212,
+      "psnr_aligned": 17.931,
+      "psnr_masked": 20.38
+     },
+     "84": {
+      "psnr": 18.184,
+      "ssim": 0.793,
+      "psnr_aligned": 19.008,
+      "psnr_masked": 24.38
+     },
+     "92": {
+      "psnr": 16.342,
+      "ssim": 0.6244,
+      "psnr_aligned": 16.841,
+      "psnr_masked": 17.512
+     }
+    },
+    "accepted_at": "2026-11-06T09:18:29-0500",
+    "replaced": null
+   }
+  },
+  "iphone-corridor": {
+   "capture": "b55e9c11a3d5420fae0d29720fb5176c",
+   "source": "iPhone capture app, corridor (ARKit + LiDAR)",
+   "options": {
+    "optimize_gaussians": true,
+    "optimization_steps": 12000,
+    "gaussian_use_original_images": true,
+    "gaussian_render_max_side": 960,
+    "gaussian_max_gaussians": 500000,
+    "output_format": "splat",
+    "confidence_percentile": 50.0,
+    "max_points": 2000000,
+    "geometry": "lidar",
+    "detail_mesh": true
+   },
+   "wall_min_expected": 38,
+   "notes": "Baseline 60e32f5d (21.47 dB), not 1f54c29e (21.42 dB): 1f54c29e predates eval_max_side/eval_target/align_protocol in the evaluation block (and its aligned scores carry the half-res K 0.5 px offset), so the gate refuses to pair it with any current job. Options reconstructed from 60e32f5d's request.json (capture-derived keys removed); no submit log exists for it.",
+   "baseline": {
+    "job_id": "60e32f5d0359410a8c7a77d6ba6d8680",
+    "capture_id": "b55e9c11a3d5420fae0d29720fb5176c",
+    "state": "complete",
+    "message": "Gaussian world and cinematic render complete",
+    "wall_s": 2251,
+    "pose_source": null,
+    "sfm_fallback": null,
+    "quality": "good",
+    "metrics": {
+     "holdout_psnr": 21.466,
+     "holdout_ssim": 0.74,
+     "holdout_psnr_aligned": 25.492,
+     "holdout_ssim_aligned": 0.771,
+     "holdout_psnr_masked": null,
+     "holdout_psnr_ci95": [
+      20.504,
+      22.427
+     ],
+     "train_psnr": 22.444
+    },
+    "protocol": {
+     "eval_max_side": 960,
+     "eval_target": "the frame as captured, area-resized (exact pixel overlap) to eval_max_side",
+     "align_protocol": "eval_pose_steps of pose + colour fit at half resolution, K scaled per axis (pixel centres at +0.5); aligned scores of earlier jobs (e.g. 1f54c29e) had a half-res K 0.5 px off",
+     "eval_pose_steps": 100,
+     "ssim_window": "11x11 box"
+    },
+    "holdout_views": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65,
+     75,
+     85,
+     95,
+     105,
+     115,
+     125,
+     135,
+     145,
+     155,
+     165,
+     175,
+     185,
+     195,
+     205,
+     215,
+     225,
+     235,
+     245,
+     255,
+     265,
+     275,
+     285,
+     295,
+     305,
+     315,
+     325,
+     335,
+     345,
+     355,
+     365,
+     375,
+     385,
+     395,
+     405,
+     415,
+     425,
+     435,
+     445,
+     455,
+     465,
+     475,
+     485,
+     495,
+     505,
+     515,
+     525,
+     535,
+     545,
+     555,
+     565,
+     575,
+     585,
+     595
+    ],
+    "holdout_frames": [
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000001.mov/116",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000001.mov/192",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000001.mov/274",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000001.mov/376",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000001.mov/442",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000001.mov/526",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000001.mov/596",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000001.mov/708",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000001.mov/754",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000001.mov/812",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000001.mov/870",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000002.mov/960",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000002.mov/1056",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000002.mov/1108",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000002.mov/1186",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000002.mov/1230",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000002.mov/1282",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000002.mov/1334",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000002.mov/1386",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000002.mov/1432",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000002.mov/1470",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000002.mov/1522",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000002.mov/1578",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000002.mov/1624",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000002.mov/1686",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000002.mov/1742",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000002.mov/1786",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000003.mov/1840",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000003.mov/1916",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000003.mov/1970",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000003.mov/2022",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000003.mov/2086",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000003.mov/2128",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000003.mov/2192",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000003.mov/2248",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000003.mov/2300",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000003.mov/2372",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000003.mov/2486",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000003.mov/2530",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000003.mov/2594",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000003.mov/2640",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000003.mov/2690",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000004.mov/2746",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000004.mov/2790",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000004.mov/2852",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000004.mov/2920",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000004.mov/2972",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000004.mov/3020",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000004.mov/3064",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000004.mov/3120",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000004.mov/3156",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000004.mov/3212",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000004.mov/3258",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000004.mov/3294",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000004.mov/3352",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000004.mov/3398",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000004.mov/3462",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000004.mov/3508",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000005.mov/3606",
+     "dfd18bf8-75dc-43e6-a54c-cfbd70748e3e-000005.mov/3648"
+    ],
+    "per_view": {
+     "5": {
+      "psnr": 19.525,
+      "ssim": 0.6531,
+      "psnr_aligned": 20.307,
+      "psnr_masked": null
+     },
+     "15": {
+      "psnr": 18.788,
+      "ssim": 0.8077,
+      "psnr_aligned": 20.005,
+      "psnr_masked": null
+     },
+     "25": {
+      "psnr": 20.224,
+      "ssim": 0.6738,
+      "psnr_aligned": 20.89,
+      "psnr_masked": null
+     },
+     "35": {
+      "psnr": 18.509,
+      "ssim": 0.633,
+      "psnr_aligned": 19.454,
+      "psnr_masked": null
+     },
+     "45": {
+      "psnr": 21.622,
+      "ssim": 0.7638,
+      "psnr_aligned": 24.23,
+      "psnr_masked": null
+     },
+     "55": {
+      "psnr": 21.036,
+      "ssim": 0.7438,
+      "psnr_aligned": 25.395,
+      "psnr_masked": null
+     },
+     "65": {
+      "psnr": 22.548,
+      "ssim": 0.8056,
+      "psnr_aligned": 25.416,
+      "psnr_masked": null
+     },
+     "75": {
+      "psnr": 21.111,
+      "ssim": 0.6364,
+      "psnr_aligned": 21.947,
+      "psnr_masked": null
+     },
+     "85": {
+      "psnr": 21.71,
+      "ssim": 0.6752,
+      "psnr_aligned": 23.622,
+      "psnr_masked": null
+     },
+     "95": {
+      "psnr": 22.156,
+      "ssim": 0.678,
+      "psnr_aligned": 24.587,
+      "psnr_masked": null
+     },
+     "105": {
+      "psnr": 21.029,
+      "ssim": 0.737,
+      "psnr_aligned": 25.281,
+      "psnr_masked": null
+     },
+     "115": {
+      "psnr": 14.393,
+      "ssim": 0.6884,
+      "psnr_aligned": 16.589,
+      "psnr_masked": null
+     },
+     "125": {
+      "psnr": 25.672,
+      "ssim": 0.7254,
+      "psnr_aligned": 26.432,
+      "psnr_masked": null
+     },
+     "135": {
+      "psnr": 17.674,
+      "ssim": 0.6547,
+      "psnr_aligned": 20.985,
+      "psnr_masked": null
+     },
+     "145": {
+      "psnr": 24.157,
+      "ssim": 0.7027,
+      "psnr_aligned": 25.903,
+      "psnr_masked": null
+     },
+     "155": {
+      "psnr": 23.597,
+      "ssim": 0.716,
+      "psnr_aligned": 26.277,
+      "psnr_masked": null
+     },
+     "165": {
+      "psnr": 23.805,
+      "ssim": 0.7481,
+      "psnr_aligned": 26.357,
+      "psnr_masked": null
+     },
+     "175": {
+      "psnr": 23.136,
+      "ssim": 0.6994,
+      "psnr_aligned": 26.056,
+      "psnr_masked": null
+     },
+     "185": {
+      "psnr": 22.647,
+      "ssim": 0.7651,
+      "psnr_aligned": 27.507,
+      "psnr_masked": null
+     },
+     "195": {
+      "psnr": 20.032,
+      "ssim": 0.8254,
+      "psnr_aligned": 30.205,
+      "psnr_masked": null
+     },
+     "205": {
+      "psnr": 17.088,
+      "ssim": 0.7791,
+      "psnr_aligned": 26.299,
+      "psnr_masked": null
+     },
+     "215": {
+      "psnr": 17.456,
+      "ssim": 0.737,
+      "psnr_aligned": 21.857,
+      "psnr_masked": null
+     },
+     "225": {
+      "psnr": 18.307,
+      "ssim": 0.7816,
+      "psnr_aligned": 23.344,
+      "psnr_masked": null
+     },
+     "235": {
+      "psnr": 22.791,
+      "ssim": 0.6956,
+      "psnr_aligned": 23.964,
+      "psnr_masked": null
+     },
+     "245": {
+      "psnr": 20.696,
+      "ssim": 0.796,
+      "psnr_aligned": 29.313,
+      "psnr_masked": null
+     },
+     "255": {
+      "psnr": 18.295,
+      "ssim": 0.7647,
+      "psnr_aligned": 27.876,
+      "psnr_masked": null
+     },
+     "265": {
+      "psnr": 22.27,
+      "ssim": 0.6725,
+      "psnr_aligned": 25.937,
+      "psnr_masked": null
+     },
+     "275": {
+      "psnr": 23.675,
+      "ssim": 0.7183,
+      "psnr_aligned": 26.54,
+      "psnr_masked": null
+     },
+     "285": {
+      "psnr": 18.315,
+      "ssim": 0.8104,
+      "psnr_aligned": 26.793,
+      "psnr_masked": null
+     },
+     "295": {
+      "psnr": 25.011,
+      "ssim": 0.807,
+      "psnr_aligned": 28.771,
+      "psnr_masked": null
+     },
+     "305": {
+      "psnr": 21.372,
+      "ssim": 0.8148,
+      "psnr_aligned": 27.396,
+      "psnr_masked": null
+     },
+     "315": {
+      "psnr": 19.442,
+      "ssim": 0.7356,
+      "psnr_aligned": 27.37,
+      "psnr_masked": null
+     },
+     "325": {
+      "psnr": 18.485,
+      "ssim": 0.7653,
+      "psnr_aligned": 26.297,
+      "psnr_masked": null
+     },
+     "335": {
+      "psnr": 16.208,
+      "ssim": 0.6567,
+      "psnr_aligned": 23.139,
+      "psnr_masked": null
+     },
+     "345": {
+      "psnr": 23.451,
+      "ssim": 0.76,
+      "psnr_aligned": 25.116,
+      "psnr_masked": null
+     },
+     "355": {
+      "psnr": 23.869,
+      "ssim": 0.8197,
+      "psnr_aligned": 26.426,
+      "psnr_masked": null
+     },
+     "365": {
+      "psnr": 23.087,
+      "ssim": 0.7595,
+      "psnr_aligned": 23.85,
+      "psnr_masked": null
+     },
+     "375": {
+      "psnr": 25.869,
+      "ssim": 0.8269,
+      "psnr_aligned": 27.504,
+      "psnr_masked": null
+     },
+     "385": {
+      "psnr": 24.633,
+      "ssim": 0.7459,
+      "psnr_aligned": 25.82,
+      "psnr_masked": null
+     },
+     "395": {
+      "psnr": 26.765,
+      "ssim": 0.8555,
+      "psnr_aligned": 28.112,
+      "psnr_masked": null
+     },
+     "405": {
+      "psnr": 26.587,
+      "ssim": 0.779,
+      "psnr_aligned": 27.872,
+      "psnr_masked": null
+     },
+     "415": {
+      "psnr": 24.301,
+      "ssim": 0.8113,
+      "psnr_aligned": 28.018,
+      "psnr_masked": null
+     },
+     "425": {
+      "psnr": 17.737,
+      "ssim": 0.6363,
+      "psnr_aligned": 24.663,
+      "psnr_masked": null
+     },
+     "435": {
+      "psnr": 6.278,
+      "ssim": 0.4445,
+      "psnr_aligned": 16.52,
+      "psnr_masked": null
+     },
+     "445": {
+      "psnr": 16.955,
+      "ssim": 0.673,
+      "psnr_aligned": 22.425,
+      "psnr_masked": null
+     },
+     "455": {
+      "psnr": 28.793,
+      "ssim": 0.8021,
+      "psnr_aligned": 29.805,
+      "psnr_masked": null
+     },
+     "465": {
+      "psnr": 25.487,
+      "ssim": 0.8127,
+      "psnr_aligned": 28.231,
+      "psnr_masked": null
+     },
+     "475": {
+      "psnr": 23.289,
+      "ssim": 0.8095,
+      "psnr_aligned": 30.777,
+      "psnr_masked": null
+     },
+     "485": {
+      "psnr": 24.722,
+      "ssim": 0.7834,
+      "psnr_aligned": 26.913,
+      "psnr_masked": null
+     },
+     "495": {
+      "psnr": 27.624,
+      "ssim": 0.8373,
+      "psnr_aligned": 30.207,
+      "psnr_masked": null
+     },
+     "505": {
+      "psnr": 23.051,
+      "ssim": 0.7963,
+      "psnr_aligned": 30.049,
+      "psnr_masked": null
+     },
+     "515": {
+      "psnr": 22.204,
+      "ssim": 0.783,
+      "psnr_aligned": 27.827,
+      "psnr_masked": null
+     },
+     "525": {
+      "psnr": 24.027,
+      "ssim": 0.7923,
+      "psnr_aligned": 28.229,
+      "psnr_masked": null
+     },
+     "535": {
+      "psnr": 24.954,
+      "ssim": 0.7132,
+      "psnr_aligned": 27.267,
+      "psnr_masked": null
+     },
+     "545": {
+      "psnr": 24.754,
+      "ssim": 0.7805,
+      "psnr_aligned": 28.125,
+      "psnr_masked": null
+     },
+     "555": {
+      "psnr": 22.001,
+      "ssim": 0.7454,
+      "psnr_aligned": 27.687,
+      "psnr_masked": null
+     },
+     "565": {
+      "psnr": 19.619,
+      "ssim": 0.7812,
+      "psnr_aligned": 27.567,
+      "psnr_masked": null
+     },
+     "575": {
+      "psnr": 18.339,
+      "ssim": 0.7404,
+      "psnr_aligned": 25.857,
+      "psnr_masked": null
+     },
+     "585": {
+      "psnr": 16.694,
+      "ssim": 0.6748,
+      "psnr_aligned": 20.755,
+      "psnr_masked": null
+     },
+     "595": {
+      "psnr": 20.061,
+      "ssim": 0.5577,
+      "psnr_aligned": 21.541,
+      "psnr_masked": null
+     }
+    },
+    "accepted_at": "2026-11-06T09:18:35-0500",
+    "replaced": null
+   }
+  },
+  "iphone-6.9min": {
+   "capture": "2b1fbf9cb1734a90bff601f088a9de26",
+   "source": "iPhone capture app, 6.9-minute walk (ARKit + LiDAR)",
+   "options": {
+    "optimize_gaussians": true,
+    "optimization_steps": 12000,
+    "gaussian_use_original_images": true,
+    "gaussian_render_max_side": 960,
+    "gaussian_max_gaussians": 2000000,
+    "output_format": "splat",
+    "confidence_percentile": 50.0,
+    "max_points": 2000000,
+    "geometry": "lidar"
+   },
+   "wall_min_expected": 34,
+   "notes": "Options reconstructed from 22287c60's request.json (capture-derived keys removed); no submit log exists for it. Its quality note flags depth-vs-render residual growing late in the capture (tracking drift).",
+   "baseline": {
+    "job_id": "22287c607b2e4b4e98bf4d173f14153d",
+    "capture_id": "2b1fbf9cb1734a90bff601f088a9de26",
+    "state": "complete",
+    "message": "Gaussian world and cinematic render complete; quality good: depth-vs-render residual grows from 0.033 m (views [0, 97]) to 0.081 m (views [305, 405]): tracking drift or a failed fit late in the capture",
+    "wall_s": 2031,
+    "pose_source": null,
+    "sfm_fallback": null,
+    "quality": "good",
+    "metrics": {
+     "holdout_psnr": 18.742,
+     "holdout_ssim": 0.638,
+     "holdout_psnr_aligned": 21.155,
+     "holdout_ssim_aligned": 0.664,
+     "holdout_psnr_masked": null,
+     "holdout_psnr_ci95": [
+      17.995,
+      19.49
+     ],
+     "train_psnr": 20.58
+    },
+    "protocol": {
+     "eval_max_side": 960,
+     "eval_target": "the frame as captured, area-resized (exact pixel overlap) to eval_max_side",
+     "align_protocol": "eval_pose_steps of pose + colour fit at half resolution, K scaled per axis (pixel centres at +0.5); aligned scores of earlier jobs (e.g. 1f54c29e) had a half-res K 0.5 px off",
+     "eval_pose_steps": 100,
+     "ssim_window": "11x11 box"
+    },
+    "holdout_views": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65,
+     75,
+     85,
+     95,
+     105,
+     115,
+     125,
+     135,
+     145,
+     155,
+     165,
+     175,
+     185,
+     195,
+     205,
+     215,
+     225,
+     235,
+     245,
+     255,
+     265,
+     275,
+     285,
+     295,
+     305,
+     315,
+     325,
+     335,
+     345,
+     355,
+     365,
+     375,
+     385,
+     395,
+     405,
+     415,
+     425,
+     435,
+     445,
+     455,
+     465,
+     475,
+     485,
+     495,
+     505,
+     515,
+     525,
+     535,
+     545,
+     555,
+     565,
+     575,
+     585,
+     595
+    ],
+    "holdout_frames": [
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000000.mov/210",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000000.mov/506",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000000.mov/816",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000001.mov/1152",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000001.mov/1422",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000001.mov/1706",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000002.mov/1962",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000002.mov/2172",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000002.mov/2394",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000002.mov/2648",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000003.mov/2860",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000003.mov/3022",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000003.mov/3190",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000003.mov/3368",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000003.mov/3520",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000004.mov/3712",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000004.mov/3866",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000004.mov/4054",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000004.mov/4240",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000004.mov/4434",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000005.mov/4668",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000005.mov/5010",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000005.mov/5250",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000006.mov/5462",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000006.mov/5664",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000006.mov/5870",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000006.mov/6132",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000007.mov/6364",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000007.mov/6636",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000007.mov/6814",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000007.mov/6956",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000007.mov/7088",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000008.mov/7264",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000008.mov/7404",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000008.mov/7584",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000008.mov/7774",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000008.mov/7952",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000009.mov/8158",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000009.mov/8378",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000009.mov/8572",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000009.mov/8744",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000009.mov/8902",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000010.mov/9058",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000010.mov/9184",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000010.mov/9372",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000010.mov/9506",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000010.mov/9758",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000010.mov/9908",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000011.mov/10094",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000011.mov/10242",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000011.mov/10516",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000011.mov/10706",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000012.mov/10914",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000012.mov/11094",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000012.mov/11300",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000012.mov/11526",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000012.mov/11710",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000013.mov/11842",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000013.mov/12024",
+     "a407602d-84f9-4f8b-80b8-86c2eb133183-000013.mov/12192"
+    ],
+    "per_view": {
+     "5": {
+      "psnr": 18.517,
+      "ssim": 0.58,
+      "psnr_aligned": 18.919,
+      "psnr_masked": null
+     },
+     "15": {
+      "psnr": 18.501,
+      "ssim": 0.6188,
+      "psnr_aligned": 19.09,
+      "psnr_masked": null
+     },
+     "25": {
+      "psnr": 16.423,
+      "ssim": 0.5048,
+      "psnr_aligned": 17.387,
+      "psnr_masked": null
+     },
+     "35": {
+      "psnr": 18.339,
+      "ssim": 0.6107,
+      "psnr_aligned": 18.721,
+      "psnr_masked": null
+     },
+     "45": {
+      "psnr": 20.108,
+      "ssim": 0.6821,
+      "psnr_aligned": 21.386,
+      "psnr_masked": null
+     },
+     "55": {
+      "psnr": 15.842,
+      "ssim": 0.6095,
+      "psnr_aligned": 17.121,
+      "psnr_masked": null
+     },
+     "65": {
+      "psnr": 20.515,
+      "ssim": 0.5989,
+      "psnr_aligned": 22.223,
+      "psnr_masked": null
+     },
+     "75": {
+      "psnr": 16.463,
+      "ssim": 0.5646,
+      "psnr_aligned": 17.255,
+      "psnr_masked": null
+     },
+     "85": {
+      "psnr": 18.421,
+      "ssim": 0.6174,
+      "psnr_aligned": 20.696,
+      "psnr_masked": null
+     },
+     "95": {
+      "psnr": 18.574,
+      "ssim": 0.5851,
+      "psnr_aligned": 19.351,
+      "psnr_masked": null
+     },
+     "105": {
+      "psnr": 20.513,
+      "ssim": 0.7559,
+      "psnr_aligned": 22.383,
+      "psnr_masked": null
+     },
+     "115": {
+      "psnr": 18.842,
+      "ssim": 0.6265,
+      "psnr_aligned": 20.007,
+      "psnr_masked": null
+     },
+     "125": {
+      "psnr": 14.219,
+      "ssim": 0.4877,
+      "psnr_aligned": 16.321,
+      "psnr_masked": null
+     },
+     "135": {
+      "psnr": 19.111,
+      "ssim": 0.4947,
+      "psnr_aligned": 20.0,
+      "psnr_masked": null
+     },
+     "145": {
+      "psnr": 21.812,
+      "ssim": 0.6261,
+      "psnr_aligned": 23.447,
+      "psnr_masked": null
+     },
+     "155": {
+      "psnr": 20.175,
+      "ssim": 0.6571,
+      "psnr_aligned": 24.185,
+      "psnr_masked": null
+     },
+     "165": {
+      "psnr": 19.559,
+      "ssim": 0.6918,
+      "psnr_aligned": 24.395,
+      "psnr_masked": null
+     },
+     "175": {
+      "psnr": 20.7,
+      "ssim": 0.7045,
+      "psnr_aligned": 24.002,
+      "psnr_masked": null
+     },
+     "185": {
+      "psnr": 16.052,
+      "ssim": 0.4544,
+      "psnr_aligned": 16.656,
+      "psnr_masked": null
+     },
+     "195": {
+      "psnr": 12.172,
+      "ssim": 0.5248,
+      "psnr_aligned": 15.373,
+      "psnr_masked": null
+     },
+     "205": {
+      "psnr": 15.418,
+      "ssim": 0.5689,
+      "psnr_aligned": 15.994,
+      "psnr_masked": null
+     },
+     "215": {
+      "psnr": 14.93,
+      "ssim": 0.4396,
+      "psnr_aligned": 16.476,
+      "psnr_masked": null
+     },
+     "225": {
+      "psnr": 15.539,
+      "ssim": 0.5434,
+      "psnr_aligned": 16.045,
+      "psnr_masked": null
+     },
+     "235": {
+      "psnr": 22.292,
+      "ssim": 0.7404,
+      "psnr_aligned": 22.795,
+      "psnr_masked": null
+     },
+     "245": {
+      "psnr": 21.576,
+      "ssim": 0.6133,
+      "psnr_aligned": 22.876,
+      "psnr_masked": null
+     },
+     "255": {
+      "psnr": 17.958,
+      "ssim": 0.6745,
+      "psnr_aligned": 22.622,
+      "psnr_masked": null
+     },
+     "265": {
+      "psnr": 17.156,
+      "ssim": 0.7274,
+      "psnr_aligned": 20.03,
+      "psnr_masked": null
+     },
+     "275": {
+      "psnr": 18.795,
+      "ssim": 0.7164,
+      "psnr_aligned": 19.413,
+      "psnr_masked": null
+     },
+     "285": {
+      "psnr": 18.515,
+      "ssim": 0.7394,
+      "psnr_aligned": 22.762,
+      "psnr_masked": null
+     },
+     "295": {
+      "psnr": 18.614,
+      "ssim": 0.5933,
+      "psnr_aligned": 20.945,
+      "psnr_masked": null
+     },
+     "305": {
+      "psnr": 19.247,
+      "ssim": 0.5397,
+      "psnr_aligned": 20.622,
+      "psnr_masked": null
+     },
+     "315": {
+      "psnr": 20.289,
+      "ssim": 0.5735,
+      "psnr_aligned": 21.259,
+      "psnr_masked": null
+     },
+     "325": {
+      "psnr": 18.761,
+      "ssim": 0.546,
+      "psnr_aligned": 19.273,
+      "psnr_masked": null
+     },
+     "335": {
+      "psnr": 23.146,
+      "ssim": 0.6675,
+      "psnr_aligned": 23.671,
+      "psnr_masked": null
+     },
+     "345": {
+      "psnr": 24.752,
+      "ssim": 0.6912,
+      "psnr_aligned": 25.914,
+      "psnr_masked": null
+     },
+     "355": {
+      "psnr": 23.994,
+      "ssim": 0.7744,
+      "psnr_aligned": 24.489,
+      "psnr_masked": null
+     },
+     "365": {
+      "psnr": 15.106,
+      "ssim": 0.6212,
+      "psnr_aligned": 22.746,
+      "psnr_masked": null
+     },
+     "375": {
+      "psnr": 20.144,
+      "ssim": 0.6593,
+      "psnr_aligned": 22.005,
+      "psnr_masked": null
+     },
+     "385": {
+      "psnr": 18.126,
+      "ssim": 0.6767,
+      "psnr_aligned": 23.235,
+      "psnr_masked": null
+     },
+     "395": {
+      "psnr": 19.474,
+      "ssim": 0.7111,
+      "psnr_aligned": 22.002,
+      "psnr_masked": null
+     },
+     "405": {
+      "psnr": 14.96,
+      "ssim": 0.5426,
+      "psnr_aligned": 19.986,
+      "psnr_masked": null
+     },
+     "415": {
+      "psnr": 22.175,
+      "ssim": 0.7547,
+      "psnr_aligned": 23.598,
+      "psnr_masked": null
+     },
+     "425": {
+      "psnr": 23.296,
+      "ssim": 0.6614,
+      "psnr_aligned": 23.91,
+      "psnr_masked": null
+     },
+     "435": {
+      "psnr": 20.368,
+      "ssim": 0.6835,
+      "psnr_aligned": 21.942,
+      "psnr_masked": null
+     },
+     "445": {
+      "psnr": 16.29,
+      "ssim": 0.3315,
+      "psnr_aligned": 29.538,
+      "psnr_masked": null
+     },
+     "455": {
+      "psnr": 22.071,
+      "ssim": 0.7387,
+      "psnr_aligned": 24.819,
+      "psnr_masked": null
+     },
+     "465": {
+      "psnr": 21.724,
+      "ssim": 0.7051,
+      "psnr_aligned": 25.644,
+      "psnr_masked": null
+     },
+     "475": {
+      "psnr": 19.933,
+      "ssim": 0.8136,
+      "psnr_aligned": 23.6,
+      "psnr_masked": null
+     },
+     "485": {
+      "psnr": 19.408,
+      "ssim": 0.7295,
+      "psnr_aligned": 20.432,
+      "psnr_masked": null
+     },
+     "495": {
+      "psnr": 17.064,
+      "ssim": 0.7515,
+      "psnr_aligned": 23.515,
+      "psnr_masked": null
+     },
+     "505": {
+      "psnr": 14.192,
+      "ssim": 0.5684,
+      "psnr_aligned": 18.097,
+      "psnr_masked": null
+     },
+     "515": {
+      "psnr": 15.216,
+      "ssim": 0.671,
+      "psnr_aligned": 16.137,
+      "psnr_masked": null
+     },
+     "525": {
+      "psnr": 15.503,
+      "ssim": 0.6669,
+      "psnr_aligned": 17.255,
+      "psnr_masked": null
+     },
+     "535": {
+      "psnr": 17.5,
+      "ssim": 0.6276,
+      "psnr_aligned": 22.022,
+      "psnr_masked": null
+     },
+     "545": {
+      "psnr": 20.77,
+      "ssim": 0.7005,
+      "psnr_aligned": 24.187,
+      "psnr_masked": null
+     },
+     "555": {
+      "psnr": 23.641,
+      "ssim": 0.7379,
+      "psnr_aligned": 25.004,
+      "psnr_masked": null
+     },
+     "565": {
+      "psnr": 22.738,
+      "ssim": 0.7571,
+      "psnr_aligned": 23.482,
+      "psnr_masked": null
+     },
+     "575": {
+      "psnr": 17.277,
+      "ssim": 0.7301,
+      "psnr_aligned": 24.292,
+      "psnr_masked": null
+     },
+     "585": {
+      "psnr": 12.02,
+      "ssim": 0.5544,
+      "psnr_aligned": 15.232,
+      "psnr_masked": null
+     },
+     "595": {
+      "psnr": 19.704,
+      "ssim": 0.7206,
+      "psnr_aligned": 22.514,
+      "psnr_masked": null
+     }
+    },
+    "accepted_at": "2026-11-06T09:18:42-0500",
+    "replaced": null
+   }
+  }
+ }
+}

@@ -2,6 +2,28 @@
 
 Augur is Sixth Sense Labs' local GPU job server. It runs on one consumer card: RTX 5060 8 GB, or RTX 3080 10/12 GB. It turns captures and prompts into 3D Gaussian worlds, camera-move videos, panoramas and 3D objects. The Sixthsense backend calls it through its `augur` queue (see SextusSensus/backend, `docker-compose.augur.yml`).
 
+## What it is for: humanoid robot training data
+
+Every capture Augur processes becomes training data for humanoid robots: world models, VLA policies, and sim scenes for evaluation. A good-looking render is not the goal. Geometry, scale and timing that a robot can learn from are.
+
+Capture sources:
+
+| Source | What it gives | Role |
+|---|---|---|
+| iPhone capture app (`capture-app-ios`, run zips with `run.json`) | 4K video, ARKit 6-DoF poses, LiDAR depth, IMU | Third-person view; metric, gravity-aligned scene geometry and camera track |
+| Mentra Live glasses (`mentra-glasses-<stamp>.zip`, `manifest.json` source `mentra-live`) | First-person JPEGs (~1 fps), 2D hand joints (~8 Hz), YOLO detections | What the worker sees and does with their hands. Its `poses.jsonl` is a placeholder (fixed position, yaw only): never use it as geometry |
+| Modulus mobile app world scans | Format not yet documented | Scene scans for robotics; add an importer when a sample arrives |
+
+Rules for anything that touches capture outputs:
+
+- Keep metric units (metres) and record the world "up" direction. Never rescale or re-orient a real capture without saving the transform.
+- Keep one world frame per session, and per-sample timestamps, so views from different devices can be lined up and actions computed.
+- Keep provenance with every output: capture id, device, source app, and which frames were fitted or held out.
+- Generative engines (FrameCrafter, Qwen-Image panoramas, WorldGen, FLUX/TRELLIS objects) produce synthetic data. Label it synthetic; never mix it into real-capture ground truth.
+- Report measured quality (held-out PSNR/SSIM, pose and depth sync), not only renders.
+
+Planned: align Mentra frames into the iPhone LiDAR world (metric head poses), lift hands and detections to 3D, and export sessions as LeRobot v3 episodes.
+
 ## Quick start
 
 From the repo root:

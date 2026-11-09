@@ -1,4 +1,4 @@
-"""Local job server for the Augur GPU workers: one GPU, one job at a time, stdlib only.
+"""Local job server for the Augur GPU workers: one GPU, one job on it at a time, stdlib only.
 
 The Sixthsense backend calls this over HTTP instead of the cloud controllers. Each job runs the
 worker script unchanged as a subprocess with LOCAL_STORAGE_ROOT set, so its "GCS" reads and
@@ -50,8 +50,19 @@ CANCEL_GRACE = float(os.environ.get("AUGUR_CANCEL_GRACE", 60))
 # ponytail: one capture import at a time by default; a 4K HEVC decode is memory heavy. Raise it
 # only on a box with RAM to spare for several decodes at once.
 IMPORT_WORKERS = max(1, int(os.environ.get("AUGUR_IMPORT_WORKERS", 1)))
+# The GPU slot. Workers of a "gpu_lock" kind flock GPU_LOCK themselves, only around their GPU work
+# (worker.py gpu_slot), so up to GPU_SLOTS of them run at once: one on the card, the others
+# downloading, seeding or solving SfM on the CPU. Every other kind runs alone. No fcntl (Windows):
+# one job at a time, as before. AUGUR_GPU_SLOTS=1 also restores that.
+try:
+    import fcntl  # noqa: F401  (the workers take the lock; this only checks they can)
+    GPU_SLOTS = max(1, int(os.environ.get("AUGUR_GPU_SLOTS", 2)))
+except ImportError:
+    GPU_SLOTS = 1
+GPU_LOCK = Path(os.environ.get("AUGUR_GPU_LOCK") or Path(os.environ["LOCAL_STORAGE_ROOT"]) / ".gpu.lock")
 KILL_GRACE = 60  # SIGTERM -> SIGKILL, like `timeout --kill-after=60s` in the startup scripts
 JOB_RE = re.compile(r"[0-9a-f]{32}")
+SERVER_ID = os.environ.get("AUGUR_SERVER_ID") or f"port-{os.environ.get('AUGUR_PORT', '8787')}"
 SAFE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
 TERMINAL = {"complete", "error", "cancelled"}
 mimetypes.add_type("model/gltf-binary", ".glb")
@@ -86,7 +97,7 @@ PAGE_CSP = "; ".join([
 MODELS_CACHE = {"HF_HOME": "/mnt/models/huggingface", "TORCH_HOME": "/mnt/models/torch"}
 KINDS = {
     "spatial": dict(argv=[str(SPATIAL / "worker.py")], cwd=SPATIAL, prefix="spatial-jobs/{id}",
-                    status_key="state", cancel_marker=False, timeout=3600, env=MODELS_CACHE, extra=[]),
+                    status_key="state", cancel_marker=False, timeout=3600, env=MODELS_CACHE, extra=[], gpu_lock=True),
     "framecrafter": dict(argv=[str(SPATIAL / "framecrafter_worker.py")], cwd=SPATIAL, prefix="spatial-jobs/{id}",
                          status_key="state", cancel_marker=False, timeout=10800,
                          env={"DIFFSYNTH_DOWNLOAD_SOURCE": "huggingface", "RECONSTRUCTION_WORKER": str(SPATIAL / "worker.py"),
@@ -105,9 +116,10 @@ KINDS = {
                         "TRITON_CACHE_DIR": "/mnt/object-models/triton-cache"}, extra=["model-delivery/{id}/*"]),
 }
 
-# ponytail: one runner thread = one GPU job at a time. Run one server per GPU, pinned with
-# CUDA_VISIBLE_DEVICES; add per-GPU queues only if a box must serve several GPUs from one URL.
-# ponytail: jobs live in memory plus their files; a restart forgets preparing/queued/running jobs (files stay).
+# ponytail: GPU_SLOTS runner threads, one job on the GPU at a time (startable(), GPU_LOCK). Run one
+# server per GPU, pinned with CUDA_VISIBLE_DEVICES; add per-GPU queues only if a box must serve several GPUs from one URL.
+# ponytail: jobs live in memory plus their files; a restart forgets preparing/queued/running jobs (files stay)
+# and reloads finished ones from their files (restore_jobs), so a restart never hides a run.
 # A job's phase goes preparing (capture jobs only: its import is running) -> queued -> running -> finished.
 jobs: dict[str, dict] = {}
 pending: deque[str] = deque()
@@ -255,7 +267,93 @@ def write_inputs(kind: str, job_id: str, request: dict, files: dict[str, bytes])
     kind, writes = prepare(kind, job_id, request, files)
     for name, value in writes.items():
         blob(name).upload_from_string(json.dumps(value) if isinstance(value, dict) else value)
+    # What restore_jobs() needs after a restart: several kinds share one storage prefix.
+    save_job_record(job_id, kind, submitted_at=time.time())
     return kind
+
+
+def save_job_record(job_id: str, kind: str, **fields) -> None:
+    """job.json: kind, owner server and (capture jobs) the import to redo, merged into what is there."""
+    path = blob(f"{KINDS[kind]['prefix'].format(id=job_id)}/job.json")
+    try:
+        record = json.loads(path.download_as_text())
+    except (localgcs.NotFound, OSError, ValueError):
+        record = {}
+    path.upload_from_string(json.dumps({**record, "kind": kind, "server": SERVER_ID, **fields}))
+
+
+def restore_jobs() -> int:
+    """After a restart: finished jobs (complete or error) come back listed and viewable; cancelled ones
+    stay hidden (files untouched). Jobs this server had queued, importing or running when it stopped
+    are queued again from their saved inputs (job.json "server" says whose they are: 8787 and 8788
+    share /data, and the other server's jobs are left alone). Returns how many were restored."""
+    root = localgcs.Client().bucket(BUCKET).path
+    restored, requeued = 0, []
+    for prefix in dict.fromkeys(spec["prefix"] for spec in KINDS.values()):
+        for status_path in (root / prefix.split("/{id}")[0]).glob("*/status.json"):
+            folder, job_id = status_path.parent, status_path.parent.name
+            if not JOB_RE.fullmatch(job_id) or job_id in jobs:
+                continue
+            try:
+                meta = json.loads((folder / "job.json").read_text())
+            except (OSError, ValueError):
+                meta = {}
+            try:
+                status = json.loads(status_path.read_text())
+                request = json.loads((folder / "request.json").read_text()) if (folder / "request.json").is_file() else {}
+            except (OSError, ValueError):
+                continue
+            kind = meta.get("kind") or guess_kind(prefix, request)
+            if kind not in KINDS or KINDS[kind]["prefix"] != prefix:
+                continue
+            state = status.get(KINDS[kind]["status_key"])
+            if state == "cancelled":
+                continue
+            if state not in TERMINAL:
+                if meta.get("server") == SERVER_ID and (request or meta.get("capture_id")):
+                    requeued.append((meta.get("submitted_at") or status_path.stat().st_mtime, job_id, kind, meta, request))
+                continue
+            submitted = meta.get("submitted_at") or ((folder / "request.json").stat().st_mtime
+                                                     if (folder / "request.json").is_file() else status_path.stat().st_mtime)
+            jobs[job_id] = {"id": job_id, "kind": kind, "phase": "finished", "proc": None, "cancel_at": None,
+                            "submitted_at": submitted}
+            restored += 1
+    # Jobs that never wrote a status (queued, or still importing) have job.json but no status.json.
+    for prefix in dict.fromkeys(spec["prefix"] for spec in KINDS.values()):
+        for meta_path in (root / prefix.split("/{id}")[0]).glob("*/job.json"):
+            folder, job_id = meta_path.parent, meta_path.parent.name
+            if not JOB_RE.fullmatch(job_id) or job_id in jobs or (folder / "status.json").exists():
+                continue
+            try:
+                meta = json.loads(meta_path.read_text())
+                request = json.loads((folder / "request.json").read_text()) if (folder / "request.json").is_file() else {}
+            except (OSError, ValueError):
+                continue
+            if meta.get("server") == SERVER_ID and meta.get("kind") in KINDS and (request or meta.get("capture_id")):
+                requeued.append((meta.get("submitted_at") or meta_path.stat().st_mtime, job_id, meta["kind"], meta, request))
+    for submitted, job_id, kind, meta, request in sorted(requeued, key=lambda item: item[0]):
+        job = {"id": job_id, "kind": kind, "proc": None, "cancel_at": None, "submitted_at": submitted}
+        if request:  # inputs are written: back in the GPU queue, in submission order
+            job["phase"] = "queued"
+            jobs[job_id] = job
+            pending.append(job_id)
+        else:  # the capture import never finished: redo it
+            job.update(phase="preparing", message="Waiting for another capture import to finish")
+            jobs[job_id] = job
+            imports.put((job, meta["capture_id"], meta.get("options") or {}))
+        restored += 1
+    return restored
+
+
+def guess_kind(prefix: str, request: dict) -> str:
+    """Kind of a job written before job.json, from its storage prefix and request (prepare's payloads)."""
+    if prefix.startswith("spatial-jobs"):
+        if request.get("task") == "generative_cinematic":
+            return "framecrafter" if len(request.get("image_urls") or []) >= 3 else "viewcrafter"
+        return "spatial"
+    if prefix.startswith("model-jobs"):
+        return "object"
+    return "worldgen" if "scene_type" in request else "panorama"
 
 
 def enqueue(kind: str, request: dict, files: dict[str, bytes]) -> dict:
@@ -274,7 +372,8 @@ def artifacts(job: dict) -> list[dict]:
     spec = KINDS[job["kind"]]
     patterns = [spec["prefix"] + "/**/*", *spec["extra"]]
     paths = {path for pattern in patterns for path in root.glob(pattern.format(id=job["id"]))
-             if path.is_file() and not path.name.startswith(".tmp-")}
+             if path.is_file() and not path.name.startswith(".tmp-")
+             and path.relative_to(root).as_posix() != f"{prefix_of(job)}/job.json"}  # bookkeeping, not output
     names = sorted(path.relative_to(root).as_posix() for path in paths)
     return [{"name": name, "url": "/files/" + quote(name), "bytes": (root / name).stat().st_size} for name in names]
 
@@ -347,13 +446,21 @@ def stop(proc: subprocess.Popen) -> None:
         proc.wait()
 
 
+SUSPEND_GAP_S = 30.0  # the wait loop wakes every second; a longer gap means the host was suspended
+
+
 def run(job: dict) -> None:
     kind, spec = job["kind"], KINDS[job["kind"]]
     upper = kind.upper()
     env = {**spec["env"], **os.environ, "JOB_ID": job["id"], "GCS_BUCKET": BUCKET, "PYTHONUNBUFFERED": "1",
            "PYTHONPATH": os.pathsep.join(filter(None, [str(HERE), os.environ.get(f"AUGUR_PYTHONPATH_{upper}")]))}
     env.pop("AUGUR_API_KEY", None)
-    argv = [os.environ.get(f"AUGUR_PYTHON_{upper}", sys.executable), *spec["argv"]]
+    shares = spec.get("gpu_lock") and GPU_SLOTS > 1
+    if shares:
+        env["AUGUR_GPU_LOCK"] = str(GPU_LOCK)
+    else:  # runs alone; a worker.py it starts itself (framecrafter, viewcrafter) must not wait for a lock
+        env.pop("AUGUR_GPU_LOCK", None)
+    argv =[os.environ.get(f"AUGUR_PYTHON_{upper}", sys.executable), *spec["argv"]]
     timeout = float(os.environ.get(f"AUGUR_TIMEOUT_{upper}", spec["timeout"]))
     log = blob(f"{prefix_of(job)}/worker.log").path
     code = reason = None
@@ -368,11 +475,17 @@ def run(job: dict) -> None:
         with cond:
             job["proc"] = proc
         deadline = time.monotonic() + timeout
+        last = time.monotonic()
         while code is None:
             try:
                 code = proc.wait(timeout=1)
             except subprocess.TimeoutExpired:
                 now = time.monotonic()
+                # Neither counts against the timeout: the machine slept (laptop lid), or the worker is
+                # prepared and waiting for another job to leave the GPU (status gpu_wait).
+                if now - last > SUSPEND_GAP_S or (shares and (read_status(job) or {}).get("gpu_wait")):
+                    deadline += now - last
+                last = now
                 if now > deadline:
                     reason = f"timed out after {timeout:.0f} s; see worker.log"
                 elif job["cancel_at"] is not None and now > job["cancel_at"]:
@@ -389,10 +502,20 @@ def run(job: dict) -> None:
             write_status(job, "error", reason or f"worker exited with code {code} without a final status; see worker.log")
 
 
+def startable() -> bool:
+    """(Under cond.) The queue's head may start: nothing is running, or it and every running job
+    take the GPU lock themselves and a slot is free. First in, first out: the head is never passed."""
+    if not pending:
+        return False
+    running = [job for job in jobs.values() if job["phase"] == "running"]
+    shares = [KINDS[job["kind"]].get("gpu_lock") for job in running + [jobs[pending[0]]]]
+    return not running or (len(running) < GPU_SLOTS and all(shares))
+
+
 def runner() -> None:
     while True:
         with cond:
-            while not pending:
+            while not startable():
                 cond.wait()
             job = jobs[pending.popleft()]
             job["phase"] = "running"
@@ -402,6 +525,7 @@ def runner() -> None:
             traceback.print_exc()  # keep the queue moving; job_view reports a non-terminal job as error
         with cond:
             job["phase"] = "finished"
+            cond.notify_all()  # a slot is free: the other runners re-check the head
 
 
 def stop_running() -> None:
@@ -443,6 +567,7 @@ def capture_spatial_job(capture_id: str, options: dict) -> dict:
     capture_import.add_job(BUCKET, capture_id, job_id)  # 404 for an unknown capture, before any job exists
     job = {"id": job_id, "kind": "spatial", "phase": "preparing", "proc": None, "cancel_at": None,
            "submitted_at": time.time(), "message": "Waiting for another capture import to finish"}
+    save_job_record(job_id, "spatial", submitted_at=job["submitted_at"], capture_id=capture_id, options=options)
     with cond:
         jobs[job_id] = job
     imports.put((job, capture_id, options))
@@ -698,7 +823,9 @@ class Handler(BaseHTTPRequestHandler):
 def make_server(host: str, port: int) -> ThreadingHTTPServer:
     if not API_KEY:
         print("no AUGUR_API_KEY: every endpoint is open; keep the port bound to 127.0.0.1", flush=True)
-    threading.Thread(target=runner, name="gpu-runner", daemon=True).start()
+    print(f"restored {restore_jobs()} jobs from storage (finished, and this server's unfinished ones requeued)", flush=True)
+    for n in range(GPU_SLOTS):
+        threading.Thread(target=runner, name=f"gpu-runner-{n}", daemon=True).start()
     # ponytail: daemon threads; a server stop abandons an import mid-decode (its ffmpeg child runs
     # to its end on its own) and forgets preparing jobs, like queued ones.
     for n in range(IMPORT_WORKERS):

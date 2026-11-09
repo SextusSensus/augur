@@ -92,6 +92,8 @@
   /* preparing: the capture import runs on the CPU, before the job joins the GPU queue */
   .badge.preparing { color: var(--info); background: transparent; border: 1px dashed var(--info); padding: 1px 9px; }
   .badge.cancelled, .badge.cancelling, .badge.no { color: var(--dim); }
+  /* synthetic: a computer-made test scene (local/e2e), never real capture data */
+  .badge.synthetic { color: var(--bad); background: transparent; border: 1px solid var(--bad); padding: 1px 9px; }
   progress { width: 100%; max-width: 160px; height: 6px; accent-color: var(--accent); }
   .wide-only { display: none; }
   @media (min-width: 640px) { .wide-only { display: table-cell; } }
@@ -395,7 +397,7 @@ let apiKey = "";
 try { apiKey = sessionStorage.getItem("augur-key") || ""; } catch {}
 let keyRejected = false;
 let authMode = null;  // from /health: true = the server wants a key, false = open, null = not known yet
-let lastJobs = null, jobsError = "", refreshToken = 0, previewUrl = null, detailJob = null;
+let lastJobs = null, jobsError = "", refreshToken = 0, previewUrl = null, detailJob = null, cancelledJobs = new Set();
 let lastCaptures = null, capturesError = "";
 const locked = () => authMode !== false && (!apiKey || keyRejected);
 const authHeaders = () => apiKey && authMode !== false ? { Authorization: `Bearer ${apiKey}` } : {};
@@ -529,13 +531,18 @@ function actionsOf(job) {
     job.status?.artifacts?.cinematic ? el("button", { type: "button", onclick: () => view3D(job, "cinematic") }, "Play cinematic") : null];
 }
 
-function jobCard(job, title) {
+// Jobs made from synthetic test captures (run.json "synthetic": true), from the captures list.
+const syntheticJobs = () => new Set((lastCaptures || []).filter((c) => c.summary?.synthetic).flatMap((c) => c.jobs || []));
+const syntheticBadge = () => el("span", { class: "badge synthetic", title: "Computer-made test scene from the e2e suite, not a real capture" }, "synthetic test");
+
+function jobCard(job, title, synthetic = false) {
   const count = job.status?.splat_count ?? job.status?.point_count;
   const meta = [job.job_id.slice(0, 8), new Date(job.submitted_at * 1000).toLocaleString([], { dateStyle: "short", timeStyle: "short" }),
     Number.isFinite(count) ? `${count.toLocaleString()} ${job.status.splat_count != null ? "splats" : "points"}` : null];
   return el("article", { class: "card", "aria-label": title },
     el("div", { class: "row spread", style: "align-items:flex-start; flex-wrap:nowrap" },
-      el("span", { class: "card-title" }, title), el("span", { class: `badge ${job.state}` }, job.state)),
+      el("span", { class: "card-title" }, title),
+      el("span", { class: "row", style: "gap:6px; flex-wrap:nowrap" }, synthetic ? syntheticBadge() : null, el("span", { class: `badge ${job.state}` }, job.state))),
     el("div", { class: "card-meta" }, meta.filter(Boolean).join(" · ")),
     TERMINAL.has(job.state) ? null : el("progress", { max: 100, value: progressOf(job), "aria-label": `${title}: ${progressOf(job)}%` }),
     messageOf(job) ? el("p", { class: "hint message", style: "margin:0" }, messageOf(job)) : null,
@@ -552,9 +559,10 @@ function renderGallery(tab) {
     el("div", { class: "skeleton" }), el("div", { class: "skeleton", style: "width:60%" }))]));
   const list = lastJobs.filter((job) => kinds.includes(job.kind));
   if (!list.length) return paintList(box, [["empty", () => el("p", { class: "empty" }, emptyText)]]);
+  const synthetic = syntheticJobs();
   paintList(box, list.map((job) => {
-    const title = titleOf(job);
-    return [JSON.stringify([job.job_id, job.state, progressOf(job), messageOf(job), title]), () => jobCard(job, title)];
+    const title = titleOf(job), fake = synthetic.has(job.job_id);
+    return [JSON.stringify([job.job_id, job.state, progressOf(job), messageOf(job), title, fake]), () => jobCard(job, title, fake)];
   }));
 }
 const renderGalleries = () => Object.keys(GALLERIES).forEach(renderGallery);
@@ -803,7 +811,14 @@ async function refresh() {
   const token = ++refreshToken;
   await refreshHealth();
   if (!locked()) {
-    try { const data = await (await api("/jobs")).json(); if (token === refreshToken) { lastJobs = data.jobs; jobsError = ""; } }
+    try {
+      const data = await (await api("/jobs")).json();
+      // Cancelled jobs never made anything: they are left out of every list (their files stay on disk).
+      if (token === refreshToken) {
+        cancelledJobs = new Set(data.jobs.filter((job) => job.state === "cancelled").map((job) => job.job_id));
+        lastJobs = data.jobs.filter((job) => job.state !== "cancelled"); jobsError = "";
+      }
+    }
     catch (error) { if (token === refreshToken) jobsError = error.message; }
   }
   if (token === refreshToken) { renderJobs(); renderGalleries(); refreshDetail(token); }
@@ -832,7 +847,7 @@ function captureCard(capture) {
   make.addEventListener("click", () => makeWorld(capture, Number(frames.value), make, result));
   return el("article", { class: "card", "aria-label": capture.name },
     el("div", { class: "row spread" },
-      el("span", { class: "card-title" }, capture.name),
+      el("span", { class: "card-title" }, capture.name, s.synthetic ? " " : null, s.synthetic ? syntheticBadge() : null),
       el("span", { class: "hint mono", style: "margin:0", title: new Date(capture.uploaded_at * 1000).toLocaleString() }, `${bytes(capture.bytes)} · ${ago(capture.uploaded_at)}`)),
     el("div", { class: "mono muted", style: "font-size:12px" },
       [duration(s.duration_s), `${video.frames ?? 0} frames`, video.width ? `${video.width}×${video.height}` : null,
@@ -842,7 +857,8 @@ function captureCard(capture) {
     s.problems?.length ? el("ul", { class: "problems", "aria-label": "Problems found" }, ...s.problems.map((p) => el("li", {}, p))) : null,
     el("div", { class: "row" },
       el("label", { for: framesId, style: "margin:0" }, "Photos"), frames, make,
-      ...(capture.jobs || []).map((id) => el("a", { href: hashFor("jobs", id), class: "mono", title: id }, id.slice(0, 8)))),
+      ...(capture.jobs || []).filter((id) => !cancelledJobs.has(id))
+        .map((id) => el("a", { href: hashFor("jobs", id), class: "mono", title: id }, id.slice(0, 8)))),
     result);
 }
 
@@ -865,6 +881,7 @@ async function loadCaptures() {
   try { lastCaptures = (await (await api("/captures")).json()).captures; capturesError = ""; }
   catch (error) { capturesError = error.message; }
   renderCaptures();
+  renderGalleries();  // synthetic tags on world cards come from the captures list
 }
 
 function safeName(name, fallback = "capture.zip") {

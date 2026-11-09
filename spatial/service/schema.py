@@ -23,6 +23,10 @@ class ReconstructionRequest(BaseModel):
     geometry: Literal["da3", "lidar"] = "da3"
     holdout_views: list[int] | None = Field(default=None, max_length=999)
     depth_urls: list[str | None] | None = None
+    # Person masks (PNG, 255 = person incl. the wearer's arms) from the NPU service, one per image.
+    mask_urls: list[str | None] | None = None
+    # Extra boxes per image added to its mask, normalised [x, y, width, height] (npu_annotate.mask_boxes).
+    mask_boxes: list[list[list[float]] | None] | None = None
     depth_confidence_urls: list[str | None] | None = None
     depth_intrinsics: list[list[list[float]] | None] | None = None
     depth_turns_cw: int = Field(default=0, ge=0, le=3)
@@ -51,7 +55,7 @@ class ReconstructionRequest(BaseModel):
             _check_url(value, "image")
         return urls
 
-    @field_validator("depth_urls", "depth_confidence_urls", "seed_depth_urls", "seed_depth_confidence_urls")
+    @field_validator("depth_urls", "depth_confidence_urls", "seed_depth_urls", "seed_depth_confidence_urls", "mask_urls")
     @classmethod
     def validate_depth_urls(cls, urls: list[str | None] | None) -> list[str | None] | None:
         for value in urls or []:
@@ -84,7 +88,8 @@ class ReconstructionRequest(BaseModel):
         for k in self.seed_depth_intrinsics or []:
             if len(k) != 3 or any(len(row) != 3 for row in k) or not (0 < k[0][0] < 1e6 and 0 < k[1][1] < 1e6):
                 raise ValueError("each seed depth intrinsic must be a 3x3 matrix with positive focal lengths")
-        for name in ("depth_urls", "depth_confidence_urls", "depth_intrinsics", "view_timestamps"):
+        for name in ("depth_urls", "depth_confidence_urls", "depth_intrinsics", "view_timestamps", "mask_urls",
+                     "mask_boxes"):
             value = getattr(self, name)
             if value is not None and len(value) != count:
                 raise ValueError(f"{name} needs one entry (null for none) per image")
