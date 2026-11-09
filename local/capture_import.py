@@ -50,6 +50,15 @@ MAX_FIT_FRAMES = 1000
 # 0.8 dB held-out on b55e9c11 in ~11 min of fit; `fit_frames` 300 is the fast option (~5 min).
 DEFAULT_FIT_FRAMES = int(os.environ.get("AUGUR_FIT_FRAMES", 600))
 STEPS_PER_FIT_FRAME = 20
+# `frame_pick` "time" (LiDAR jobs): the sharpest frame in every 1/`fit_fps` s slot, at most
+# `fit_frames` (default TIME_FIT_CAP; slots widen to fit). "pose" is the farthest-point picker.
+# Cap: the refiner keeps targets on the host (uint8), so views cost RAM (~1.6 MB each at 960 px,
+# twice with gaussian_use_original_images), not VRAM; time is the limit. 22287c60 (600 views,
+# 12000 steps) took 34 min of the spatial job's 60 min timeout: ~2.1 s fit per view + ~10 s per
+# held-out view's scoring, ~2.9 s per picked frame. 1000 frames is ~52 min, so 1000 is the cap.
+FRAME_PICK = os.environ.get("AUGUR_FRAME_PICK", "pose")
+FIT_FPS = float(os.environ.get("AUGUR_FIT_FPS", 4.0))
+TIME_FIT_CAP = int(os.environ.get("AUGUR_TIME_FIT_CAP", MAX_FIT_FRAMES))
 MIN_FIT_STEPS = int(os.environ.get("AUGUR_MIN_FIT_STEPS", 6000))  # short scans: 40 frames x 20 = 800 steps under-trains
 LIDAR_MAX_POINTS = 2_000_000
 # DepthCaptureImpl.swift:12-21: the app records ARFrame.smoothedSceneDepth and/or sceneDepth.
@@ -638,6 +647,33 @@ def spread(frames: list[dict], count: int, by_pose: bool, min_sep: float = 0.0) 
     return sorted(chosen)
 
 
+def pose_neighbours(stamps: list[float], timed: list[dict], t, camera, max_gap: float = 0.05):
+    """[w2c before, w2c after (3x4), seconds between] from the ARKit poses either side of time t
+    (the nearest other ones, each within max_gap s), cameras from camera(pose); None if one is missing."""
+    if not isinstance(t, (int, float)) or not stamps:
+        return None
+    before, after = bisect.bisect_left(stamps, t - 1e-4) - 1, bisect.bisect_right(stamps, t + 1e-4)
+    if before < 0 or after >= len(stamps) or t - stamps[before] > max_gap or stamps[after] - t > max_gap:
+        return None
+    rows = lambda w2c: [[round(v, 6) for v in row] for row in w2c[:3]]
+    return [rows(camera(timed[before])), rows(camera(timed[after])), round(stamps[after] - stamps[before], 6)]
+
+
+def time_slots(times: list[float], scores: list[float], fps: float, cap: int) -> tuple[list[int], float]:
+    """Positions of the sharpest frame in each slot of 1/fps seconds, slots widened so at most `cap`
+    (>= 2) come back, and the slot length used. Empty slots (pauses, vetted-out spans) give nothing."""
+    if not times:
+        return [], 0.0
+    start, span = min(times), max(times) - min(times)
+    width = max(1 / fps, span / (cap - 1))  # floor(span / width) + 1 <= cap slots
+    best = {}
+    for p, (t, score) in enumerate(zip(times, scores)):
+        slot = int((t - start) / width)
+        if slot not in best or score > scores[best[slot]]:
+            best[slot] = p
+    return sorted(best.values()), width
+
+
 def npu_store(bucket_name: str, capture_id: str):
     """store(name, data) for npu_annotate: saves under captures/<id>/npu/ and returns its gs:// URL."""
     def store(name: str, data: bytes) -> str:
@@ -661,7 +697,13 @@ def spatial_inputs(bucket_name: str, capture_id: str, options: dict) -> tuple[di
     count = options.get("frames", 24)
     if not isinstance(count, int) or not 3 <= count <= 100:
         raise ApiError(400, "frames must be an integer from 3 to 100")
-    fit_count = options.get("fit_frames", DEFAULT_FIT_FRAMES)
+    frame_pick = options.get("frame_pick", FRAME_PICK)
+    if frame_pick not in ("pose", "time"):
+        raise ApiError(400, 'frame_pick must be "pose" or "time"')
+    fit_fps = options.get("fit_fps", FIT_FPS)
+    if isinstance(fit_fps, bool) or not isinstance(fit_fps, (int, float)) or not 0.5 <= fit_fps <= 15:
+        raise ApiError(400, "fit_fps must be a number from 0.5 to 15")
+    fit_count = options.get("fit_frames", TIME_FIT_CAP if frame_pick == "time" else DEFAULT_FIT_FRAMES)
     if not isinstance(fit_count, int) or not 3 <= fit_count <= MAX_FIT_FRAMES:
         raise ApiError(400, f"fit_frames must be an integer from 3 to {MAX_FIT_FRAMES}")
     seed_all_depth = options.get("seed_all_depth", os.environ.get("AUGUR_SEED_ALL_DEPTH", "1") not in ("0", "false"))
@@ -704,11 +746,16 @@ def spatial_inputs(bucket_name: str, capture_id: str, options: dict) -> tuple[di
         candidates = with_depth if len(with_depth) >= count else vetted  # frames with depth first
     else:
         candidates = frames
-    anchors = spread(candidates, count, by_pose=candidates is not frames, min_sep=MIN_VIEW_SEP)
-    vetting["dropped_near_duplicates"] = max(0, min(count, len(candidates)) - len(anchors))
-    # Each anchor competes with the frames 2 and 4 either side of it (near-identical viewpoints);
-    # the sharpest wins, so a motion-blurred anchor is swapped for a crisp neighbour.
-    groups = [[p for p in (a - 4, a - 2, a, a + 2, a + 4) if 0 <= p < len(candidates)] for a in anchors]
+    by_time = geometry == "lidar" and frame_pick == "time"
+    if by_time:  # every candidate is scored; time_slots() picks below
+        groups = [[p] for p in range(len(candidates))]
+    else:
+        anchors = spread(candidates, count, by_pose=candidates is not frames, min_sep=MIN_VIEW_SEP)
+        vetting["dropped_near_duplicates"] = max(0, min(count, len(candidates)) - len(anchors))
+        # Each anchor competes with the frames 2 and 4 either side of it (near-identical viewpoints);
+        # the sharpest wins, so a motion-blurred anchor is swapped for a crisp neighbour.
+        groups = [[p for p in (a - 4, a - 2, a, a + 2, a + 4) if 0 <= p < len(candidates)] for a in anchors]
+    started = time.monotonic()
     with tempfile.TemporaryDirectory(prefix="augur-capture-") as temp:
         scores = {}
         wanted = sorted({p for group in groups for p in group})
@@ -722,6 +769,14 @@ def spatial_inputs(bucket_name: str, capture_id: str, options: dict) -> tuple[di
             near = [scores[q] for q in wanted if t is None or abs((candidates[q]["timestamp"] or t) - t) <= 0.5]
             return scores[p] >= MIN_SHARPNESS_RATIO * statistics.median(near)
 
+        scored_s = time.monotonic() - started
+        picking = {"mode": "pose"}
+        if by_time:
+            slots, slot_s = time_slots([c["timestamp"] for c in candidates], [scores[p] for p in range(len(candidates))],
+                                       fit_fps, fit_count)
+            groups = [[p] for p in slots]
+            picking = {"mode": "time", "fit_fps": fit_fps, "cap": fit_count, "slot_s": round(slot_s, 4),
+                       "scored_frames": len(scores), "score_s": round(scored_s, 1)}
         picked, taken, soft = [], set(), 0
         for group in groups:
             best = max((p for p in group if p not in taken), key=scores.__getitem__, default=None)
@@ -753,10 +808,11 @@ def spatial_inputs(bucket_name: str, capture_id: str, options: dict) -> tuple[di
                 raise ApiError(500, f"ffmpeg decoded a {jpeg_size(data)} frame where {tuple(upright_size)} was expected "
                                     "(display rotation not applied?)")
     files = {f"capture-{capture_id[:8]}-{n:03d}.jpg": images[p] for n, p in enumerate(picked)}
-    request = {k: v for k, v in options.items() if k not in ("frames", "fit_frames", "use_poses", "seed_all_depth")}
+    request = {k: v for k, v in options.items() if k not in ("frames", "fit_frames", "use_poses", "seed_all_depth",
+                                                             "frame_pick", "fit_fps")}
     request["geometry"] = geometry
     if geometry == "lidar":  # each fitted frame is seen ~20 times whatever the count
-        request.setdefault("optimization_steps", max(MIN_FIT_STEPS, STEPS_PER_FIT_FRAME * fit_count))
+        request.setdefault("optimization_steps", max(MIN_FIT_STEPS, STEPS_PER_FIT_FRAME * (len(picked) if by_time else fit_count)))
         request.setdefault("max_points", LIDAR_MAX_POINTS)
     holdout = []
     if problem is None:
@@ -768,6 +824,12 @@ def spatial_inputs(bucket_name: str, capture_id: str, options: dict) -> tuple[di
                    for frame in chosen]
         request["extrinsics"] = [w2c for _, w2c in cameras]
         request["intrinsics"] = [k for k, _ in cameras]
+        # Rolling shutter (worker view_pose_rates): each frame's ARKit poses either side, as the same
+        # upright camera, and the seconds between them.
+        timed = sorted((pose for pose in found["poses"].values() if _time(pose) is not None), key=_time)
+        stamps = [_time(pose) for pose in timed]
+        upright = lambda pose: turn_camera([[1.0, 0, 0], [0, 1.0, 0], [0, 0, 1.0]], opencv_w2c(pose), sensor_size, turns)[1]
+        request["view_pose_neighbours"] = [pose_neighbours(stamps, timed, frame["timestamp"], upright) for frame in chosen]
         holdout = [n for n in range(len(chosen)) if HOLDOUT_EVERY > 0 and n % HOLDOUT_EVERY == HOLDOUT_EVERY // 2]
         if 0 < len(holdout) < len(chosen):
             request["holdout_views"] = holdout
@@ -810,7 +872,7 @@ def spatial_inputs(bucket_name: str, capture_id: str, options: dict) -> tuple[di
                           "smear_deg": None if frame.get("smear_deg") is None else round(frame["smear_deg"], 3),
                           "depth_frame_id": (frame.get("depth") or {}).get("frame_id") if problem is None else None}
                          for n, (p, frame) in enumerate(zip(picked, chosen))],
-              "poses": problem is None, "poses_note": problem, "geometry": geometry,
+              "poses": problem is None, "poses_note": problem, "geometry": geometry, "frame_pick": picking,
               "depth_frames": len(depth), "depth_source": request.get("depth_source"),
               "seed_depth_frames": len(request.get("seed_depth_urls") or []),
               "sync_ms": {"tolerance": SYNC_TOLERANCE * 1000, "pose": stats(pose_sync), "depth": stats(depth_sync)},

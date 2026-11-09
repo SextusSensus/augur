@@ -27,7 +27,7 @@ from PIL import Image
 from plyfile import PlyData, PlyElement
 from depth_anything_3.api import DepthAnything3
 
-from gaussian_refiner import evaluate_views, refine_gaussians, render_video, seed_rows
+from gaussian_refiner import evaluate_views, exposure_gains, orient_discs, refine_gaussians, render_video, render_views, seed_rows
 
 # gsplat compiles its CUDA extension on first use and discovers Ninja from PATH.
 os.environ["PATH"] = f"{Path(sys.executable).parent}{os.pathsep}{os.environ.get('PATH', '')}"
@@ -55,6 +55,7 @@ FLYTHROUGH_FRAMES = int(os.environ.get("SPATIAL_FLYTHROUGH_FRAMES", 450))  # 15 
 FLYTHROUGH_HFOV_DEG = float(os.environ.get("SPATIAL_FLYTHROUGH_HFOV_DEG", 75))
 FLYTHROUGH_CLEARANCE_M = float(os.environ.get("SPATIAL_FLYTHROUGH_CLEARANCE_M", 0.3))
 FLYTHROUGH_MIN_COVERAGE = float(os.environ.get("SPATIAL_FLYTHROUGH_MIN_COVERAGE", 0.85))
+PATH_MAX_OFFSET_M = float(os.environ.get("SPATIAL_FLYTHROUGH_MAX_OFFSET_M", 0.15))  # smoothed path stays this close to the real one
 
 
 def cinematic_options(request: dict) -> dict:
@@ -64,7 +65,7 @@ def cinematic_options(request: dict) -> dict:
     # Defaults measured on Mentra 163110 (V7 fit): flicker -14% mean, -29% p90, held-out PSNR unchanged.
     return {"supersample": int(request.get("cinematic_supersample") or 2),
             "clean": bool(request.get("cinematic_clean", True)),
-            "window": int(request.get("cinematic_smooth") or 21)}
+            "window": int(request.get("cinematic_smooth") or 0)}  # 0: smooth_window() picks it
 # Photo/glasses worlds (DA3): drop what moved during the capture (arms, opened doors, flying pixels).
 TRANSIENT_FILTER = os.environ.get("SPATIAL_TRANSIENT_FILTER", "1").strip().lower() not in ("0", "false", "no", "off")
 TRANSIENT_TOL = float(os.environ.get("SPATIAL_TRANSIENT_TOL", 0.06))  # depth agreement between views, as a fraction
@@ -82,6 +83,9 @@ def option(request: dict, key: str, env: str, default):
     return type(default)(value)
 
 
+FIT_MEMORY_OPTIONS = ("adam_state_dtype", "selective_adam", "recompute_colors", "vram_budget_margin_mb", "bytes_per_gaussian")
+
+
 def fit_options(request: dict) -> dict:
     """The LiDAR path's ablatable fit options (local/CAPTURE_DEPTH.md, "Fit options")."""
     # Defaults: job 1f54c29e's settings, chosen by the user on how the result looks (2026-11-05).
@@ -94,10 +98,78 @@ def fit_options(request: dict) -> dict:
             "sh_degree": min(1, max(0, option(request, "sh_degree", "SPATIAL_SH_DEGREE", 1))),
             "depth_weight": option(request, "depth_loss_weight", "SPATIAL_DEPTH_LOSS_WEIGHT", 2.0),
             "depth_weight_end": option(request, "depth_loss_weight_end", "SPATIAL_DEPTH_LOSS_WEIGHT_END", 0.2),
-            "eval_pose_steps": option(request, "eval_pose_steps", "SPATIAL_EVAL_POSE_STEPS", 100)}
+            "eval_pose_steps": option(request, "eval_pose_steps", "SPATIAL_EVAL_POSE_STEPS", 100),
+            # Opacity: the MCMC regulariser pulls every Gaussian toward transparent (cloudy splats,
+            # median opacity 0.08 on job 22287c60); binary_reg pushes each toward solid or gone.
+            "opacity_reg": option(request, "opacity_reg", "SPATIAL_OPACITY_REG", 0.01),
+            "binary_reg": option(request, "binary_reg", "SPATIAL_BINARY_REG", 2e-4),
+            # Off until measured (gaussian_refiner.refine_gaussians): a smooth per-frame exposure / white
+            # balance (training frames per knot), a thin-surfel pull, LiDAR normal agreement, and MCMC's
+            # budget steered toward remaining error.
+            "exposure_knot_frames": option(request, "exposure_knot_frames", "SPATIAL_EXPOSURE_KNOT_FRAMES", 0),
+            "flatten_reg": option(request, "flatten_reg", "SPATIAL_FLATTEN_REG", 0.0),
+            "normal_reg": option(request, "normal_reg", "SPATIAL_NORMAL_REG", 0.0),
+            "detail_budget": option(request, "detail_budget", "SPATIAL_DETAIL_BUDGET", 0.0),
+            # Fit memory (gaussian_refiner.refine_gaussians), off until A/B-measured: Adam moments in bf16
+            # (means stay fp32), steps for drawn Gaussians only, colour/SH recomputed in backward, and a
+            # Gaussian budget sized from free VRAM at fit start less this margin (0 = fit_budget's), at
+            # bytes_per_gaussian each (0 = the estimate; reconstruction.json "vram" records the measured one).
+            "adam_state_dtype": option(request, "adam_state_dtype", "SPATIAL_ADAM_STATE_DTYPE", "float32"),
+            "selective_adam": option(request, "selective_adam", "SPATIAL_SELECTIVE_ADAM", False),
+            "recompute_colors": option(request, "recompute_colors", "SPATIAL_RECOMPUTE_COLORS", False),
+            "vram_budget_margin_mb": option(request, "vram_budget_margin_mb", "SPATIAL_VRAM_BUDGET_MARGIN_MB", 0.0),
+            "bytes_per_gaussian": option(request, "bytes_per_gaussian", "SPATIAL_BYTES_PER_GAUSSIAN", 0.0),
+            # LiDAR seeds as flat discs on their PCA surface (gaussian_refiner.orient_discs), starting at
+            # seed_disc_opacity instead of 0.5: off until measured; the photo path never reads them.
+            "seed_discs": option(request, "seed_discs", "SPATIAL_SEED_DISCS", False),
+            "seed_disc_opacity": option(request, "seed_disc_opacity", "SPATIAL_SEED_DISC_OPACITY", 0.9)}
 
 client = storage.Client(project=PROJECT_ID)
 bucket = client.bucket(BUCKET)
+
+# The GPU slot (local/server.py runs several spatial workers, one on the GPU): AUGUR_GPU_LOCK is a
+# file every spatial worker flocks before its first CUDA call and holds until it exits, so downloads,
+# LiDAR seeding and SfM of the next job run while this one fits. Until then the worker never touches
+# CUDA (no context, no VRAM). Unset: no lock (cloud, and generative workers that run this script
+# inside their own GPU job).
+# ponytail: no nice for the CPU stages: the container cannot lower a niceness again (no CAP_SYS_NICE)
+# and SfM's 16 threads leave the fit's one Python thread its core; nice them if a fit slows beside them.
+GPU_LOCK = os.environ.get("AUGUR_GPU_LOCK")
+STARTED = time.monotonic()  # after the imports
+gpu_slot_report: dict = {}
+
+
+def gpu_slot(progress: int) -> tuple[str, bool, float]:
+    """Take the GPU (once per process; waits while another job holds it), then detect the card:
+    (device, low_vram, vram_gb)."""
+    if GPU_LOCK and not gpu_slot_report:
+        import fcntl
+
+        handle = open(GPU_LOCK, "a")
+        waited = time.monotonic()
+        try:
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:  # gpu_wait: the server stops this job's timeout clock meanwhile
+            status("running", progress, "prepared; waiting for the GPU (another job is on it)", gpu_wait=True)
+            fcntl.flock(handle, fcntl.LOCK_EX)
+        acquired = time.monotonic()
+        gpu_slot_report.update(handle=handle, acquired=acquired, prepare_s=round(waited - STARTED, 1),
+                               wait_s=round(acquired - waited, 1))
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    # Cards below A100-class (40/80 GB) get the low-VRAM profile. SPATIAL_VRAM_GB replaces the
+    # detected size (GiB): lower it if a desktop shares the card, or set 80 for the full path.
+    vram_gb = float(os.environ.get("SPATIAL_VRAM_GB") or (
+        torch.cuda.get_device_properties(0).total_memory / 2**30 if device == "cuda" else 0))
+    return device, device == "cuda" and vram_gb < 32, vram_gb
+
+
+def gpu_slot_timings() -> dict | None:
+    """reconstruction.json "gpu_slot": seconds from the imports to asking for the GPU, waiting for it, and
+    holding it until publish builds reconstruction.json (only its uploads follow, then the process exits)."""
+    if not gpu_slot_report:
+        return None
+    return {"prepare_s": gpu_slot_report["prepare_s"], "wait_s": gpu_slot_report["wait_s"],
+            "held_s": round(time.monotonic() - gpu_slot_report["acquired"], 1)}
 
 
 def upload_json(name: str, value: dict) -> None:
@@ -460,6 +532,18 @@ def viewer_camera(extrinsics: np.ndarray, intrinsics: np.ndarray, image_shape: t
 # them at +0.5. Every K handed to DA3 or gsplat, or read back from DA3, is in that convention.
 
 SFM_FOCAL_PRIOR = 0.6  # focal guess x long side: ~80 deg across (Mentra Live is ~90); COLMAP's 1.2 is ~45 deg
+# Mentra Live (D995) lens, OPENCV fx fy cx cy k1 k2 p1 p2 in native 1280x720 pixels: SfM of run 163110,
+# 142/142 frames at 0.96 px (augur-robotics-out/mentra-quality/sfm/report.md). Only SfM's starting
+# camera for 1280x720 images; bundle adjustment refines focal and distortion per job.
+MENTRA_LENS_SIZE = (1280, 720)
+MENTRA_LENS_OPENCV = (703.894, 704.016, 641.471, 358.557, -0.00278, -0.085614, 0.0, 0.0)
+SFM_EXHAUSTIVE_MAX = 150  # frames: exhaustive matching up to here (~1 min at 100), sequential past it
+# A stage's model is refused when its refined focal leaves the prior by more than this (relative; the
+# focal guess gets 1.0, i.e. 0.5-2x): one 164142 run converged to fx 3330 at 1.2 px. And a later stage
+# must agree with the largest earlier model: p90 over shared frame pairs of the relative-rotation error.
+# Good models agree to 0.5-1.1 deg there; GLOMAP runs that went wrong on 164142/164325 showed 4-53 deg.
+SFM_CALIBRATED_FOCAL_TOLERANCE = 0.2
+SFM_STAGE_AGREE_DEG = 2.0
 SEED_SOURCES = ("da3_gs", "da3_gs_aligned", "depth_points")
 
 
@@ -688,54 +772,169 @@ def native_intrinsics(intrinsics, processed_hw, native_hw) -> np.ndarray:
     return k
 
 
-def solve_sfm(paths: list[str], work: Path) -> dict:
-    """pycolmap structure-from-motion on the CPU over the job's own images: SIFT, exhaustive matching,
-    incremental mapping with one shared OPENCV camera (fx fy cx cy k1 k2 p1 p2; principal point held at
-    the centre) and relaxed absolute-pose thresholds, since a frame after a fast head turn at ~1 fps
-    shares few points with the model. The Mentra diagnosis's settings (augur-robotics-out/
-    mentra-quality/sfm): 142/142 frames of run 163110 at 0.96 px. Returns the largest model."""
+def sfm_lens_prior(width: int, height: int) -> tuple[list[float], str, float]:
+    """SfM's starting OPENCV camera (fx fy cx cy k1 k2 p1 p2) for one image size, where it came from, and
+    how far (relative) the refined focal may leave it: the Mentra Live calibration for 1280x720 frames,
+    else a focal guess with no distortion."""
+    if (width, height) == MENTRA_LENS_SIZE:
+        # ponytail: any 1280x720 camera starts from the Mentra lens; BA refines it and the report names the source
+        return ([float(value) for value in MENTRA_LENS_OPENCV], "Mentra Live calibration (run 163110)",
+                SFM_CALIBRATED_FOCAL_TOLERANCE)
+    focal = SFM_FOCAL_PRIOR * max(width, height)
+    return [focal, focal, width / 2, height / 2, 0.0, 0.0, 0.0, 0.0], f"focal {SFM_FOCAL_PRIOR} x long side, no distortion", 1.0
+
+
+def sfm_lens_ok(camera: list[float], prior: list[float], tolerance: float) -> bool:
+    """Whether a refined camera's fx and fy stay within `tolerance` (relative, either way) of the prior's."""
+    return all(1 / (1 + tolerance) <= value / start <= 1 + tolerance for value, start in zip(camera[:2], prior[:2]))
+
+
+def sfm_rotation_disagreement(first: dict, second: dict) -> tuple[int, float | None]:
+    """(shared frames, p90 degrees) of the relative-rotation error between two models over every pair of
+    frames both posed: angle of (R_i R_j^T)_first against (R_i R_j^T)_second, from {name: 3x3 cam_from_world}.
+    Needs no alignment between the models' worlds. None under 3 shared frames."""
+    shared = sorted(set(first) & set(second))
+    if len(shared) < 3:
+        return len(shared), None
+    turn = np.stack([np.asarray(second[name]).T @ np.asarray(first[name]) for name in shared])
+    trace = np.einsum("iab,jab->ij", turn, turn)[np.triu_indices(len(shared), 1)]  # trace(E_ij) for i < j
+    return len(shared), float(np.percentile(np.degrees(np.arccos(np.clip((trace - 1) / 2, -1, 1))), 90))
+
+
+def sfm_stages(frames: int) -> list[dict]:
+    """The SfM fallback chain, run in order until one stage registers enough frames:
+    1. incremental mapping with COLMAP's default absolute-pose thresholds;
+    2. incremental with relaxed thresholds and broader matching, since a frame after a fast head turn at
+       ~1 fps shares few points with the model (run 164325: 16-18/24 at defaults, 24/24 relaxed);
+    3. the global mapper (GLOMAP) on stage 2's matches: no registration order to get stuck in.
+    Exhaustive matching up to SFM_EXHAUSTIVE_MAX frames, sequential (overlap 20) past it; the later stages
+    match exhaustively up to 2x that, sequential with overlap 50 past it. Under SFM_EXHAUSTIVE_MAX every
+    stage shares stage 1's matches. Guided matching was tried: +1 frame on 164142, but 17 min more on 100
+    frames, and 2 of 5 GLOMAP runs on its matches put frames 5-50 deg off (unguided: 0 of 4)."""
+    def pairs(limit, overlap):
+        exhaustive = frames <= limit
+        return {"pairs": "exhaustive" if exhaustive else "sequential", "overlap": None if exhaustive else overlap, "guided": False}
+
+    # ponytail: no loop detection on the sequential path (it needs a vocab-tree file), overlap only.
+    base, broad = pairs(SFM_EXHAUSTIVE_MAX, 20), pairs(2 * SFM_EXHAUSTIVE_MAX, 50)
+    return [{"name": "incremental", "mapper": "incremental", "matching": base,
+             "abs_pose_min_num_inliers": 30, "abs_pose_min_inlier_ratio": 0.25, "init_min_num_inliers": 100},
+            {"name": "incremental_relaxed", "mapper": "incremental", "matching": broad,
+             "abs_pose_min_num_inliers": 15, "abs_pose_min_inlier_ratio": 0.15, "init_min_num_inliers": 50},
+            {"name": "global", "mapper": "global", "matching": broad}]
+
+
+def sfm_enough(registered: int, frames: int, min_registered: float) -> bool:
+    """Whether a model with `registered` of `frames` images meets sfm_min_registered."""
+    return registered >= min_registered * frames
+
+
+def solve_sfm(paths: list[str], work: Path, min_registered: float = 1.0, stages: list[dict] | None = None) -> dict:
+    """pycolmap structure-from-motion on the CPU over the job's own images: SIFT and one shared OPENCV
+    camera (principal point held at its prior) started from sfm_lens_prior(), then the sfm_stages() chain
+    until a stage's largest model registers `min_registered` of the images. A stage's model is refused
+    (row "rejected") when its focal leaves the prior's tolerance, or when it disagrees with the largest
+    model accepted so far by over SFM_STAGE_AGREE_DEG. Returns the passing model, or the largest accepted
+    one when none passes, with every stage's counts, error and timings in "stages"."""
+    import shutil
+
     import pycolmap
 
     folder, names = Path(paths[0]).parent, [Path(path).name for path in paths]
     assert all(Path(path).parent == folder for path in paths), "SfM reads the images from one folder"
     with Image.open(paths[0]) as first:
         width, height = first.size
-    focal, threads = SFM_FOCAL_PRIOR * max(width, height), os.cpu_count() or 4
+    prior, prior_source, tolerance = sfm_lens_prior(width, height)
+    threads = os.cpu_count() or 4
     work.mkdir(parents=True, exist_ok=True)
-    database, clock = work / "database.db", [time.monotonic()]
+    features, clock = work / "features.db", time.monotonic()
     reader = pycolmap.ImageReaderOptions()
-    reader.camera_model, reader.camera_params = "OPENCV", f"{focal},{focal},{width / 2},{height / 2},0,0,0,0"
+    reader.camera_model, reader.camera_params = "OPENCV", ",".join(f"{value:g}" for value in prior)
     extraction = pycolmap.FeatureExtractionOptions()
     extraction.num_threads, extraction.use_gpu = threads, False
-    pycolmap.extract_features(database, folder, image_names=names, camera_mode=pycolmap.CameraMode.SINGLE,
+    pycolmap.extract_features(features, folder, image_names=names, camera_mode=pycolmap.CameraMode.SINGLE,
                               reader_options=reader, extraction_options=extraction, device=pycolmap.Device.cpu)
-    clock.append(time.monotonic())
-    matching = pycolmap.FeatureMatchingOptions()
-    matching.num_threads, matching.use_gpu = threads, False
-    # ponytail: exhaustive is O(frames^2), ~1 min for 100 frames; sequential + loop detection past a few hundred.
-    pycolmap.match_exhaustive(database, matching_options=matching, device=pycolmap.Device.cpu)
-    clock.append(time.monotonic())
-    mapper = pycolmap.IncrementalPipelineOptions()
-    mapper.num_threads = mapper.mapper.num_threads = threads
-    mapper.random_seed = mapper.mapper.random_seed = 1
-    mapper.mapper.abs_pose_min_num_inliers, mapper.mapper.abs_pose_min_inlier_ratio = 15, 0.15  # defaults 30, 0.25
-    mapper.mapper.init_min_num_inliers = 50  # default 100
-    assert mapper.mapper.abs_pose_min_num_inliers == 15, "this pycolmap returns copies of nested options"
-    (work / "sparse").mkdir(exist_ok=True)
-    models = pycolmap.incremental_mapping(database, folder, work / "sparse", options=mapper)
-    clock.append(time.monotonic())
-    if not models:
-        raise RuntimeError("structure-from-motion registered no frames")
-    model = max(models.values(), key=lambda candidate: candidate.num_reg_images())
+    extract_s, databases, report, best = round(time.monotonic() - clock, 1), {}, [], None
+    for stage in stages or sfm_stages(len(paths)):
+        clock, match = time.monotonic(), stage["matching"]
+        key = (match["pairs"], match["overlap"], match["guided"])
+        if key not in databases:  # each matching setting matches its own copy of the features
+            databases[key] = work / f"matches-{len(databases)}.db"
+            shutil.copy(features, databases[key])
+            matching = pycolmap.FeatureMatchingOptions()
+            matching.num_threads, matching.use_gpu, matching.guided_matching = threads, False, match["guided"]
+            if match["pairs"] == "exhaustive":
+                pycolmap.match_exhaustive(databases[key], matching_options=matching, device=pycolmap.Device.cpu)
+            else:
+                pairing = pycolmap.SequentialPairingOptions()
+                pairing.overlap, pairing.quadratic_overlap = match["overlap"], True
+                pycolmap.match_sequential(databases[key], matching_options=matching, pairing_options=pairing,
+                                          device=pycolmap.Device.cpu)
+        matched, out = time.monotonic(), work / stage["name"]
+        out.mkdir(exist_ok=True)
+        try:
+            if stage["mapper"] == "incremental":
+                mapper = pycolmap.IncrementalPipelineOptions()
+                mapper.num_threads = mapper.mapper.num_threads = threads
+                mapper.random_seed = mapper.mapper.random_seed = 1
+                mapper.mapper.abs_pose_min_num_inliers = stage["abs_pose_min_num_inliers"]
+                mapper.mapper.abs_pose_min_inlier_ratio = stage["abs_pose_min_inlier_ratio"]
+                mapper.mapper.init_min_num_inliers = stage["init_min_num_inliers"]
+                assert mapper.mapper.init_min_num_inliers == stage["init_min_num_inliers"], "nested options are copies"
+                models = pycolmap.incremental_mapping(databases[key], folder, out, options=mapper)
+            else:
+                world = pycolmap.GlobalPipelineOptions()
+                world.num_threads = world.mapper.num_threads = threads
+                world.random_seed = world.mapper.random_seed = 1
+                world.mapper.global_positioning.use_gpu = world.mapper.bundle_adjustment.ceres.use_gpu = False
+                assert not world.mapper.global_positioning.use_gpu, "nested options are copies"
+                shutil.copy(databases[key], out / "database.db")  # GLOMAP may rewrite the two-view geometry
+                models = pycolmap.global_mapping(out / "database.db", folder, out, options=world)
+            error = None
+        except Exception as failure:  # a stage that crashes counts as registering nothing; the next one runs
+            models, error = {}, f"{type(failure).__name__}: {failure}"
+        model = max(models.values(), key=lambda candidate: candidate.num_reg_images(), default=None)
+        row = {"stage": stage["name"], "registered": model.num_reg_images() if model else 0,
+               "model_sizes": sorted((m.num_reg_images() for m in models.values()), reverse=True),
+               "mean_reprojection_error_px": round(float(model.compute_mean_reprojection_error()), 4) if model else None,
+               "points3D": int(model.num_points3D()) if model else 0,
+               "timings_s": {"match": round(matched - clock, 1), "map": round(time.monotonic() - matched, 1)},
+               **({"error": error} if error else {})}
+        report.append(row)
+        if model is None:
+            continue
+        camera = [float(value) for value in next(iter(model.cameras.values())).params]
+        turns = {model.images[i].name: np.asarray(model.images[i].cam_from_world().rotation.matrix()) for i in model.reg_image_ids()}
+        row["fx_fy"] = [round(value, 2) for value in camera[:2]]
+        if not sfm_lens_ok(camera, prior, tolerance):
+            row["rejected"] = f"focal {camera[0]:.0f}/{camera[1]:.0f} px is outside {tolerance:g} of the prior's {prior[0]:.0f}"
+            continue
+        if best is not None:
+            shared, p90 = sfm_rotation_disagreement(turns, best[2])
+            row["vs_" + best[1]["stage"]] = {"shared": shared, "relative_rotation_p90_deg": None if p90 is None else round(p90, 3)}
+            if p90 is not None and p90 > SFM_STAGE_AGREE_DEG:
+                row["rejected"] = f"disagrees with {best[1]['stage']}: relative rotations p90 {p90:.1f} deg over {shared} frames"
+                continue
+        if best is None or row["registered"] > best[1]["registered"]:
+            best = (model, row, turns)
+        if sfm_enough(row["registered"], len(paths), min_registered):
+            break
+    if best is None:
+        error = RuntimeError("structure-from-motion found no usable model in any stage: " + ", ".join(
+            f"{r['stage']} {r['registered']}{' (' + r['rejected'] + ')' if 'rejected' in r else ''}" for r in report))
+        error.sfm_stages = report
+        raise error
+    model, row, _ = best
     camera = next(iter(model.cameras.values()))
     view = {name: n for n, name in enumerate(names)}
     return {"w2c": {view[model.images[i].name]: np.asarray(model.images[i].cam_from_world().matrix(), np.float64)
                     for i in model.reg_image_ids()},
             "camera": [float(value) for value in camera.params], "camera_model": str(camera.model_name),
             "width": width, "height": height, "pycolmap": pycolmap.__version__,
-            "mean_reprojection_error_px": round(float(model.compute_mean_reprojection_error()), 4),
-            "points3D": int(model.num_points3D()), "model_sizes": sorted((m.num_reg_images() for m in models.values()), reverse=True),
-            "timings_s": dict(zip(("extract", "match", "map"), (round(b - a, 1) for a, b in zip(clock, clock[1:]))))}
+            "stage": row["stage"], "stages": report, "lens_prior": {"source": prior_source, "opencv": prior, "focal_tolerance": tolerance},
+            "mean_reprojection_error_px": row["mean_reprojection_error_px"], "points3D": row["points3D"],
+            "model_sizes": row["model_sizes"], "timings_s": {"extract": extract_s, **{
+                f"{r['stage']}_{part}": seconds for r in report for part, seconds in r["timings_s"].items()}}}
 
 
 def sfm_cameras(paths: list[str], root: Path, min_registered: float) -> dict:
@@ -743,14 +942,17 @@ def sfm_cameras(paths: list[str], root: Path, min_registered: float) -> dict:
     image (None if unregistered), "w2c": (images, 3, 4) SfM-world cameras (NaN if unregistered), "K"
     (pixel centres at +0.5, for DA3 and gsplat), "size" (width, height), "maps" (for masks), "lens"
     (for scoring against the raw frames, gaussian_refiner._lens_warp), "report"}. Raises when under
-    `min_registered` of them register."""
+    `min_registered` of them register in every stage of sfm_stages(); the error's `sfm_stages` lists them."""
     import cv2
 
-    solved = solve_sfm(paths, root / "sfm")
+    solved = solve_sfm(paths, root / "sfm", min_registered)
     registered = sorted(solved["w2c"])
-    if len(registered) < min_registered * len(paths):
-        raise RuntimeError(f"structure-from-motion registered {len(registered)} of {len(paths)} frames, "
-                           f"under sfm_min_registered {min_registered:g}")
+    if not sfm_enough(len(registered), len(paths), min_registered):
+        counts = ", ".join(f"{row['stage']} {row['registered']}" for row in solved["stages"])
+        error = RuntimeError(f"structure-from-motion registered at most {len(registered)} of {len(paths)} frames "
+                             f"({counts}), under sfm_min_registered {min_registered:g}")
+        error.sfm_stages = solved["stages"]
+        raise error
     assert solved["camera_model"] == "OPENCV", solved["camera_model"]
     fx, fy, cx, cy, *dist = solved["camera"]
     clock = time.monotonic()
@@ -767,11 +969,16 @@ def sfm_cameras(paths: list[str], root: Path, min_registered: float) -> dict:
         w2c[i] = solved["w2c"][i]
     edge = k.copy()  # DA3 and gsplat put pixel centres at +0.5; the maps above put them at integers
     edge[:2, 2] += 0.5
-    report = {key: solved[key] for key in ("pycolmap", "mean_reprojection_error_px", "points3D", "model_sizes")}
+    report = {key: solved[key] for key in ("pycolmap", "stage", "stages", "lens_prior", "mean_reprojection_error_px",
+                                           "points3D", "model_sizes")}
     report.update(
         frames=len(paths), registered=len(registered), unregistered_views=[i for i in range(len(paths)) if i not in solved["w2c"]],
-        settings="SIFT, exhaustive matching, incremental mapper (abs-pose 15 inliers / 0.15 ratio, init 50), one OPENCV "
-                 f"camera, principal point fixed at the centre, focal prior {SFM_FOCAL_PRIOR} x long side",
+        settings="SIFT, one OPENCV camera started from lens_prior (principal point held there, focal and distortion "
+                 "refined), fallback chain incremental (abs-pose 30 / 0.25, init 100) -> incremental relaxed "
+                 "(15 / 0.15, init 50) -> global (GLOMAP); exhaustive matching up to "
+                 f"{SFM_EXHAUSTIVE_MAX} frames ({2 * SFM_EXHAUSTIVE_MAX} for the later stages), sequential past it; a "
+                 "stage's model is refused if its focal leaves lens_prior's focal_tolerance or its relative "
+                 f"rotations disagree with the largest earlier model by over {SFM_STAGE_AGREE_DEG} deg (p90)",
         camera_opencv=dict(zip(("fx", "fy", "cx", "cy", "k1", "k2", "p1", "p2"), [round(v, 6) for v in solved["camera"]])),
         camera_convention="COLMAP pixels (centres at +0.5), raw images",
         undistorted={"width": size[0], "height": size[1], "fx": round(float(edge[0, 0]), 4), "fy": round(float(edge[1, 1]), 4),
@@ -825,6 +1032,66 @@ def lidar_points(depth: np.ndarray, extrinsic, intrinsic) -> tuple[np.ndarray, n
     usable = np.flatnonzero(depth > 0)
     world = unproject(depth, np.asarray(extrinsic, dtype=np.float64)[:3, :4], np.asarray(intrinsic, dtype=np.float64))
     return world[usable].astype(np.float32), usable
+
+
+def fog_options(request: dict) -> dict:
+    """LiDAR fog carve: fog_carve (on/off), fog_tol (a view must measure a surface over (1 + fog_tol)
+    times farther along the ray than the Gaussian), fog_min_views (at least that many such views).
+    Off by default: on job 22287c60 it removed 1.1% of the Gaussians (0.6% by opacity), held-out
+    PSNR fell 0.08 dB and the held-out render-vs-LiDAR depth error rose 0.088 -> 0.118 m (median),
+    because the fit's surfaces sit behind the LiDAR and the removed fog balanced its depth loss.
+    The cloudiness there is the whole splat's low opacity (median 0.08), not free-space floaters."""
+    return {"carve": option(request, "fog_carve", "SPATIAL_FOG_CARVE", False),
+            "tol": option(request, "fog_tol", "SPATIAL_FOG_TOL", 0.1),
+            "min_views": option(request, "fog_min_views", "SPATIAL_FOG_MIN_VIEWS", 3)}
+
+
+def nearest_depth(depth: np.ndarray, reach: int) -> np.ndarray:
+    """Per pixel, the nearest valid depth within `reach` pixels (0 where there is none)."""
+    far = np.where(np.asarray(depth) > 0, depth, np.inf)
+    windows = np.lib.stride_tricks.sliding_window_view(np.pad(far, reach, constant_values=np.inf), (2 * reach + 1,) * 2)
+    near = windows.min(axis=(2, 3))
+    return np.where(np.isfinite(near), near, 0).astype(np.float32)
+
+
+def lidar_fog(means, depths, extrinsics, intrinsics, tol: float = 0.1, min_views: int = 3,
+              reach: int = 2) -> tuple[np.ndarray, list]:
+    """Fog: Gaussians whose centre the LiDAR saw clearly through (a surface over (1 + tol) times
+    farther along the ray) from at least `min_views` views, and from more views than measured a
+    surface at it. Where the LiDAR has no measurement (holes, past LIDAR_MAX_M, depth edges) it is
+    no evidence either way, so nothing there goes. `depths`: usable_depth maps (0 = none) with their
+    own depth intrinsics. Each map is first replaced by its nearest depth within `reach` pixels, so a
+    ray grazing a wall or passing an object's edge (where one pixel off lands on the far surface) is
+    not taken for seeing through. Returns the mask and, per view, how many fog Gaussians that view saw through."""
+    valid = [np.asarray(depth) > 0 for depth in depths]
+    depths = [nearest_depth(depth, reach) for depth in depths]
+    violations, support = free_space_votes(means, depths, extrinsics, intrinsics, valid, tol=tol)
+    fog = (violations >= min_views) & (violations > support)
+    chosen = np.asarray(means, np.float64)[fog]
+    per_view = [int(free_space_votes(chosen, [d], [e], [k], [ok], tol=tol)[0].sum())
+                for d, e, k, ok in zip(depths, extrinsics, intrinsics, valid)]
+    return fog, per_view
+
+
+def carve_fog(source: Path, destination: Path, depths, extrinsics, intrinsics, tol: float, min_views: int,
+              names=None) -> dict:
+    """Write `source` (3DGS PLY) to `destination` without lidar_fog's Gaussians; report what went.
+    Views without depth or depth intrinsics are left out of the vote. `names`: each view's capture
+    index for the per-view report (default 0..n-1)."""
+    started = time.monotonic()
+    views = [i for i, (d, k) in enumerate(zip(depths, intrinsics)) if d is not None and k is not None]
+    names = list(range(len(depths))) if names is None else list(names)
+    vertices = PlyData.read(source)["vertex"].data
+    means = np.column_stack([vertices["x"], vertices["y"], vertices["z"]])
+    fog, per_view = lidar_fog(means, [depths[i] for i in views], [extrinsics[i] for i in views],
+                              [intrinsics[i] for i in views], tol, min_views)
+    opacity = 1 / (1 + np.exp(-vertices["opacity"].astype(np.float64)))
+    PlyData([PlyElement.describe(vertices[~fog], "vertex")], text=False).write(destination)
+    return {"removed": int(fog.sum()), "of": int(len(fog)), "tol": tol, "min_views": min_views,
+            "opacity_weighted_share": round(float(opacity[fog].sum() / max(opacity.sum(), 1e-12)), 4),
+            "removed_opacity_q10_50_90": np.percentile(opacity[fog], [10, 50, 90]).round(3).tolist() if fog.any() else None,
+            "views": len(views), "per_view_seen_through": {str(names[i]): n for i, n in zip(views, per_view)},
+            "seconds": round(time.monotonic() - started, 1)}
 
 
 def voxel_downsample(points: np.ndarray, colors: np.ndarray, voxel: float, limit: int) -> tuple[np.ndarray, np.ndarray]:
@@ -982,6 +1249,17 @@ def clear_path(centres: np.ndarray, nearest, clearance: float, rounds: int = 8) 
     return centres, int(moved.sum())
 
 
+def capture_hfov(intrinsics: np.ndarray, image_width: int) -> float:
+    """Median horizontal field of view (degrees) of the capture's cameras."""
+    return float(np.degrees(2 * np.arctan(image_width / 2 / np.median(np.asarray(intrinsics)[:, 0, 0]))))
+
+
+def smooth_window(cameras: int) -> int:
+    """Default cinematic smoothing (box width, applied twice) for a capture with this many fitted
+    cameras: wide for long, dense scans, at least 21 for short 1 fps glasses runs."""
+    return max(21, min(45, cameras // 12))
+
+
 def flythrough(extrinsics: np.ndarray, count: int, window: int = 9, nearest=None, clearance: float = 0.0,
                follow_view: bool = False):
     """`count` OpenCV world-to-camera matrices along the moving average of the capture trajectory
@@ -990,8 +1268,10 @@ def flythrough(extrinsics: np.ndarray, count: int, window: int = 9, nearest=None
     clear of measured surfaces when `nearest` is given (see clear_path). Returns (path, moved)."""
     rotation, translation = np.asarray(extrinsics, np.float64)[:, :3, :3], np.asarray(extrinsics, np.float64)[:, :3, 3]
     centres = -np.einsum("nji,nj->ni", rotation, translation)  # -R^T t
-    window = max(1, min(window, len(rotation)))
-    kernel = np.ones(window) / window
+    window = max(1, min(window if window > 0 else smooth_window(len(rotation)), len(rotation)))
+    kernel = np.convolve(np.ones(window), np.ones(window))  # box twice = triangle: no jerks where it starts/stops turning
+    kernel /= kernel.sum()
+    window = len(kernel)
     samples = np.linspace(0, len(rotation) - 1, count)
 
     def average(values):  # moving average along the capture
@@ -1003,6 +1283,7 @@ def flythrough(extrinsics: np.ndarray, count: int, window: int = 9, nearest=None
 
     # ARKit world is gravity-aligned with +Y up; dropping Y keeps the horizon level.
     level = np.array([1.0, 0.0, 1.0])
+    raw_centres = centres
     centres = average(centres)
     travel = average(np.gradient(centres, axis=0) if len(centres) > 1 else np.zeros_like(centres)) * level
     look = average(rotation[:, 2]) * level  # rows of R are the camera axes in world: +Z looks forward
@@ -1016,6 +1297,11 @@ def flythrough(extrinsics: np.ndarray, count: int, window: int = 9, nearest=None
         flat = np.linalg.norm(y, axis=1) < 1e-3  # looking straight up or down: no horizon to keep
         y[flat] = np.cross(z[flat], [1.0, 0.0, 0.0])
         y /= np.maximum(np.linalg.norm(y, axis=1, keepdims=True), 1e-12)
+    # The smoothed path may not leave the real one by more than PATH_MAX_OFFSET_M: the phone was
+    # there, so that is free space; a long window otherwise cuts corners through walls.
+    offset = centres - raw_centres
+    length = np.linalg.norm(offset, axis=1, keepdims=True)
+    centres = raw_centres + offset * np.minimum(1.0, PATH_MAX_OFFSET_M / np.maximum(length, 1e-9))
     centres, moved = clear_path(resample(centres), nearest, clearance) if nearest is not None else (resample(centres), 0)
     path = np.tile(np.eye(4), (count, 1, 1))
     path[:, :3, :3] = np.stack([np.cross(y, z), y, z], axis=1)
@@ -1036,19 +1322,274 @@ def fit_budget(request: dict, low_vram: bool, vram_gb: float) -> tuple[int, int 
                          or (vram_gb - 2) * 500_000)
 
 
+def capture_options(request: dict) -> dict:
+    """LiDAR-path input options, all off until A/B-measured.
+    rolling_shutter_s: sensor readout time (s, first to last sensor row; not recorded by the app, ~0.015
+    assumed for ARKit's 60 Hz formats; negative = rows read the other way); the fit renders each frame
+    at its mid-exposure pose and warps it by the row's motion (0 = global shutter, the old fit).
+    person_boxes: bystander person boxes (NPU detector, confidence >= person_box_min_conf) join
+    the person masks, where the segmenter returned nothing. seed_people: LiDAR seeds on a person
+    (segmented, or boxed and seen through by other views' LiDAR) leave the seed cloud.
+    da3_far: DA3 depth on da3_far_views frames, scale-fitted to each frame's LiDAR in 0.5-5 m, seeds
+    and supervises (x da3_far_weight of the LiDAR depth weight) only where LiDAR has no pixel."""
+    return {"rolling_shutter_s": option(request, "rolling_shutter_s", "SPATIAL_ROLLING_SHUTTER_S", 0.0),
+            "person_boxes": option(request, "person_boxes", "SPATIAL_PERSON_BOXES", False),
+            "person_box_min_conf": option(request, "person_box_min_conf", "SPATIAL_PERSON_BOX_MIN_CONF", 0.4),
+            "seed_people": option(request, "seed_people", "SPATIAL_SEED_PEOPLE", False),
+            "da3_far": option(request, "da3_far", "SPATIAL_DA3_FAR", False),
+            "da3_far_views": option(request, "da3_far_views", "SPATIAL_DA3_FAR_VIEWS", 48),
+            "da3_far_res": option(request, "da3_far_res", "SPATIAL_DA3_FAR_RES", 504) // 14 * 14,
+            "da3_far_weight": option(request, "da3_far_weight", "SPATIAL_DA3_FAR_WEIGHT", 0.3),
+            "da3_far_max_m": option(request, "da3_far_max_m", "SPATIAL_DA3_FAR_MAX_M", 25.0),
+            "da3_far_seeds": option(request, "da3_far_seeds", "SPATIAL_DA3_FAR_SEEDS", 300_000)}
+
+
+def rotation_vector(rotation: np.ndarray) -> np.ndarray:
+    """[..., 3, 3] rotation -> [..., 3] axis * angle (radians); accurate away from 180 degrees."""
+    rotation = np.asarray(rotation, np.float64)
+    skew = np.stack([rotation[..., 2, 1] - rotation[..., 1, 2], rotation[..., 0, 2] - rotation[..., 2, 0],
+                     rotation[..., 1, 0] - rotation[..., 0, 1]], axis=-1) / 2
+    sine = np.linalg.norm(skew, axis=-1, keepdims=True)
+    angle = np.arctan2(sine, (np.trace(rotation, axis1=-2, axis2=-1)[..., None] - 1) / 2)
+    return skew * np.where(sine > 1e-12, angle / np.maximum(sine, 1e-12), 1.0)
+
+
+def pose_rates(before, after, dt) -> np.ndarray:
+    """Camera-frame twist rates [N, 6] (rad/s about OpenCV x, y, z; m/s) taking world-to-camera
+    `before` to `after` in dt seconds: after ~ se3_exp(rate * dt) @ before (gaussian_refiner's nudge
+    convention). First order in the translation (V ~ I), which is exact to 0.1% under 3 deg."""
+    before, after = np.asarray(before, np.float64), np.asarray(after, np.float64)
+    full = lambda m: np.concatenate([m[..., :3, :4], np.broadcast_to([0, 0, 0, 1.0], (*m.shape[:-2], 1, 4))], axis=-2)
+    step = full(after) @ np.linalg.inv(full(before))
+    rates = np.concatenate([rotation_vector(step[..., :3, :3]), step[..., :3, 3]], axis=-1)
+    return rates / np.asarray(dt, np.float64).reshape(-1, 1)
+
+
+def view_pose_rates(request: dict, views: list[int], max_gap: float = 0.6) -> tuple[np.ndarray, str]:
+    """Per view (indices into the request's views): its camera's twist rate (pose_rates). From the
+    ARKit poses either side of the frame (request "view_pose_neighbours", ~33 ms apart at 60 Hz)
+    when the importer sent them, else from the neighbouring picked frames' cameras and
+    view_timestamps (central difference, only when both are within max_gap s). Zero where neither
+    exists or the rate is a tracking snap (over 6 rad/s or 3 m/s)."""
+    rates = np.zeros((len(views), 6))
+    neighbours = request.get("view_pose_neighbours")
+    if neighbours:
+        source = "arkit_neighbours"
+        for n, view in enumerate(views):
+            entry = neighbours[view] if view < len(neighbours) else None
+            if entry and entry[2] > 0:
+                rates[n] = pose_rates(np.asarray(entry[0])[None], np.asarray(entry[1])[None], entry[2])[0]
+    else:
+        source = "picked_frames"
+        times, extrinsics = request.get("view_timestamps"), np.asarray(request["extrinsics"], np.float64)[:, :3, :4]
+        for n, view in enumerate(views):
+            if times is None or not 0 < view < len(times) - 1:
+                continue
+            dt = times[view + 1] - times[view - 1]
+            if 0 < dt <= 2 * max_gap and max(times[view + 1] - times[view], times[view] - times[view - 1]) <= max_gap:
+                rates[n] = pose_rates(extrinsics[view - 1][None], extrinsics[view + 1][None], dt)[0]
+    snap = (np.linalg.norm(rates[:, :3], axis=1) > 6) | (np.linalg.norm(rates[:, 3:], axis=1) > 3)
+    rates[snap] = 0
+    return rates, source
+
+
+def person_boxes(request: dict, root: Path, masks: list, min_conf: float) -> tuple[list, int]:
+    """`masks` with every NPU person box (confidence >= min_conf) filled in, wherever the segmenter
+    missed a bystander (on 22287c60 it returned nothing on 10 of the 16 frames the detector saw a
+    person in). Boxes come from the capture's detections.json, matched to a view by its mask's
+    file name. Returns the masks and how many boxes were added."""
+    url = ((request.get("capture_report") or {}).get("npu") or {}).get("detections_url")
+    if not url:
+        return masks, 0
+    path = root / "detections.json"
+    parsed = urlparse(url)  # download() is for images; this is JSON
+    if parsed.scheme == "gs":
+        client.bucket(parsed.netloc).blob(parsed.path.lstrip("/")).download_to_filename(path)
+    else:
+        with urllib.request.urlopen(url, timeout=120) as response:
+            path.write_bytes(response.read(50_000_000))
+    frames = {frame["frame"]: frame for frame in json.loads(path.read_text()).get("frames", [])}
+    out, added = list(masks), 0
+    for index, mask_url in enumerate((request.get("mask_urls") or [])[:len(out)]):
+        frame = frames.get(Path(urlparse(mask_url).path).name.removesuffix(".mask.png")) if mask_url else None
+        width, height = (frame or {}).get("frameWidth"), (frame or {}).get("frameHeight")
+        boxes = [[b["x"] / width, b["y"] / height, b["width"] / width, b["height"] / height]
+                 for b in (frame or {}).get("detections") or []
+                 if b.get("className") == "person" and b.get("confidence", 0) >= min_conf] if width and height else []
+        if boxes:
+            base = out[index] if out[index] is not None else np.zeros((round(height), round(width)), bool)
+            out[index], added = add_boxes(base, boxes), added + len(boxes)
+    return out, added
+
+
+def seed_people(points, depths, extrinsics, depth_intrinsics, segmented, boxed) -> tuple[np.ndarray, dict]:
+    """Seed points that are people: the visible LiDAR surface at a segmented person pixel of some
+    fitted view, or at a boxed one (person box, widened mask) that other views' LiDAR saw through
+    (lidar_fog: a bystander who moved on). A wall behind a box is never seen through, so it stays.
+    Masks are resized to each view's depth map. Returns the drop mask and a report."""
+    views = [i for i, (d, k) in enumerate(zip(depths, depth_intrinsics)) if d is not None and k is not None]
+    sized = lambda masks: [None if masks[i] is None else resize_mask(masks[i], depths[i].shape) for i in views]
+    args = ([depths[i] for i in views], [extrinsics[i] for i in views], [depth_intrinsics[i] for i in views])
+    on_person = on_masked_surface(points, *args, sized(segmented))
+    candidates = np.flatnonzero(on_masked_surface(points, *args, sized(boxed)) & ~on_person)
+    seen_through = np.zeros(len(points), bool)
+    if len(candidates):
+        seen_through[candidates] = lidar_fog(np.asarray(points)[candidates], *args, min_views=2)[0]
+    drop = on_person | seen_through
+    return drop, {"segmented": int(on_person.sum()), "boxed_seen_through": int(seen_through.sum()),
+                  "boxed_candidates": int(len(candidates)), "of": int(len(points))}
+
+
+def resample_depth(depth: np.ndarray, k_from, k_to, shape) -> np.ndarray:
+    """Nearest-neighbour `depth` (pinhole K k_from, pixel centres at integers) on the pixel grid of
+    the same camera with K k_to and `shape` (height, width); 0 where it falls outside."""
+    k_from, k_to = np.asarray(k_from, np.float64), np.asarray(k_to, np.float64)
+    v, u = np.mgrid[:shape[0], :shape[1]].astype(np.float64)
+    us = np.round((u - k_to[0, 2]) / k_to[0, 0] * k_from[0, 0] + k_from[0, 2]).astype(int)
+    vs = np.round((v - k_to[1, 2]) / k_to[1, 1] * k_from[1, 1] + k_from[1, 2]).astype(int)
+    inside = (us >= 0) & (us < depth.shape[1]) & (vs >= 0) & (vs < depth.shape[0])
+    out = np.zeros(shape, np.float32)
+    out[inside] = depth[vs[inside], us[inside]]
+    return out
+
+
+def lidar_scale(da3: np.ndarray, lidar: np.ndarray, near: float = 0.5, far: float = LIDAR_MAX_M,
+                min_pixels: int = 200) -> tuple[float | None, float | None, int]:
+    """Robust scale s with s * da3 ~ lidar on pixels where LiDAR measured near..far m: the median
+    log ratio, then again over the pixels within 0.1 of it (drops DA3's edge bleed and LiDAR
+    outliers). Returns (s, spread: median |log residual| of the kept pixels, pixels used); s None
+    when fewer than min_pixels pairs exist."""
+    both = (lidar >= near) & (lidar <= far) & np.isfinite(da3) & (da3 > 0)
+    if both.sum() < min_pixels:
+        return None, None, int(both.sum())
+    ratio = np.log(lidar[both]) - np.log(da3[both])
+    centre = np.median(ratio)
+    inlier = np.abs(ratio - centre) <= 0.1
+    if inlier.sum() >= min_pixels:
+        centre = np.median(ratio[inlier])
+    return float(np.exp(centre)), float(np.median(np.abs(ratio[inlier] - centre))), int(inlier.sum())
+
+
+def far_region(scaled: np.ndarray, lidar: np.ndarray, person, max_m: float) -> np.ndarray:
+    """Pixels where DA3 (scaled) may stand in for LiDAR: no LiDAR within 2 pixels, 0.5..max_m m,
+    not a DA3 depth edge (3x3 spread over LIDAR_EDGE_FRAC of the depth) and not a person."""
+    windows = np.lib.stride_tricks.sliding_window_view(np.pad(scaled, 1, mode="edge"), (3, 3))
+    spread = windows.max(axis=(2, 3)) - windows.min(axis=(2, 3))
+    keep = (nearest_depth(lidar, 2) == 0) & (scaled >= 0.5) & (scaled <= max_m) & (spread <= LIDAR_EDGE_FRAC * scaled)
+    return keep & ~person if person is not None else keep
+
+
+def load_da3(device: str, low_vram: bool):
+    """DA3 (DA3NESTED-GIANT-LARGE) on `device`, slimmed for small cards (see the photo path)."""
+    model = DepthAnything3.from_pretrained("depth-anything/DA3NESTED-GIANT-LARGE")
+    if low_vram:
+        half = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+        for branch in (model.model.da3, model.model.da3_metric):
+            for module in branch.backbone.modules():
+                if isinstance(module, (torch.nn.Linear, torch.nn.Conv2d)):
+                    module.to(half)
+        for head in (model.model.da3.head, model.model.da3.gs_head, model.model.da3_metric.head):
+            head.forward = functools.partial(head.forward, chunk_size=1)
+    return model.to(device=torch.device(device)).eval()
+
+
+def homogeneous(extrinsics: np.ndarray) -> np.ndarray:
+    """(N, 3, 4) or (N, 4, 4) world-to-camera matrices as (N, 4, 4): DA3's inference wants 4x4."""
+    if extrinsics.shape[-2] == 4:
+        return extrinsics
+    out = np.tile(np.eye(4, dtype=extrinsics.dtype), (len(extrinsics), 1, 1))
+    out[:, :3, :4] = extrinsics
+    return out
+
+
+def da3_far_depth(views: list[str], train: list[int], images: list, extrinsics, intrinsics, depths: list,
+                  depth_intrinsics: list, people: list, device: str, low_vram: bool, vram_gb: float,
+                  options: dict) -> tuple[list, np.ndarray, np.ndarray, dict]:
+    """DA3 depth beyond LiDAR (capture_options da3_far). On da3_far_views evenly spaced fitted
+    frames, in chunks the card takes (da3_budget, at most 8), DA3 predicts depth in the ARKit cameras;
+    each map is scale-fitted to that frame's own LiDAR (lidar_scale) and kept only in far_region.
+    Its own GPU phase: the model is deleted and the cache emptied before the fit starts.
+    Returns (per fitted view: far depth on a quarter-size grid of the image, 0 elsewhere, or None;
+    seed points; seed colours; report). Arguments are per fitted view (train order)."""
+    started = time.monotonic()
+    height, width = images[0].shape[:2]
+    grid = (max(1, height // 4), max(1, width // 4))
+    k_grid = lambda k: np.array([[k[0][0] * grid[1] / width, 0, (k[0][2] + 0.5) * grid[1] / width - 0.5],
+                                 [0, k[1][1] * grid[0] / height, (k[1][2] + 0.5) * grid[0] / height - 0.5], [0, 0, 1.0]])
+    chosen = sorted({int(i) for i in np.linspace(0, len(train) - 1, min(len(train), options["da3_far_views"])).round()})
+    process_res, chunk = da3_budget(len(chosen), min(height, width) / max(height, width), low_vram, vram_gb,
+                                    options["da3_far_res"])
+    chunk = max(1, min(8, chunk))
+    model = load_da3(device, low_vram)
+    loaded = time.monotonic()
+    far, report_views, seeds, colors, peak = [None] * len(train), [], [], [], None
+    try:
+        for batch in np.array_split(chosen, math.ceil(len(chosen) / chunk)):  # even chunks: DA3 aligns each to its cameras
+            batch = [int(n) for n in batch]
+            with torch.no_grad():
+                prediction = model.inference([views[train[n]] for n in batch], extrinsics=homogeneous(np.asarray(extrinsics)[batch]),
+                                             intrinsics=np.asarray(intrinsics)[batch], align_to_input_ext_scale=True,
+                                             infer_gs=False, process_res=process_res, export_dir=None)
+            k_da3 = np.asarray(prediction.intrinsics, np.float64).copy()
+            k_da3[:, :2, 2] -= 0.5  # DA3 puts pixel centres at +0.5; this file's geometry at integers
+            for slot, n in enumerate(batch):
+                k = k_grid(intrinsics[n])
+                da3 = resample_depth(np.asarray(prediction.depth[slot], np.float32), k_da3[slot], k, grid)
+                lidar = (resample_depth(depths[n], depth_intrinsics[n], k, grid)
+                         if depths[n] is not None and depth_intrinsics[n] is not None else np.zeros(grid, np.float32))
+                scale, spread, used = lidar_scale(da3, lidar)
+                row = {"view": train[n], "scale": None if scale is None else round(scale, 4),
+                       "log_spread": None if spread is None else round(spread, 4), "lidar_pixels": used}
+                if scale is not None and spread <= 0.1:
+                    person = None if people[n] is None else resize_mask(people[n], grid)
+                    keep = far_region(da3 * scale, lidar, person, options["da3_far_max_m"])
+                    far[n] = np.where(keep, da3 * scale, 0).astype(np.float32)
+                    row["far_fraction"] = round(float(keep.mean()), 4)
+                    world, usable = lidar_points(far[n], extrinsics[n], k)
+                    rgb = images[n][((usable // grid[1] + 0.5) * height / grid[0]).astype(int).clip(0, height - 1),
+                                    ((usable % grid[1] + 0.5) * width / grid[1]).astype(int).clip(0, width - 1)]
+                    seeds.append(world)
+                    colors.append(rgb)
+                report_views.append(row)
+            del prediction
+    finally:
+        del model
+        if torch.cuda.is_available():
+            torch.cuda.synchronize()
+            peak = round(torch.cuda.max_memory_allocated() / 2**20)
+            torch.cuda.empty_cache()  # the fit gets the whole card back
+            torch.cuda.reset_peak_memory_stats()  # a later peak reading is the fit's own
+    points = np.concatenate(seeds) if seeds else np.zeros((0, 3), np.float32)
+    rgb = np.concatenate(colors) if colors else np.zeros((0, 3), np.uint8)
+    if len(points):
+        points, rgb = voxel_downsample(points, rgb, 0.05, int(options["da3_far_seeds"]))
+    scales = [row["scale"] for row in report_views if row["scale"] is not None]
+    return far, points, rgb, {
+        "options": {k: v for k, v in options.items() if k.startswith("da3_far")}, "process_res": process_res,
+        "chunk": chunk, "views": len(chosen), "views_used": sum(map(lambda f: f is not None, far)),
+        "scale_q10_50_90": np.percentile(scales, [10, 50, 90]).round(4).tolist() if scales else None,
+        "seed_points": int(len(points)), "load_s": round(loaded - started, 1),
+        "inference_s": round(time.monotonic() - loaded, 1),
+        "peak_vram_mb": peak,
+        "per_view": report_views}
+
+
 def lidar_limit(request: dict) -> int:
     """LiDAR seed points: SPATIAL_LIDAR_MAX_POINTS (default 2M), capped by the request's max_points."""
     return min(int(request.get("max_points", 2_000_000)), int(os.environ.get("SPATIAL_LIDAR_MAX_POINTS") or 2_000_000))
 
 
-def lidar_world(request: dict, root: Path, views: list[str], depths: list, train: list[int],
-                low_vram: bool, vram_gb: float) -> dict:
+def lidar_world(request: dict, root: Path, views: list[str], depths: list, train: list[int]) -> dict:
     """Geometry "lidar": ARKit poses + LiDAR depth, no DA3. Seed Gaussians from the measured depth
     of the training frames, fit them (photometric + depth), and fly along the smoothed path."""
     if not request.get("extrinsics") or not request.get("intrinsics") or not any(depths[i] is not None for i in train):
         raise ValueError("geometry lidar needs extrinsics, intrinsics and depth_urls with confidence maps")
     extrinsics = np.asarray(request["extrinsics"], dtype=np.float32)[:, :3, :4]
-    people = [None if mask is None else widen(mask) for mask in read_masks(request, root, len(views))]  # NPU person masks
+    capture = capture_options(request)
+    segmented = read_masks(request, root, len(views))  # NPU person masks
+    boxed, boxes_added = (person_boxes(request, root, segmented, capture["person_box_min_conf"])
+                          if capture["person_boxes"] else (segmented, 0))
+    people = [None if mask is None else widen(mask) for mask in boxed]
     intrinsics = np.asarray(request["intrinsics"], dtype=np.float32)
     depth_intrinsics = request.get("depth_intrinsics") or [None] * len(views)
     options = fit_options(request)
@@ -1058,13 +1599,35 @@ def lidar_world(request: dict, root: Path, views: list[str], depths: list, train
     points, colors, seeding = seed_cloud(request, root, images, extrinsics[train], intrinsics[train],
                                          [depths[i] for i in train], [depth_intrinsics[i] for i in train],
                                          lidar_limit(request))
+    seed_drop = None
+    if capture["seed_people"]:  # people (incl. bystanders the segmenter missed) out of the LiDAR seeds
+        drop, seed_drop = seed_people(points, [depths[i] for i in train], extrinsics[train],
+                                      [depth_intrinsics[i] for i in train], [segmented[i] for i in train],
+                                      [people[i] for i in train])
+        points, colors = points[~drop], colors[~drop]
     if len(points) < 1000:
         raise RuntimeError(f"only {len(points)} LiDAR points passed the confidence, range and edge checks; "
                            "try geometry da3")
     seed_path = root / "scene-splat-seed.ply"
-    PlyData([PlyElement.describe(seed_rows(points, colors, log_scale=math.log(seeding["seed_voxel_m"])), "vertex")],
-            text=False).write(seed_path)
+    rows = seed_rows(points, colors, log_scale=math.log(seeding["seed_voxel_m"]))
+    if options["seed_discs"]:  # recorded with the seeding: which fraction started flat (and how opaque)
+        seeding["seed_disc_fraction"] = round(orient_discs(rows, opacity=options["seed_disc_opacity"]), 4)
+    PlyData([PlyElement.describe(rows, "vertex")], text=False).write(seed_path)
+    device, low_vram, vram_gb = gpu_slot(30)  # everything above ran on the CPU, outside the GPU slot
     max_side, max_total_gaussians = fit_budget(request, low_vram, vram_gb)
+    far, far_points, far_colors, far_report = None, None, None, None
+    if capture["da3_far"]:  # its own GPU phase: DA3 is off the card before the fit starts
+        status("running", 30, "DA3 depth beyond the LiDAR's range")
+        room = capture["da3_far_seeds"] if not max_total_gaussians else max(0, min(capture["da3_far_seeds"],
+                                                                                  max_total_gaussians - len(points)))
+        try:  # far seeds come out of the fit's Gaussian budget, never on top of it
+            far, far_points, far_colors, far_report = da3_far_depth(
+                views, train, images, extrinsics[train], intrinsics[train], [depths[i] for i in train],
+                [depth_intrinsics[i] for i in train], [people[i] for i in train], device, low_vram, vram_gb,
+                {**capture, "da3_far_seeds": room})
+        except Exception as error:  # the LiDAR-only fit still runs
+            far, far_points, far_colors, far_report = None, None, None, {"error": f"{type(error).__name__}: {error}"}
+    shutter_rates, rate_source = view_pose_rates(request, train) if capture["rolling_shutter_s"] else (None, None)
     splat_path, refinement, refinement_error = seed_path, None, None
     image_height, image_width = images[0].shape[:2]
     fitted_extrinsics = extrinsics[train]
@@ -1081,12 +1644,31 @@ def lidar_world(request: dict, root: Path, views: list[str], depths: list, train
             antialiased=options["antialiased"], sh_degree=options["sh_degree"],
             appearance=options["appearance"], pose_refine=options["pose_refine"],
             masks=[people[i] for i in train] if any(people[i] is not None for i in train) else None,
+            opacity_reg=options["opacity_reg"], binary_reg=options["binary_reg"],
+            exposure_knot_frames=options["exposure_knot_frames"], times=[view_times(request, len(views))[i] for i in train],
+            flatten_reg=options["flatten_reg"], normal_reg=options["normal_reg"], detail_budget=options["detail_budget"],
+            **{key: options[key] for key in FIT_MEMORY_OPTIONS},
+            extra_points=far_points, extra_colors=far_colors, far_depths=far, far_depth_weight=capture["da3_far_weight"],
+            shutter_rates=shutter_rates, shutter_readout_s=capture["rolling_shutter_s"],
+            shutter_turns=int(request.get("depth_turns_cw", 0)),
         )
         fitted_extrinsics = refinement.pop("refined_extrinsics")  # the cameras the splat agrees with
         splat_path = optimized_path
     except Exception as error:
         refinement_error = f"{type(error).__name__}: {error}"
     del images
+    fog = fog_options(request)
+    fog_report = {"options": fog, "skipped": "fog_carve off" if not fog["carve"] else "the fit failed (seed splat)"}
+    if fog["carve"] and refinement is not None:  # fog the LiDAR saw through goes from the splat and the cinematic
+        status("running", 83, "removing Gaussians the LiDAR saw through (fog)")
+        try:
+            carved_path = root / "scene-splat-carved.ply"
+            fog_report = {"options": fog, **carve_fog(splat_path, carved_path, [depths[i] for i in train], fitted_extrinsics,
+                                                      [depth_intrinsics[i] for i in train], fog["tol"], fog["min_views"],
+                                                      names=train)}
+            splat_path = carved_path
+        except Exception as error:  # the uncarved fit is still a result
+            fog_report = {"options": fog, "error": f"{type(error).__name__}: {error}"}
     clock.append(time.monotonic())
     status("running", 85, "rendering the fly-through")
     cinematic_path, cinematic_error, flight = root / "cinematic-hd.mp4", None, None
@@ -1099,19 +1681,22 @@ def lidar_world(request: dict, root: Path, views: list[str], depths: list, train
             distance, index = tree.query(query, workers=-1)
             return distance, points[index].astype(np.float64)
 
-        # 1512x840 like the DA3 path's HD cinematic, at SPATIAL_FLYTHROUGH_HFOV_DEG across.
+        # 1512x840 like the DA3 path's HD cinematic. Never wider than the capture saw: a portrait phone
+        # sees ~50 deg across, and a 75 deg landscape render filled its sides with unfitted blur.
         width, height = 1512, 840
-        focal = (width / 2) / math.tan(math.radians(FLYTHROUGH_HFOV_DEG) / 2)
+        hfov = min(FLYTHROUGH_HFOV_DEG, capture_hfov(intrinsics[train], image_width))
+        focal = (width / 2) / math.tan(math.radians(hfov) / 2)
         cine = cinematic_options(request)
+        # follow_view: look where the phone looked (along the walk the camera faced walls at every turn).
         path, moved = flythrough(fitted_extrinsics, FLYTHROUGH_FRAMES, window=cine["window"], nearest=nearest,
-                                 clearance=FLYTHROUGH_CLEARANCE_M)
+                                 clearance=FLYTHROUGH_CLEARANCE_M, follow_view=True)
         flight = render_video(splat_path, cinematic_path, path,
                               [[focal, 0.0, (width - 1) / 2], [0.0, focal, (height - 1) / 2], [0.0, 0.0, 1.0]],
                               width, height, antialiased=options["antialiased"],
                               min_coverage=FLYTHROUGH_MIN_COVERAGE, near_m=FLYTHROUGH_CLEARANCE_M,
                               supersample=cine["supersample"], clean=cine["clean"])
-        flight.update(nudged=moved, hfov_deg=FLYTHROUGH_HFOV_DEG, clearance_m=FLYTHROUGH_CLEARANCE_M,
-                      smooth_window=cine["window"])
+        flight.update(nudged=moved, hfov_deg=round(hfov, 1), clearance_m=FLYTHROUGH_CLEARANCE_M,
+                      smooth_window=cine["window"], follows_view=True)
     except Exception as error:
         cinematic_path, cinematic_error = None, f"{type(error).__name__}: {error}"
     return {
@@ -1119,18 +1704,31 @@ def lidar_world(request: dict, root: Path, views: list[str], depths: list, train
         "splat_path": splat_path, "raw_splat_path": seed_path, "cinematic_path": cinematic_path, "glb_path": None,
         "extrinsics": fitted_extrinsics, "intrinsics": intrinsics[train], "image_shape": (image_height, image_width),
         "refinement": refinement, "refinement_error": refinement_error, "max_side": max_side, "options": options,
+        "people": people,  # judge() scores held-out frames without person pixels too
         "extra": {"depth_views_used": sum(int(np.count_nonzero(depths[i]) > 0) for i in train if depths[i] is not None),
                   "lidar_points_added": int(len(points)), "depth_scale_ratio": None, **seeding,
                   "depth_loss_weight": options["depth_weight"] if refinement else 0.0, "fit_options": options,
-                  "flythrough": flight, "cinematic_error": cinematic_error,
+                  "flythrough": flight, "cinematic_error": cinematic_error, "fog_carve": fog_report,
                   "npu_masked_views": int(sum(people[i] is not None for i in train)),
+                  "npu_person_views": int(sum(people[i] is not None and bool(people[i].any()) for i in train)),
+                  "capture_options": capture, "person_boxes_added": boxes_added, "seed_people": seed_drop,
+                  "da3_far": far_report, "rolling_shutter": None if shutter_rates is None else {
+                      "readout_s": capture["rolling_shutter_s"], "rate_source": rate_source,
+                      "views_moving": int((np.abs(shutter_rates).sum(axis=1) > 0).sum()),
+                      "turn_deg_s_q50_90": np.percentile(np.degrees(np.linalg.norm(shutter_rates[:, :3], axis=1)), [50, 90]).round(2).tolist(),
+                      "speed_m_s_q50_90": np.percentile(np.linalg.norm(shutter_rates[:, 3:], axis=1), [50, 90]).round(3).tolist()},
                   "timings_s": dict(zip(("seed", "fit", "flythrough"), (round(b - a, 1) for a, b in zip(clock, clock[1:] + [time.monotonic()]))))},
     }
 
 
+def view_times(request: dict, count: int) -> list[float]:
+    """Each view's capture time: view_timestamps (seconds), else its index."""
+    return request.get("view_timestamps") or [float(i) for i in range(count)]
+
+
 def evaluate(request: dict, root: Path, views: list[str], depths: list, train: list[int], holdout: list[int],
              splat_path: Path, max_side: int, fitted_extrinsics=None, options: dict | None = None,
-             cameras=None, masks: list | None = None, lens=None) -> tuple[dict, Path | None]:
+             cameras=None, masks: list | None = None, lens=None, exposure: dict | None = None) -> tuple[dict, Path | None]:
     """Render the splat from the capture's own cameras, one view at a time: held-out frames (never
     fitted) and the fitted ones for comparison, every frame area-resized to max_side. Writes
     compare.mp4 for the held-out frames.
@@ -1138,7 +1736,9 @@ def evaluate(request: dict, root: Path, views: list[str], depths: list, train: l
     ARKit cameras (or `cameras`, (extrinsics, intrinsics) for every view, when a photo job estimated
     them), and with eval_pose_steps their aligned scores add a test-time pose fit. `masks` (person
     masks per view, None where absent) add scores without the masked pixels: hands move. `lens`:
-    `views` are raw frames and the cameras pinhole ones (SfM), see evaluate_views."""
+    `views` are raw frames and the cameras pinhole ones (SfM), see evaluate_views. `exposure`: the fit's
+    exposure model; every view's render takes its gain at its capture time, interpolated between knots
+    the training frames fitted (a held-out frame never informs its own)."""
     extrinsics, intrinsics = cameras if cameras is not None else (request["extrinsics"], request["intrinsics"])
     extrinsics = np.asarray(extrinsics, dtype=np.float32)[:, :3, :4].copy()
     if fitted_extrinsics is not None:
@@ -1146,16 +1746,20 @@ def evaluate(request: dict, root: Path, views: list[str], depths: list, train: l
     intrinsics = np.asarray(intrinsics, dtype=np.float32)
     options = options or fit_options(request)
     compare_path = root / "compare.mp4" if holdout else None
-    rows = []
+    rows, seconds = [], {}
     # Fitted views only show how well the fit memorised them: an even sample is enough (and 1000 of
     # them took minutes). Held-out views are always all scored.
     scored_train = [train[i] for i in sorted({round(i) for i in np.linspace(0, len(train) - 1, min(len(train), EVAL_TRAIN_VIEWS))})] if train else []
     for indices, path, steps in ((holdout, compare_path, options["eval_pose_steps"]), (scored_train, None, 0)):
+        clock = time.monotonic()
         scored = evaluate_views(splat_path, [views[i] for i in indices], extrinsics[indices], intrinsics[indices],
                                 [depths[i] for i in indices], max_side=max_side, compare_path=path,
                                 antialiased=options["antialiased"], align_steps=steps,
-                                masks=[masks[i] for i in indices] if masks else None, lens=lens) if indices else []
+                                masks=[masks[i] for i in indices] if masks else None, lens=lens,
+                                gains=exposure_gains(exposure, [view_times(request, len(views))[i] for i in indices])
+                                if exposure else None) if indices else []
         rows += [{"view": i, "holdout": path is not None, **row} for i, row in zip(indices, scored)]
+        seconds["holdout" if path is not None else "train"] = round(time.monotonic() - clock, 1)
     rows.sort(key=lambda row: row["view"])
     times = request.get("view_timestamps")
 
@@ -1194,7 +1798,9 @@ def evaluate(request: dict, root: Path, views: list[str], depths: list, train: l
              "holdout_psnr_color": mean(held, "psnr_color"), "holdout_psnr_aligned": mean(held, "psnr_aligned"),
              "holdout_ssim_aligned": mean(held, "ssim_aligned"), "eval_pose_steps": options["eval_pose_steps"],
              "holdout_psnr_ci95": ci95(held, "psnr"), "holdout_psnr_aligned_ci95": ci95(held, "psnr_aligned"),
-             "gate_metric": f"holdout_psnr (raw: {'ARKit' if cameras is None else 'estimated'} camera, no colour fit)",
+             "gate_metric": f"holdout_psnr (raw: {'ARKit' if cameras is None else 'estimated'} camera, no colour fit"
+                            + (", exposure gain interpolated from the training frames" if exposure else "") + ")",
+             "holdout_psnr_reference_exposure": mean(held, "psnr_reference_exposure"),  # None without an exposure model
              # What every score here is measured against: change either and scores stop being comparable.
              "eval_max_side": max_side, "eval_target": "the frame as captured, area-resized (exact pixel overlap) to eval_max_side" + (
                  "; the pinhole (undistorted) render is warped through the SfM lens into it, uncovered pixels left out"
@@ -1210,13 +1816,15 @@ def evaluate(request: dict, root: Path, views: list[str], depths: list, train: l
              "train_psnr_aligned": mean(fitted, "psnr_aligned"),
              "holdout_depth_residual_m": median(held, "depth_residual_m"),
              "train_depth_residual_m": median(fitted, "depth_residual_m"), "windows": windows, "warnings": warnings,
-             "per_view": rows, "ssim_window": "11x11 box", "min_holdout_psnr": MIN_HOLDOUT_PSNR}
+             "per_view": rows, "ssim_window": "11x11 box", "min_holdout_psnr": MIN_HOLDOUT_PSNR,
+             "timings_s": seconds}  # holdout: with eval_pose_steps of pose fit per view; train: render and score only
     return block, compare_path if compare_path and compare_path.exists() else None
 
 
 def judge(request: dict, root: Path, views: list[str], depths: list, train: list[int], holdout: list[int],
           splat_path: Path, max_side: int, refinement_error: str | None, fitted_extrinsics=None,
-          options: dict | None = None, cameras=None, masks: list | None = None, lens=None) -> tuple[dict, Path | None]:
+          options: dict | None = None, cameras=None, masks: list | None = None, lens=None,
+          exposure: dict | None = None) -> tuple[dict, Path | None]:
     """Jobs that came with cameras (captures), and photo jobs given `cameras` (holdout_every or SfM),
     are scored against their held-out frames; that score sets reconstruction.json "quality". Other
     jobs are left exactly as before. A drift warning is listed in quality_reasons but alone does not
@@ -1228,7 +1836,7 @@ def judge(request: dict, root: Path, views: list[str], depths: list, train: list
     evaluation, compare_path, reasons = None, None, []
     try:
         evaluation, compare_path = evaluate(request, root, views, depths, train, holdout, splat_path, max_side,
-                                            fitted_extrinsics, options, cameras, masks, lens)
+                                            fitted_extrinsics, options, cameras, masks, lens, exposure)
     except Exception as error:
         reasons.append(f"evaluation failed: {type(error).__name__}: {error}")
     if evaluation and evaluation["holdout_psnr"] is None:
@@ -1389,10 +1997,90 @@ def level_outputs(points, extrinsics, paths: list, glb_path: Path | None, rotati
     return (np.asarray(points, np.float64) @ rotation.T).astype(np.float32), turned.astype(np.float32)
 
 
+def detail_options(request: dict) -> dict:
+    """Per-job detail (visual) mesh: detail_mesh (off by default), detail_voxel_m (0: chosen from the
+    scene's surface area and free RAM, 0.5-2 cm), detail_lidar_check (drop rendered depth that a LiDAR
+    measurement of the pixel contradicts). The collision mesh (collision_mesh.build) is separate."""
+    return {"enabled": option(request, "detail_mesh", "SPATIAL_DETAIL_MESH", False),
+            "voxel_m": option(request, "detail_voxel_m", "SPATIAL_DETAIL_VOXEL_M", 0.0),
+            "lidar_check": option(request, "detail_lidar_check", "SPATIAL_DETAIL_LIDAR_CHECK", True)}
+
+
+def nearest_resize(depth: np.ndarray, shape) -> np.ndarray:
+    """A LiDAR map onto a render's pixels (nearest, like evaluate_views): the two share the image's field of view."""
+    return depth[np.ix_(np.arange(shape[0]) * depth.shape[0] // shape[0], np.arange(shape[1]) * depth.shape[1] // shape[1])]
+
+
+def render_size(image_shape, max_side: int) -> tuple[int, int]:
+    scale = min(1.0, max_side / max(image_shape))
+    return max(32, round(image_shape[0] * scale)), max(32, round(image_shape[1] * scale))  # gaussian_refiner._fit_size
+
+
+def build_detail(root: Path, splat_path: Path, extrinsics, intrinsics, image_shape, points, level, options: dict, *,
+                 max_side: int, antialiased: bool, train_depths=None, holdout=None) -> dict:
+    """Detail mesh + dense cloud of the fitted splat (collision_mesh.detail_mesh) into root/detail, in the
+    published world: `extrinsics` (the fitted cameras, in reconstruction.json order), `points` and the
+    splat are already levelled. Every fitted camera is rendered at the fit size; holdout = (extrinsics
+    before levelling, intrinsics, image (h, w), LiDAR depths or None) of the held-out frames, which are
+    only scored: rendered mesh depth vs the splat's expected depth and vs LiDAR."""
+    import collision_mesh as cm
+    import open3d as o3d
+
+    started = time.monotonic()
+    with open("/proc/meminfo") as meminfo:
+        available_mb = next(int(line.split()[1]) for line in meminfo if line.startswith("MemAvailable")) / 1024
+    area = cm.surface_area(np.asarray(points, np.float64))
+    voxel, reason = (options["voxel_m"], "requested") if options["voxel_m"] > 0 else cm.detail_voxel(area, 0.5 * available_mb)
+    depths = train_depths if options["lidar_check"] and train_depths and any(d is not None for d in train_depths) else None
+
+    def views(cameras, ks, hw, lidar_maps, prefix):
+        for i, (rgb, depth, alpha, k) in enumerate(render_views(splat_path, cameras, ks, hw, max_side, antialiased)):
+            lidar = None if lidar_maps is None or lidar_maps[i] is None else nearest_resize(lidar_maps[i], depth.shape)
+            yield depth, alpha, rgb, k, cameras[i], f"{prefix}{i}", lidar
+
+    retried = None
+    for attempt in range(2):  # one retry, coarser, if fusion outgrows the RAM guard
+        try:
+            mesh, report = cm.detail_mesh(views(extrinsics, intrinsics, tuple(image_shape), depths, "fitted_camera_"),
+                                          np.asarray(points, np.float64), root / "detail", voxel,
+                                          max_m=LIDAR_MAX_M, max_rss_mb=0.8 * available_mb)
+            break
+        except MemoryError as error:
+            if attempt:
+                raise
+            retried, voxel, reason = f"{error}", round(voxel * 1.5, 4), "retry after the RAM guard"
+    held = None
+    if holdout is not None and len(holdout[0]):
+        cameras = np.array(holdout[0], np.float64)[:, :3, :4]
+        cameras[:, :, :3] = cameras[:, :, :3] @ np.asarray(level, np.float64).T  # into the levelled world
+        scene = o3d.t.geometry.RaycastingScene()
+        scene.add_triangles(o3d.t.geometry.TriangleMesh.from_legacy(mesh))
+        rows = [cm.depth_errors(cm.mesh_depth(scene, k, w2c, *depth.shape), depth, alpha, lidar)
+                for depth, alpha, _, k, w2c, _, lidar in views(cameras, holdout[1], tuple(holdout[2]), holdout[3], "")]
+
+        def across(key, j=None):  # median over the held-out views of each view's value (p50 or p90)
+            values = [row[key] if j is None else row[key][j] for row in rows if row.get(key) is not None]
+            return round(float(np.median(values)), 4) if values else None
+
+        held = {"views": len(rows), "mesh_coverage": across("mesh_coverage"), "splat_coverage": across("splat_coverage"),
+                **{f"{key}_m_p50_p90": [across(f"{key}_m_p50_p90", 0), across(f"{key}_m_p50_p90", 1)]
+                   for key in ("mesh_vs_splat", "mesh_vs_lidar", "splat_vs_lidar")},
+                "about": "per held-out view: |rendered mesh z - splat expected z| where both see a surface; "
+                         "mesh and splat vs LiDAR on the same pixels (LiDAR measured, mesh hit, splat opaque); "
+                         "each value is the median over views of the view's p50 / p90, metres",
+                "per_view": rows}
+    return {**report, "units": "metres", "up": [0.0, 1.0, 0.0],
+            "frame": "same world as scene.ply and scene-splat.ply (levelled; no further transform)",
+            "voxel_reason": reason, "surface_area_estimate_m2": round(area, 1), "mem_available_mb": round(available_mb),
+            "ram_guard_retry": retried, "lidar_check": depths is not None, "fit_max_side": max_side,
+            "render_size": list(render_size(image_shape, max_side)), "holdout": held,
+            "total_s": round(time.monotonic() - started, 1)}
+
+
 def publish(request: dict, root: Path, *, model_id: str, input_count: int, points, colors, splat_path: Path,
             raw_splat_path: Path, cinematic_path: Path | None, glb_path: Path | None, extrinsics, intrinsics,
             image_shape, refinement, refinement_error, extra: dict, compare_path: Path | None = None,
-            arkit_world: bool | None = None, **_) -> None:
+            arkit_world: bool | None = None, detail_inputs: dict | None = None, **_) -> None:
     """Write reconstruction.json and upload every artifact (shared by the DA3 and LiDAR paths).
     Worlds in ARKit cameras' frame are already gravity-level and metric; every other world (DA3's,
     or SfM cameras moved into it) is levelled first. arkit_world None: the job's request cameras
@@ -1414,6 +2102,17 @@ def publish(request: dict, root: Path, *, model_id: str, input_count: int, point
     extrinsics, intrinsics = np.asarray(extrinsics), np.asarray(intrinsics)
     image_shape = tuple(int(value) for value in image_shape)
     initial_viewer_camera = viewer_camera(extrinsics, intrinsics, image_shape)
+    detail_files = {}
+    if detail_inputs is not None and detail_options(request)["enabled"]:
+        status("running", 95, "fusing a detail mesh from the fitted splat's depth (CPU)")
+        try:  # a failed detail mesh never fails the job: the error is recorded instead
+            extra = {**extra, "detail_mesh": build_detail(root, splat_path, extrinsics, intrinsics, image_shape, points,
+                                                          level, detail_options(request), **detail_inputs)}
+            files = extra["detail_mesh"]["files"]
+            detail_files = {key: files[name] for key, name in (("detail_mesh", "mesh_ply"), ("detail_glb", "glb"),
+                                                               ("detail_points", "points")) if files.get(name)}
+        except Exception as error:
+            extra = {**extra, "detail_mesh": {"error": f"{type(error).__name__}: {error}"}}
     metadata = {
         "schema": "spatial-atlas.reconstruction.v1",
         "job_id": JOB_ID,
@@ -1431,6 +2130,7 @@ def publish(request: dict, root: Path, *, model_id: str, input_count: int, point
             "cinematic": "cinematic.mp4" if cinematic_path else None,
             "glb": "scene.glb" if glb_path else None,
             **({"compare": "compare.mp4"} if compare_path else {}),
+            **detail_files,
         },
         "image_shape": list(image_shape),
         "extrinsic": extrinsics.tolist(),
@@ -1438,6 +2138,8 @@ def publish(request: dict, root: Path, *, model_id: str, input_count: int, point
         "viewer_camera": initial_viewer_camera,
         **extra,
     }
+    if gpu_slot_report:
+        metadata["gpu_slot"] = gpu_slot_timings()
     bucket.blob(f"{PREFIX}/scene.ply").upload_from_filename(
         ply_path, content_type="application/octet-stream"
     )
@@ -1461,6 +2163,9 @@ def publish(request: dict, root: Path, *, model_id: str, input_count: int, point
         )
     if compare_path:
         bucket.blob(f"{PREFIX}/compare.mp4").upload_from_filename(compare_path, content_type="video/mp4")
+    for name in detail_files.values():
+        bucket.blob(f"{PREFIX}/{name}").upload_from_filename(
+            root / "detail" / name, content_type="model/gltf-binary" if name.endswith(".glb") else "application/octet-stream")
     upload_json("reconstruction.json", metadata)
     message = "Gaussian world and cinematic render complete"
     verdict = {key: extra[key] for key in ("quality", "quality_reasons") if key in extra}
@@ -1492,19 +2197,19 @@ def main() -> None:
                          if request.get("extrinsics") else ())
         holdout = holdout if len(holdout) < len(views) else []
         train = [index for index in range(len(views)) if index not in holdout]
-        device = "cuda" if torch.cuda.is_available() else "cpu"
-        # Cards below A100-class (40/80 GB) get the low-VRAM profile. SPATIAL_VRAM_GB replaces the
-        # detected size (GiB): lower it if a desktop shares the card, or set 80 for the full path.
-        vram_gb = float(os.environ.get("SPATIAL_VRAM_GB") or (
-            torch.cuda.get_device_properties(0).total_memory / 2**30 if device == "cuda" else 0))
-        low_vram = device == "cuda" and vram_gb < 32
         if request.get("geometry") == "lidar":
-            world = lidar_world(request, root, views, depths, train, low_vram, vram_gb)
+            world = lidar_world(request, root, views, depths, train)
             verdict, compare_path = judge(request, root, views, depths, train, holdout, world["splat_path"],
                                           world["max_side"], world["refinement_error"], world["extrinsics"],
-                                          world["options"])
+                                          world["options"], exposure=(world["refinement"] or {}).get("exposure"),
+                                          masks=world["people"] if any(mask is not None for mask in world["people"]) else None)
             world["extra"].update(geometry="lidar", depth_source=request.get("depth_source"),
                                   capture=request.get("capture_report"), **verdict)
+            world["detail_inputs"] = {  # ARKit world: held-out cameras as captured, LiDAR for every view
+                "max_side": world["max_side"], "antialiased": world["options"]["antialiased"] and world["refinement"] is not None,
+                "train_depths": [depths[i] for i in train],
+                "holdout": (np.asarray(request["extrinsics"], np.float32)[holdout], np.asarray(request["intrinsics"], np.float32)[holdout],
+                            world["image_shape"], [depths[i] for i in holdout]) if holdout else None}
             return publish(request, root, compare_path=compare_path, **world)
 
         photo = photo_options(request)  # the DA3 path's options: a LiDAR request never reads them
@@ -1522,7 +2227,8 @@ def main() -> None:
             try:
                 sfm = sfm_cameras(views, root, photo["sfm_min_registered"])
             except Exception as error:  # DA3 estimates the cameras instead: every option as if pose_source were da3
-                sfm_report = {"fallback": f"DA3 cameras used: {type(error).__name__}: {error}"}
+                sfm_report = {"fallback": f"DA3 cameras used: {type(error).__name__}: {error}", "stage": "da3",
+                              **({"stages": error.sfm_stages} if hasattr(error, "sfm_stages") else {})}
                 photo = photo_options({**request, "pose_source": "da3"})
         if sfm:
             posed = set(sfm["registered"])
@@ -1532,6 +2238,7 @@ def main() -> None:
             views = sfm["views"]  # undistorted pinhole images from here on, masks with them
             npu_masks = [None if mask is None else undistort_mask(mask, sfm["maps"], sfm["raw_size"]) for mask in npu_masks]
 
+        device, low_vram, vram_gb = gpu_slot(20)  # downloads, masks and SfM ran on the CPU, outside the GPU slot
         status("running", 20, "loading the Gaussian world model")
         model_id = "depth-anything/DA3NESTED-GIANT-LARGE"
         model = DepthAnything3.from_pretrained(model_id)
@@ -1807,6 +2514,11 @@ def main() -> None:
                     pose_refine=options["pose_refine"],
                     masks=fit_masks,
                     min_opacity=photo["export_min_opacity"],
+                    opacity_reg=options["opacity_reg"], binary_reg=options["binary_reg"],
+                    **{key: options[key] for key in FIT_MEMORY_OPTIONS},
+                    # Per-frame auto-exposure / white balance (Mentra glasses: ~1 fps, auto-exposure), on
+                    # capture time (view_timestamps, else request order); train is the images' order here.
+                    exposure_knot_frames=options["exposure_knot_frames"], times=[view_times(request, len(views))[i] for i in train],
                 )
                 fitted = refinement.pop("refined_extrinsics")  # the fit's cameras, nudged to agree with the splat
                 if options["pose_refine"]:
@@ -1824,7 +2536,8 @@ def main() -> None:
                                       cinematic_options(request))
         except Exception as error:
             cinematic_path, cinematic_error = None, f"{type(error).__name__}: {error}"
-        applied = ("densify", "appearance", "antialiased", "sh_degree", "pose_refine")
+        applied = ("densify", "appearance", "antialiased", "sh_degree", "pose_refine", "opacity_reg", "binary_reg",
+                   "exposure_knot_frames")
         extra = {"transient": transient_report, "flythrough": flight, "cinematic_error": cinematic_error,
                  "fit_options": {key: options[key] for key in applied} if refinement else None,
                  # Provenance: which images (request order) the published cameras are, and how they were made.
@@ -1870,7 +2583,8 @@ def main() -> None:
         eval_masks = [None if mask is None else widen(mask) for mask in raw_masks] if any(m is not None for m in raw_masks) else None
         verdict, compare_path = judge(request, root, raw_views, depths, train, holdout, splat_path, photo["eval_max_side"],
                                       refinement_error, published_extrinsics if refinement and options["pose_refine"] else None,
-                                      cameras=eval_cameras, masks=eval_masks, lens=sfm["lens"] if sfm else None)
+                                      cameras=eval_cameras, masks=eval_masks, lens=sfm["lens"] if sfm else None,
+                                      exposure=(refinement or {}).get("exposure"))  # held-out gains from training knots only
         notes = [f"pose_source sfm fell back: {sfm_report['fallback']}"] if (sfm_report or {}).get("fallback") else []
         if unscored:
             notes.append(f"held-out views {unscored} were not registered by SfM and are not scored: compare this "
@@ -1888,6 +2602,12 @@ def main() -> None:
             image_shape=(sfm["size"][1], sfm["size"][0]) if sfm else prediction.depth.shape[-2:],
             refinement=refinement, refinement_error=refinement_error,
             extra=extra, compare_path=compare_path, arkit_world=arkit,
+            detail_inputs={"max_side": max_side, "antialiased": options["antialiased"] and refinement is not None,
+                           "train_depths": [depths[i] for i in train],
+                           # held-out frames only score the detail mesh: their cameras (DA3's world, levelled in publish)
+                           "holdout": (eval_cameras[0][holdout], eval_cameras[1][holdout],
+                                       (sfm["size"][1], sfm["size"][0]) if sfm else native_hw, [depths[i] for i in holdout])
+                           if eval_cameras is not None and holdout else None},
         )
 
 

@@ -22,10 +22,13 @@ for name in [key for key in os.environ if key.startswith("SPATIAL_")]:
 source = (HERE.parent / "spatial" / "service" / "worker.py").read_text(encoding="utf-8")
 wanted = {"option", "photo_options", "holdout_split", "da3_budget", "opencv_k", "distort", "undistort_points",
           "undistortion", "umeyama", "sim3_between", "move_cameras", "gaussian_sim3", "unproject", "native_intrinsics",
-          "resize_mask", "undistort_mask", "rotate_gaussians", "matrix_quaternion", "raw_to_pinhole"}
+          "resize_mask", "undistort_mask", "rotate_gaussians", "matrix_quaternion", "raw_to_pinhole",
+          "sfm_lens_prior", "sfm_lens_ok", "sfm_rotation_disagreement", "sfm_stages", "sfm_enough", "solve_sfm"}
 nodes = [node for node in ast.parse(source).body
          if (isinstance(node, ast.FunctionDef) and node.name in wanted)
-         or (isinstance(node, ast.Assign) and any(getattr(target, "id", "") in ("SFM_FOCAL_PRIOR", "SEED_SOURCES")
+         or (isinstance(node, ast.Assign) and any(getattr(target, "id", "") in ("SFM_FOCAL_PRIOR", "SEED_SOURCES", "MENTRA_LENS_SIZE",
+                                                                                 "MENTRA_LENS_OPENCV", "SFM_EXHAUSTIVE_MAX",
+                                                                                 "SFM_CALIBRATED_FOCAL_TOLERANCE", "SFM_STAGE_AGREE_DEG")
                                                    for target in node.targets))]
 worker = {"np": np, "os": os, "math": math, "Path": Path}
 exec(compile(ast.Module(ast.parse("from __future__ import annotations").body + nodes, []), "worker.py", "exec"), worker)
@@ -407,4 +410,280 @@ if "refiner" in dir():
     sparse = np.random.default_rng(2).normal(size=(300, 3)) * 1.0 + 20.0  # a far, sparsely seen surface: kept
     flags = refiner.isolated(np.vstack([cloud, sparse, [[5.0, 5.0, 5.0], [-4.0, 3.0, 2.0]]]))
     assert flags[-2:].all() and flags[:5000].mean() < 0.01 and flags[5000:5300].mean() < 0.05, (flags[:5000].mean(), flags[5000:5300].mean())
+# ---- SfM fallback chain: lens prior, stage order and thresholds, stage selection -----------------
+prior, source, tolerance = worker["sfm_lens_prior"](1280, 720)  # Mentra Live frames start from run 163110's lens
+assert prior == [703.894, 704.016, 641.471, 358.557, -0.00278, -0.085614, 0.0, 0.0] and "Mentra" in source, (prior, source)
+guess, source, loose = worker["sfm_lens_prior"](1920, 1080)
+assert guess == [0.6 * 1920, 0.6 * 1920, 960, 540, 0, 0, 0, 0] and "Mentra" not in source and (tolerance, loose) == (0.2, 1.0), guess
+lens_ok = worker["sfm_lens_ok"]
+for fx, fy in ((696.5, 721.0), (717.0, 737.6), (711.4, 730.1)):  # what the 164142/164325 stages refined to
+    assert lens_ok([fx, fy], prior, tolerance), (fx, fy)
+assert not lens_ok([3330.0, 3104.1], prior, tolerance) and not lens_ok([560.0, 700.0], prior, tolerance)  # 164142's degenerate run
+assert lens_ok([711.0, 719.0], [768.0, 768.0], loose) and lens_ok([1500.0, 1500.0], [768.0, 768.0], loose)  # guess: 0.5-2x
+assert not lens_ok([1600.0, 1600.0], [768.0, 768.0], loose) and not lens_ok([380.0, 380.0], [768.0, 768.0], loose)
+# Relative-rotation agreement: blind to each model's own world frame, sharp on a single wrong pose.
+turns = {f"f{n}": random_rotation() for n in range(12)}
+world = random_rotation()
+same = {name: r @ world for name, r in turns.items()}  # the same cameras in a rotated world
+assert worker["sfm_rotation_disagreement"](turns, same)[0] == 12 and worker["sfm_rotation_disagreement"](turns, same)[1] < 1e-4
+assert worker["sfm_rotation_disagreement"](turns, {"f0": turns["f0"], "f1": turns["f1"]}) == (2, None)
+bad = {**same, "f3": turn((0, 1, 0), 30) @ same["f3"], "f7": turn((1, 0, 0), 20) @ same["f7"]}  # 2 of 12 frames wrong
+assert worker["sfm_rotation_disagreement"](turns, bad)[1] > worker["SFM_STAGE_AGREE_DEG"], worker["sfm_rotation_disagreement"](turns, bad)
+noisy = {name: turn((0, 0, 1), 0.3 * (n % 3 - 1)) @ r for n, (name, r) in enumerate(same.items())}  # +-0.3 deg jitter
+assert worker["sfm_rotation_disagreement"](turns, noisy)[1] < worker["SFM_STAGE_AGREE_DEG"]
+assert worker["sfm_lens_prior"](720, 1280)[0][0] == 0.6 * 1280  # portrait 720p is not the Mentra lens
+chain = worker["sfm_stages"](41)
+assert [(s["name"], s["mapper"]) for s in chain] == [("incremental", "incremental"), ("incremental_relaxed", "incremental"),
+                                                     ("global", "global")], chain
+default, relaxed = chain[0], chain[1]
+assert (default["abs_pose_min_num_inliers"], default["abs_pose_min_inlier_ratio"], default["init_min_num_inliers"]) == (30, 0.25, 100)
+assert (relaxed["abs_pose_min_num_inliers"], relaxed["abs_pose_min_inlier_ratio"], relaxed["init_min_num_inliers"]) == (15, 0.15, 50)
+assert all(relaxed[key] < default[key] for key in ("abs_pose_min_num_inliers", "abs_pose_min_inlier_ratio", "init_min_num_inliers"))
+assert all(s["matching"] == {"pairs": "exhaustive", "overlap": None, "guided": False} for s in chain)  # one matching for all three
+assert worker["sfm_stages"](150)[0]["matching"]["pairs"] == "exhaustive" and worker["sfm_stages"](151)[0]["matching"]["pairs"] == "sequential"
+assert [s["matching"]["pairs"] for s in worker["sfm_stages"](200)] == ["sequential", "exhaustive", "exhaustive"]
+assert worker["sfm_stages"](200)[1]["matching"] == worker["sfm_stages"](200)[2]["matching"]  # global reuses stage 2's matches
+assert [(s["matching"]["pairs"], s["matching"]["overlap"]) for s in worker["sfm_stages"](400)] == [("sequential", 20), ("sequential", 50), ("sequential", 50)]
+enough = worker["sfm_enough"]
+assert not enough(19, 41, 0.5) and not enough(20, 41, 0.5) and enough(21, 41, 0.5) and enough(23, 41, 0.5)  # job fd4593d6's 19/41
+assert enough(70, 100, 0.7) and not enough(69, 100, 0.7) and enough(24, 24, 1.0) and not enough(23, 24, 1.0)
+
+# solve_sfm's loop against a stand-in pycolmap: each stage's registration count is scripted by name.
+import functools
+import shutil as _shutil
+import tempfile
+import time
+import types
+
+
+class Bag:  # an options object: any attribute can be set, nested ones are given
+    def __init__(self, **nested):
+        self.__dict__.update(nested)
+
+
+def fake_colmap(counts, calls, focal=None, skew=None):
+    names = [f"f{i:03d}.jpg" for i in range(41)]
+    spin = [turn((0, 1, 0), 9.0 * n) for n in range(41)]  # one head turn: 9 deg per frame
+
+    class Model:
+        def __init__(self, size, stage):
+            wrong = (skew or {}).get(stage, ())  # frames this stage gets 25 deg wrong
+
+            def pose(n):
+                rotation = turn((1, 0, 0), 25) @ spin[n] if n in wrong else spin[n]
+                return types.SimpleNamespace(matrix=lambda: np.eye(4)[:3], rotation=types.SimpleNamespace(matrix=lambda: rotation))
+            self.images = {n + 1: types.SimpleNamespace(name=names[n], cam_from_world=functools.partial(pose, n)) for n in range(size)}
+            fx = (focal or {}).get(stage, MENTRA[0])
+            self.cameras = {1: types.SimpleNamespace(params=[fx, fx, *MENTRA[2:]], model_name="OPENCV")}
+        reg_image_ids = lambda self: list(self.images)
+        num_reg_images = lambda self: len(self.images)
+        compute_mean_reprojection_error = lambda self: 0.8
+        num_points3D = lambda self: 10 * len(self.images)
+
+    def mapped(stage):
+        calls.append(("map", stage))
+        if counts[stage] is None:
+            raise RuntimeError(f"{stage} crashed")
+        return {n: Model(size, stage) for n, size in enumerate(counts[stage]) if size}
+
+    def match(database, matching_options, **_):
+        calls.append(("match", Path(database).name, matching_options.guided_matching))
+
+    def incremental(database, folder, out, options):
+        return mapped("incremental" if options.mapper.abs_pose_min_num_inliers == 30 else "incremental_relaxed")
+
+    return types.SimpleNamespace(
+        __version__="stand-in", CameraMode=Bag(SINGLE=1), Device=Bag(cpu=0), ImageReaderOptions=Bag,
+        FeatureExtractionOptions=Bag, FeatureMatchingOptions=Bag, SequentialPairingOptions=Bag,
+        IncrementalPipelineOptions=lambda: Bag(mapper=Bag()),
+        GlobalPipelineOptions=lambda: Bag(mapper=Bag(global_positioning=Bag(), bundle_adjustment=Bag(ceres=Bag()))),
+        extract_features=lambda database, *a, **k: (calls.append(("extract",)), Path(database).write_bytes(b"db")),
+        match_exhaustive=match, match_sequential=match, incremental_mapping=incremental,
+        global_mapping=lambda database, folder, out, options: mapped("global"))
+
+
+class FakeImage:
+    def __enter__(self):
+        return types.SimpleNamespace(size=(1280, 720))
+    __exit__ = lambda self, *a: None
+
+
+MENTRA = worker["MENTRA_LENS_OPENCV"]
+worker.update(time=time, Image=types.SimpleNamespace(open=lambda path: FakeImage()))
+real_colmap = sys.modules.get("pycolmap")
+frames = [f"/frames/f{i:03d}.jpg" for i in range(41)]
+try:
+    with tempfile.TemporaryDirectory() as scratch:
+        def solve(counts, min_registered=0.5, **faults):
+            calls = []
+            sys.modules["pycolmap"] = fake_colmap(counts, calls, **faults)
+            _shutil.rmtree(Path(scratch) / "sfm", ignore_errors=True)
+            return worker["solve_sfm"](frames, Path(scratch) / "sfm", min_registered), calls
+        # Job fd4593d6 (164142): 19 then 20 of 41 incrementally, the global mapper 23 -> SfM, not DA3.
+        got, calls = solve({"incremental": [19], "incremental_relaxed": [20, 14], "global": [23, 14, 4]})
+        assert got["stage"] == "global" and len(got["w2c"]) == 23 and got["model_sizes"] == [23, 14, 4], got["stage"]
+        assert [(r["stage"], r["registered"]) for r in got["stages"]] == [("incremental", 19), ("incremental_relaxed", 20), ("global", 23)]
+        assert calls == [("extract",), ("match", "matches-0.db", False), ("map", "incremental"),
+                         ("map", "incremental_relaxed"), ("map", "global")], calls  # 41 frames: matched once
+        assert got["lens_prior"]["opencv"] == list(MENTRA) and "Mentra" in got["lens_prior"]["source"]
+        assert set(got["timings_s"]) == {"extract", "incremental_match", "incremental_map", "incremental_relaxed_match",
+                                         "incremental_relaxed_map", "global_match", "global_map"}, got["timings_s"]
+        # A run the default mapper solves never pays for the fallbacks.
+        got, calls = solve({"incremental": [41], "incremental_relaxed": None, "global": None})
+        assert got["stage"] == "incremental" and len(got["stages"]) == 1 and ("map", "incremental_relaxed") not in calls
+        # Stage 2 crashing is recorded and stage 3 still runs; when none reaches the bar, the largest model
+        # comes back with every stage, for sfm_cameras to refuse (and the job to fall back to DA3).
+        got, _ = solve({"incremental": [15], "incremental_relaxed": None, "global": [10]})
+        assert got["stage"] == "incremental" and len(got["w2c"]) == 15, got["stage"]
+        assert got["stages"][1]["registered"] == 0 and "crashed" in got["stages"][1]["error"] and got["stages"][2]["registered"] == 10
+        assert not enough(len(got["w2c"]), len(frames), 0.5)
+        got, _ = solve({"incremental": [12], "incremental_relaxed": [30], "global": [41]}, min_registered=0.7)
+        assert got["stage"] == "incremental_relaxed" and len(got["stages"]) == 2  # first passing stage wins, not the largest
+        assert got["stages"][1]["vs_incremental"]["shared"] == 12 and got["stages"][1]["vs_incremental"]["relative_rotation_p90_deg"] < 1e-3
+        # A degenerate focal (164142, one run: fx 3330) is refused, and then is not what later stages must agree with.
+        got, _ = solve({"incremental": [41], "incremental_relaxed": [30], "global": [23]}, focal={"incremental": 3330.0})
+        assert "rejected" in got["stages"][0] and "focal" in got["stages"][0]["rejected"] and got["stage"] == "incremental_relaxed"
+        assert "vs_incremental" not in got["stages"][1]
+        # A global model that turns several shared frames 25 deg is refused: the job gets DA3, not wrong poses.
+        got, _ = solve({"incremental": [19], "incremental_relaxed": [20], "global": [23]}, skew={"global": (2, 5, 9, 12, 15)})
+        assert "disagrees with incremental_relaxed" in got["stages"][2]["rejected"] and got["stage"] == "incremental_relaxed"
+        assert not enough(len(got["w2c"]), len(frames), 0.5)
+        try:
+            solve({"incremental": [], "incremental_relaxed": [], "global": None})
+            raise AssertionError("no model in any stage must raise")
+        except RuntimeError as error:
+            assert "no usable model in any stage" in str(error) and len(error.sfm_stages) == 3, error  # main() records them
+finally:
+    if real_colmap is None:
+        sys.modules.pop("pycolmap", None)
+    else:
+        sys.modules["pycolmap"] = real_colmap
+# ---- Photo path exposure model (Mentra glasses: ~1 fps, auto-exposure) -----------------------------
+# main()'s photo fit passes exposure_knot_frames and the training frames' capture times, records the
+# option, and its judge() scores held-out frames with gains interpolated from the training knots.
+main_fn = next(node for node in ast.parse((HERE.parent / "spatial" / "service" / "worker.py").read_text(encoding="utf-8")).body if isinstance(node, ast.FunctionDef) and node.name == "main")
+calls = sorted((node for node in ast.walk(main_fn) if isinstance(node, ast.Call) and getattr(node.func, "id", "") in ("refine_gaussians", "judge")),
+               key=lambda node: node.lineno)  # source order: the LiDAR branch, then the photo one
+photo_fit = [call for call in calls if call.func.id == "refine_gaussians"]
+assert len(photo_fit) == 1, len(photo_fit)
+fit_kw = {kw.arg: ast.unparse(kw.value) for kw in photo_fit[0].keywords}
+assert fit_kw.get("exposure_knot_frames") == "options['exposure_knot_frames']", fit_kw.get("exposure_knot_frames")
+assert fit_kw.get("times") == "[view_times(request, len(views))[i] for i in train]", fit_kw.get("times")
+judged = [{kw.arg: ast.unparse(kw.value) for kw in call.keywords} for call in calls if call.func.id == "judge"]
+assert len(judged) == 2 and all("exposure" in kw for kw in judged), judged  # the LiDAR branch and the photo one
+assert "(refinement or {}).get('exposure')" in judged[1]["exposure"], judged[1]
+assert "'exposure_knot_frames'" in ast.unparse(main_fn).split("applied = ", 1)[1].split("\n", 1)[0]  # in fit_options of reconstruction.json
+rsource = (HERE.parent / "spatial" / "service" / "gaussian_refiner.py").read_text(encoding="utf-8")
+enodes = [node for node in ast.parse(rsource).body if isinstance(node, ast.FunctionDef) and node.name in ("_hat", "exposure_gains")]
+expo = {"np": np}
+exec(compile(ast.Module(ast.parse("from __future__ import annotations").body + enodes, []), "gaussian_refiner.py", "exec"), expo)
+# A 100-frame Mentra-like run in request order (no view_timestamps), every 8th held out (RECIPE): the
+# knots sit at training-frame quantiles, so a held-out frame's gain is its training neighbours' blend.
+frames = 100
+held = worker["holdout_split"](frames, 8)
+fit = [i for i in range(frames) if i not in held]
+knot_times = np.unique(np.quantile(np.asarray(fit, float), np.linspace(0, 1, math.ceil(len(fit) / 4) + 1)))
+log_gains = np.random.default_rng(5).normal(0, 0.2, (len(knot_times), 3))
+model = {"knot_times": knot_times.tolist(), "log_gains": log_gains.tolist()}
+gains = np.log(expo["exposure_gains"](model, held))
+for view, gain in zip(held, gains):
+    j = np.clip(np.searchsorted(knot_times, view, side="right") - 1, 0, len(knot_times) - 2)
+    a = (view - knot_times[j]) / (knot_times[j + 1] - knot_times[j])
+    assert np.allclose(gain, (1 - a) * log_gains[j] + a * log_gains[j + 1]), view
+assert knot_times[0] == min(fit) and knot_times[-1] == max(fit) and not set(held) & set(fit)
+# ---- Fit memory (gaussian_refiner): bytes per Gaussian, the VRAM budget, bf16 Adam moments, plumbing ----
+rtree = ast.parse(rsource)
+mem = {}
+exec(compile(ast.Module(ast.parse("from __future__ import annotations").body + [
+    node for node in rtree.body if isinstance(node, ast.FunctionDef) and node.name in ("fit_bytes_per_gaussian", "vram_gaussian_budget")],
+    []), "gaussian_refiner.py", "exec"), mem)
+bpg = mem["fit_bytes_per_gaussian"]
+# SH 1: 23 floats; param + grad 2*4*23 = 184; moments 2*(4*3 + 4*20) = 184 fp32 (2*(12 + 2*20) = 104 bf16);
+# activations 160 + SH 168; on screen 180 * 0.5 = 90.
+assert bpg(1) == 184 + 184 + 160 + 168 + 90 == 786, bpg(1)
+assert bpg(1, "bfloat16") == 184 + 104 + 160 + 168 + 90 == 706
+assert bpg(1, "bfloat16", True) == 184 + 104 + 160 + 90 == 538
+assert bpg(0) == 2 * 4 * 14 + 2 * (12 + 4 * 11) + 160 + 90 == 474 and bpg(0, recompute_colors=True) == bpg(0)
+try:
+    bpg(1, "float16")  # fp16 moments underflow (huge steps): refused, not silently fp32
+    raise AssertionError("float16 must be refused")
+except KeyError:
+    pass
+budget = mem["vram_gaussian_budget"]
+free = 6.5 * 2**30  # an 8 GB laptop card with the desktop on it
+assert budget(free, 600, 786) == int((free - 600 * 2**20) // 786) == 8_079_104
+assert budget(free, 600, 538) == 11_803_301 and budget(free, 600, 538) / budget(free, 600, 786) > 1.45
+assert budget(500 * 2**20, 600, 786) == 1  # nothing free: the seeds are the budget (0 would mean unlimited)
+# Plumbing: the five memory options are off by default, cast from strings, and reach both fits.
+wtree = ast.parse((HERE.parent / "spatial" / "service" / "worker.py").read_text(encoding="utf-8"))
+mnodes = [node for node in wtree.body if (isinstance(node, ast.FunctionDef) and node.name in ("option", "fit_options"))
+          or (isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == "FIT_MEMORY_OPTIONS")]
+knobs = {"os": os}
+exec(compile(ast.Module(mnodes, []), "worker.py", "exec"), knobs)
+memory_keys = knobs["FIT_MEMORY_OPTIONS"]
+assert {key: knobs["fit_options"]({})[key] for key in memory_keys} == {
+    "adam_state_dtype": "float32", "selective_adam": False, "recompute_colors": False, "vram_budget_margin_mb": 0.0,
+    "bytes_per_gaussian": 0.0}
+on = knobs["fit_options"]({"adam_state_dtype": "bfloat16", "selective_adam": "true", "recompute_colors": 1,
+                           "vram_budget_margin_mb": "600", "bytes_per_gaussian": "700"})
+assert [on[key] for key in memory_keys] == ["bfloat16", True, True, 600.0, 700.0], on
+refine_fn = next(node for node in rtree.body if isinstance(node, ast.FunctionDef) and node.name == "refine_gaussians")
+refine_defaults = dict(zip([arg.arg for arg in refine_fn.args.kwonlyargs], refine_fn.args.kw_defaults))
+assert all(ast.literal_eval(refine_defaults[key]) == knobs["fit_options"]({})[key] for key in memory_keys)  # same "off" on both sides
+unpack = "{key: options[key] for key in FIT_MEMORY_OPTIONS}"
+fits = [node for node in ast.walk(wtree) if isinstance(node, ast.Call) and getattr(node.func, "id", "") == "refine_gaussians"]
+assert len(fits) == 2 and all(any(kw.arg is None and ast.unparse(kw.value) == unpack for kw in call.keywords) for call in fits)
+try:
+    import torch
+except ImportError:
+    torch = None
+    print("SKIP: torch is not installed, so LowPrecisionAdam was not run")
+if torch is not None:
+    mem["torch"] = torch
+    exec(compile(ast.Module(ast.parse("from __future__ import annotations").body + [
+        node for node in rtree.body if isinstance(node, ast.ClassDef) and node.name == "LowPrecisionAdam"], []),
+        "gaussian_refiner.py", "exec"), mem)
+    Adam16 = mem["LowPrecisionAdam"]
+    torch.manual_seed(0)
+    target = torch.randn(64, 3)
+
+    def fit(make, steps=200, rows=None):
+        param = torch.nn.Parameter(torch.zeros(64, 3))
+        optimizer = make([{"params": [param], "lr": 0.05}])
+        scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lambda step: 1.0 - step / (2 * steps))  # as the fit does
+        for _ in range(steps):
+            optimizer.zero_grad(set_to_none=True)
+            ((param - target) ** 2).sum().backward()
+            optimizer.step() if rows is None else optimizer.step(rows)
+            scheduler.step()
+        return param.detach(), optimizer
+
+    reference, _ = fit(lambda groups: torch.optim.Adam(groups, betas=(0.9, 0.99)))
+    same, _ = fit(lambda groups: Adam16(groups, lr=0.05, betas=(0.9, 0.99)))
+    assert torch.allclose(same, reference, atol=1e-6), (same - reference).abs().max()  # fp32 state: torch's Adam
+    low, optimizer = fit(lambda groups: Adam16(groups, lr=0.05, betas=(0.9, 0.99), state_dtype=torch.bfloat16))
+    state = next(iter(optimizer.state.values()))
+    assert state["exp_avg"].dtype == state["exp_avg_sq"].dtype == torch.bfloat16 and low.dtype == torch.float32
+    assert (low - target).abs().max() < 0.02 and (low - reference).abs().max() < 0.02, (low - target).abs().max()
+    # gsplat's sample_add grows each moment with fp32 zeros (torch.cat promotes); recast() stores bf16 again.
+    for key in ("exp_avg", "exp_avg_sq"):
+        state[key] = torch.cat([state[key], torch.zeros(8, 3)])
+    assert state["exp_avg"].dtype == torch.float32
+    kept = state["exp_avg"][:64].clone()
+    optimizer.recast()
+    assert state["exp_avg"].dtype == torch.bfloat16 and torch.equal(state["exp_avg"][:64].float(), kept)
+    # Selective: only the listed rows move, and the others keep value and moments bit for bit.
+    rows = torch.tensor([3, 10, 40])
+    _, optimizer = fit(lambda groups: Adam16(groups, lr=0.05, betas=(0.9, 0.99), state_dtype=torch.bfloat16), steps=1)
+    param = optimizer.param_groups[0]["params"][0]
+    before, moments = param.detach().clone(), {k: v.clone() for k, v in optimizer.state[param].items() if k != "step"}
+    param.grad = torch.ones_like(param)
+    optimizer.step(rows)
+    moved = (param.detach() != before).any(dim=1)
+    assert moved.nonzero().flatten().tolist() == rows.tolist()
+    still = torch.ones(64, dtype=torch.bool)
+    still[rows] = False
+    assert all(torch.equal(optimizer.state[param][k][still], v[still]) for k, v in moments.items())
+    selective, _ = fit(lambda groups: Adam16(groups, lr=0.05, betas=(0.9, 0.99)), rows=torch.arange(32))
+    assert torch.equal(selective[32:], torch.zeros(32, 3)) and (selective[:32] - target[:32]).abs().max() < 0.02
 print("photo quality self-check passed")

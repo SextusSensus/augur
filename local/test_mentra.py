@@ -84,6 +84,7 @@ def main() -> None:
 
     request, files, report = capture_import.spatial_inputs("augur-local", record["capture_id"], {"frames": 30})
     assert request["geometry"] == "da3" and "extrinsics" not in request, request
+    assert request["pose_source"] == "sfm" and request["pose_refine"] is False and request["holdout_every"] == 8, request
     assert len(files) == 30 and report["vetting"] == {"available": 90, "picked": 30}, report
     ids = [frame["frame_id"] for frame in report["frames"]]
     assert ids == sorted(ids) and ids[0] == 10810 and ids[-1] == 10810 + 31 * 89, ids  # time order, ends kept

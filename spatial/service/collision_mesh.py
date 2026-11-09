@@ -91,33 +91,50 @@ def rss_mb() -> float:
     return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024  # Linux reports KiB
 
 
-def fuse(views, voxel: float, trunc: float, max_rss_mb: float = MAX_RSS_MB) -> tuple[o3d.geometry.TriangleMesh, list]:
+def rss_now_mb() -> float:
+    """Current resident memory (Linux /proc). ru_maxrss is the process's all-time peak: inside a GPU
+    worker that is the model load, not fusion."""
+    with open("/proc/self/statm") as statm:
+        return int(statm.read().split()[1]) * resource.getpagesize() / 2**20
+
+
+def fuse(views, voxel: float, trunc: float, max_rss_mb: float = MAX_RSS_MB, depth_max: float = LIDAR_MAX_M,
+         weight_threshold: float = 1.5) -> tuple[o3d.geometry.TriangleMesh, list]:
     """TSDF of OpenCV depth views (Open3D tensor VoxelBlockGrid on CPU; the hash map grows as needed).
     Open3D 0.20's legacy ScalableTSDFVolume returns an empty mesh here, and its VoxelBlockGrid cannot
-    extract a mesh without a colour attribute, so an unused colour channel is carried."""
+    extract a mesh without a colour attribute, so a colour channel is always carried. A view may bring
+    a 5th item, an HxWxC float image in [0, 1] (C >= 3) on the depth's pixels: the mesh is then coloured.
+    K is gsplat's (pixel centres at +0.5): Open3D integrates and ray-casts on that convention.
+    max_rss_mb bounds the growth of resident memory during fusion, not the process total."""
     import open3d.core as o3c
 
     grid = o3d.t.geometry.VoxelBlockGrid(
-        attr_names=("tsdf", "weight", "color"), attr_dtypes=(o3c.float32, o3c.uint16, o3c.uint16),
+        attr_names=("tsdf", "weight", "color"), attr_dtypes=(o3c.float32, o3c.float32, o3c.float32),
         attr_channels=(1, 1, 3), voxel_size=voxel, block_resolution=8, block_count=20_000, device=o3c.Device("CPU:0"))
-    used = []
-    for depth, k, w2c, name in views:
+    used, start = [], rss_now_mb()
+    for depth, k, w2c, name, *color in views:
         if not (depth > 0).any():
             continue
         image = o3d.t.geometry.Image(o3c.Tensor(np.ascontiguousarray(depth, np.float32)))
         intrinsic = o3c.Tensor(np.asarray(k, np.float64))
         extrinsic = np.eye(4)
-        extrinsic[:3] = w2c[:3]
+        extrinsic[:3] = np.asarray(w2c)[:3]
         extrinsic = o3c.Tensor(extrinsic)
-        blocks = grid.compute_unique_block_coordinates(image, intrinsic, extrinsic, 1.0, LIDAR_MAX_M,
-                                                       trunc_voxel_multiplier=trunc / voxel)
-        grid.integrate(blocks, image, intrinsic, extrinsic, 1.0, LIDAR_MAX_M, trunc_voxel_multiplier=trunc / voxel)
+        multiplier = float(trunc / voxel)
+        blocks = grid.compute_unique_block_coordinates(image, intrinsic, extrinsic, 1.0, depth_max,
+                                                       trunc_voxel_multiplier=multiplier)
+        if color:
+            rgb = o3d.t.geometry.Image(o3c.Tensor(np.ascontiguousarray(color[0][..., :3], np.float32)))
+            grid.integrate(blocks, image, rgb, intrinsic, intrinsic, extrinsic, 1.0, depth_max,
+                           trunc_voxel_multiplier=multiplier)
+        else:
+            grid.integrate(blocks, image, intrinsic, extrinsic, 1.0, depth_max, trunc_voxel_multiplier=multiplier)
         used.append(name)
         # ponytail: stop instead of chunked fusion; add spatial chunks when scenes routinely hit this
-        if rss_mb() > max_rss_mb:
-            raise MemoryError(f"TSDF fusion passed {max_rss_mb:.0f} MB peak RSS after {len(used)} views; "
-                              f"use a larger --voxel (now {voxel} m) or raise --max-rss-mb")
-    return grid.extract_triangle_mesh(weight_threshold=1.5).to_legacy(), used
+        if rss_now_mb() - start > max_rss_mb:
+            raise MemoryError(f"TSDF fusion grew resident memory past {max_rss_mb:.0f} MB after {len(used)} views; "
+                              f"use a larger voxel (now {voxel} m) or raise the RAM budget")
+    return grid.extract_triangle_mesh(weight_threshold=weight_threshold).to_legacy(), used
 
 
 def drop_floaters(mesh, min_area: float) -> tuple[o3d.geometry.TriangleMesh, int]:
@@ -171,6 +188,160 @@ def agreement(mesh, points: np.ndarray, tol: float = 0.05, n: int = 300_000) -> 
             "mesh_within_tol_of_cloud": round(float((to_cloud < tol).mean()), 4),
             "cloud_to_mesh_m_p50_p90": np.round(np.percentile(to_mesh, [50, 90]), 4).tolist(),
             "mesh_to_cloud_m_p50_p90": np.round(np.percentile(to_cloud, [50, 90]), 4).tolist()}
+
+
+# ---- detail (visual) mesh: TSDF of the fitted splat's rendered depth -----------------------------
+# The worker renders expected depth + colour of the fitted splat from every fitted camera (gsplat,
+# GPU) and hands each view here; everything below is CPU. Separate from the collision mesh above.
+DETAIL_MIN_ALPHA = 0.9  # accumulated opacity under this: the splat is not a surface there
+DETAIL_EDGE_FRAC = 0.04  # 5x5 depth spread over this fraction of the depth: a depth edge (expected depth blends both sides)
+DETAIL_LIDAR_TOL_M = 0.05  # splat depth this far (+2% of the depth) from a LiDAR measurement of the pixel is dropped
+DETAIL_BYTES_X_VOXEL2 = 2000.0  # resident bytes per m² of surface, times voxel² (TSDF band, marching cubes, cloud); test 1535, corridor job 60e32f5d 1990
+DETAIL_MAX_TRIANGLES = 8_000_000  # ~4 x area / voxel² (test: 3.6); caps the voxel so the GLB stays loadable (~200 MB)
+DETAIL_VOXEL_RANGE = (0.005, 0.02)
+
+
+def reliable_depth(depth, alpha, max_m: float = LIDAR_MAX_M, lidar=None, min_alpha: float = DETAIL_MIN_ALPHA,
+                   edge_frac: float = DETAIL_EDGE_FRAC, lidar_tol: float = DETAIL_LIDAR_TOL_M) -> np.ndarray:
+    """Rendered expected z-depth (metres), 0 where it is not trusted: low accumulated alpha, outside
+    0.1 m..max_m, on a depth edge or next to a hole (5x5 spread), or, where `lidar` (same size, 0 =
+    none) measured the pixel, off the measurement by more than lidar_tol + 2% of it."""
+    d = np.where(np.isfinite(depth) & (alpha >= min_alpha), depth, 0).astype(np.float32)
+    windows = np.lib.stride_tricks.sliding_window_view(np.pad(d, 2, mode="edge"), (5, 5))
+    spread = windows.max(axis=(2, 3)) - windows.min(axis=(2, 3))
+    bad = (d < 0.1) | (d > max_m) | (spread > edge_frac * d)
+    if lidar is not None:
+        bad |= (lidar > 0) & (np.abs(d - lidar) > lidar_tol + 0.02 * lidar)
+    d[bad] = 0
+    return d
+
+
+def surface_area(points: np.ndarray, cell: float = 0.05) -> float:
+    """m² of surface the cloud covers: occupied cells x cell², halved (a slanted or noisy surface fills ~2
+    cells per cell of area; corridor job 60e32f5d: 1803 m² of cells, 810 m² of fused mesh)."""
+    return 0.5 * len(np.unique(np.floor(points / cell).astype(np.int64), axis=0)) * cell ** 2
+
+
+def detail_voxel(area_m2: float, budget_mb: float) -> tuple[float, str]:
+    """The smallest voxel in DETAIL_VOXEL_RANGE that fits the RAM budget and the triangle cap."""
+    by_ram = math.sqrt(area_m2 * DETAIL_BYTES_X_VOXEL2 / (budget_mb * 2**20))
+    by_tris = math.sqrt(4 * area_m2 / DETAIL_MAX_TRIANGLES)
+    lo, hi = DETAIL_VOXEL_RANGE
+    voxel = min(hi, max(lo, by_ram, by_tris))
+    reason = "finest" if voxel == lo else "ram" if by_ram >= by_tris else "triangle cap"
+    return round(voxel, 4), reason + (" (clamped to the range's coarse end)" if voxel == hi else "")
+
+
+def mesh_depth(scene, k, w2c, height: int, width: int) -> np.ndarray:
+    """z-depth (metres, inf = no hit) of a RaycastingScene from an OpenCV camera, K on gsplat's
+    convention (Open3D's pinhole rays have unit z, so t_hit is z)."""
+    extrinsic = np.eye(4)
+    extrinsic[:3] = np.asarray(w2c)[:3]
+    rays = scene.create_rays_pinhole(o3d.core.Tensor(np.asarray(k, np.float64)), o3d.core.Tensor(extrinsic), width, height)
+    return scene.cast_rays(rays)["t_hit"].numpy()
+
+
+def depth_errors(mesh_z, splat_z, splat_alpha, lidar=None) -> dict:
+    """One held-out view: |mesh - splat| where both see a surface, and |mesh - LiDAR| and |splat - LiDAR|
+    on the same pixels (LiDAR measured, mesh hit, splat opaque), median and p90 in metres."""
+    hit = np.isfinite(mesh_z)
+    opaque = splat_alpha > 0.5
+    row = {"mesh_coverage": round(float(hit.mean()), 4), "splat_coverage": round(float(opaque.mean()), 4)}
+    both = hit & opaque
+    stats = lambda x: np.round(np.percentile(x, [50, 90]), 4).tolist() if len(x) else None
+    row["mesh_vs_splat_m_p50_p90"] = stats(np.abs(mesh_z[both] - splat_z[both]))
+    if lidar is not None:
+        common = both & (lidar > 0)
+        row["mesh_vs_lidar_m_p50_p90"] = stats(np.abs(mesh_z[common] - lidar[common]))
+        row["splat_vs_lidar_m_p50_p90"] = stats(np.abs(splat_z[common] - lidar[common]))
+        row["lidar_pixels_scored"] = int(common.sum())
+    return row
+
+
+def merge_cloud(cloud, points: np.ndarray, colors: np.ndarray, voxel: float):
+    """Add points to a coloured cloud and keep one averaged point per voxel."""
+    add = o3d.geometry.PointCloud(o3d.utility.Vector3dVector(points.astype(np.float64)))
+    add.colors = o3d.utility.Vector3dVector(colors.astype(np.float64))
+    return (add if cloud is None else cloud + add).voxel_down_sample(voxel)
+
+
+def detail_mesh(views, points: np.ndarray, out: Path, voxel: float, max_m: float = LIDAR_MAX_M,
+                max_rss_mb: float = MAX_RSS_MB, min_area: float = 0.01, weight_threshold: float = 2.5) -> tuple:
+    """Fuse rendered views into a coloured mesh and a dense cloud; write scene-detail.ply/.glb and
+    scene-detail-points.ply into `out`. views: (depth, alpha, rgb HxWx3 in [0, 1], K, w2c, name,
+    lidar depth or None). `points` (the job's scene.ply) is what agreement is measured against.
+    Returns (mesh, report)."""
+    trunc = max(4 * voxel, 0.02)
+    kept, peak, cloud, buffer, started = [], [rss_now_mb()], None, [], time.time()
+
+    def filtered():
+        nonlocal cloud, buffer
+        for depth, alpha, rgb, k, w2c, name, lidar in views:
+            d = reliable_depth(depth, alpha, max_m, lidar)
+            kept.append(float((d > 0).mean()))
+            ys, xs = np.nonzero(d)
+            z = d[ys, xs]
+            cam = np.stack([(xs + 0.5 - k[0][2]) / k[0][0] * z, (ys + 0.5 - k[1][2]) / k[1][1] * z, z], 1)
+            w2c = np.asarray(w2c, np.float64)[:3]
+            buffer.append(((cam - w2c[:, 3]) @ w2c[:, :3], rgb[ys, xs]))  # camera -> world
+            if sum(len(p) for p, _ in buffer) > 5_000_000:
+                cloud = merge_cloud(cloud, *map(np.concatenate, zip(*buffer)), voxel)
+                buffer = []
+            peak.append(rss_now_mb())
+            yield d, k, w2c, name, rgb
+
+    mesh, used = fuse(filtered(), voxel, trunc, max_rss_mb, max_m, weight_threshold)
+    if buffer:
+        cloud = merge_cloud(cloud, *map(np.concatenate, zip(*buffer)), voxel)
+    peak.append(rss_now_mb())
+    fused_s = time.time() - started
+    raw_tris = len(mesh.triangles)
+    mesh, floaters = drop_floaters(mesh, min_area)
+    if len(mesh.triangles) > DETAIL_MAX_TRIANGLES:
+        mesh = mesh.simplify_quadric_decimation(DETAIL_MAX_TRIANGLES)
+    mesh.remove_degenerate_triangles()
+    mesh.remove_unreferenced_vertices()
+    mesh.compute_vertex_normals()
+    if len(mesh.triangles) == 0:
+        raise ValueError("no surface survived detail fusion")
+    scene = o3d.t.geometry.RaycastingScene()
+    scene.add_triangles(o3d.t.geometry.TriangleMesh.from_legacy(mesh))
+    near = scene.compute_distance(o3d.core.Tensor(np.asarray(cloud.points, np.float32))).numpy() < trunc
+    cloud = cloud.select_by_index(np.flatnonzero(near))  # a point no fused surface backs is a one-view outlier
+    peak.append(rss_now_mb())
+    out.mkdir(parents=True, exist_ok=True)
+    o3d.io.write_triangle_mesh(str(out / "scene-detail.ply"), mesh, write_ascii=False)
+    o3d.io.write_point_cloud(str(out / "scene-detail-points.ply"), cloud, write_ascii=False)
+    glb = None
+    try:
+        import trimesh
+
+        colors = (np.asarray(mesh.vertex_colors) * 255).round().clip(0, 255).astype(np.uint8)
+        trimesh.Trimesh(np.asarray(mesh.vertices), np.asarray(mesh.triangles), vertex_colors=colors,
+                        process=False).export(out / "scene-detail.glb")
+        glb = "scene-detail.glb"
+    except ImportError:
+        pass
+    vertices = np.asarray(mesh.vertices)
+    report = {
+        "method": "TSDF fusion (Open3D VoxelBlockGrid, CPU) of the fitted splat's expected depth and colour "
+                  "rendered from every fitted camera at fit resolution; held-out cameras never fused",
+        "voxel_m": voxel, "sdf_trunc_m": trunc, "max_depth_m": max_m, "weight_threshold": weight_threshold,
+        "depth_filter": {"min_alpha": DETAIL_MIN_ALPHA, "edge_frac_5x5": DETAIL_EDGE_FRAC,
+                         "lidar_tol_m": f"{DETAIL_LIDAR_TOL_M} + 2% of depth (LiDAR pixels only)",
+                         "kept_pixel_fraction_median": round(float(np.median(kept)), 4) if kept else None},
+        "views_fused": len(used), "triangles_before_cleanup": raw_tris, "floaters_removed": floaters,
+        "min_component_area_m2": min_area, "triangle_count": len(mesh.triangles), "vertex_count": len(vertices),
+        "point_count": len(cloud.points),
+        "points_method": "every kept rendered pixel back-projected, one averaged point per voxel, "
+                         "kept within sdf_trunc of the mesh",
+        "bounds_m": {"min": np.round(vertices.min(axis=0), 4).tolist(), "max": np.round(vertices.max(axis=0), 4).tolist()},
+        "agreement_with_pointcloud": {f"tol_{tol}": agreement(mesh, points, tol) for tol in (0.01, 0.05)},
+        "rss_growth_peak_mb": round(max(peak) - peak[0]),
+        "timings_s": {"render_and_fuse": round(fused_s, 1), "cleanup_and_export": round(time.time() - started - fused_s, 1)},
+        "files": {"mesh_ply": "scene-detail.ply", "glb": glb, "points": "scene-detail-points.ply"},
+    }
+    return mesh, report
 
 
 def build(source: Path, out: Path, recon: Path | None = None, method: str = "auto", voxel: float = 0.03,

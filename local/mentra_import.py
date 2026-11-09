@@ -11,7 +11,13 @@ import json
 from datetime import datetime
 from pathlib import Path
 
-DEFAULT_FRAMES = 60  # ~1 a second: a minute of walking; DA3's own process_res budget keeps it in 8 GB
+DEFAULT_FRAMES = 100  # the most this importer allows; with SfM cameras every registered frame is fitted
+# Best Mentra-only recipe measured on 2026-11-05 (augur-robotics-out/mentra-quality/experiments/REPORT.md, V7):
+# SfM cameras and lens, no pose nudging, keep all depth points, flat colour; 18.9 dB held-out on 163110
+# against 11.1 dB for the old DA3 defaults. Per-job options override each one.
+RECIPE = {"holdout_every": 8, "pose_source": "sfm", "pose_refine": False, "sfm_min_registered": 0.5,
+          "confidence_percentile": 0.0, "sh_degree": 0, "gaussian_max_gaussians": 2_000_000,
+          "gaussian_render_max_side": 1280}
 
 
 def is_run(folder: Path) -> bool:
@@ -86,6 +92,8 @@ def spatial_inputs(root: Path, capture_id: str, options: dict, error, store=None
     request["geometry"] = "da3"
     # Few frames (~1 a second): fit each one longer than the server's 3000-step photo default.
     request.setdefault("optimization_steps", max(6000, 100 * len(picked)))
+    for key, value in RECIPE.items():
+        request.setdefault(key, value)
     report = {"source": "mentra-live", "geometry": "da3", "poses": False,
               "poses_note": "Mentra poses are rotation-only placeholders",
               "frames": [{"frame_id": f["frameId"], "file": f["path"].name, "timestamp": f.get("timestamp")} for f in picked],

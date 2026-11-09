@@ -223,6 +223,7 @@ not run with the defaults).
 | `SPATIAL_DRIFT_MIN_M` | 0.05 | A drift warning also needs the late window's residual above this. |
 | `SPATIAL_FLYTHROUGH_HFOV_DEG`, `_CLEARANCE_M`, `_MIN_COVERAGE` | 75, 0.3, 0.85 | Fly-through field of view, clearance from measured surfaces, and the opaque share a frame needs. |
 | `AUGUR_FIT_FRAMES`, `AUGUR_MIN_FIT_STEPS` | 600, 6000 | Default `fit_frames` of a LiDAR capture job; `optimization_steps` defaults to max(6000, 20 per frame). |
+| `AUGUR_FRAME_PICK`, `AUGUR_FIT_FPS`, `AUGUR_TIME_FIT_CAP` | pose, 4, 1000 | Job options `frame_pick` (`"pose"`: farthest-point; `"time"`: the sharpest frame in each 1/`fit_fps` s slot, slots widened so at most `fit_frames` come back, default the cap) and `fit_fps` (0.5-15). Time picking steps 20 per picked frame. The cap is the 60 min spatial timeout: ~2.9 s of fit and scoring per picked frame. |
 | `AUGUR_MAX_BLUR_DEG`, `AUGUR_BLUR_NEIGHBOUR_RATIO` | 0.15, 2 | Gyro smear cut: both must be exceeded. |
 | `AUGUR_MIN_SHARPNESS_RATIO` | 0.6 | A pick softer than this times its ±0.5 s neighbours is dropped. |
 | `AUGUR_MIN_VIEW_SEP` | 0.01 | Near-duplicate cut for frame picking (m; 1 rad of view direction counts as 1 m). |

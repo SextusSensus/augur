@@ -103,6 +103,8 @@ On WSL2 / Docker Desktop, raise the VM memory in `%UserProfile%\.wslconfig` (def
 | `AUGUR_MAX_CAPTURE_ENTRIES` | `200000` | Cap on files in a capture zip (a run has one depth PNG per two camera frames). |
 | `AUGUR_FFMPEG`, `AUGUR_FFPROBE` | `ffmpeg`, `ffprobe` on PATH | Used for capture summaries and frame sampling (the Docker image has them). |
 | `AUGUR_IMPORT_WORKERS` | `1` | Capture imports (`POST /captures/<id>/jobs/spatial`) that run at once, on the CPU beside the GPU job. Each 4K decode is memory heavy. |
+| `AUGUR_GPU_SLOTS` | `2` (`1` without `fcntl`, e.g. Windows) | Spatial jobs that run at once. Each worker flocks `AUGUR_GPU_LOCK` before its first CUDA call, so only one is on the GPU; the others download, seed LiDAR or solve SfM on the CPU meanwhile (their wait does not count against the timeout). Every other kind runs alone. `1`: one job at a time. Each extra slot holds a prepared job's frames in RAM. |
+| `AUGUR_GPU_LOCK` | `$LOCAL_STORAGE_ROOT/.gpu.lock` | The GPU lock file. reconstruction.json `gpu_slot` records each job's prepare, wait and held seconds. |
 | `AUGUR_CANCEL_GRACE` | `60` | Seconds a worker that polls its cancel marker gets before the server kills it. |
 | `AUGUR_PYTHON_<KIND>` | the server's Python | Interpreter (venv) for that kind. |
 | `AUGUR_PYTHONPATH_<KIND>` | empty | Extra import paths, placed after `local/`. |

@@ -396,11 +396,23 @@ GPU_GATE, FAKE_GPU = TMP / "gpu-gate", TMP / "fake_gpu_worker.py"
 FAKE_GPU.write_text('''
 import json, os, sys, time
 import localgcs
+job = os.environ["JOB_ID"]
+status = localgcs.Client().bucket(os.environ["GCS_BUCKET"]).blob(f"spatial-jobs/{job}/status.json")
+lock = os.environ.get("AUGUR_GPU_LOCK")  # set only when the server shares the GPU between spatial workers
+if lock:  # worker.py gpu_slot's protocol; the holder directory proves no two jobs hold the GPU at once
+    import fcntl
+    handle = open(lock, "a")
+    try:
+        fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        status.upload_from_string(json.dumps({"job_id": job, "state": "running", "progress": 20, "gpu_wait": True}))
+        fcntl.flock(handle, fcntl.LOCK_EX)
+    os.mkdir(lock + ".holder")
 while not os.path.exists(sys.argv[1]):  # "on the GPU" until the test creates the gate file
     time.sleep(0.05)
-job = os.environ["JOB_ID"]
-localgcs.Client().bucket(os.environ["GCS_BUCKET"]).blob(f"spatial-jobs/{job}/status.json").upload_from_string(
-    json.dumps({"job_id": job, "state": "complete", "progress": 100, "message": "done"}))
+if lock:
+    os.rmdir(lock + ".holder")
+status.upload_from_string(json.dumps({"job_id": job, "state": "complete", "progress": 100, "message": "done"}))
 ''')
 real_inputs, capture_import.spatial_inputs = capture_import.spatial_inputs, fake_inputs
 saved_argv = server.KINDS["spatial"]["argv"]
@@ -420,8 +432,16 @@ try:
     assert started["b"].wait(10)
     assert json_call("GET", f"/jobs/{a}")[1]["state"] == "running" and json_call("GET", f"/jobs/{b}")[1]["state"] == "preparing"
     release["b"].set()
-    assert wait_for(b, {"queued"})["queue_position"] == 0 and json_call("GET", f"/jobs/{a}")[1]["state"] == "running"
-    GPU_GATE.touch()  # a leaves the GPU and the runner takes b at once
+    if server.GPU_SLOTS > 1:  # b starts beside a (its CPU stages) and waits for a to leave the GPU
+        wait_for(b, {"running"})
+        deadline = time.monotonic() + 10
+        while not (json_call("GET", f"/jobs/{b}")[1]["status"] or {}).get("gpu_wait"):
+            assert time.monotonic() < deadline, "b never waited for the GPU"
+            time.sleep(0.05)
+        assert json_call("GET", f"/jobs/{a}")[1]["state"] == "running"
+    else:
+        assert wait_for(b, {"queued"})["queue_position"] == 0 and json_call("GET", f"/jobs/{a}")[1]["state"] == "running"
+    GPU_GATE.touch()  # a leaves the GPU and b takes it at once
     assert wait_for(a, FINISHED)["state"] == "complete"
     view = wait_for(b, FINISHED)
     assert view["state"] == "complete" and f"spatial-jobs/{b}/inputs/capture-b.jpg" in {i["name"] for i in view["artifacts"]}, view
@@ -449,6 +469,24 @@ try:
 finally:
     capture_import.spatial_inputs = real_inputs
     server.KINDS["spatial"]["argv"] = saved_argv
+
+# Admission (startable): spatial workers share the GPU slot-wise; any other kind runs alone; the head
+# of the queue is never passed. Checked on stand-in queues, swapped in under cond so no runner sees them.
+with server.cond:
+    saved_state = server.jobs, server.pending, server.GPU_SLOTS
+    try:
+        def admits(running, head, slots=2):
+            server.GPU_SLOTS = slots
+            server.jobs = {f"r{n}": {"kind": kind, "phase": "running"} for n, kind in enumerate(running)}
+            server.jobs["head"] = {"kind": head, "phase": "queued"}
+            server.pending = server.deque(["head"])
+            return server.startable()
+        assert admits([], "panorama") and admits([], "spatial") and admits(["spatial"], "spatial")
+        assert not admits(["spatial"], "spatial", slots=1) and not admits(["spatial", "spatial"], "spatial")
+        assert not admits(["spatial"], "panorama") and not admits(["panorama"], "spatial")
+        assert not admits(["framecrafter"], "spatial")  # its own worker.py child runs without the lock
+    finally:
+        server.jobs, server.pending, server.GPU_SLOTS = saved_state
 
 # ARKit -> OpenCV with a real rotation: a camera at (1,2,3) turned 90 deg about +y looks down
 # world -x, so the world point 2 m ahead of it must land at OpenCV camera coordinates (0, 0, 2).
