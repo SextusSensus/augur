@@ -5,7 +5,7 @@ Apple Vision, ~8 Hz) into per-hand targets for a 2-finger parallel gripper. The 
 camera stands in for the glasses camera.
 
     python local/mentra_retarget.py <run dir or zip> [--mentra-poses mentra_poses.json] [--out dir]
-           [--hfov 90 | --fx px] [--hand-scale 1.0] [--max-human-aperture 0.10] [--max-claw-width 0.08]
+           [--hfov 90 | --fx px] [--hand-scale 1.0] [--max-human-aperture 0.10] [--max-claw-width 0.12]
     python -I local/test_mentra_retarget.py      # synthetic self-check
 
 It runs on CPU with the robotics venv's numpy and OpenCV. The hand model is a fixed adult hand
@@ -43,6 +43,8 @@ Z blue, 4 cm).
 | gripper | Origin midway between the thumb and index tips. +Y is the closing axis (thumb -> index), +Z is the approach axis (palm distal direction, made orthogonal to Y), +X = Y x Z. When the tips are under 1 cm apart, Y falls back to palmar -> dorsal |
 
 `gripper_open_0_1 = clip(aperture / max_human_aperture)` and `claw_width_m = open x max_claw_width`.
+`max_claw_width` defaults to 12 cm, the simulated Augur gripper fully open (robot_sim.GRIP_OPEN_M); exports made before
+2026-11-12 used 8 cm, and each export's `gripper_mapping` records the value it used.
 `grasp` uses hysteresis: it closes below 0.30 and opens above 0.45. A segment's first row is judged
 against the middle of that band.
 

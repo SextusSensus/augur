@@ -102,13 +102,28 @@ fit option below.
 | Option (request / env) | What it does |
 |---|---|
 | `seed_all_depth` / `AUGUR_SEED_ALL_DEPTH` | Seed from every vetted depth map. Each passes `usable_depth`, is back-projected and fused into voxel means (`voxel_fuse`); past the point cap the voxel grows until the cloud fits, so coverage stays even (b55e9c11: 2 cm grows to 3.6 cm at 2M points). A voxel takes the median colour of the up to 3 fitted frames nearest in pose to the depth frame that first saw it, where it projects inside that frame and is not behind that frame's LiDAR depth (96% of voxels at 538 fit frames; the rest start grey). |
-| `densify` / `SPATIAL_DENSIFY` | `"default"`: gsplat DefaultStrategy, stopped at the budget. `"mcmc"`: gsplat MCMCStrategy with the budget as its fixed `cap_max` (`SPATIAL_REFINE_MAX_GAUSSIANS`, else (VRAM GiB − 2) × 500k: 2.97M on the 8 GB card), plus the paper's opacity and scale regularisers. |
+| `densify` / `SPATIAL_DENSIFY` | `"default"`: gsplat DefaultStrategy, stopped at the budget. `"mcmc"`: gsplat MCMCStrategy with the budget as its fixed `cap_max` (`SPATIAL_REFINE_MAX_GAUSSIANS`, else `hardware.gaussian_cap`: (VRAM GiB − 2) × 975k, 5.8M on the 8 GB card (measured 6.2 GB reserved, job 27f6ef91), or from a measured `bytes_per_gaussian`), plus the paper's opacity and scale regularisers. |
 | `appearance` / `SPATIAL_APPEARANCE` | A per-view colour transform (3x3 + bias, identity start, lr 5e-3, pulled to identity with weight 0.1) applied to the render in training only. It absorbs auto-exposure and white-balance drift. |
 | `pose_refine` / `SPATIAL_POSE_REFINE` | A per-view SE(3) nudge (`se3_exp`, zero start, lr 5e-4, from 10% of the steps, weight 0.1 toward zero) left-multiplied onto each world-to-camera. The fitted views are scored and flown with the refined cameras. |
 | `antialiased` / `SPATIAL_ANTIALIASED` | gsplat `rasterize_mode="antialiased"` in training, scoring and the fly-through. |
 | `sh_degree` / `SPATIAL_SH_DEGREE` | 0 or 1. Degree 1 adds view-dependent colour from 1/8 of the steps, written as Inria `f_rest_0..8` (scene.splat stays DC). Training evaluates SH with gsplat's own `spherical_harmonics` from a detached camera centre; letting pose gradients through the rasterizer's SH made each step 2.5x slower. |
 | `depth_loss_weight`, `depth_loss_weight_end` / `SPATIAL_DEPTH_LOSS_WEIGHT`, `_END` | Inverse-depth L1 weight, cosine-decayed from the first to the second (equal = constant). |
 | `eval_pose_steps` / `SPATIAL_EVAL_POSE_STEPS` | Test-time camera alignment of each held-out view: that many Adam steps on an SE(3) nudge and a colour transform at half resolution, the scene frozen. 0 = off. |
+| LiDAR defaults (2026-11-09; `SPATIAL_LIDAR_FIT_FIXES=0` turns them off) | `lr_profile` "gsplat", `reg_per_visible` with `binary_reg` 0.1 and `flatten_reg` 0.1, `pose_gauge`, `holdout_pose_interp`, `affine_gauge`, `shuffle_views`, `k_center_fix`, `mcmc_reg_stop`, `detail_budget` 1.0, plus `da3_far`, `person_boxes`, `seed_people`, `detail_mesh`, a 1280 px fit (`hardware` FIT_SIDES) and 40 steps per frame. Corridor b55e9c11: colour-fit held-out 25.66 -> 27.06 dB, SSIM 0.778 -> 0.817 (job 27f6ef91 vs 5b72ef29), opaque thin surfaces, fit ~2.3x longer. Each is also a per-job option. |
+| `flatten_floor` / `SPATIAL_FLATTEN_FLOOR` | 0.1 on the LiDAR path (since 2026-11-10; 0 elsewhere). Pull each drawn Gaussian's shortest/longest axis to this ratio instead of to 0: razor-thin discs turn into bright needles from new viewpoints. |
+| `seed_discs`, `normal_reg` / `SPATIAL_SEED_DISCS`, `SPATIAL_NORMAL_REG` | On and 0.05 on the LiDAR path (since 2026-11-10; `SPATIAL_LIDAR_FIT_FIXES=0` reverts both and `flatten_floor`). Seed Gaussians start as discs lying in the local LiDAR surface (`orient_discs`), and a normal term keeps them there. Why: run a1b07998 had floor discs tilted a median 71 degrees from the floor and wall discs 52 degrees, which reads as broken, see-through walls from new viewpoints. Not yet scored on a held-out view: the fit A/B is pending. |
+| `fog_carve` / `SPATIAL_FOG_CARVE` | On (since 2026-11-10). After the fit, `carve_fog` cleans `scene-splat.ply` against the LiDAR (`reconstruction.json` → `fog_carve`: counts per rule). Removed: Gaussians in measured free space (`fog_tol` 0.1 relative, at least `fog_min_views` 3 views); and, among Gaussians farther than `fog_off_surface_m` from every LiDAR seed point, those hidden behind a measured surface in 3 or more views and seen by none, and isolated floaters. Content the LiDAR could not measure (beyond 5 m, low confidence) is kept. |
+| `fog_floor_m`, `fog_cap_m` / `SPATIAL_FOG_FLOOR_M`, `_CAP_M` | 0.03 and 0.10. The free-space tolerance is `fog_tol` x depth clipped to this range in metres. A purely relative 10% let fog sit up to 30 cm in front of a wall 3 m away (a1b07998: 46% of the fog was 15-50 cm off the surface). |
+| `fog_off_surface_m` / `SPATIAL_FOG_OFF_SURFACE_M` | 0.15. How far from the LiDAR surface a Gaussian must be before the hidden and isolated rules may remove it. |
+| `reseed_gaps` / `SPATIAL_RESEED_GAPS` | On. LiDAR seed points left with no Gaussian within 3 seed voxels after the cleanup come back as surface discs (`fog_carve.reseeded`). They are real measurements with their camera colour, but not photometrically optimised (`reseeded_note`). |
+| `da3_far_agree` / `SPATIAL_DA3_FAR_AGREE` | On. Drop a DA3 far-depth point when 2 or more other views' depth measured free space through it (`far_contradicted`; `da3_far` rows report `contradicted_fraction`). |
+| `wall_fill` / `SPATIAL_WALL_FILL` | On. SYNTHETIC. `wall_fill.py` finds vertical wall planes in the cleaned splat, inpaints the unobserved parts of each wall's texture (OpenCV Telea, a classical method, not a generative model) and writes them as discs on the wall plane to `scene-splat-wallfill.ply` (artifact `wallfill_synthetic`). Never merged into `scene-splat.ply`, which stays real capture. A hole stays open where 2 or more LiDAR views measured free space through it (door, window); holes are filled only within 0.5 m of observed wall. A pixel within 2 x a Gaussian's size counts as observed, so fill does not paint over real wall. A plane observed over less than 30% of its rectangle (`min_observed`) is skipped and counted in `skipped_weak_planes`; a plane that duplicates one already taken is skipped. `reconstruction.json` → `wall_fill`: planes, filled and skipped area. Self-check: `python -I local/test_fog_fill.py`. |
+| `mcmc_dead_opacity` / `SPATIAL_MCMC_DEAD_OPACITY` | 0.005 (gsplat's). MCMC relocates Gaussians at or under it. Hidden Gaussians stall between 0.005 and the export cut 0.015 (1.4-1.65M of 5-5.8M per corridor fit); 0.02 relocates them to where error remains. |
+| `eval_pose_tol` / `SPATIAL_EVAL_POSE_TOL` | Off (0). Stop a held-out view's alignment once 10 steps move no pose component more than this; changes the aligned score (`align_protocol` says so). |
+| `exposure_knot_frames` / `SPATIAL_EXPOSURE_KNOT_FRAMES` | Off (0). Smooth per-frame exposure model over capture time; held-out gains interpolated from training frames (`gate_metric` says so). Auto-exposure moves sub-second, so only ~1 knot per training frame can predict it. |
+| `prune_fraction`, `prune_at` / `SPATIAL_PRUNE_FRACTION`, `_AT` | Off (0). Prune and regrow (`compact.py`): at the MCMC refine step nearest `prune_at` x steps (default 0.6), score every Gaussian by its alpha-blending weight summed over all training views (one extra render + backward per view), and kill the lowest fraction. MCMC relocates them that same step (onto live Gaussians by opacity, or by remaining error with `detail_budget`), so the fit ends at the same cap. `gaussian_refinement.prune`: counts, score histogram, training-view PSNR before / right after the prune. |
+| `prune_final` / `SPATIAL_PRUNE_FINAL` | Off (0). Drop that fraction of the exported Gaussians by the same score after the last step: a smaller `scene-splat.ply`, no regrow (`gaussian_refinement.prune_final`). |
+| `compact_splat`, `compact_splat_sh` / `SPATIAL_COMPACT_SPLAT`, `_SH` | On (since 2026-11-09). Also write `scene.spz` (Niantic SPZ v2, gzip; read by the vendored GaussianSplats3D viewer): 24-bit positions (0.24 mm), 8-bit log-scale, rotation, opacity, colour and SH (SH dropped with `compact_splat_sh` false). Same world as `scene-splat.ply`, which stays the full-precision geometry. `reconstruction.json` → `compact_splat`: bytes, ratio, quantisation error. |
 
 Not built: a depth-normal consistency term, and the ARKit mesh as a prior or seed. The mesh comes
 from the same LiDAR that the all-depth seed already uses.
@@ -151,6 +166,34 @@ drift is most of the raw error.
   fifth of it is nearer than the clearance. `flythrough` counts the frames, the skipped ones and the nudged ones.
   `viewer_camera` comes from the fit cameras. `timings_s` gives the seed, fit and fly-through
   seconds, and `evaluation.eval_s` the scoring time.
+- **Walk cinematic (`cinematic_mode: "walk"`, per job; default `"follow"`, or `SPATIAL_CINEMATIC_MODE`):**
+  instead of following the phone, the video walks a synthetic path (`walk_path` in worker.py), on both
+  the LiDAR and the photo/Mentra paths. Path: a centripetal Catmull-Rom curve through the fitted camera
+  centres taken every `SPATIAL_WALK_SPACING_M` (0.75 m; standing still adds no knots), never more than
+  `SPATIAL_WALK_MAX_OFFSET_M` (0.25 m) from the real walk (free space: it cannot cut a wall at a corner),
+  pushed `SPATIAL_FLYTHROUGH_CLEARANCE_M` clear of LiDAR points, at eye height (camera height smoothed over
+  ~2 m: constant on a flat floor; +Y up). Motion: `cinematic_speed` m/s (default `SPATIAL_WALK_SPEED_M_S`,
+  1.1), from rest to rest at `SPATIAL_WALK_ACCEL_M_S2` (0.5), slower only where the view would turn faster
+  than `SPATIAL_WALK_MAX_YAW_DEG_S` (35 deg/s, planned at 85% of it) or the path bends tighter than
+  1 m/s^2 sideways allows (a U-turn becomes a slow pivot); video length = path / speed, the speed scaled
+  so it lasts 15-180 s. View: the path direction over the next `SPATIAL_WALK_LOOKAHEAD_M` (1.75 m), yaw rate
+  limited (forward and backward limited passes averaged, then smoothed), pitch `SPATIAL_WALK_PITCH_DEG`
+  (-5), no roll, `cinematic_hfov` degrees across (default `SPATIAL_WALK_HFOV_DEG`, 65). Coverage: on the
+  quarter-size pass, frames whose opaque share is under `SPATIAL_WALK_MIN_COVERAGE` (0.9) turn toward
+  where the capture camera looked there (only if that sees more), then zoom in toward the capture's HFOV
+  (photo path: `SPATIAL_WALK_MIN_HFOV_DEG`, 45), both eased over ~1.5 s, yaw still rate limited.
+  Same renderer as follow mode (supersample, floater clean, empty ends cut). `flythrough` records `mode`,
+  `path_length_m`, `speed_m_s`, `duration_s`, `yaw_rate_max_deg_s`, `yaw_rate_p95_deg_s`, `eye_height_m`,
+  `max_offset_m`, `first_frame` and `steer` (frames turned / zoomed, coverage p10 before and after).
+  A capture that walked under 2 m falls back to follow mode.
+- **`walk_path.json`** (walk mode; `artifacts.walk_path`): the walk as cameras for a web viewer.
+  `schema` `augur.walk_path.v1`; world = reconstruction.json's (`extrinsic`, `scene.splat`), metres, +Y up;
+  cameras in three.js convention (look down -Z, +Y up, +X right). Fields: `fps` (array rate, 10),
+  `video_fps` (30), `aspect` (video width / height), `hfov_deg` (base), `path_length_m`, `speed_m_s`,
+  `duration_s`, `eye_height_m`, and parallel arrays `t` (s), `position` ([x, y, z]), `quaternion`
+  ([x, y, z, w], camera-to-world), `hfov` (degrees across the width; smaller where the walk zooms).
+  Interpolate positions linearly and quaternions with slerp. The video starts at `flythrough.first_frame`
+  of the walk (empty ends are cut). Written even when the render fails.
 - **Level:** `up` is `[0, 1, 0]` in every export (scene.ply, scene-splat.ply, scene.splat,
   scene.glb, cameras, viewer_camera). `up_source` is `arkit_gravity` for jobs with ARKit cameras,
   which are untouched. Photo uploads have no gravity, so their world is turned by `level_rotation`
@@ -214,16 +257,17 @@ not run with the defaults).
 | `SPATIAL_LIDAR_MAX_M` | 5 | LiDAR range treated as measured. |
 | `SPATIAL_LIDAR_MIN_CONFIDENCE` | 2 | Lowest ARKit confidence level kept. |
 | `SPATIAL_LIDAR_EDGE_FRAC` | 0.08 | Flying-pixel cut (3x3 spread / depth). |
-| `SPATIAL_LIDAR_VOXEL_M` | 0.02 | Voxel size of the LiDAR seed and point cloud. |
-| `SPATIAL_LIDAR_MAX_POINTS` | 2,000,000, capped by the request's `max_points` (the importer sends 2M) | LiDAR seed points after voxel fusion; past it the voxel grows. |
+| `SPATIAL_LIDAR_VOXEL_M` | hardware profile: 0.02 on today's box (finer with more RAM and VRAM) | Voxel size of the LiDAR seed and point cloud. |
+| `SPATIAL_LIDAR_MAX_POINTS` | hardware profile: 2,000,000 on today's box (2M x RAM / 12 GiB, at most 70% of the Gaussian cap), capped by the request's `max_points` (the importer sends the same) | LiDAR seed points after voxel fusion; past it the voxel grows. |
 | `SPATIAL_DEPTH_LOSS_WEIGHT`, `_END` | 2.0 → 0.2 on the LiDAR path (cosine); 0.5 on the DA3 path | Weight of L1(1/rendered depth − 1/LiDAR depth), in 1/m. |
 | `SPATIAL_DENSIFY`, `SPATIAL_APPEARANCE`, `SPATIAL_POSE_REFINE`, `SPATIAL_ANTIALIASED`, `SPATIAL_SH_DEGREE` | mcmc, on, on, on, 1 | LiDAR fit options (above). |
 | `SPATIAL_EVAL_POSE_STEPS` | 100 | Test-time pose steps per held-out view (7-11 min a run on b55e9c11; 0 = off). |
 | `SPATIAL_EVAL_TRAIN_VIEWS` | 100 | Fitted views scored, evenly spaced. All held-out views are always scored. |
 | `SPATIAL_DRIFT_MIN_M` | 0.05 | A drift warning also needs the late window's residual above this. |
 | `SPATIAL_FLYTHROUGH_HFOV_DEG`, `_CLEARANCE_M`, `_MIN_COVERAGE` | 75, 0.3, 0.85 | Fly-through field of view, clearance from measured surfaces, and the opaque share a frame needs. |
-| `AUGUR_FIT_FRAMES`, `AUGUR_MIN_FIT_STEPS` | 600, 6000 | Default `fit_frames` of a LiDAR capture job; `optimization_steps` defaults to max(6000, 20 per frame). |
-| `AUGUR_FRAME_PICK`, `AUGUR_FIT_FPS`, `AUGUR_TIME_FIT_CAP` | pose, 4, 1000 | Job options `frame_pick` (`"pose"`: farthest-point; `"time"`: the sharpest frame in each 1/`fit_fps` s slot, slots widened so at most `fit_frames` come back, default the cap) and `fit_fps` (0.5-15). Time picking steps 20 per picked frame. The cap is the 60 min spatial timeout: ~2.9 s of fit and scoring per picked frame. |
+| `SPATIAL_FLYTHROUGH_FRAMES`, `SPATIAL_FLYTHROUGH_MAX_OFFSET_M` | 450, 0.15 | Shortest fly-through (frames at 30 fps); longer captures get ~1.5 frames per fitted camera, up to 1800. The smoothed path stays within the offset of the real camera path. Only empty runs at the start and end are cut; iPhone fly-throughs follow where the phone looked, no wider than its field of view. |
+| `AUGUR_FIT_FRAMES`, `AUGUR_MIN_FIT_STEPS` | 600, 6000 | Default `fit_frames` of a LiDAR capture job; `optimization_steps` defaults to max(6000, 40 per frame). |
+| `AUGUR_FRAME_PICK`, `AUGUR_FIT_FPS`, `AUGUR_TIME_FIT_CAP` | time, 4, hardware profile (1000 on 12 GiB of RAM) | Job options `frame_pick` (`"pose"`: farthest-point; `"time"`: the sharpest frame in each 1/`fit_fps` s slot, slots widened so at most `fit_frames` come back, default the cap) and `fit_fps` (0.5-15). Time picking steps 40 per picked frame. The cap is RAM (frames sit on the host at the fit size); the spatial timeout grows with the planned work (`hardware.spatial_timeout_s`, ~2.9 s of fit and scoring per picked frame, x1.5, at least 60 min). |
 | `AUGUR_MAX_BLUR_DEG`, `AUGUR_BLUR_NEIGHBOUR_RATIO` | 0.15, 2 | Gyro smear cut: both must be exceeded. |
 | `AUGUR_MIN_SHARPNESS_RATIO` | 0.6 | A pick softer than this times its ±0.5 s neighbours is dropped. |
 | `AUGUR_MIN_VIEW_SEP` | 0.01 | Near-duplicate cut for frame picking (m; 1 rad of view direction counts as 1 m). |

@@ -359,8 +359,8 @@ def clock(records: list[dict]) -> None:
     """Set an epoch time `t` on every record from its frameId and whole-second stamp (taken as
     truncated). The smallest frameId seen in a second marks that second's start; a record lies after
     its mark at the frame rate up to the next second's mark (the run's median rate when the next second
-    has no records, as before a stream stall), clamped into its own second. lerobot_export.clock
-    interpolates toward the next mark instead, which piles the frames before a stall onto one instant."""
+    has no records, as before a stream stall), clamped into its own second. lerobot_export.clock is this
+    one (it used to interpolate toward the next mark, which piled the frames before a stall onto one instant)."""
     stamped = [(r["frameId"], mi._epoch(r.get("timestamp"))) for r in records]
     first: dict[float, int] = {}
     for frame_id, stamp in stamped:
@@ -496,9 +496,10 @@ def _md5(path: Path) -> str:
 def load_sfm(recon: Path, root: Path) -> tuple[list[int], list[np.ndarray], dict]:
     """Head poses of an Augur SfM job: (sorted JPEG frameIds, OpenCV camera-to-world 4x4s, meta).
 
-    reconstruction.json's `extrinsic` are OpenCV world-to-camera 3x4s of the FITTED views only, in the
-    order of `fitted_views` (indices into request.json's image_urls / capture_report.frames); held-out
-    views have no published camera. The mapping to capture frames is checked by md5 (inputs/ beside
+    reconstruction.json's `extrinsic` are OpenCV world-to-camera 3x4s of the FITTED views, in the order of
+    `fitted_views` (indices into request.json's image_urls / capture_report.frames); `holdout_extrinsic`
+    (jobs since 2026-11-09) adds the SfM cameras of the held-out views, in `holdout_extrinsic_views` order,
+    in the same levelled world (not pose-refined; Mentra jobs never pose-refine). The mapping to capture frames is checked by md5 (inputs/ beside
     the json against <root>/frames). A job whose SfM fell back to DA3 cameras gives no poses."""
     data = json.loads(Path(recon).read_text())
     request = json.loads(Path(recon).with_name("request.json").read_text())
@@ -514,9 +515,12 @@ def load_sfm(recon: Path, root: Path) -> tuple[list[int], list[np.ndarray], dict
             "views": len(frames), "fitted_frame_ids": view_ids(fitted), "holdout_frame_ids": view_ids(hold),
             "unposed_frame_ids": view_ids(sorted(set(sfm.get("unposed_train_views") or []) | set(sfm.get("unposed_holdout_views") or []))),
             "sfm_camera": sfm.get("camera_opencv"), "sfm_reprojection_px": sfm.get("mean_reprojection_error_px")}
-    if len(fitted) != len(data["extrinsic"]) or len(frames) != len(request["image_urls"]):
+    held = data.get("holdout_extrinsic_views") or []
+    if (len(fitted) != len(data["extrinsic"]) or len(held) != len(data.get("holdout_extrinsic") or [])
+            or len(frames) != len(request["image_urls"]) or set(fitted) & set(held)):
         raise SystemExit(f"{recon}: {len(data['extrinsic'])} cameras, {len(fitted)} fitted views, "
-                         f"{len(frames)} capture frames, {len(request['image_urls'])} images")
+                         f"{len(held)} held-out cameras, {len(frames)} capture frames, {len(request['image_urls'])} images")
+    meta["posed_holdout_frame_ids"] = view_ids(held)
     inputs = Path(recon).with_name("inputs")
     checked = 0
     if inputs.is_dir():  # job input i must be the capture JPEG capture_report says it is
@@ -530,7 +534,7 @@ def load_sfm(recon: Path, root: Path) -> tuple[list[int], list[np.ndarray], dict
         meta["no_poses"] = f"pose_source {data.get('pose_source')}: SfM fell back ({meta['sfm_fallback']}); head pose not used"
         return [], [], meta
     pairs = []
-    for i, w2c in zip(fitted, data["extrinsic"]):
+    for i, w2c in zip(fitted + held, data["extrinsic"] + (data.get("holdout_extrinsic") or [])):
         m = np.eye(4)
         m[:3, :4] = np.asarray(w2c)[:3, :4]
         pairs.append((frames[i]["frame_id"], np.linalg.inv(m)))
@@ -601,7 +605,7 @@ def find_root(path: Path, temp: Path) -> Path:
 
 
 def process(root: Path, out: Path, poses: Path | None = None, hfov_deg: float | None = None, fx: float | None = None,
-            hand_scale: float = 1.0, max_human_aperture_m: float = 0.10, max_claw_width_m: float = 0.08,
+            hand_scale: float = 1.0, max_human_aperture_m: float = 0.10, max_claw_width_m: float = 0.12,
             sigma_s: float = 0.12, max_gap_s: float = 0.4, close_below: float = 0.3, open_above: float = 0.45,
             recon: Path | None = None, lens: bool = False) -> dict:
     """recon: an Augur SfM job's reconstruction.json (request.json, inputs/ beside it): world targets from head
@@ -844,7 +848,8 @@ def main(argv=None):
     p.add_argument("--fx", type=float, help="focal length in pixels (overrides --hfov)")
     p.add_argument("--hand-scale", type=float, default=1.0, help="wearer's hand size / canonical adult hand")
     p.add_argument("--max-human-aperture", type=float, default=0.10, help="thumb-index distance (m) = claw fully open")
-    p.add_argument("--max-claw-width", type=float, default=0.08, help="claw opening (m) at gripper_open 1")
+    p.add_argument("--max-claw-width", type=float, default=0.12,  # robot_sim.GRIP_OPEN_M (0.08 until 2026-11-12)
+                   help="claw opening (m) at gripper_open 1: the simulated gripper fully open")
     a = p.parse_args(argv)
     with tempfile.TemporaryDirectory(prefix="mentra-claw-") as temp:
         root = find_root(a.run, Path(temp))

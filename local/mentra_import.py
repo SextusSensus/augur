@@ -40,8 +40,9 @@ def _frames(root: Path) -> list[dict]:
             file = root / str(record.get("file", ""))
             if isinstance(record.get("frameId"), int) and file.is_file() and file.resolve().is_relative_to(root.resolve()):
                 out.append({**record, "path": file})
-    if not out:  # no index: fall back to the folder itself
-        out = [{"frameId": n, "path": p} for n, p in enumerate(sorted((root / "frames").glob("*.jpg")))]
+    if not out:  # no index: fall back to the folder itself; the id is in the name (V000000187.jpg -> 187)
+        out = [{"frameId": int(digits) if (digits := "".join(filter(str.isdigit, p.stem))) else n, "path": p}
+               for n, p in enumerate(sorted((root / "frames").glob("*.jpg")))]
     return sorted(out, key=lambda record: record["frameId"])
 
 
@@ -50,6 +51,23 @@ def _epoch(stamp) -> float | None:
         return datetime.fromisoformat(stamp.replace("Z", "+00:00")).timestamp()
     except (AttributeError, ValueError):
         return None
+
+
+def hand_joints(root: Path, min_conf: float = 0.3) -> dict[int, list[tuple[float, float]]]:
+    """frameId -> normalised (x, y) of every measured hand joint (hand_arm_poses.jsonl "hands",
+    pixels of its frameWidth x frameHeight, origin top left) at or above min_conf."""
+    out = {}
+    path = root / "hand_arm_poses.jsonl"
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines() if path.is_file() else ():
+        try:
+            record = json.loads(line)
+            width, height = float(record["frameWidth"]), float(record["frameHeight"])
+            out.setdefault(int(record["frameId"]), []).extend(
+                (joint["x"] / width, joint["y"] / height) for hand in record.get("hands") or ()
+                for joint in hand.get("joints") or () if joint.get("confidence", 0) >= min_conf)
+        except (ValueError, KeyError, TypeError, ZeroDivisionError, AttributeError):
+            continue
+    return out
 
 
 def _count(path: Path) -> int:
@@ -101,8 +119,14 @@ def spatial_inputs(root: Path, capture_id: str, options: dict, error, store=None
     if store is not None:  # NPU person masks (the wearer's arms) and object boxes, when the service runs
         import npu_annotate
 
+        # A held box counts only with a hand in it: the JPEG's own hand record, else one up to 3 stream
+        # frames (~0.1 s) away (16 of 163110's 25 JPEGs without a record of their own have one 1-3 off).
+        joints = hand_joints(root, npu_annotate.HELD_JOINT_CONF)
+        near = lambda fid: next((joints[i] for i in sorted(range(fid - 3, fid + 4), key=lambda i: abs(i - fid))  # noqa: E731
+                                 if i in joints), None)
         npu = npu_annotate.annotate([frame["path"].read_bytes() for frame in picked],
-                                    [frame["path"].stem for frame in picked], store)
+                                    [frame["path"].stem for frame in picked], store,
+                                    joints=[near(frame["frameId"]) for frame in picked])
         if npu and npu.get("mask_urls"):
             request["mask_urls"] = npu.pop("mask_urls")
             request["mask_boxes"] = npu.pop("mask_boxes")

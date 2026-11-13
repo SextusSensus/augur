@@ -14,14 +14,14 @@ def _check_url(value: str, what: str) -> None:
 
 
 class ReconstructionRequest(BaseModel):
-    image_urls: list[str] = Field(min_length=1, max_length=1000)
+    image_urls: list[str] = Field(min_length=1, max_length=4000)  # the server caps it per box (hardware.py)
     output_format: Literal["splat", "pointcloud"] = "splat"
     confidence_percentile: float = Field(default=50.0, ge=0.0, le=99.0)
     max_points: int = Field(default=1_000_000, ge=10_000, le=5_000_000)
     # iOS captures (local/CAPTURE_DEPTH.md). "lidar" fits Gaussians to ARKit poses + LiDAR depth
-    # without DA3 and takes up to 1000 frames; DA3 stays at 100. Lists align 1:1 with image_urls.
+    # without DA3 and takes the box's frames per scan (1000 on 12 GiB of RAM; hardware.py); DA3 stays at 100. Lists align 1:1 with image_urls.
     geometry: Literal["da3", "lidar"] = "da3"
-    holdout_views: list[int] | None = Field(default=None, max_length=999)
+    holdout_views: list[int] | None = Field(default=None, max_length=3999)
     depth_urls: list[str | None] | None = None
     # Person masks (PNG, 255 = person incl. the wearer's arms) from the NPU service, one per image.
     mask_urls: list[str | None] | None = None
@@ -78,7 +78,7 @@ class ReconstructionRequest(BaseModel):
     def check_views(self):
         count = len(self.image_urls)
         if self.geometry == "da3" and count > 100:
-            raise ValueError("geometry da3 takes at most 100 images (geometry lidar takes up to 1000)")
+            raise ValueError("geometry da3 takes at most 100 images (geometry lidar takes more)")
         seeds = [self.seed_depth_urls, self.seed_depth_confidence_urls, self.seed_depth_extrinsics, self.seed_depth_intrinsics]
         if any(value is not None for value in seeds) and len({-1 if value is None else len(value) for value in seeds}) != 1:
             raise ValueError("seed_depth_urls, _confidence_urls, _extrinsics and _intrinsics need one entry each per seed frame")

@@ -262,8 +262,8 @@ That matches what this service was built for. Points to keep, or to check:
    - The refiner's single `dilate` is too little.
    - Over-masking only drops pixels from the loss, and other views still see the room behind.
 4. **Held objects and missed hands.**
-   - Union in the `/detect` boxes of portable COCO classes (`bottle`, `cup`, `cell phone`, `book`, ...) that overlap a person box or a hand.
-   - Also union in `person` boxes that touch the bottom edge of a Mentra frame.
+   - Union in the `/detect` boxes of portable COCO classes (`bottle`, `cup`, `cell phone`, `book`, ...) that hold a measured hand joint (Mentra `hand_arm_poses`), or that are at least 30% widened person mask. Merely overlapping a person box is not enough: on Mentra 163110 that masked standing bottles, a vase, cups and a phone on a tripod (masked area 3.3% -> 9.4%).
+   - For `person` boxes that touch the bottom edge of a frame, union in only the person mask grown by 2% of the width inside the box, not the whole box (`npu_annotate.mask_boxes`).
    - Boxes over-mask, which is acceptable for removal and not acceptable as ground-truth labels.
 5. **The CPU fallback is not 10x slower.** On the CPU it costs about the same as the NPU for segmentation, and 3x to 7x more for detection; see "Benchmarks". Cap fallback jobs by measured time, not by an assumed 10x.
 6. **Provenance (the README rules).** Keep in the capture report:
