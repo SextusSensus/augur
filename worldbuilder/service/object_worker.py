@@ -47,6 +47,27 @@ def nf4_flux_transformer(repo):
             block.to("cpu"); block.register_forward_pre_hook(_to_gpu); block.register_forward_hook(_to_cpu)
     return model
 
+class LazyModels(dict):
+    """TRELLIS.2's stage models, each loaded on first use and dropped when another is asked for. Holding all
+    of them is ~12 GB of RAM (three 2.5 GB flow models, two 0.9 GB decoders, DINOv3, RMBG): on a 12 GB WSL VM
+    that swapped, and a 512 object took 30-75 min. The 512 path asks for them in stage order, so each loads once.
+    `in` and get() answer for every model the pipeline has; values() and items() only for the loaded one."""
+    def __init__(self, paths, load):
+        super().__init__()
+        self.paths, self.load = dict(paths), load
+    def __contains__(self, key):
+        return key in self.paths
+    def get(self, key, default=None):
+        return self[key] if key in self.paths else default
+    def __getitem__(self, key):
+        if not dict.__contains__(self, key):
+            if key not in self.paths:
+                raise KeyError(key)
+            dict.clear(self)  # the previous stage's model goes before the next one loads
+            release_cuda()
+            dict.__setitem__(self, key, self.load(self.paths[key]).eval())
+        return dict.__getitem__(self, key)
+
 def release_cuda():
     """Release one pipeline before the next full-quality pipeline is loaded."""
     gc.collect()
@@ -135,7 +156,19 @@ def trellis_to_glb(image_path,quality):
         # The 512 path never runs these two 1.3B flow models; skipping them saves ~5 GB of RAM.
         for name in ("shape_slat_flow_model_1024","tex_slat_flow_model_1024"): manifest["args"]["models"].pop(name)
     (model_root/"pipeline.json").write_text(json.dumps(manifest))
-    pipeline=Trellis2ImageTo3DPipeline.from_pretrained(str(model_root))
+    if low:
+        # Stage models load one at a time (LazyModels) instead of all at construction.
+        # ponytail: models now build inside run(), after its seed, so a seed gives a different (still repeatable)
+        # object than the eager path did.
+        from trellis2 import models as trellis_models
+        def load(spec):  # a checkpoint in this snapshot, else a hub id (the sparse-structure decoder), as base.py does
+            local=model_root/spec
+            return trellis_models.from_pretrained(str(local) if Path(f"{local}.json").exists() else spec)
+        Trellis2ImageTo3DPipeline.model_names_to_load=()
+        pipeline=Trellis2ImageTo3DPipeline.from_pretrained(str(model_root))
+        pipeline.models=LazyModels(manifest["args"]["models"],load)
+    else:
+        pipeline=Trellis2ImageTo3DPipeline.from_pretrained(str(model_root))
     # Official low-VRAM mode moves only the active TRELLIS stage to CUDA. It
     # keeps the same 1024 cascade, weights, samplers and output quality.
     pipeline.low_vram=True

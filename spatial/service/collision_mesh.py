@@ -24,11 +24,14 @@ import argparse
 import json
 import math
 import resource
+import tempfile
 import time
 from pathlib import Path
 
 import numpy as np
 import open3d as o3d
+
+from blocks import in_box, kd_cells, surface_area  # noqa: F401 (surface_area: worker.build_detail reads it here)
 
 UP = np.array([0.0, 1.0, 0.0])  # every spatial job's world is levelled to +Y up (worker.publish)
 LIDAR_MAX_M = 5.0  # same limits as worker.usable_depth; worker.py cannot be imported (torch, DA3, env)
@@ -99,8 +102,11 @@ def rss_now_mb() -> float:
 
 
 def fuse(views, voxel: float, trunc: float, max_rss_mb: float = MAX_RSS_MB, depth_max: float = LIDAR_MAX_M,
-         weight_threshold: float = 1.5) -> tuple[o3d.geometry.TriangleMesh, list]:
+         weight_threshold: float = 1.5, region=None) -> tuple[o3d.geometry.TriangleMesh, list]:
     """TSDF of OpenCV depth views (Open3D tensor VoxelBlockGrid on CPU; the hash map grows as needed).
+    region (lo, hi world box, blocks.in_box): only voxel blocks overlapping it are integrated. A voxel's
+    TSDF depends only on its own position, the view and whether its block is active for that view, so
+    inside the region every voxel equals the single pass's (spatial chunks, detail_mesh).
     Open3D 0.20's legacy ScalableTSDFVolume returns an empty mesh here, and its VoxelBlockGrid cannot
     extract a mesh without a colour attribute, so a colour channel is always carried. A view may bring
     a 5th item, an HxWxC float image in [0, 1] (C >= 3) on the depth's pixels: the mesh is then coloured.
@@ -123,6 +129,12 @@ def fuse(views, voxel: float, trunc: float, max_rss_mb: float = MAX_RSS_MB, dept
         multiplier = float(trunc / voxel)
         blocks = grid.compute_unique_block_coordinates(image, intrinsic, extrinsic, 1.0, depth_max,
                                                        trunc_voxel_multiplier=multiplier)
+        if region is not None:
+            corner = blocks.numpy().astype(np.float64) * (8 * voxel)  # block_resolution 8
+            near = np.all((corner + 8 * voxel > region[0]) & (corner < region[1]), axis=1)
+            if not near.any():
+                continue
+            blocks = o3c.Tensor(np.ascontiguousarray(blocks.numpy()[near]))
         if color:
             rgb = o3d.t.geometry.Image(o3c.Tensor(np.ascontiguousarray(color[0][..., :3], np.float32)))
             grid.integrate(blocks, image, rgb, intrinsic, intrinsic, extrinsic, 1.0, depth_max,
@@ -130,10 +142,12 @@ def fuse(views, voxel: float, trunc: float, max_rss_mb: float = MAX_RSS_MB, dept
         else:
             grid.integrate(blocks, image, intrinsic, extrinsic, 1.0, depth_max, trunc_voxel_multiplier=multiplier)
         used.append(name)
-        # ponytail: stop instead of chunked fusion; add spatial chunks when scenes routinely hit this
+        # detail_mesh fuses in spatial chunks when its estimate says so; this guard catches a wrong estimate
         if rss_now_mb() - start > max_rss_mb:
             raise MemoryError(f"TSDF fusion grew resident memory past {max_rss_mb:.0f} MB after {len(used)} views; "
                               f"use a larger voxel (now {voxel} m) or raise the RAM budget")
+    if not used:  # nothing integrated (a chunk no view reaches)
+        return o3d.geometry.TriangleMesh(), used
     return grid.extract_triangle_mesh(weight_threshold=weight_threshold).to_legacy(), used
 
 
@@ -216,12 +230,6 @@ def reliable_depth(depth, alpha, max_m: float = LIDAR_MAX_M, lidar=None, min_alp
     return d
 
 
-def surface_area(points: np.ndarray, cell: float = 0.05) -> float:
-    """m² of surface the cloud covers: occupied cells x cell², halved (a slanted or noisy surface fills ~2
-    cells per cell of area; corridor job 60e32f5d: 1803 m² of cells, 810 m² of fused mesh)."""
-    return 0.5 * len(np.unique(np.floor(points / cell).astype(np.int64), axis=0)) * cell ** 2
-
-
 def detail_voxel(area_m2: float, budget_mb: float) -> tuple[float, str]:
     """The smallest voxel in DETAIL_VOXEL_RANGE that fits the RAM budget and the triangle cap."""
     by_ram = math.sqrt(area_m2 * DETAIL_BYTES_X_VOXEL2 / (budget_mb * 2**20))
@@ -265,14 +273,227 @@ def merge_cloud(cloud, points: np.ndarray, colors: np.ndarray, voxel: float):
     return (add if cloud is None else cloud + add).voxel_down_sample(voxel)
 
 
+# scene-detail.glb is the web copy (the dashboard downloads and draws it); scene-detail.ply stays the
+# full-resolution geometry deliverable. Every step below keeps the world metric: smoothing moves no vertex
+# more than DETAIL_GLB_MAX_MOVE_M, and the report measures both meshes against scene.ply the same way.
+DETAIL_GLB_TRIANGLES = 1_500_000  # ~32 MB GLB (positions, normals, RGBA, uint32 indices); job b1fbc657: 6.66M tris, 139 MB before
+DETAIL_GLB_MIN_AREA = 0.05  # m²: loose pieces smaller than a sheet of paper are splat floaters, not furniture
+DETAIL_GLB_HOLE_M = 0.1  # fill holes up to this wide (fill_holes): glossy-floor dropouts, not doorways
+DETAIL_GLB_SMOOTH = 10  # Taubin iterations (lambda 0.5, mu -0.53) on flat regions only
+DETAIL_GLB_MAX_MOVE_M = 0.01  # cap on how far smoothing moves a vertex (half the coarsest detail voxel)
+DECIMATE_BYTES_PER_TRI = 520  # Open3D quadric decimation's peak RSS growth per input triangle (b1fbc657: 3.4 GB / 6.66M)
+
+
+def smooth_flat(mesh, iterations: int = DETAIL_GLB_SMOOTH, max_move: float = DETAIL_GLB_MAX_MOVE_M,
+                rings: int = 3, flat: tuple = (0.8, 0.95)) -> np.ndarray:
+    """Taubin smoothing (umbrella Laplacian) weighted by how flat each vertex's neighbourhood is: the length
+    of its unit normal averaged over `rings` rings (1 on a plane, ~0.71 on a 90° crease), ramped from
+    flat[0] (weight 0: edges and corners stay) to flat[1] (weight 1); open-border vertices never move and no
+    vertex moves more than max_move. In place; returns each vertex's displacement (metres)."""
+    from scipy import sparse
+
+    t = np.asarray(mesh.triangles, np.int32)
+    v = np.asarray(mesh.vertices)
+    n = len(v)
+    edges = np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]])
+    pairs = np.sort(edges, axis=1)
+    _, first, uses = np.unique(pairs[:, 0].astype(np.int64) * n + pairs[:, 1], return_index=True, return_counts=True)
+    border = np.unique(pairs[first[uses == 1]])
+    adj = sparse.csr_matrix((np.ones(2 * len(edges), np.float32), (np.r_[edges[:, 0], edges[:, 1]], np.r_[edges[:, 1], edges[:, 0]])),
+                            shape=(n, n))
+    adj.data[:] = 1  # duplicates summed: one per neighbour
+    adj = adj + sparse.identity(n, np.float32, format="csr")
+    adj = sparse.diags((1 / np.asarray(adj.sum(axis=1)).ravel()).astype(np.float32)) @ adj  # row mean over the 1-ring
+    mesh.compute_vertex_normals()
+    normal = np.asarray(mesh.vertex_normals, np.float32)
+    for _ in range(rings):
+        normal = adj @ normal
+    weight = np.clip((np.linalg.norm(normal, axis=1) - flat[0]) / (flat[1] - flat[0]), 0, 1).astype(np.float32)
+    weight[border] = 0
+    weight = weight[:, None]
+    start = v.astype(np.float32)
+    p = start.copy()
+    for _ in range(iterations):
+        p += 0.5 * weight * (adj @ p - p)
+        p -= 0.53 * weight * (adj @ p - p)
+    move = p - start
+    length = np.linalg.norm(move, axis=1)
+    p = start + move * np.minimum(1, max_move / np.maximum(length, 1e-12))[:, None]
+    mesh.vertices = o3d.utility.Vector3dVector(p.astype(np.float64))
+    return np.minimum(length, max_move)
+
+
+def fill_holes(mesh, width: float = DETAIL_GLB_HOLE_M, max_edges: int = 200):
+    """Close each boundary loop no wider than `width` (twice its largest distance from its centroid) with a
+    fan around one new vertex at the centroid, coloured with the loop's mean colour. Loops through a
+    non-manifold border vertex are left open. (Open3D 0.20's t.TriangleMesh.fill_holes returns garbage
+    vertices here, even on a closed box.)"""
+    t = np.asarray(mesh.triangles)
+    edges = np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]])  # directed, as wound
+    key = np.minimum(edges[:, 0], edges[:, 1]).astype(np.int64) * len(mesh.vertices) + np.maximum(edges[:, 0], edges[:, 1])
+    _, inverse, uses = np.unique(key, return_inverse=True, return_counts=True)
+    border = edges[uses[inverse] == 1]
+    starts, counts = np.unique(border[:, 0], return_counts=True)
+    nxt = dict(border[np.isin(border[:, 0], starts[counts == 1])])  # border vertex -> next one along its loop
+    v, colors = np.asarray(mesh.vertices), np.asarray(mesh.vertex_colors) if mesh.has_vertex_colors() else None
+    new_v, new_c, new_t, seen = [], [], [], set()
+    for first in list(nxt):
+        if first in seen:
+            continue
+        loop, at = [first], nxt[first]
+        while at != first and at in nxt and at not in seen and len(loop) <= max_edges:
+            loop.append(at)
+            at = nxt[at]
+        seen.update(loop)
+        if at != first or len(loop) < 3:
+            continue
+        centre = v[loop].mean(axis=0)
+        if 2 * np.linalg.norm(v[loop] - centre, axis=1).max() > width:
+            continue
+        c = len(v) + len(new_v)
+        new_v.append(centre)
+        if colors is not None:
+            new_c.append(colors[loop].mean(axis=0))
+        new_t += [(b, a, c) for a, b in zip(loop, loop[1:] + loop[:1])]  # reverse of the border edge a->b
+    if new_v:
+        mesh.vertices.extend(o3d.utility.Vector3dVector(np.array(new_v)))
+        if colors is not None:
+            mesh.vertex_colors.extend(o3d.utility.Vector3dVector(np.array(new_c)))
+        mesh.triangles.extend(o3d.utility.Vector3iVector(np.array(new_t, np.int32)))
+    return mesh
+
+
+def decimate(mesh, target: int, max_rss_mb: float = MAX_RSS_MB):
+    """Quadric decimation (Open3D; vertex colours carried through) to `target` triangles, in spatial chunks
+    (blocks.kd_cells of the triangle centres) when one pass would outgrow max_rss_mb. Returns (mesh, chunks)."""
+    tris = len(mesh.triangles)
+    if tris <= target:
+        return mesh, 0
+    chunks = max(1, math.ceil(tris * DECIMATE_BYTES_PER_TRI / 2**20 / (0.7 * max_rss_mb)))
+    if chunks == 1:
+        return mesh.simplify_quadric_decimation(target), 1
+    v, t = np.asarray(mesh.vertices), np.asarray(mesh.triangles)
+    colors = np.asarray(mesh.vertex_colors) if mesh.has_vertex_colors() else None
+    centre = v[t].mean(axis=1)
+    out = o3d.geometry.TriangleMesh()
+    for box in kd_cells(centre, chunks):
+        used, local = np.unique(t[in_box(centre, box)], return_inverse=True)  # only this cell, no whole-mesh copy
+        part = o3d.geometry.TriangleMesh(o3d.utility.Vector3dVector(v[used]), o3d.utility.Vector3iVector(local.reshape(-1, 3)))
+        if colors is not None:
+            part.vertex_colors = o3d.utility.Vector3dVector(colors[used])
+        # ponytail: seam edges are held by boundary_weight, not locked (as in fuse_chunks); a collapse along
+        # a seam can leave a sub-voxel T-junction crack in the web copy. The PLY deliverable has none.
+        out += part.simplify_quadric_decimation(max(1, round(target * len(part.triangles) / tris)), boundary_weight=1e3)
+        del part
+    out.remove_duplicated_vertices()
+    return out, chunks
+
+
+def web_mesh(mesh, target_tris: int = DETAIL_GLB_TRIANGLES, min_area: float = DETAIL_GLB_MIN_AREA,
+             hole_m: float = DETAIL_GLB_HOLE_M, iterations: int = DETAIL_GLB_SMOOTH,
+             max_move: float = DETAIL_GLB_MAX_MOVE_M, max_rss_mb: float = MAX_RSS_MB) -> tuple:
+    """A lighter copy of a detail mesh for the browser: loose pieces under min_area m² dropped, holes up to
+    hole_m filled, flat regions smoothed (smooth_flat), decimated to target_tris (decimate). Vertex colours
+    kept; same world and units. Returns (mesh, info)."""
+    started = time.time()
+    mesh = o3d.geometry.TriangleMesh(mesh)
+    before = len(mesh.triangles)
+    mesh, floaters = drop_floaters(mesh, min_area)
+    filled = 0
+    if hole_m > 0:
+        tris = len(mesh.triangles)
+        mesh = fill_holes(mesh, hole_m)
+        filled = len(mesh.triangles) - tris
+    moved = smooth_flat(mesh, iterations, max_move) if iterations else np.zeros(1)
+    mesh, chunks = decimate(mesh, target_tris, max_rss_mb)
+    mesh.remove_degenerate_triangles()
+    mesh.remove_unreferenced_vertices()
+    mesh.compute_vertex_normals()
+    return mesh, {"triangles_in": before, "floaters_removed": floaters, "min_component_area_m2": min_area,
+                  "hole_fill_m": hole_m, "hole_triangles_added": filled,
+                  "smoothing": {"method": "Taubin (lambda 0.5, mu -0.53), umbrella weights, flat regions only "
+                                          "(3-ring normal coherence 0.8-0.95), open borders fixed",
+                                "iterations": iterations, "max_move_m": max_move,
+                                "moved_m_p50_p99": np.round(np.percentile(moved, [50, 99]), 4).tolist()},
+                  "decimation": "quadric (Open3D), vertex colours carried", "decimation_chunks": chunks,
+                  "target_triangles": target_tris, "triangles": len(mesh.triangles), "vertices": len(mesh.vertices),
+                  "seconds": round(time.time() - started, 1)}
+
+
+def write_web_glb(mesh, points: np.ndarray, path: Path, max_rss_mb: float = MAX_RSS_MB, **options) -> dict | None:
+    """web_mesh(mesh) written to `path` as a vertex-coloured GLB; the report has before/after triangle
+    counts, the GLB size and agreement() with `points` (the job's LiDAR-seeded scene.ply) at 1 and 5 cm.
+    None when trimesh is missing (no GLB)."""
+    try:
+        import trimesh
+    except ImportError:
+        return None
+    web, info = web_mesh(mesh, max_rss_mb=max_rss_mb, **options)
+    colors = (np.asarray(web.vertex_colors) * 255).round().clip(0, 255).astype(np.uint8)
+    trimesh.Trimesh(np.asarray(web.vertices), np.asarray(web.triangles), vertex_colors=colors,
+                    vertex_normals=np.asarray(web.vertex_normals), process=False).export(path)
+    return {**info, "file": path.name, "bytes": path.stat().st_size,
+            "agreement_with_pointcloud": {f"tol_{tol}": agreement(web, points, tol) for tol in (0.01, 0.05)}}
+
+
+def cache_view(path: Path, depth, k, w2c, name, rgb, world) -> tuple:
+    """One filtered view on disk (depth float32, colour float16) and its kept points' world box (None if none)."""
+    np.savez(path, d=np.asarray(depth, np.float32), rgb=np.asarray(rgb, np.float16))
+    box = (world.min(axis=0), world.max(axis=0)) if len(world) else (None, None)
+    return path, k, w2c, name, *box
+
+
+def fuse_chunks(cached: list, points: np.ndarray, chunks: int, voxel: float, trunc: float, max_rss_mb: float,
+                max_m: float, weight_threshold: float, peak: list) -> tuple:
+    """fuse() per spatial chunk (blocks.kd_cells of the scene cloud: equal surface each, so equal RAM),
+    each over its cell grown by two voxel blocks + trunc and only the cached views whose points reach it;
+    each chunk keeps the triangles whose centroid is in its cell. In the grown region the TSDF is the
+    single pass's (fuse, region), so seam vertices come out identical in both chunks and
+    remove_duplicated_vertices stitches them. Returns (mesh, fused view names)."""
+    margin = 2 * 8 * voxel + trunc
+    mesh, used = o3d.geometry.TriangleMesh(), []
+    for lo, hi in kd_cells(np.asarray(points, np.float64), chunks):
+        grow = np.array([margin, 0.0, margin])
+        region = (lo - grow, hi + grow)
+
+        def views():
+            for path, k, w2c, name, box_lo, box_hi in cached:
+                if box_lo is None or np.any(box_hi + trunc < region[0]) or np.any(box_lo - trunc >= region[1]):
+                    continue
+                with np.load(path) as view:
+                    yield view["d"], k, w2c, name, view["rgb"].astype(np.float32)
+
+        part, names = fuse(views(), voxel, trunc, max_rss_mb, max_m, weight_threshold, region=region)
+        peak.append(rss_now_mb())
+        used += [name for name in names if name not in used]
+        if not len(part.triangles):
+            continue
+        centre = np.asarray(part.vertices)[np.asarray(part.triangles)].mean(axis=1)
+        part.remove_triangles_by_mask(~in_box(centre, (lo, hi)))
+        part.remove_unreferenced_vertices()
+        if len(part.triangles) > DETAIL_MAX_TRIANGLES // chunks:  # the cap per chunk, so no whole-mesh decimation
+            # ponytail: seam edges are held by boundary_weight, not locked; a collapse along a seam leaves
+            # sub-voxel T-junction cracks there. Only a fine voxel on a large scene gets here.
+            part = part.simplify_quadric_decimation(DETAIL_MAX_TRIANGLES // chunks, boundary_weight=1e3)
+        mesh += part
+        del part
+    mesh.remove_duplicated_vertices()
+    return mesh, used
+
+
 def detail_mesh(views, points: np.ndarray, out: Path, voxel: float, max_m: float = LIDAR_MAX_M,
-                max_rss_mb: float = MAX_RSS_MB, min_area: float = 0.01, weight_threshold: float = 2.5) -> tuple:
+                max_rss_mb: float = MAX_RSS_MB, min_area: float = 0.01, weight_threshold: float = 2.5,
+                chunks: int = 0) -> tuple:
     """Fuse rendered views into a coloured mesh and a dense cloud; write scene-detail.ply/.glb and
     scene-detail-points.ply into `out`. views: (depth, alpha, rgb HxWx3 in [0, 1], K, w2c, name,
     lidar depth or None). `points` (the job's scene.ply) is what agreement is measured against.
-    Returns (mesh, report)."""
+    chunks (0: from surface_area x DETAIL_BYTES_X_VOXEL2 / voxel² against 0.7 x max_rss_mb): above 1
+    the views are filtered once into a disk cache and fused per spatial chunk (fuse_chunks), so a fine
+    voxel fits in RAM. Returns (mesh, report)."""
     trunc = max(4 * voxel, 0.02)
     kept, peak, cloud, buffer, started = [], [rss_now_mb()], None, [], time.time()
+    estimate_mb = surface_area(points) * DETAIL_BYTES_X_VOXEL2 / voxel ** 2 / 2**20
+    chunks = chunks or max(1, math.ceil(estimate_mb / (0.7 * max_rss_mb)))
 
     def filtered():
         nonlocal cloud, buffer
@@ -283,16 +504,23 @@ def detail_mesh(views, points: np.ndarray, out: Path, voxel: float, max_m: float
             z = d[ys, xs]
             cam = np.stack([(xs + 0.5 - k[0][2]) / k[0][0] * z, (ys + 0.5 - k[1][2]) / k[1][1] * z, z], 1)
             w2c = np.asarray(w2c, np.float64)[:3]
-            buffer.append(((cam - w2c[:, 3]) @ w2c[:, :3], rgb[ys, xs]))  # camera -> world
+            world = (cam - w2c[:, 3]) @ w2c[:, :3]  # camera -> world
+            buffer.append((world, rgb[ys, xs]))
             if sum(len(p) for p, _ in buffer) > 5_000_000:
                 cloud = merge_cloud(cloud, *map(np.concatenate, zip(*buffer)), voxel)
                 buffer = []
             peak.append(rss_now_mb())
-            yield d, k, w2c, name, rgb
+            yield d, k, w2c, name, rgb, world
 
-    mesh, used = fuse(filtered(), voxel, trunc, max_rss_mb, max_m, weight_threshold)
-    if buffer:
-        cloud = merge_cloud(cloud, *map(np.concatenate, zip(*buffer)), voxel)
+    with tempfile.TemporaryDirectory(prefix="detail-chunks-") as cache:
+        if chunks > 1:
+            cached = [cache_view(Path(cache) / f"{n}.npz", *view) for n, view in enumerate(filtered())]
+        else:
+            mesh, used = fuse((view[:5] for view in filtered()), voxel, trunc, max_rss_mb, max_m, weight_threshold)
+        if buffer:
+            cloud = merge_cloud(cloud, *map(np.concatenate, zip(*buffer)), voxel)
+        if chunks > 1:
+            mesh, used = fuse_chunks(cached, points, chunks, voxel, trunc, max_rss_mb, max_m, weight_threshold, peak)
     peak.append(rss_now_mb())
     fused_s = time.time() - started
     raw_tris = len(mesh.triangles)
@@ -312,16 +540,13 @@ def detail_mesh(views, points: np.ndarray, out: Path, voxel: float, max_m: float
     out.mkdir(parents=True, exist_ok=True)
     o3d.io.write_triangle_mesh(str(out / "scene-detail.ply"), mesh, write_ascii=False)
     o3d.io.write_point_cloud(str(out / "scene-detail-points.ply"), cloud, write_ascii=False)
-    glb = None
-    try:
-        import trimesh
-
-        colors = (np.asarray(mesh.vertex_colors) * 255).round().clip(0, 255).astype(np.uint8)
-        trimesh.Trimesh(np.asarray(mesh.vertices), np.asarray(mesh.triangles), vertex_colors=colors,
-                        process=False).export(out / "scene-detail.glb")
-        glb = "scene-detail.glb"
-    except ImportError:
-        pass
+    del scene
+    try:  # the web copy; the PLY above is the deliverable, so a failure here costs only the GLB
+        web_glb, web_error = write_web_glb(mesh, points, out / "scene-detail.glb", max_rss_mb), None
+    except (MemoryError, RuntimeError, ValueError) as error:
+        web_glb, web_error = None, f"{type(error).__name__}: {error}"
+    glb = web_glb and web_glb["file"]
+    peak.append(rss_now_mb())
     vertices = np.asarray(mesh.vertices)
     report = {
         "method": "TSDF fusion (Open3D VoxelBlockGrid, CPU) of the fitted splat's expected depth and colour "
@@ -330,7 +555,8 @@ def detail_mesh(views, points: np.ndarray, out: Path, voxel: float, max_m: float
         "depth_filter": {"min_alpha": DETAIL_MIN_ALPHA, "edge_frac_5x5": DETAIL_EDGE_FRAC,
                          "lidar_tol_m": f"{DETAIL_LIDAR_TOL_M} + 2% of depth (LiDAR pixels only)",
                          "kept_pixel_fraction_median": round(float(np.median(kept)), 4) if kept else None},
-        "views_fused": len(used), "triangles_before_cleanup": raw_tris, "floaters_removed": floaters,
+        "views_fused": len(used), "chunks": chunks, "ram_estimate_mb": round(estimate_mb),
+        "triangles_before_cleanup": raw_tris, "floaters_removed": floaters,
         "min_component_area_m2": min_area, "triangle_count": len(mesh.triangles), "vertex_count": len(vertices),
         "point_count": len(cloud.points),
         "points_method": "every kept rendered pixel back-projected, one averaged point per voxel, "
@@ -340,6 +566,7 @@ def detail_mesh(views, points: np.ndarray, out: Path, voxel: float, max_m: float
         "rss_growth_peak_mb": round(max(peak) - peak[0]),
         "timings_s": {"render_and_fuse": round(fused_s, 1), "cleanup_and_export": round(time.time() - started - fused_s, 1)},
         "files": {"mesh_ply": "scene-detail.ply", "glb": glb, "points": "scene-detail-points.ply"},
+        "glb_web": web_glb, "glb_web_error": web_error,  # GLB = cleaned, smoothed, decimated copy (write_web_glb)
     }
     return mesh, report
 

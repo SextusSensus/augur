@@ -17,6 +17,48 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 os.environ["LOCAL_STORAGE_ROOT"] = tempfile.mkdtemp(prefix="augur-mentra-test-")
 
 
+def grey_png(rows: list[bytes], filters=(0,)) -> bytes:  # 8-bit grey PNG, row y PNG-filtered with filters[y % len]
+    chunk = lambda kind, data: struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+    raw, prev = b"", bytes(len(rows[0]))
+    for y, row in enumerate(rows):
+        kind = filters[y % len(filters)]
+        guess = []
+        for i in range(len(row)):
+            a, b, c = (row[i - 1] if i else 0), prev[i], (prev[i - 1] if i else 0)
+            p = a + b - c
+            guess.append([0, a, b, (a + b) // 2, a if abs(p - a) <= abs(p - b) and abs(p - a) <= abs(p - c)
+                          else b if abs(p - b) <= abs(p - c) else c][kind])
+        raw += bytes([kind]) + bytes((v - g) & 255 for v, g in zip(row, guess))
+        prev = row
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", len(rows[0]), len(rows), 8, 0, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
+
+
+def check_mask_boxes() -> None:
+    import npu_annotate as na
+    # The stdlib PNG reader undoes every filter type the service's encoder uses.
+    rows = [bytes((x * 37 + y * 11) % 256 for x in range(20)) for y in range(10)]
+    width, bits = na._mask_rows(grey_png(rows, filters=(0, 1, 2, 3, 4)))
+    assert width == 20 and bits == [sum(1 << x for x in range(20) if row[x] > 127) for row in rows], bits
+    # 160 x 90 frame, mask at the same size: the hand fills x 60-100, y 50-90 (the bottom edge).
+    hand = [bytes(255 if 60 <= x < 100 and y >= 50 else 0 for x in range(160)) for y in range(90)]
+    png = grey_png(hand, filters=(2,))
+    det = lambda *boxes: {"frameWidth": 160, "frameHeight": 90, "detections": [  # noqa: E731
+        {"className": c, "x": x, "y": y, "width": w, "height": h} for c, x, y, w, h in boxes]}
+    person = ("person", 20, 30, 140, 60)  # touches the bottom; much wider than the hand
+    standing = ("bottle", 130, 30, 15, 30)  # inside the person box, nowhere near the hand: room
+    held = ("cup", 65, 55, 30, 20)  # all hand mask
+    out = na.mask_boxes(det(person, standing, held), png)
+    assert [0.4062, 0.6111, 0.1875, 0.2222] in out, out  # the held cup, whole
+    assert not any(b[0] >= 0.8 for b in out), out  # the standing bottle is not masked
+    area = sum(b[2] * b[3] for b in out if b != [0.4062, 0.6111, 0.1875, 0.2222])
+    assert 0.1 < area < 0.6 * (140 * 60) / (160 * 90), area  # the person box only near the mask, not filled
+    assert all(b[0] >= 20 / 160 - 1e-4 and b[0] + b[2] <= 1 + 1e-4 for b in out), out
+    # A measured hand joint inside a held box marks it whatever the mask; no mask, no joint: nothing.
+    assert na.mask_boxes(det(standing), png, joints=[(137 / 160, 40 / 90)]) == [[0.8125, 0.3333, 0.0938, 0.3333]]
+    assert na.mask_boxes(det(standing, person), None) == []
+
+
 def tiny_png() -> bytes:  # 1x1 8-bit grey PNG, value 255
     chunk = lambda kind, data: struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
     return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 0, 0, 0, 0))
@@ -75,6 +117,13 @@ def mentra_zip(frames: int) -> bytes:
 
 
 def main() -> None:
+    check_mask_boxes()
+    import mentra_import
+    with tempfile.TemporaryDirectory() as folder:  # no frames.jsonl: the id comes from the file name
+        (Path(folder) / "frames").mkdir()
+        for i in (187, 31, 1):
+            (Path(folder) / "frames" / f"V{i:09d}.jpg").write_bytes(JPEG)
+        assert [f["frameId"] for f in mentra_import._frames(Path(folder))] == [1, 31, 187]
     data = mentra_zip(90)
     record = capture_import.receive("augur-local", "mentra.zip", io.BytesIO(data), len(data))
     summary = record["summary"]
@@ -100,8 +149,9 @@ def main() -> None:
     request, files, report = capture_import.spatial_inputs("augur-local", record["capture_id"], {"frames": 5})
     assert len(request["mask_urls"]) == len(files) == 5 and report["npu"]["masked"] == 5, report["npu"]
     assert report["npu"]["boxes"] == 15 and report["npu"]["detections_url"].startswith("gs://augur-local/captures/")
-    # Mask boxes: the hand touching the bottom edge and the bottle it holds, normalised; not the chair.
-    assert request["mask_boxes"][0] == [[0.0781, 0.6944, 0.2344, 0.3056], [0.1172, 0.7222, 0.0391, 0.1111]], request["mask_boxes"][0]
+    # Mask boxes (the fake mask is all person): the bottle in the hand, the hand at the bottom edge; not the chair.
+    assert request["mask_boxes"][0] == [[0.1172, 0.7222, 0.0391, 0.1111], [0.0781, 0.6944, 0.2344, 0.3056]], request["mask_boxes"][0]
+    assert "/npu/detections-" in report["npu"]["detections_url"], report["npu"]  # named by content, not shared by jobs
     assert len(request["mask_boxes"]) == 5 and report["npu"]["boxed_frames"] == 5
     root = localgcs.Client().bucket("augur-local").path
     for url in request["mask_urls"]:

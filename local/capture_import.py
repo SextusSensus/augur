@@ -7,14 +7,17 @@ entries are checked here and resolved through localgcs, which refuses names that
 from __future__ import annotations
 
 import bisect
+import hashlib
 import json
 import math
+import operator
 import os
 import shutil
 import stat
 import statistics
 import struct
 import subprocess
+import sys
 import tempfile
 import time
 import uuid
@@ -25,6 +28,10 @@ import localgcs
 import mentra_import
 import npu_annotate
 
+sys.path.append(str(Path(__file__).resolve().parent.parent / "spatial" / "service"))  # the Docker image copies both
+import hardware  # noqa: E402  (stdlib; never touches CUDA)
+
+LIMITS = hardware.limits(hardware.profile())  # this box's frames per scan, fit side and LiDAR seeds
 MAX_CAPTURE = int(os.environ.get("AUGUR_MAX_CAPTURE_BYTES", 64 * 1024**3))
 MAX_ENTRIES = int(os.environ.get("AUGUR_MAX_CAPTURE_ENTRIES", 200_000))  # a long run is tens of thousands of depth PNGs
 STREAMS = ("video", "depth", "imu", "audio", "mesh", "metadata")  # CaptureRunPackager.swift:228-238
@@ -45,22 +52,30 @@ BLUR_NEIGHBOUR_RATIO = float(os.environ.get("AUGUR_BLUR_NEIGHBOUR_RATIO", 2.0)) 
 MIN_SHARPNESS_RATIO = float(os.environ.get("AUGUR_MIN_SHARPNESS_RATIO", 0.6))  # x median sharpness within +-0.5 s
 MIN_VIEW_SEP = float(os.environ.get("AUGUR_MIN_VIEW_SEP", 0.01))  # metres (view direction weighted 1 m/rad)
 SEED_HOLDOUT_GAP_S = 0.1  # seed depth this close to a held-out frame is left out: no held-out depth in the fit
-MAX_FIT_FRAMES = 1000
+MAX_FIT_FRAMES = LIMITS["fit_frames_cap"]  # RAM-derived: 1000 on today's 12 GiB container (hardware.py)
 # LiDAR job defaults (CAPTURE_DEPTH.md "Results"): 600 frames at 20 steps per frame beat 300 by
 # 0.8 dB held-out on b55e9c11 in ~11 min of fit; `fit_frames` 300 is the fast option (~5 min).
 DEFAULT_FIT_FRAMES = int(os.environ.get("AUGUR_FIT_FRAMES", 600))
-STEPS_PER_FIT_FRAME = 20
+STEPS_PER_FIT_FRAME = 40  # 2x since 2026-11-09 (max-quality default: job 27f6ef91)
 # `frame_pick` "time" (LiDAR jobs): the sharpest frame in every 1/`fit_fps` s slot, at most
 # `fit_frames` (default TIME_FIT_CAP; slots widen to fit). "pose" is the farthest-point picker.
 # Cap: the refiner keeps targets on the host (uint8), so views cost RAM (~1.6 MB each at 960 px,
 # twice with gaussian_use_original_images), not VRAM; time is the limit. 22287c60 (600 views,
 # 12000 steps) took 34 min of the spatial job's 60 min timeout: ~2.1 s fit per view + ~10 s per
-# held-out view's scoring, ~2.9 s per picked frame. 1000 frames is ~52 min, so 1000 is the cap.
-FRAME_PICK = os.environ.get("AUGUR_FRAME_PICK", "pose")
+# held-out view's scoring, ~2.9 s per picked frame. 1000 frames is ~52 min, so 1000 was the cap; the
+# spatial timeout now grows with the planned work (hardware.spatial_timeout_s) and RAM sets the cap.
+FRAME_PICK = os.environ.get("AUGUR_FRAME_PICK", "time")  # default since 2026-11-09: same quality, 29% faster on the corridor
 FIT_FPS = float(os.environ.get("AUGUR_FIT_FPS", 4.0))
 TIME_FIT_CAP = int(os.environ.get("AUGUR_TIME_FIT_CAP", MAX_FIT_FRAMES))
+DECODE_CACHE_MB = float(os.environ.get("AUGUR_DECODE_CACHE_MB", 4096))  # per capture (decode_cached); 0 = off
 MIN_FIT_STEPS = int(os.environ.get("AUGUR_MIN_FIT_STEPS", 6000))  # short scans: 40 frames x 20 = 800 steps under-trains
-LIDAR_MAX_POINTS = 2_000_000
+# Sharpness is scored on grey frames this many pixels on the long side, aspect kept, area-scaled. The
+# 160x120 thumbnail used before (4K squashed to 4:3) ranked frames unlike their fit-size sharpness:
+# Spearman 0.31-0.76 on two iPhone segments against 0.88-0.92 at 480, which picks the fit-size
+# sharpest frame in 23-27 of 30 slots (10-18 before), for ~25 ms more per scored frame on top of a
+# ~65-85 ms 4K decode (measured 2026-11-09, scratchpad fix-import/sharpbench.py).
+SCORE_SIDE = 480
+LIDAR_MAX_POINTS = LIMITS["lidar_max_points"]  # 2M on today's box
 # DepthCaptureImpl.swift:12-21: the app records ARFrame.smoothedSceneDepth and/or sceneDepth.
 DEPTH_MODES = {"sceneDepth": "sceneDepth", "smoothedSceneDepth": "smoothedSceneDepth (temporally filtered)",
                "both": "smoothedSceneDepth (temporally filtered), sceneDepth when ARKit had no smoothed map"}
@@ -597,7 +612,8 @@ def _decode(movie: Path, indices: list[int], out_dir: Path, *, small: bool, size
     # Frame n is the n-th sample of the movie: the writer never reorders frames (HEVCRecordingImpl.swift:28).
     # ffmpeg applies the display rotation before -vf, so `size` is already the upright size.
     select = "select=" + "+".join(f"eq(n\\,{index})" for index in sorted(indices))
-    filters = select + (",scale=160:120,format=gray" if small else f",scale={size[0]}:{size[1]}:flags=area" if size else "")
+    filters = select + (f",scale={SCORE_SIDE}:{SCORE_SIDE}:force_original_aspect_ratio=decrease:flags=area,format=gray" if small
+                        else f",scale={size[0]}:{size[1]}:flags=area" if size else "")
     pattern = out_dir / f"{movie.stem}-{'s' if small else 'f'}-%05d.{'pgm' if small else 'jpg'}"
     argv = [ffmpeg(), "-v", "error", "-nostdin", *(["-noautorotate"] if small else []), "-i", str(movie),
             "-vf", filters, "-vsync", "0", *([] if small else ["-q:v", "2"]), str(pattern)]
@@ -611,15 +627,70 @@ def _decode(movie: Path, indices: list[int], out_dir: Path, *, small: bool, size
     return paths
 
 
+def decode_cached(cache: Path | None, movie: Path, indices: list[int], out_dir: Path, *, small: bool,
+                  size: tuple[int, int] | None = None, stats: dict | None = None) -> list:
+    """_decode through a disk cache (None: no cache), one value per index in `indices` order: the
+    sharpness score when `small`, else the JPEG bytes. Keys: the movie (name, bytes, mtime) and per
+    frame its index and decode size, so picks with different settings share frames and never mix
+    sizes; only misses are decoded. Keeps at most DECODE_CACHE_MB, least recently used out first."""
+    if cache is None:
+        return [sharpness(path.read_bytes()) if small else path.read_bytes()
+                for path in _decode(movie, indices, out_dir, small=small, size=size)]
+    info = movie.stat()
+    key = hashlib.sha256(f"{movie.name}|{info.st_size}|{info.st_mtime_ns}".encode()).hexdigest()[:16]
+    cache.mkdir(parents=True, exist_ok=True)
+    book = cache / f"{key}-scores-{SCORE_SIDE}.json"  # scores of another size are never reused
+    frame = lambda index: cache / f"{key}-{index:06d}-{'x'.join(map(str, size)) if size else 'native'}.jpg"
+    known = {}
+    for index in [None] if small else indices:  # a hit is touched: recently used
+        try:
+            if small:
+                known = {int(k): v for k, v in json.loads(book.read_text()).items()}
+                os.utime(book)
+            else:
+                known[index] = frame(index).read_bytes()
+                os.utime(frame(index))
+        except (OSError, ValueError):
+            pass
+    missing = sorted({index for index in indices if index not in known})
+    if missing:
+        for index, path in zip(missing, _decode(movie, missing, out_dir, small=small, size=size)):
+            known[index] = sharpness(path.read_bytes()) if small else path.read_bytes()
+            if not small:
+                _write_atomic(frame(index), known[index])
+        if small:
+            _write_atomic(book, json.dumps({str(k): v for k, v in sorted(known.items())}).encode())
+        held = sorted(((p.stat().st_mtime_ns, p.stat().st_size, p) for p in cache.iterdir() if p.suffix != ".tmp"),
+                      key=lambda row: row[:2])
+        total = sum(row[1] for row in held)
+        for _, nbytes, path in held:  # least recently used first
+            if total <= DECODE_CACHE_MB * 2**20:
+                break
+            path.unlink(missing_ok=True)
+            total -= nbytes
+    if stats is not None:
+        stats["hits"] = stats.get("hits", 0) + len(indices) - len(missing)
+        stats["misses"] = stats.get("misses", 0) + len(missing)
+    return [known[index] for index in indices]
+
+
+def _write_atomic(path: Path, data: bytes) -> None:
+    temp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+    temp.write_bytes(data)
+    os.replace(temp, path)
+
+
 def sharpness(pgm: bytes) -> float:
     """Variance of the 4-neighbour Laplacian over a binary PGM: low means blurred."""
     header = pgm.split(maxsplit=3)  # P5 width height maxval, then width*height pixel bytes
     width, height = int(header[1]), int(header[2])
     pixels = pgm[-width * height:]
-    values = [4 * pixels[i] - pixels[i - 1] - pixels[i + 1] - pixels[i - width] - pixels[i + width]
-              for y in range(1, height - 1) for i in range(y * width + 1, y * width + width - 1)]
+    rows = [pixels[y * width:(y + 1) * width] for y in range(height)]
+    values = []  # row slices zipped: ~2x faster than indexing, the same numbers
+    for up, row, down in zip(rows, rows[1:], rows[2:]):
+        values += [4 * c - left - right - u - d for c, left, right, u, d in zip(row[1:-1], row, row[2:], up[1:-1], down[1:-1])]
     mean = sum(values) / len(values)
-    return sum((v - mean) ** 2 for v in values) / len(values)
+    return max(0.0, sum(map(operator.mul, values, values)) / len(values) - mean * mean)
 
 
 def spread(frames: list[dict], count: int, by_pose: bool, min_sep: float = 0.0) -> list[int]:
@@ -683,6 +754,21 @@ def npu_store(bucket_name: str, capture_id: str):
     return store
 
 
+def _seed_all_depth_default() -> bool:
+    return os.environ.get("AUGUR_SEED_ALL_DEPTH", "1") not in ("0", "false")
+
+
+def resolve_options(bucket_name: str, capture_id: str, options: dict) -> dict:
+    """`options` with this server's AUGUR_* defaults for the import filled in. The server keeps them in
+    job.json at submit, so an import requeued after a restart runs as it was asked for, not with
+    whatever the environment says by then. Mentra runs read none of these."""
+    if mentra_import.is_run(root_of(_dir(bucket_name, capture_id) / "bundle")):
+        return dict(options)
+    out = {"frame_pick": FRAME_PICK, "fit_fps": FIT_FPS, "seed_all_depth": _seed_all_depth_default(), **options}
+    out.setdefault("fit_frames", TIME_FIT_CAP if out["frame_pick"] == "time" else DEFAULT_FIT_FRAMES)
+    return out
+
+
 def spatial_inputs(bucket_name: str, capture_id: str, options: dict) -> tuple[dict, dict[str, bytes], dict]:
     """Pick and decode frames. Returns (spatial request, {jpeg name: bytes}, report for the caller).
 
@@ -706,8 +792,8 @@ def spatial_inputs(bucket_name: str, capture_id: str, options: dict) -> tuple[di
     fit_count = options.get("fit_frames", TIME_FIT_CAP if frame_pick == "time" else DEFAULT_FIT_FRAMES)
     if not isinstance(fit_count, int) or not 3 <= fit_count <= MAX_FIT_FRAMES:
         raise ApiError(400, f"fit_frames must be an integer from 3 to {MAX_FIT_FRAMES}")
-    seed_all_depth = options.get("seed_all_depth", os.environ.get("AUGUR_SEED_ALL_DEPTH", "1") not in ("0", "false"))
-    side = options.get("gaussian_render_max_side", 960)
+    seed_all_depth = options.get("seed_all_depth", _seed_all_depth_default())
+    side = options.get("gaussian_render_max_side", LIMITS["fit_max_side"])  # 960 below 15 GiB of VRAM
     if not isinstance(side, int) or not 64 <= side <= 4096:
         raise ApiError(400, "gaussian_render_max_side must be an integer from 64 to 4096")
     geometry = options.get("geometry")
@@ -756,13 +842,15 @@ def spatial_inputs(bucket_name: str, capture_id: str, options: dict) -> tuple[di
         # the sharpest wins, so a motion-blurred anchor is swapped for a crisp neighbour.
         groups = [[p for p in (a - 4, a - 2, a, a + 2, a + 4) if 0 <= p < len(candidates)] for a in anchors]
     started = time.monotonic()
+    # Re-runs of a capture skip HEVC decoding: scores and frames are cached under its folder.
+    cache, cache_stats = (_dir(bucket_name, capture_id) / "decode-cache" if DECODE_CACHE_MB > 0 else None), {"hits": 0, "misses": 0}
     with tempfile.TemporaryDirectory(prefix="augur-capture-") as temp:
         scores = {}
         wanted = sorted({p for group in groups for p in group})
         for movie in {candidates[p]["movie"] for p in wanted}:
             mine = [p for p in wanted if candidates[p]["movie"] == movie]
-            paths = _decode(movie, [candidates[p]["index"] for p in mine], Path(temp), small=True)
-            scores.update({p: sharpness(path.read_bytes()) for p, path in zip(mine, paths)})
+            scores.update(zip(mine, decode_cached(cache, movie, [candidates[p]["index"] for p in mine], Path(temp),
+                                                  small=True, stats=cache_stats)))
 
         def crisp(p):  # not much softer than the frames scored within 0.5 s of it
             t = candidates[p]["timestamp"]
@@ -799,9 +887,8 @@ def spatial_inputs(bucket_name: str, capture_id: str, options: dict) -> tuple[di
         images = {}
         for movie in sorted({frame["movie"] for frame in chosen}):
             mine = [p for p in picked if candidates[p]["movie"] == movie]
-            paths = _decode(movie, [candidates[p]["index"] for p in mine], Path(temp), small=False,
-                            size=upright_size if scale < 1 else None)
-            images.update({p: path.read_bytes() for p, path in zip(mine, paths)})
+            images.update(zip(mine, decode_cached(cache, movie, [candidates[p]["index"] for p in mine], Path(temp),
+                                                  small=False, size=upright_size if scale < 1 else None, stats=cache_stats)))
     if upright_size:  # the cameras below describe exactly this image size
         for p, data in images.items():
             if jpeg_size(data) != tuple(upright_size):
@@ -814,6 +901,10 @@ def spatial_inputs(bucket_name: str, capture_id: str, options: dict) -> tuple[di
     if geometry == "lidar":  # each fitted frame is seen ~20 times whatever the count
         request.setdefault("optimization_steps", max(MIN_FIT_STEPS, STEPS_PER_FIT_FRAME * (len(picked) if by_time else fit_count)))
         request.setdefault("max_points", LIDAR_MAX_POINTS)
+        request.setdefault("gaussian_render_max_side", side)  # the size the frames were decoded at
+        # Held-out frames are scored at 960 whatever this box fits at (comparable across boxes); a
+        # requested fit side is also the scoring side, as before.
+        request.setdefault("eval_max_side", side if "gaussian_render_max_side" in options else hardware.EVAL_MAX_SIDE)
     holdout = []
     if problem is None:
         # Frames: ARKit pose = camera-to-world, right-handed, +Y up, camera looking down -Z, metres.
@@ -876,7 +967,7 @@ def spatial_inputs(bucket_name: str, capture_id: str, options: dict) -> tuple[di
               "depth_frames": len(depth), "depth_source": request.get("depth_source"),
               "seed_depth_frames": len(request.get("seed_depth_urls") or []),
               "sync_ms": {"tolerance": SYNC_TOLERANCE * 1000, "pose": stats(pose_sync), "depth": stats(depth_sync)},
-              "vetting": vetting}
+              "vetting": vetting, "decode_cache": {**cache_stats, "max_mb": DECODE_CACHE_MB} if cache else None}
     # NPU (Windows service, optional): person masks keep people and the wearer's arms out of the world;
     # boxes are labelled objects for the robotics data. Names carry the decode size: a mask fits one size.
     names = [f"{candidates[p]['movie'].stem}-{candidates[p]['index']:06d}-{'x'.join(map(str, jpeg_size(images[p]) or (0, 0)))}"

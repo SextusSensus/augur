@@ -101,6 +101,12 @@ def check_clock() -> None:
         assert all(s <= t[i] < s + 1 for i in group), (s, [t[i] for i in group])
     assert np.allclose([t[45], t[60], t[10]], [2.0, 3.2, 0.3], atol=1e-6), t
     assert sorted(t, key=t.get) == sorted(t)
+    # Frames before a stall (second 5, then nothing until second 9) keep their spacing at the run's
+    # rate; the old clock interpolated toward second 9 and clamped all of them to 5.999.
+    records = [{"frameId": i, "timestamp": stamp(s)} for s, group in {**ids, 5: (130, 140, 150), 9: (160,)}.items() for i in group]
+    le.clock(records)
+    t = {r["frameId"]: r["t"] - MENTRA_START for r in records}
+    assert 5 <= t[130] < t[140] < t[150] < 5.999 and len({round(t[i], 6) for i in t}) == len(t), t
 
 
 def check(tmp: Path) -> None:
@@ -139,6 +145,11 @@ def check(tmp: Path) -> None:
     assert np.allclose(action[-1], [0, 0, 0, 0, 0, 0, 1])
     assert np.abs(np.array(data["third_dt_s"])).max() <= 0.5 / 30 + 1e-6
     assert np.flatnonzero(np.array(data["third_valid"]) == 0).tolist() == [9]  # frame 30 = START + 0.9 s
+    # action_valid: both ends valid (8->9 and 9->10 touch the invalid row), and the last row has no k+1.
+    assert np.flatnonzero(np.array(data["action_valid"]) == 0).tolist() == [8, 9, n - 1], data["action_valid"]
+    snap = action.copy()
+    snap[3, :3] = [1.0, 0, 0]  # 1 m in one 0.1 s step: a tracking snap, not a motion
+    assert le.action_valid(snap, np.ones(n), 10).tolist() == [1, 1, 1, 0] + [1] * (n - 5) + [0]
 
     hands, valid = np.array(data["observation.hands.ego_2d"]), np.array(data["ego_valid"])
     joints = [[j, 2 * j] for j in range(21)]
@@ -163,6 +174,7 @@ def check(tmp: Path) -> None:
     assert prov["capture_id"] == "capture" and len(prov["source_frames"]) == n
     assert prov["third_camera"]["K_video_first_frame"][0][0] == 50.0  # 64 px wide sensor -> 64 px tall video, scale 1
     assert prov["time"]["cut_at_start_tracking_not_normal"]["frames"] == 3 and prov["time"]["rows_third_invalid"] == [9]
+    assert prov["time"]["rows_action_invalid"] == [8, 9, n - 1]
     assert prov["ego"]["ambiguous_hand_records"] == 1 and prov["ego"]["clock_offset_source"] == "assumed 0"
 
     try:

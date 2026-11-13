@@ -95,7 +95,11 @@ def snapshot(recon: dict, status: dict | None = None, wall_s: float | None = Non
         "sfm_fallback": sfm.get("fallback"),
         "quality": recon.get("quality") or status.get("quality"),
         "metrics": {key: evaluation.get(key) for key in METRICS},
-        "protocol": {key: evaluation.get(key) for key in PROTOCOL},
+        "protocol": {**{key: evaluation.get(key) for key in PROTOCOL},
+                     # A held-out score with a predicted exposure gain applied is a different metric.
+                     "exposure_gain": "exposure gain" in (evaluation.get("gate_metric") or ""),
+                     # Held-out cameras moved by interpolated pose corrections: a different camera, so a different score.
+                     "pose_interp": "pose corrections interpolated" in (evaluation.get("gate_metric") or "")},
         "holdout_views": held,
         "holdout_frames": holdout_frames if holdout_frames and None not in holdout_frames else None,
         "per_view": {str(row["view"]): {key: row.get(key) for key in VIEW_KEYS}
@@ -192,6 +196,12 @@ def compare(base: dict, cand: dict, thresholds: dict | None = None) -> dict:
         why.append("the baseline has no completed held-out evaluation")
     if base.get("capture_id") and cand.get("capture_id") and base["capture_id"] != cand["capture_id"]:
         why.append(f"different captures ({base['capture_id']} vs {cand['capture_id']})")
+    if bool(base["protocol"].get("pose_interp")) != bool(cand["protocol"].get("pose_interp")):
+        why.append("held-out cameras differ: one side applies interpolated pose corrections (gate_metric differs);"
+                   " compare holdout_psnr_capture_camera or the aligned score instead")
+    if bool(base["protocol"].get("exposure_gain")) != bool(cand["protocol"].get("exposure_gain")):
+        why.append("one side scores held-out views with a predicted exposure gain (gate_metric differs);"
+                   " compare holdout_psnr_reference_exposure or the colour-fit score instead")
     for key in PROTOCOL:
         if base["protocol"].get(key) != cand["protocol"].get(key):
             b, c = base["protocol"].get(key), cand["protocol"].get(key)

@@ -18,6 +18,8 @@ os.environ["LOCAL_STORAGE_ROOT"] = str(TMP / "storage")
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import capture_import  # noqa: E402
+assert capture_import.FRAME_PICK == "time" or os.environ.get("AUGUR_FRAME_PICK")  # the default since 2026-11-09
+capture_import.FRAME_PICK = "pose"  # the pose-picker checks below; time mode is tested with explicit options
 import localgcs  # noqa: E402
 
 try:
@@ -213,7 +215,22 @@ def fake_decode(movie, indices, out_dir, *, small, size=None):
     return paths
 
 
+# Sharpness frames: SCORE_SIDE on the long side, aspect kept, area-scaled (not 4K squashed to a 160x120 thumbnail).
+argv_seen, real_run = [], capture_import.subprocess.run
+capture_import.subprocess.run = lambda argv, **kw: argv_seen.append(argv)
+try:
+    capture_import._decode(Path("x.mov"), [3], Path(tempfile.mkdtemp()), small=True)
+except capture_import.ApiError:  # the stub wrote no frames
+    pass
+capture_import.subprocess.run = real_run
+assert capture_import.SCORE_SIDE == 480 and argv_seen[0][argv_seen[0].index("-vf") + 1] == \
+    "select=eq(n\\,3),scale=480:480:force_original_aspect_ratio=decrease:flags=area,format=gray", argv_seen
+pixels = bytes(random.Random(5).randrange(256) for _ in range(7 * 5))  # the fast score is the plain Laplacian variance
+lap = [4 * pixels[i] - pixels[i - 1] - pixels[i + 1] - pixels[i - 7] - pixels[i + 7] for y in range(1, 4) for i in range(y * 7 + 1, y * 7 + 6)]
+assert abs(capture_import.sharpness(b"P5 7 5 255\n" + pixels) - sum((v - sum(lap) / 15) ** 2 for v in lap) / 15) < 1e-9
+
 capture_import._decode = fake_decode
+capture_import.DECODE_CACHE_MB = 0  # these checks count real decodes; the decode cache has its own below
 request, files, report = capture_import.spatial_inputs("local", cid, {"fit_frames": 10, "gaussian_render_max_side": 128})
 vet = report["vetting"]
 assert request["geometry"] == "lidar" and report["geometry"] == "lidar", report
@@ -311,6 +328,60 @@ for bad in ({"fit_frames": 2}, {"fit_frames": 1001}, {"geometry": "nerf"}, {"gau
     except capture_import.ApiError as error:
         assert error.code == 400, (bad, error)
 assert capture_import.png_header(run / "depth/capture_bundle/depth/frame_00000000.png") == (64, 48, 16, 0)
+
+# Decode cache: a re-run of the same capture and settings decodes nothing and gives byte-identical
+# frames and the same capture_report; other picks reuse what overlaps; sizes never mix; bounded.
+calls = []
+
+
+def tagged_decode(movie, indices, out_dir, *, small, size=None):  # each JPEG ends with its own frame index
+    calls.append((small, size, tuple(sorted(indices))))
+    paths = fake_decode(movie, indices, out_dir, small=small, size=size)
+    for index, path in zip(sorted(indices), paths):
+        if not small:
+            path.write_bytes(path.read_bytes() + f"#{movie.name}:{index}".encode())
+    return paths
+
+
+def tags_match(result):  # every file holds the frame its report row names
+    files, report = result[1], result[2]
+    return [data.split(b"#")[-1].decode() for data in files.values()] == [f"{f['segment']}:{f['index']}" for f in report["frames"]]
+
+
+capture_import._decode, capture_import.DECODE_CACHE_MB = tagged_decode, 64
+cache_dir = capture_import._dir("local", cid) / "decode-cache"
+timed_opts = {"frame_pick": "time", "fit_fps": 4, "gaussian_render_max_side": 128}
+first = capture_import.spatial_inputs("local", cid, timed_opts)
+assert calls and first[2]["decode_cache"]["hits"] == 0 and first[2]["decode_cache"]["misses"] > 0 and tags_match(first)
+assert [p.name[16:] for p in cache_dir.glob("*-scores*")] == ["-scores-480.json"]  # keyed by score size: old scores are not reused
+calls.clear()
+again = capture_import.spatial_inputs("local", cid, timed_opts)
+assert calls == [] and again[2]["decode_cache"]["misses"] == 0, calls  # no ffmpeg at all
+assert again[1] == first[1]  # byte-identical frames, same names
+same = lambda report: {**report, "decode_cache": None, "frame_pick": {**report["frame_pick"], "score_s": None}}
+assert same(again[2]) == same(first[2]) and same(again[0]["capture_report"]) == same(first[0]["capture_report"])
+assert {k: v for k, v in again[0].items() if k != "capture_report"} == {k: v for k, v in first[0].items() if k != "capture_report"}
+calls.clear()
+posed = capture_import.spatial_inputs("local", cid, {"fit_frames": 10, "gaussian_render_max_side": 128})
+assert tags_match(posed) and posed[2]["decode_cache"]["hits"] > 0  # scores (and overlapping frames) reused
+assert all(set(indices) <= {f["index"] for f in posed[2]["frames"]} for small, _, indices in calls if not small)
+calls.clear()
+smaller = capture_import.spatial_inputs("local", cid, {**timed_opts, "gaussian_render_max_side": 64})
+assert [small for small, _, _ in calls] == [False] and calls[0][1] == (48, 64) and tags_match(smaller)  # new size: frames only
+assert all(capture_import.jpeg_size(data) == (48, 64) for data in smaller[1].values())
+assert all(capture_import.jpeg_size(data) == (96, 128) for data in first[1].values())
+movie = run / "video" / "capture_bundle" / f"{SEG}.mov"
+os.utime(movie, ns=(movie.stat().st_atime_ns, movie.stat().st_mtime_ns + 10**9))  # a changed movie is a new key
+calls.clear()
+changed = capture_import.spatial_inputs("local", cid, timed_opts)
+assert changed[2]["decode_cache"]["hits"] == 0 and tags_match(changed) and changed[1] == first[1]
+capture_import.DECODE_CACHE_MB = 300 / 2**20  # room for a handful of tiny test frames: least recently used go
+bounded = capture_import.spatial_inputs("local", cid, {**timed_opts, "gaussian_render_max_side": 96})
+assert tags_match(bounded) and sum(p.stat().st_size for p in cache_dir.iterdir()) <= 300
+assert not list(cache_dir.glob("*.tmp"))
+capture_import.DECODE_CACHE_MB = 0
+assert capture_import.spatial_inputs("local", cid, timed_opts)[2]["decode_cache"] is None
+capture_import._decode = fake_decode
 assert capture_import.jpeg_size(jpeg_header(96, 128)) == (96, 128)
 
 # ---- 4. worker.py's numpy LiDAR helpers (read from the file; no torch needed) -----------------
@@ -321,10 +392,12 @@ else:
     wanted = {"usable_depth", "unproject", "lidar_points", "voxel_downsample", "flythrough", "smooth_window", "voxel_fuse", "clear_path",
               "rotation_to_y", "level_rotation", "matrix_quaternion", "rotate_gaussians",
               "free_space_votes", "transient", "transient_pixels", "dilate", "rotate_sh1",
-              "depth_consensus", "moving_content", "resize_mask", "on_masked_surface", "add_boxes", "widen", "lidar_fog", "nearest_depth"}
+              "depth_consensus", "moving_content", "resize_mask", "on_masked_surface", "add_boxes", "widen", "lidar_fog", "nearest_depth",
+              "walk_path", "catmull_rom", "by_length", "gauss", "rate_limit", "nearest_on", "look_matrices", "spread",
+              "steer_walk", "walk_json"}
     nodes = [node for node in ast.parse(source).body
              if (isinstance(node, ast.FunctionDef) and node.name in wanted)
-             or (isinstance(node, ast.Assign) and any(getattr(target, "id", "").startswith(("LIDAR_", "TRANSIENT_", "PERSON_", "PATH_"))
+             or (isinstance(node, ast.Assign) and any(getattr(target, "id", "").startswith(("LIDAR_", "TRANSIENT_", "PERSON_", "PATH_", "WALK_"))
                                                        for target in node.targets))]
     worker = {"np": np, "os": os, "math": math}
     future = ast.parse("from __future__ import annotations").body
@@ -417,6 +490,88 @@ else:
     centres = -np.einsum("nji,nj->ni", cameras[:, :3, :3], cameras[:, :3, 3])
     shake = np.linalg.norm(np.diff(centres, 2, axis=0), axis=1)
     assert np.median(shake) < 0.002, np.median(shake)  # second difference: smooth, no frame-to-frame shake
+
+    # cinematic_mode "walk": a synthetic walk along the capture at walking pace, view turning at most
+    # WALK_MAX_YAW_DEG_S, never further than WALK_MAX_OFFSET_M from the real walk, at eye height.
+    rng = np.random.default_rng(7)
+
+    def capture(track, look_jitter_deg):  # world-to-camera rows along `track`, the phone looking around wildly
+        heading = np.arctan2(np.gradient(track[:, 2]), np.gradient(track[:, 0]))
+        swing = np.radians(rng.normal(scale=look_jitter_deg, size=len(track)))
+        rows = [worker["look_matrices"](centre[None], np.array([yaw]), math.radians(rng.normal(-10, 8)))[0][:3, :4]
+                for centre, yaw in zip(track, heading + swing)]
+        return np.array(rows)
+
+    floor, ceiling, fps = 0.0, 2.6, 30
+    ell = np.concatenate([np.stack([np.linspace(0, 12, 400), np.zeros(400), np.zeros(400)], 1),
+                          np.stack([np.full(400, 12.0), np.zeros(400), np.linspace(0, 10, 400)], 1)])
+    zig = np.stack([np.linspace(0, 16, 900), np.zeros(900), 1.5 * np.abs(((np.linspace(0, 16, 900) / 2) % 2) - 1)], 1)
+    for name, track in (("L", ell), ("zig-zag", zig)):
+        track = track + [0, 1.45, 0] + rng.normal(scale=[0.03, 0.05, 0.03], size=track.shape)  # hand shake, bobbing
+        walk = worker["walk_path"](capture(track, 35), fps=fps)
+        position, yaw, stats = walk["position"], walk["yaw"], walk["stats"]
+        rate = np.degrees(np.abs(np.diff(yaw))) * fps
+        assert rate.max() <= worker["WALK_MAX_YAW_DEG_S"] + 1e-6, (name, rate.max())
+        assert np.abs(np.diff(yaw, 2)).max() * fps * fps < math.radians(120), name  # no snap into or out of a turn
+        pace = np.linalg.norm(np.diff(position[:, [0, 2]], axis=0), axis=1) * fps
+        cruising = pace[(np.arange(len(pace)) > 3 * fps) & (np.arange(len(pace)) < len(pace) - 3 * fps)]
+        # Constant cruise; slower only through corners (the zig-zag turns every 2 m, so it slows often).
+        steady = cruising[cruising > 0.97 * worker["WALK_SPEED_M_S"]]
+        assert pace.max() < worker["WALK_SPEED_M_S"] + 0.02 and steady.std() < 0.02, (name, pace.max(), steady.std())
+        assert len(steady) > (0.6 if name == "L" else 0.1) * len(cruising) and np.median(cruising) > 0.6, (name, len(steady) / len(cruising))
+        assert cruising.min() > 0.1, (name, cruising.min())  # slows into a sharp corner, never stops mid-walk
+        assert np.abs(np.diff(pace)).max() * fps <= worker["WALK_ACCEL_M_S2"] + 0.15, (name, np.abs(np.diff(pace)).max() * fps)  # no jolts (+ frame-chord noise)
+        assert pace[0] < 0.1 and pace[-1] < 0.1 and (np.diff(pace[:fps]) >= -1e-3).all(), (name, pace[:3], pace[-3:])  # eased
+        gap = worker["nearest_on"](position[:, [0, 2]], track[:, [0, 2]])[1]
+        assert gap.max() <= worker["WALK_MAX_OFFSET_M"] + 0.03, (name, gap.max())  # (+ the 5 cm polyline between cameras)
+        assert floor + 1.0 < position[:, 1].min() and position[:, 1].max() < ceiling - 0.8, name
+        assert position[:, 1].std() < 0.03, (name, position[:, 1].std())  # eye height, not the phone's bobbing
+        assert abs(stats["duration_s"] - (len(yaw) - 1) / fps) < 0.1 and worker["WALK_MIN_S"] <= stats["duration_s"] <= worker["WALK_MAX_S"]
+        rot = worker["look_matrices"](position, yaw, walk["pitch"])[:, :3, :3]
+        assert np.allclose(rot @ rot.transpose(0, 2, 1), np.eye(3), atol=1e-9) and np.allclose(np.linalg.det(rot), 1)
+        assert np.abs(rot[:, 0, 1]).max() < 1e-9  # no roll: the camera's x axis stays level
+        assert np.allclose(rot[:, 2, 1], math.sin(walk["pitch"]))  # constant pitch
+    # The L: 22 m (a little less: the corner is rounded) at 1.1 m/s plus easing and the corner; looks down the first leg at the start, the second at the end.
+    walk = worker["walk_path"](capture(ell + [0, 1.45, 0], 0), fps=fps)
+    assert 20.5 < walk["stats"]["path_length_m"] < 22.2 and 20 < walk["stats"]["duration_s"] < 30, walk["stats"]
+    assert abs(math.degrees(walk["yaw"][-1]) - 90) < 2 and abs(math.degrees(walk["yaw"][0])) < 2
+    assert worker["walk_path"](capture(np.tile([0, 1.4, 0], (50, 1)) + rng.normal(scale=0.02, size=(50, 3)), 30)) is None  # stood still
+    # Long walks speed up to fit WALK_MAX_S; short ones slow down to last WALK_MIN_S.
+    long = worker["walk_path"](capture(np.stack([np.linspace(0, 400, 4000), np.full(4000, 1.4), np.zeros(4000)], 1), 0))
+    short = worker["walk_path"](capture(np.stack([np.linspace(0, 6, 60), np.full(60, 1.4), np.zeros(60)], 1), 0))
+    assert abs(long["stats"]["duration_s"] - worker["WALK_MAX_S"]) < 1 and abs(short["stats"]["duration_s"] - worker["WALK_MIN_S"]) < 1
+
+    # Coverage steering: where the walk's view shows unfitted space (fake coverage: only views within 30
+    # deg of the capture's look are fitted), it turns toward the capture's view, then zooms, rate-limited.
+    walk = worker["walk_path"](capture(ell + [0, 1.45, 0], 0), fps=fps)
+    walk["assist_yaw"] = walk["yaw"] + np.where(np.arange(len(walk["yaw"])) < 300, 0.0, math.radians(60))
+    first = walk["yaw"].copy()
+
+    def coverage(mats, zoom):
+        forward = mats[:, 2, :3]
+        seen = np.arctan2(forward[:, 2], forward[:, 0])
+        index = [int(np.argmin(np.linalg.norm(walk["position"] - -m[:3, :3].T @ m[:3, 3], axis=1))) for m in mats]
+        off = np.abs(np.angle(np.exp(1j * (seen - walk["assist_yaw"][index]))))
+        return np.where(off < math.radians(30), 1.0, 0.5) + 0.04 * (np.asarray(zoom) - 1)
+
+    stats = worker["steer_walk"](walk, coverage, 0.9, 1.5)
+    turned = np.angle(np.exp(1j * (walk["yaw"] - first)))
+    assert np.abs(turned[:200]).max() < 1e-6 and stats["pulled_frames"] > 0, stats  # untouched where coverage was fine
+    assert np.degrees(np.abs(turned[400:-60])).min() > 40, np.degrees(turned[400:-60]).min()
+    rate = np.degrees(np.abs(np.diff(walk["yaw"]))) * fps
+    assert rate.max() <= worker["WALK_MAX_YAW_DEG_S"] + 1e-6 and walk["stats"]["yaw_rate_max_deg_s"] == round(float(rate.max()), 2)
+    assert stats["coverage_p10_after"] >= stats["coverage_p10_before"]
+
+    # walk_path.json: three.js cameras (looking down -Z) that look where the planned OpenCV cameras look.
+    saved = worker["walk_json"](walk, 65.0, 1512 / 840)
+    json.dumps(saved)
+    assert saved["schema"] == "augur.walk_path.v1" and saved["fps"] == 10 and len(saved["t"]) == len(saved["position"]) == len(saved["quaternion"])
+    assert abs(saved["t"][-1] - (len(walk["yaw"]) - 1) / fps) < 1e-3 and saved["duration_s"] == walk["stats"]["duration_s"]
+    for when, (qx, qy, qz, qw), place in zip(saved["t"][::25], saved["quaternion"][::25], saved["position"][::25]):
+        frame = int(round(when * fps))
+        forward = -np.array([2 * (qx * qz + qw * qy), 2 * (qy * qz - qw * qx), 1 - 2 * (qx * qx + qy * qy)])  # R @ -Z
+        planned = worker["look_matrices"](walk["position"][frame:frame + 1], walk["yaw"][frame:frame + 1], walk["pitch"])[0]
+        assert np.allclose(forward, planned[2, :3], atol=1e-3) and np.allclose(place, walk["position"][frame], atol=1e-3)
 
     # Levelling (photo uploads without ARKit gravity): tilt a level room by a known rotation and
     # recover up within 1 degree, from the floor plane and from the cameras alone.
@@ -760,7 +915,7 @@ else:
     assert wanted <= set(cap), wanted - set(cap)
     # Every option is off unless asked for: the old fit, byte for byte.
     defaults = cap["capture_options"]({})
-    assert defaults["rolling_shutter_s"] == 0 and not defaults["person_boxes"] and not defaults["seed_people"] and not defaults["da3_far"]
+    assert defaults["rolling_shutter_s"] == 0 and defaults["person_boxes"] and defaults["seed_people"] and defaults["da3_far"]  # masks and far depth on by default since 2026-11-09
     assert cap["capture_options"]({"rolling_shutter_s": "0.015", "da3_far": "yes"})["rolling_shutter_s"] == 0.015
 
     # Twist rates: a camera nudged by se3 exp(rate * dt) gives rate back (rotation exactly, translation to first order).

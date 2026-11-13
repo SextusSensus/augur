@@ -131,6 +131,7 @@ with tempfile.TemporaryDirectory() as tmp:
     mesh, r = detail_mesh(renders(), truth_points, tmp, voxel=0.01)
     for name in ("scene-detail.ply", "scene-detail.glb", "scene-detail-points.ply"):
         assert (tmp / name).stat().st_size > 0, name
+    assert r["glb_web_error"] is None and 0 < r["glb_web"]["triangles"] <= r["triangle_count"], (r["glb_web_error"], r["glb_web"])
     err = truth_scene.compute_distance(o3d.core.Tensor(np.asarray(mesh.vertices, np.float32))).numpy()
     assert np.percentile(err, 50) < 0.003 and np.percentile(err, 99) < 0.012, np.percentile(err, [50, 99])  # no flying surface
     cloud = o3d.io.read_point_cloud(str(tmp / "scene-detail-points.ply"))
@@ -154,3 +155,50 @@ with tempfile.TemporaryDirectory() as tmp:
           "points": r["point_count"], "mesh_err_p50_p99_m": np.round(np.percentile(err, [50, 99]), 4).tolist(),
           "rss_growth_mb": r["rss_growth_peak_mb"], "bytes_x_voxel2_per_m2": round(r["rss_growth_peak_mb"] * 2**20 * 0.01**2 / area),
           "timings_s": r["timings_s"]}))
+
+
+# ---- web GLB: floaters, holes, flat-only smoothing, decimation (chunked too), colours ------------
+from collision_mesh import MAX_RSS_MB, web_mesh, write_web_glb  # noqa: E402
+
+box = o3d.geometry.TriangleMesh.create_box(2.0, 1.0, 1.5).translate((-1.0, -0.5, -0.75))  # corners at +-1, +-0.5, +-0.75
+for _ in range(6):
+    box = box.subdivide_midpoint(1)  # 49k triangles, ~3 cm edges
+box.remove_duplicated_vertices()
+v = np.asarray(box.vertices)
+on_face = (np.abs(np.abs(v) - [1.0, 0.5, 0.75]) < 1e-6).sum(axis=1) == 1  # face interiors; edges and corners stay exact
+noisy = v.copy()
+noisy[on_face] += rng.normal(0, 0.004, (on_face.sum(), 3)) * (np.abs(np.abs(v[on_face]) - [1.0, 0.5, 0.75]) < 1e-6)  # bumps along the normal
+centre = np.asarray(box.vertices)[np.asarray(box.triangles)].mean(axis=1)
+hole = (np.abs(centre[:, 1] + 0.5) < 1e-3) & (np.hypot(centre[:, 0], centre[:, 2]) < 0.04)  # a glossy-floor dropout
+box.vertices = o3d.utility.Vector3dVector(noisy)
+box.remove_triangles_by_mask(hole)
+box.remove_unreferenced_vertices()
+box.vertex_colors = o3d.utility.Vector3dVector(np.tile([0.2, 0.5, 0.8], (len(box.vertices), 1)))
+floater = o3d.geometry.TriangleMesh.create_box(0.05, 0.05, 0.05).translate((0.0, 0.0, 0.0))  # 0.015 m², inside the room
+floater.vertex_colors = o3d.utility.Vector3dVector(np.ones((8, 3)))
+dirty = box + floater
+def plane_err(m):  # floor flatness, away from the walls
+    w = np.asarray(m.vertices)
+    return np.abs(w[(np.abs(w[:, 1] + 0.5) < 0.02) & (np.abs(w[:, 0]) < 0.9) & (np.abs(w[:, 2]) < 0.65)][:, 1] + 0.5)
+
+for budget in (MAX_RSS_MB, 5):  # 5 MB: forces the chunked decimation path
+    web, info = web_mesh(dirty, target_tris=12_000, hole_m=0.2, max_rss_mb=budget)
+    assert info["floaters_removed"] == 1 and info["hole_triangles_added"] > 0, info
+    assert 0 < info["triangles"] <= 12_000 * 1.02 and (info["decimation_chunks"] > 1) == (budget == 5), info
+    assert info["smoothing"]["moved_m_p50_p99"][1] <= 0.01 + 1e-6, info["smoothing"]
+    w = np.asarray(web.vertices)
+    assert np.abs(w.max(axis=0) - [1.0, 0.5, 0.75]).max() < 0.015 and np.abs(w.min(axis=0) + [1.0, 0.5, 0.75]).max() < 0.015, (w.min(0), w.max(0))
+    assert plane_err(web).mean() < 0.6 * plane_err(box).mean(), (plane_err(web).mean(), plane_err(box).mean())  # bumps flattened
+    corner = np.linalg.norm(w - [1.0, 0.5, 0.75], axis=1).min()
+    assert corner < 0.015, corner  # the corner was kept, not rounded off
+    assert web.has_vertex_colors() and np.allclose(np.asarray(web.vertex_colors).mean(axis=0), [0.2, 0.5, 0.8], atol=0.01)
+
+with tempfile.TemporaryDirectory() as tmp:
+    truth_box = np.asarray(box.sample_points_uniformly(200_000).points)
+    report = write_web_glb(dirty, truth_box, Path(tmp) / "web.glb", target_tris=12_000, hole_m=0.2)
+    assert report["bytes"] == (Path(tmp) / "web.glb").stat().st_size > 0 and report["triangles_in"] == len(dirty.triangles)
+    assert report["agreement_with_pointcloud"]["tol_0.01"]["mesh_within_tol_of_cloud"] > 0.98, report["agreement_with_pointcloud"]
+    import trimesh
+    glb = trimesh.load(Path(tmp) / "web.glb", force="mesh")
+    assert len(glb.faces) == report["triangles"] and glb.visual.vertex_colors[:, :3].mean(axis=0)[2] > 190, glb.visual.vertex_colors[:3]
+print("test_collision_mesh: web glb ok", json.dumps({k: info[k] for k in ("triangles_in", "triangles", "hole_triangles_added", "decimation_chunks")}))

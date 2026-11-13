@@ -21,7 +21,7 @@ samples frames from a synthetic capture video; without them it prints `SKIP:` fo
 
 Estimates from reading the code and library sources; nothing here has been measured on a GPU yet.
 Each worker picks its low-VRAM profile automatically; the knob in Notes overrides the detected size.
-On WSL2 / Docker Desktop, raise the VM memory in `%UserProfile%\.wslconfig` (default is half of RAM).
+On WSL2 / Docker Desktop the container sees only the memory WSL gives its VM (see "Hardware profile").
 
 | Job kind | Models | 8 GB card | Min system RAM | Notes |
 |---|---|---|---|---|
@@ -32,6 +32,33 @@ On WSL2 / Docker Desktop, raise the VM memory in `%UserProfile%\.wslconfig` (def
 | worldgen | WorldGen DA-2 depth | ~3 GiB; back-projection on CPU below 12 GB | 2K ~3 GB, 8K ~13 GB | `WORLDGEN_LOW_VRAM_GIB` |
 | object | FLUX.1-schnell NF4 + TRELLIS.2-4B (512) | ~6.8 GiB | ~16 GB (swap on 16 GB boxes) | `OBJECT_LOW_VRAM_GIB`; 512 geometry and 4096 textures below 20 GB. RMBG-2.0 is non-commercial |
 | decide | Physical World Model | none (CPU) | <1 GB | needs its trained artifacts, which are not in the repo |
+
+### Hardware profile
+
+`spatial/service/hardware.py` measures the machine (card size from `nvidia-smi` or, in the GPU job, torch; the
+container's `MemTotal`; CPU threads; free disk) and derives the spatial limits from it: Gaussian cap, fit
+side, frames per scan, LiDAR seed points and voxel, GPU slots, capture imports and the spatial timeout. Its
+docstring has the table for 8/12/16/24 GB cards x 12/16/32/64 GB of RAM. On today's laptop (RTX 5060 8 GB,
+11.7 GiB container) it gives the old constants: 2.98M Gaussians, 960 px, 1000 frames, 2M seeds at 2 cm, 2 slots.
+Every job's `reconstruction.json` has `hardware`: the profile, the derived limits, the request fields and env
+knobs that overrode them, the values the job ran with, its planned timeout, and the largest
+`bytes_per_gaussian_observed` of the last 10 fits (pass it as `bytes_per_gaussian` to size the cap from
+measurement; it is never applied on its own). Per-job options and the env knobs below still win.
+
+- **Adding RAM (WSL2):** the container sees what WSL gives its VM, by default half of the machine's RAM. After
+  an upgrade, set it in `%UserProfile%\.wslconfig` and restart WSL (`wsl --shutdown`, then start Docker Desktop):
+
+  ```ini
+  [wsl2]
+  memory=56GB      # leave Windows ~8 GB
+  processors=16
+  ```
+
+  `docker exec augur-augur-1 head -1 /proc/meminfo` shows what the profile will see.
+- **Simulating a smaller box:** `sim_vram_gb` / `sim_ram_gb` in a spatial request (one job), or
+  `AUGUR_SIM_VRAM_GB` / `AUGUR_SIM_RAM_GB` (every job; the server's frame cap, slots and imports read them at
+  start). A simulated card also caps torch's allocator at that size, so an out-of-memory is real. Never above
+  the real hardware.
 
 ## Setup (Linux or WSL2)
 
@@ -102,13 +129,13 @@ On WSL2 / Docker Desktop, raise the VM memory in `%UserProfile%\.wslconfig` (def
 | `AUGUR_MAX_CAPTURE_BYTES` | `68719476736` (64 GiB) | Cap on a capture zip upload, and separately on what it unpacks to. |
 | `AUGUR_MAX_CAPTURE_ENTRIES` | `200000` | Cap on files in a capture zip (a run has one depth PNG per two camera frames). |
 | `AUGUR_FFMPEG`, `AUGUR_FFPROBE` | `ffmpeg`, `ffprobe` on PATH | Used for capture summaries and frame sampling (the Docker image has them). |
-| `AUGUR_IMPORT_WORKERS` | `1` | Capture imports (`POST /captures/<id>/jobs/spatial`) that run at once, on the CPU beside the GPU job. Each 4K decode is memory heavy. |
-| `AUGUR_GPU_SLOTS` | `2` (`1` without `fcntl`, e.g. Windows) | Spatial jobs that run at once. Each worker flocks `AUGUR_GPU_LOCK` before its first CUDA call, so only one is on the GPU; the others download, seed LiDAR or solve SfM on the CPU meanwhile (their wait does not count against the timeout). Every other kind runs alone. `1`: one job at a time. Each extra slot holds a prepared job's frames in RAM. |
+| `AUGUR_IMPORT_WORKERS` | hardware profile: `1` below ~24 GiB of RAM | Capture imports (`POST /captures/<id>/jobs/spatial`) that run at once, on the CPU beside the GPU job. Each 4K decode is memory heavy. |
+| `AUGUR_GPU_SLOTS` | hardware profile: `2` on 12 GiB, `3` from ~24 GiB (`1` without `fcntl`, e.g. Windows) | Spatial jobs that run at once. Each worker flocks `AUGUR_GPU_LOCK` before its first CUDA call, so only one is on the GPU; the others download, seed LiDAR or solve SfM on the CPU meanwhile (their wait does not count against the timeout). Every other kind runs alone. `1`: one job at a time. Each extra slot holds a prepared job's frames in RAM. |
 | `AUGUR_GPU_LOCK` | `$LOCAL_STORAGE_ROOT/.gpu.lock` | The GPU lock file. reconstruction.json `gpu_slot` records each job's prepare, wait and held seconds. |
 | `AUGUR_CANCEL_GRACE` | `60` | Seconds a worker that polls its cancel marker gets before the server kills it. |
 | `AUGUR_PYTHON_<KIND>` | the server's Python | Interpreter (venv) for that kind. |
 | `AUGUR_PYTHONPATH_<KIND>` | empty | Extra import paths, placed after `local/`. |
-| `AUGUR_TIMEOUT_<KIND>` | spatial/panorama/worldgen 3600, viewcrafter 7200, framecrafter/object 10800 | Seconds. These are the cloud defaults; consumer GPUs may need more. |
+| `AUGUR_TIMEOUT_<KIND>` | spatial: 1.5x its planned work (frames x steps), at least 3600; panorama/worldgen 3600, viewcrafter 7200, framecrafter/object 10800 | Seconds. These are the cloud defaults; consumer GPUs may need more. |
 
 `<KIND>` is one of `SPATIAL FRAMECRAFTER VIEWCRAFTER PANORAMA WORLDGEN OBJECT`.
 
@@ -143,6 +170,16 @@ then draws it in the browser:
   phone's roll and pitch): `reconstruction.json` `"up"` when present, else +Y, except older DA3 jobs
   whose world is the first camera's OpenCV frame (y down), detected by `viewer_camera.up` pointing
   down. The arrow keys pan and no longer roll; **Level** turns the view to the horizon with no roll.
+- **Walk mode** (on by default when the job has cameras; the **Walk** button toggles it): Street-View-like
+  moves at eye height along the capture path (`static/walk.js`). Points ~1 m apart are built in the
+  browser from `walk_path.json` when the job has one, else from `reconstruction.json` `extrinsic` (the fitted
+  cameras, smoothed); a point within 0.6 m of an earlier one is reused, which links passes that revisit a
+  place. You only ever move along those links, so never through a wall the capture did not cross. Drag
+  looks around (yaw/pitch about world up, no roll), a click on the floor, a dot or an arrow glides there
+  (0.6-4 s, eased), Up/W and Down/S step, Left/Right/A/D turn 30°, the wheel zooms the field of view, and
+  **Play walk** replays `walk_path.json` (its timing, view and hfov), else the capture walk at 1.2 m/s.
+  Floor dots and clicks assume the floor 1.4 m below the camera (`EYE_DROP_M`); dots of other passes show
+  through walls, but a click on one still walks the linked path.
 - **Points** (`scene.ply`), **GLB** (`scene.glb`) and **Cinematic** (`cinematic.mp4`) are one click
   away; use them if a splat fails to load.
 - **Objects**: the delivered `.glb` with three.js under neutral studio lighting (RoomEnvironment).
@@ -155,7 +192,7 @@ same GPU runs the jobs.
 **Download** (in the viewer, and on a finished job's detail): the splat (`scene-splat.ply`), the compact
 `scene.splat`, the point cloud (`scene.ply`), the `.glb` when there is one, and **Offline viewer (.zip)**.
 That zip, `GET /jobs/<id>/viewer.zip`, holds `index.html`, the same `viewer.js` and vendored libraries,
-the splat and `scene.json` (splat file, start camera, world up), and opens the same level view with no
+the splat and `scene.json` (splat file, start camera, world up, cameras and `walk_path.json` for walk mode), and opens the same level view with no
 Augur server and no network. Browsers block module scripts and `fetch()` on `file://` pages, and the
 splat can be hundreds of MB, so it is not embedded: run the bundled `serve.py` (Python 3 stdlib; it
 serves the folder on `127.0.0.1:8800` and opens the browser) or any static server in the folder.
@@ -279,6 +316,23 @@ marks the end), the splat stored uncompressed.
 curl -s -H "$AUTH" -o viewer.zip $AUGUR/jobs/$JOB/viewer.zip && unzip viewer.zip && python augur-*/serve.py
 ```
 
+### `POST /jobs/{id}/robot_sim`, `GET /robots`: robots in the captured scene
+
+Runs `spatial/service/robot_sim.py` (CPU MuJoCo 3.9 in the models venv, never the GPU, one run at a time)
+on a finished spatial job: the scene's collision geometry becomes a heightfield (geometry above the robot
+is dropped, so doorways stay open), the robot is placed at `spawn` (Augur world, metres, +Y up) facing
+`yaw` (radians about +Y, 0 = +X), and its walking policy follows `cmd` for `seconds` (at most 60).
+Booster K1/T1/T2 use booster_deploy's policies, Unitree G1/H1/H1-2 unitree_rl_gym's, Go2/B2 only stand.
+Blocks until done (tens of seconds); 409 while another run is going. The answer has `outcome` (fell,
+collisions, distance) and `files`; outputs stay in `spatial-jobs/<id>/robot_sim/<run>/`: `rollout.json`
+(50 Hz world poses of every body, `[x, y, z, qx, qy, qz, qw]`), `outcome.json`, `scene.xml` + `scene.hfield`.
+A rollout is simulated (synthetic) data. `GET /robots` lists the robots (`/mnt/models/robots/web/robots.json`,
+with each one's licence and a measured flat-floor check); `GET /robots/<id>.glb` is its model, one node per body.
+
+```bash
+curl -s -H "$AUTH" --json '{"robot":"k1","spawn":[-7.3,-1.07,-5.7],"yaw":0,"cmd":{"vx":0.5,"wz":0},"seconds":8}' $AUGUR/jobs/$JOB/robot_sim
+```
+
 ### `GET /files/<path>`: download
 
 The path is relative to the bucket, for example `spatial-jobs/<id>/scene.splat`. Paths that
@@ -345,7 +399,7 @@ curl -s -H "$AUTH" -d '{"frames": 24}' $AUGUR/captures/$CAPTURE/jobs/spatial
   - **Which frames.** With poses: farthest-point sampling over camera position plus view
     direction (1 m per unit of direction), among frames whose tracking was `normal`. Without:
     even spacing in time. Each pick then competes with the frames 2 and 4 either side of it,
-    scored by variance of the Laplacian on a 160x120 grey decode; the sharpest wins.
+    scored by variance of the Laplacian on a grey decode 480 px on the long side (aspect kept); the sharpest wins.
   - **Poses.** Passed as `extrinsics`/`intrinsics` only when every chosen frame has a pose and the
     video size matches the intrinsics (checked through the recorded field of view). Then the
     frames are decoded with `-noautorotate`, in the sensor layout the intrinsics describe.

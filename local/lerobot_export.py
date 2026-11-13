@@ -7,7 +7,7 @@
 
 One capture = one episode. --mentra-only: one Mentra Live run alone (export_mentra; first-person head
 pose + claw/arm actions at the ~8 Hz hand rate, JPEGs sample-and-held with a freshness mask). Needs numpy, pyarrow and pandas (pandas only writes meta/tasks.parquet the
-way LeRobot reads it back) and the ffmpeg/ffprobe that capture_import uses.
+way LeRobot reads it back), OpenCV for any Mentra run (mentra_retarget), and the ffmpeg/ffprobe that capture_import uses.
 
 Layout verified against lerobot 0.6.1 (PyPI, Nov 2026; CODEBASE_VERSION = "v3.0" in
 lerobot/datasets/dataset_metadata.py) by building a reference dataset with LeRobotDataset.create()
@@ -39,6 +39,8 @@ Frames and units (README "humanoid robot training data"):
 - timestamp = k / fps from the first video frame with a pose and normal ARKit tracking (the
   "limited / initializing" start, where translation is frozen, is cut off); third_dt_s is how far
   the video frame (and its pose) actually used sits from that time.
+- action_valid = 1 when action[k] is a measured step: third_valid on rows k and k+1 and no tracking
+  snap between them (faster than capture_import's AUGUR_POSE_JUMP_M_S / _DEG_S); 0 on the last row.
 - third_valid = 1 when that frame's tracking is normal and it is within one output step of its
   time; 0 marks a later tracking dip or a filled gap, so a policy can mask the row.
 """
@@ -120,6 +122,17 @@ def actions(state: np.ndarray) -> np.ndarray:
         dq = qmul(conj, state[k + 1, 3:])
         act[k, 3:] = dq if dq[3] >= 0 else -dq
     return act
+
+
+def action_valid(action: np.ndarray, third_valid: np.ndarray, fps: float) -> np.ndarray:
+    """1 where action[k] is a real step: rows k and k+1 valid and no tracking snap between them (faster
+    than capture_import's JUMP_SPEED m/s or JUMP_TURN deg/s); 0 on the last row (no k+1)."""
+    speed = np.linalg.norm(action[:, :3], axis=1) * fps
+    turn = np.degrees(2 * np.arccos(np.clip(np.abs(action[:, 6]), 0.0, 1.0))) * fps
+    out = np.zeros(len(action))
+    out[:-1] = third_valid[:-1] * third_valid[1:]
+    out[(speed > ci.JUMP_SPEED) | (turn > ci.JUMP_TURN)] = 0
+    return out
 
 
 # ---- video ------------------------------------------------------------------------------------
@@ -212,30 +225,12 @@ def stats(values: np.ndarray, image: bool = False) -> dict:
 # ---- Mentra -----------------------------------------------------------------------------------
 
 def clock(records: list[dict]) -> None:
-    """Set an epoch time `t` on every record from its frameId and whole-second stamp.
+    """Set an epoch time `t` on every record from its frameId and whole-second stamp: mentra_retarget.clock,
+    the one Mentra clock for every export. (This module's own interpolated between per-second marks, which
+    piled every frame before a stream stall onto one instant at the end of its second.)"""
+    import mentra_retarget  # here: mentra_retarget imports this module
 
-    Stamps are whole seconds (taken as truncated); frameId counts the glasses' camera frames, ~31 a
-    second while it runs but with stalls, so one straight line is off by seconds on long runs. The
-    smallest frameId seen in each second marks that second's start; t interpolates between those
-    marks and is clamped into the record's own [stamp, stamp + 1)."""
-    stamped = [(r["frameId"], mi._epoch(r.get("timestamp"))) for r in records]
-    first: dict[float, int] = {}
-    for frame_id, stamp in stamped:
-        if stamp is not None and frame_id < first.get(stamp, math.inf):
-            first[stamp] = frame_id
-    knots = []
-    for stamp in sorted(first):  # keep frameId increasing with time
-        if not knots or first[stamp] > knots[-1][0]:
-            knots.append((first[stamp], stamp))
-    if not knots:
-        raise SystemExit("no timestamped Mentra records")
-    steps = [(b[0] - a[0]) / (b[1] - a[1]) for a, b in zip(knots, knots[1:])]
-    rate = float(np.median(steps)) if steps else 30.0  # extends the last second past its mark
-    knots.append((knots[-1][0] + rate, knots[-1][1] + 1))
-    ids, times = np.array(knots, float).T
-    for record, (frame_id, stamp) in zip(records, stamped):
-        t = float(np.interp(frame_id, ids, times))
-        record["t"] = t if stamp is None else min(max(t, stamp), stamp + 0.999)
+    mentra_retarget.clock(records)
 
 
 def mentra_clock(root: Path) -> tuple[list[dict], list[dict]]:
@@ -392,11 +387,14 @@ def export(capture: Path, out: Path, fps: int = 10, task: str = "unlabeled", lon
     image_stats = {keys[0]: enc.close()}
 
     state = states([f["pose"] for f in frames])
-    columns = {"observation.state": state, "action": actions(state), "third_dt_s": third_dt, "third_valid": third_valid}  # shape [1] = a plain scalar column, as LeRobot reads it
+    action = actions(state)
+    columns = {"observation.state": state, "action": action, "action_valid": action_valid(action, third_valid, fps),
+               "third_dt_s": third_dt, "third_valid": third_valid}  # shape [1] = a plain scalar column, as LeRobot reads it
     features["observation.state"] = feature("float32", ["x", "y", "z", "qx", "qy", "qz", "qw"])
     features["action"] = feature("float32", ["dx", "dy", "dz", "dqx", "dqy", "dqz", "dqw"])
     features["third_dt_s"] = feature("float32", ["dt_s"])
     features["third_valid"] = feature("float32", ["valid"])
+    features["action_valid"] = feature("float32", ["valid"])
 
     run = found["run"]
     started = run.get("startedAt")
@@ -438,7 +436,8 @@ def export(capture: Path, out: Path, fps: int = 10, task: str = "unlabeled", lon
         ego_report = {"run": mentra_root.name, "device": json.loads((mentra_root / "manifest.json").read_text()).get("device")
                       if (mentra_root / "manifest.json").is_file() else None,
                       "clock_offset_s": offset, "clock_offset_source": "assumed 0" if clock_offset_s is None else "given",
-                      "clock": "frameId interpolated between per-second marks; stamps taken as truncated whole seconds",
+                      "clock": "mentra_retarget.clock: frameId after its second's first frameId at that second's rate "
+                               "(the run's median rate before a stall); stamps taken as truncated whole seconds",
                       "ambiguous_hand_records": sum(sides(h)[1] for h in hands),
                       "image_tolerance_s": EGO_TOLERANCE_S,
                       "hand_tolerance_s": HAND_TOLERANCE_S, "frames_with_image": int(sum(v[0] for v in valid)),
@@ -466,6 +465,7 @@ def export(capture: Path, out: Path, fps: int = 10, task: str = "unlabeled", lon
                  "max_abs_third_dt_s": float(np.abs(third_dt).max()), "seconds_exported": n / fps,
                  "cut_at_start_tracking_not_normal": {"frames": len(cut), "seconds": times[0] - cut[0]["timestamp"] if cut else 0.0},
                  "rows_third_invalid": np.flatnonzero(third_valid == 0).tolist(),
+                 "rows_action_invalid": np.flatnonzero(columns["action_valid"] == 0).tolist(),
                  "seconds_available": times[-1] - times[0]},
         "source_frames": [{"movie": f["movie"].name, "index": f["index"], "frame_id": f["frame_id"]} for f in frames],
         "capture_problems": found["problems"], "ego": ego_report,

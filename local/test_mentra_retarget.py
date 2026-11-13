@@ -213,6 +213,22 @@ with tempfile.TemporaryDirectory() as temp:
     except SystemExit as e:
         assert "is not" in str(e)
     (job / "inputs" / "in-2.jpg").write_bytes((root / "frames" / "V61.jpg").read_bytes())
+    # Jobs since 2026-11-09 also publish the held-out views' SfM cameras: frameId 31 is then measured, not interpolated.
+    c2w[31] = yaw(25, 0.4)
+    recon |= {"holdout_extrinsic": [np.linalg.inv(c2w[31])[:3].tolist()], "holdout_extrinsic_views": [1]}
+    (job / "reconstruction.json").write_text(json.dumps(recon))
+    ids, c2ws, meta = mr.load_sfm(job / "reconstruction.json", root)
+    assert ids == [1, 31, 61, 200] and meta["posed_holdout_frame_ids"] == [31] and meta["holdout_frame_ids"] == [31]
+    assert all(np.allclose(m, c2w[f]) for f, m in zip(ids, c2ws))
+    assert not mr.head_at(ids, c2ws, 31)["interpolated"] and np.allclose(mr.head_at(ids, c2ws, 31)["c2w"], c2w[31])
+    recon["holdout_extrinsic_views"] = [3]  # a view that is also fitted: refused
+    (job / "reconstruction.json").write_text(json.dumps(recon))
+    try:
+        mr.load_sfm(job / "reconstruction.json", root)
+        raise AssertionError("held-out camera on a fitted view not caught")
+    except SystemExit as e:
+        assert "held-out cameras" in str(e)
+    del recon["holdout_extrinsic"], recon["holdout_extrinsic_views"]
     recon["pose_source"] = "da3"
     (job / "reconstruction.json").write_text(json.dumps(recon))
     ids, c2ws, meta = mr.load_sfm(job / "reconstruction.json", root)
