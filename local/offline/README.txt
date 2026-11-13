@@ -12,8 +12,12 @@ Opening index.html directly from disk (file://) does not work: browsers block mo
 file downloads on file:// pages. The splat is not embedded in the page because it can be hundreds
 of megabytes.
 
-Drag to orbit, right-drag or arrow keys to pan, scroll to zoom. Level turns the view to the
+It opens in walk mode, like Street View: you stand at eye height on the path the capture walked.
+Drag to look around, click the floor, a dot or an arrow to walk there, Up/W and Down/S to step,
+Left/Right or A/D to turn, scroll to zoom. Play walk replays the capture's walk. Walk turns it off:
+then drag to orbit, right-drag or arrow keys to pan, scroll to zoom. Level turns the view to the
 horizon; Reset view goes back to the start.
 
-Files: scene.json (which splat file, the start camera and world up), scene-splat.ply (fitted 3D
-Gaussians, INRIA PLY) or scene.splat (compact), index.html, viewer.js, vendor/.
+Files: scene.json (which splat file, the start camera, world up, and the fitted cameras or
+walk_path that walk mode builds its points from), scene-splat.ply (fitted 3D Gaussians, INRIA PLY)
+or scene.splat (compact), index.html, viewer.js, walk.js, vendor/.
