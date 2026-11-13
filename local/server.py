@@ -13,6 +13,7 @@ import dataclasses
 import hmac
 import importlib.util
 import json
+import math
 import mimetypes
 import os
 import queue
@@ -41,22 +42,24 @@ os.environ["LOCAL_STORAGE_ROOT"] = str(Path(os.environ.get("LOCAL_STORAGE_ROOT")
 import localgcs  # noqa: E402  (lives next to this file)
 import capture_import  # noqa: E402
 from capture_import import ApiError  # noqa: E402
+import hardware  # noqa: E402  (spatial/service/hardware.py: capture_import put it on sys.path)
+LIMITS = capture_import.LIMITS  # this box's profile-derived limits (no CUDA in this process)
 
 BUCKET = "local"
 API_KEY = os.environ.get("AUGUR_API_KEY", "").strip()
 MAX_BODY = int(os.environ.get("AUGUR_MAX_BODY_BYTES", 256 * 1024 * 1024))
 MAX_UPLOAD = int(os.environ.get("AUGUR_MAX_UPLOAD_BYTES", 200 * 1024 * 1024))  # per streamed photo
 CANCEL_GRACE = float(os.environ.get("AUGUR_CANCEL_GRACE", 60))
-# ponytail: one capture import at a time by default; a 4K HEVC decode is memory heavy. Raise it
-# only on a box with RAM to spare for several decodes at once.
-IMPORT_WORKERS = max(1, int(os.environ.get("AUGUR_IMPORT_WORKERS", 1)))
+# ponytail: one capture import at a time below ~24 GiB of RAM; a 4K HEVC decode is memory heavy
+# (hardware.limits import_workers: RAM / 24 GiB, at most threads / 8).
+IMPORT_WORKERS = max(1, int(os.environ.get("AUGUR_IMPORT_WORKERS") or LIMITS["import_workers"]))
 # The GPU slot. Workers of a "gpu_lock" kind flock GPU_LOCK themselves, only around their GPU work
 # (worker.py gpu_slot), so up to GPU_SLOTS of them run at once: one on the card, the others
 # downloading, seeding or solving SfM on the CPU. Every other kind runs alone. No fcntl (Windows):
 # one job at a time, as before. AUGUR_GPU_SLOTS=1 also restores that.
 try:
     import fcntl  # noqa: F401  (the workers take the lock; this only checks they can)
-    GPU_SLOTS = max(1, int(os.environ.get("AUGUR_GPU_SLOTS", 2)))
+    GPU_SLOTS = max(1, int(os.environ.get("AUGUR_GPU_SLOTS") or LIMITS["gpu_slots"]))  # 2 on 12 GiB, 3 from ~24 GiB
 except ImportError:
     GPU_SLOTS = 1
 GPU_LOCK = Path(os.environ.get("AUGUR_GPU_LOCK") or Path(os.environ["LOCAL_STORAGE_ROOT"]) / ".gpu.lock")
@@ -70,7 +73,7 @@ mimetypes.add_type("text/plain", ".log")
 STATIC = HERE / "static"  # the dashboard's viewer code and vendored libraries (static/vendor/README.md)
 OFFLINE = HERE / "offline"  # the offline viewer page and its little server, for GET /jobs/<id>/viewer.zip
 OFFLINE_FILES = ("index.html", "serve.py", "README.txt")
-VIEWER_FILES = ("viewer.js", "vendor/three/build/three.module.min.js", "vendor/three/build/three.core.min.js",
+VIEWER_FILES = ("viewer.js", "walk.js", "vendor/three/build/three.module.min.js", "vendor/three/build/three.core.min.js",
                 "vendor/three/examples/jsm/controls/OrbitControls.js", "vendor/three/LICENSE",
                 "vendor/gaussian-splats-3d/build/gaussian-splats-3d.module.js", "vendor/gaussian-splats-3d/LICENSE")
 STATIC_TYPES = {".js": "application/javascript", ".wasm": "application/wasm"}  # nothing else is served from it
@@ -114,9 +117,24 @@ KINDS = {
                    status_key="type", cancel_marker=True, timeout=10800,
                    env={"ATTN_BACKEND": "xformers", "HF_HOME": "/mnt/object-models/huggingface",
                         "TRITON_CACHE_DIR": "/mnt/object-models/triton-cache"}, extra=["model-delivery/{id}/*"]),
+    # CPU jobs through the same queue, so they never share the machine with a fit (one job at a time).
+    # The stdlib wrapper runs world_clean.py in the models venv (AUGUR_PYTHON_SPATIAL); about 45 min on a big scan.
+    "clean": dict(argv=[str(SPATIAL / "clean_worker.py")], cwd=SPATIAL, prefix="clean-jobs/{id}",
+                  status_key="state", cancel_marker=False, timeout=14400, env={}, extra=[]),
+    # local/cpu_worker.py: a recording to a LeRobot episode (lerobot_export.py), and a Mentra run placed in an
+    # iPhone LiDAR world (mentra_align.py). Their own files: datasets/<name>/..., and the align job's folder.
+    "export": dict(argv=[str(HERE / "cpu_worker.py")], cwd=HERE, prefix="export-jobs/{id}",
+                   status_key="state", cancel_marker=False, timeout=14400, env={}, extra=[]),
+    "align": dict(argv=[str(HERE / "cpu_worker.py")], cwd=HERE, prefix="align-jobs/{id}",
+                  status_key="state", cancel_marker=False, timeout=14400, env={}, extra=[]),
+    # A Mentra glasses run on its own path (no room): worker_twin.py, the wearer's head, arms and hands over time.
+    # side: quick and light (about 24 s, ~100 MB), so it runs in its own lane beside whatever holds the GPU.
+    "worker_twin": dict(argv=[str(HERE / "cpu_worker.py")], cwd=HERE, prefix="worker-twins/{id}",
+                        status_key="state", cancel_marker=False, timeout=1800, env={}, extra=[], side=True),
 }
 
-# ponytail: GPU_SLOTS runner threads, one job on the GPU at a time (startable(), GPU_LOCK). Run one
+# ponytail: GPU_SLOTS runner threads, one job on the GPU at a time (startable(), GPU_LOCK), and one side runner for the
+# quick CPU kinds (KINDS side=True: worker_twin), which run beside them. Run one
 # server per GPU, pinned with CUDA_VISIBLE_DEVICES; add per-GPU queues only if a box must serve several GPUs from one URL.
 # ponytail: jobs live in memory plus their files; a restart forgets preparing/queued/running jobs (files stay)
 # and reloads finished ones from their files (restore_jobs), so a restart never hides a run.
@@ -176,7 +194,8 @@ def prepare(kind: str, job_id: str, request: dict, files: dict[str, bytes]):
         writes = {f"{prefix}/inputs/{name}": data for name, data in files.items()}
         given = request.get("image_urls", [])
         urls = (given if isinstance(given, list) else [given]) + [f"gs://{BUCKET}/{name}" for name in writes]
-        cap = 1000 if request.get("geometry") == "lidar" else 100  # LiDAR fits skip DA3; schema.py has the same caps
+        # LiDAR fits skip DA3: up to this box's frames per scan (1000 on today's; schema.py allows 4000), DA3 100.
+        cap = max(1000, LIMITS["fit_frames_cap"]) if request.get("geometry") == "lidar" else 100
         if not 1 <= len(urls) <= cap or not all(
                 isinstance(url, str) and urlparse(url).scheme in ("https", "gs") and urlparse(url).netloc for url in urls):
             raise ApiError(400, f"give 1-{cap} images as files and/or https:// or gs:// image_urls")
@@ -213,6 +232,81 @@ def prepare(kind: str, job_id: str, request: dict, files: dict[str, bytes]):
                    "camera_path": camera, "confidence_percentile": source_request.get("confidence_percentile", 50.0),
                    "max_points": source_request.get("max_points", 1_000_000), "generator_backend": kind}
         return kind, {f"spatial-jobs/{job_id}/request.json": payload}
+    if kind == "clean":  # spatial/service/clean_worker.py: world_clean.py on a finished spatial job
+        source = str(request.get("source_job_id", ""))
+        if not JOB_RE.fullmatch(source):
+            raise ApiError(400, "source_job_id must be the job id of a finished spatial reconstruction")
+        try:
+            source_status = json.loads(blob(f"spatial-jobs/{source}/status.json").download_as_text())
+        except localgcs.NotFound:
+            raise ApiError(404, "world not found") from None
+        if source_status.get("state") != "complete":
+            raise ApiError(409, "the world is not finished yet")
+        if not blob(f"spatial-jobs/{source}/scene-detail.ply").exists():
+            raise ApiError(409, "this world has no detail mesh (scene-detail.ply), which the cleaner needs; "
+                                "LiDAR captures make one by default")
+        with cond:
+            others = [job["id"] for job in jobs.values() if job["kind"] == "clean" and job["phase"] != "finished"]
+        for other in others:
+            with contextlib.suppress(OSError, ValueError):
+                if json.loads(blob(f"clean-jobs/{other}/request.json").download_as_text()).get("source_job_id") == source:
+                    raise ApiError(409, f"this world is already being cleaned (job {other})")
+        payload = {"source_job_id": source, "remove_floor_reflections": bool(request.get("remove_floor_reflections")),
+                   "job_id": job_id, "created_at": now}
+        return kind, {f"clean-jobs/{job_id}/request.json": payload}
+    if kind in ("export", "align", "worker_twin"):  # local/cpu_worker.py
+        def recording(key):
+            value = str(request.get(key, ""))
+            if not JOB_RE.fullmatch(value):
+                raise ApiError(400, f"{key} must be a capture id")
+            record = capture_import.load(BUCKET, value)  # 404 for an unknown one
+            return record, capture_import._dir(BUCKET, value)
+        mentra = lambda record: (record.get("summary") or {}).get("source") == "mentra-live"
+        if kind == "align":
+            phone, phone_dir = recording("iphone_capture_id")
+            glasses, glasses_dir = recording("mentra_capture_id")
+            if not (phone.get("summary") or {}).get("has_depth") or mentra(phone):
+                raise ApiError(409, "iphone_capture_id must be an iPhone recording with LiDAR depth")
+            if not mentra(glasses):
+                raise ApiError(409, "mentra_capture_id must be a Mentra glasses recording")
+            payload = {"tool": "align", "iphone_capture_id": phone["capture_id"], "mentra_capture_id": glasses["capture_id"],
+                       "iphone_root": str(capture_import.root_of(phone_dir / "bundle")),
+                       "mentra_root": str(capture_import.root_of(glasses_dir / "bundle")), "job_id": job_id, "created_at": now}
+            return kind, {f"align-jobs/{job_id}/request.json": payload}
+        record, folder = recording("capture_id")
+        if kind == "worker_twin":
+            if not mentra(record):
+                raise ApiError(409, "capture_id must be a Mentra glasses recording")
+            height = request.get("height_m", 1.70)
+            if isinstance(height, bool) or not isinstance(height, (int, float)) or not 1.2 <= height <= 2.2:
+                raise ApiError(400, "height_m: the wearer's height in metres, 1.2 to 2.2")
+            run_root = capture_import.root_of(folder / "bundle")
+            payload = {"tool": "worker_twin", "capture_id": record["capture_id"], "mentra_root": str(run_root), "height_m": height,
+                       "photo_root": run_root.relative_to(localgcs.Client().bucket(BUCKET).path).as_posix(),  # for /files/
+                       "job_id": job_id, "created_at": now}
+            return kind, {f"worker-twins/{job_id}/request.json": payload}
+        name, task = str(request.get("dataset", "")), str(request.get("task") or (record.get("label") or {}).get("task") or "").strip()
+        if not SAFE_NAME.fullmatch(name) or len(name) > 64:
+            raise ApiError(400, "dataset must be a plain name: letters, digits, . _ - (at most 64)")
+        if not 1 <= len(task) <= 200:
+            raise ApiError(400, "task: say in words what the recording shows (1-200 characters)")
+        seconds = request.get("seconds")
+        if seconds is not None and not (isinstance(seconds, (int, float)) and 0 < seconds <= 36000):
+            raise ApiError(400, "seconds must be a positive number")
+        # Real captures and synthetic ones (test scenes) never share a dataset.
+        made = "synthetic" if (record.get("summary") or {}).get("synthetic") else "real"
+        dataset_dir = blob(f"datasets/{name}/dataset.json").path.parent
+        existing = None
+        with contextlib.suppress(OSError, ValueError):
+            existing = json.loads((dataset_dir / "dataset.json").read_text()).get("kind")
+        if existing and existing != made:
+            raise ApiError(409, f"dataset {name} holds {existing} data; a {made} recording needs its own dataset")
+        payload = {"tool": "export", "capture_id": record["capture_id"], "dataset": name, "task": task, "kind": made,
+                   "device": "mentra" if mentra(record) else "iphone", "mentra_only": mentra(record),
+                   "source": str(capture_import.root_of(folder / "bundle") if mentra(record) else folder),
+                   "seconds": seconds, "dataset_dir": str(dataset_dir), "out": str(dataset_dir / "episodes" / job_id),
+                   "job_id": job_id, "created_at": now}
+        return kind, {f"export-jobs/{job_id}/request.json": payload}
     if kind == "panorama":  # hy_pano_app.py:51-56, 294-300
         prompt = request.get("prompt")
         if not isinstance(prompt, str) or not 3 <= len(prompt) <= 2000:
@@ -353,6 +447,10 @@ def guess_kind(prefix: str, request: dict) -> str:
         return "spatial"
     if prefix.startswith("model-jobs"):
         return "object"
+    if prefix.startswith("clean-jobs"):
+        return "clean"
+    if prefix.startswith(("export-jobs", "align-jobs")):
+        return prefix.split("-")[0]
     return "worldgen" if "scene_type" in request else "panorama"
 
 
@@ -363,7 +461,7 @@ def enqueue(kind: str, request: dict, files: dict[str, bytes]) -> dict:
         jobs[job_id] = {"id": job_id, "kind": kind, "phase": "queued", "proc": None, "cancel_at": None,
                         "submitted_at": time.time()}
         pending.append(job_id)
-        cond.notify()
+        cond.notify_all()  # both lanes' runners wait on cond: notify() could wake the wrong one
     return {"job_id": job_id, "kind": kind, "status_url": f"/jobs/{job_id}"}
 
 
@@ -384,7 +482,7 @@ def job_view(job_id: str, with_artifacts: bool = True) -> dict:
         if job is None:
             raise ApiError(404, "unknown job id (jobs are kept in memory until the server restarts)")
         phase = job["phase"]
-        position = pending.index(job_id) if phase == "queued" else None
+        position = [i for i in pending if lane_of(jobs[i]) == lane_of(job)].index(job_id) if phase == "queued" else None
         # A preparing job has no status.json yet; the importer's note stands in for one.
         status = {"state": "preparing", "message": job["message"]} if phase == "preparing" else None
     if phase not in ("queued", "preparing"):
@@ -447,6 +545,43 @@ def stop(proc: subprocess.Popen) -> None:
 
 
 SUSPEND_GAP_S = 30.0  # the wait loop wakes every second; a longer gap means the host was suspended
+# A worker that changes neither its log nor its status for this long is hung and is stopped (0 = never).
+# The longest quiet phase measured is about 20 min (detail mesh of an 879-frame scan); the fit reports every 30 s.
+STALL_S = float(os.environ.get("AUGUR_STALL_S", 3600))
+
+
+def signs_of_life(job: dict, log: Path) -> list:
+    """Size and time of the worker's log and status file: a working worker changes one of them."""
+    signs = []
+    for path in (log, blob(f"{prefix_of(job)}/status.json").path):
+        try:
+            stat = path.stat()
+            signs.append((stat.st_size, stat.st_mtime_ns))
+        except OSError:
+            signs.append(None)
+    return signs
+
+
+def doing(job: dict) -> str:
+    """For an error reason: what the worker last said it was doing."""
+    message = (read_status(job) or {}).get("message")
+    return f" during '{message}'" if message else ""
+
+
+# ponytail: flat 12 h floor because a browser tab can hold the GPU and slow a fit about 5x (2026-11-11:
+# three fits timed out at 11202 s near step 9000 of 17960). Scale by measured steps/s if hung jobs matter.
+SPATIAL_MIN_TIMEOUT = 43200
+
+
+def planned_timeout(job: dict, spec: dict) -> float:
+    """A spatial job's timeout grows with its planned work (frames x steps, hardware.spatial_timeout_s;
+    never under 3600 s); every other kind keeps its fixed one."""
+    if job["kind"] != "spatial":
+        return spec["timeout"]
+    try:
+        return max(SPATIAL_MIN_TIMEOUT, hardware.spatial_timeout_s(json.loads(blob(f"{prefix_of(job)}/request.json").download_as_text()), LIMITS))
+    except (OSError, ValueError, TypeError, AttributeError):  # unreadable request: the worker fails on it anyway
+        return spec["timeout"]
 
 
 def run(job: dict) -> None:
@@ -461,7 +596,7 @@ def run(job: dict) -> None:
     else:  # runs alone; a worker.py it starts itself (framecrafter, viewcrafter) must not wait for a lock
         env.pop("AUGUR_GPU_LOCK", None)
     argv =[os.environ.get(f"AUGUR_PYTHON_{upper}", sys.executable), *spec["argv"]]
-    timeout = float(os.environ.get(f"AUGUR_TIMEOUT_{upper}", spec["timeout"]))
+    timeout = float(os.environ.get(f"AUGUR_TIMEOUT_{upper}") or planned_timeout(job, spec))
     log = blob(f"{prefix_of(job)}/worker.log").path
     code = reason = None
     try:
@@ -475,7 +610,8 @@ def run(job: dict) -> None:
         with cond:
             job["proc"] = proc
         deadline = time.monotonic() + timeout
-        last = time.monotonic()
+        last = moved = time.monotonic()
+        seen = None
         while code is None:
             try:
                 code = proc.wait(timeout=1)
@@ -483,11 +619,17 @@ def run(job: dict) -> None:
                 now = time.monotonic()
                 # Neither counts against the timeout: the machine slept (laptop lid), or the worker is
                 # prepared and waiting for another job to leave the GPU (status gpu_wait).
-                if now - last > SUSPEND_GAP_S or (shares and (read_status(job) or {}).get("gpu_wait")):
+                paused = now - last > SUSPEND_GAP_S or (shares and (read_status(job) or {}).get("gpu_wait"))
+                if paused:
                     deadline += now - last
                 last = now
+                signs = signs_of_life(job, log)
+                if paused or signs != seen:
+                    seen, moved = signs, now
                 if now > deadline:
-                    reason = f"timed out after {timeout:.0f} s; see worker.log"
+                    reason = f"timed out after {timeout:.0f} s{doing(job)}; see worker.log"
+                elif STALL_S and now - moved > STALL_S:
+                    reason = f"stalled: no log or status output for {STALL_S / 60:.0f} min{doing(job)}; see worker.log"
                 elif job["cancel_at"] is not None and now > job["cancel_at"]:
                     reason = "cancelled"
                 else:
@@ -502,22 +644,50 @@ def run(job: dict) -> None:
             write_status(job, "error", reason or f"worker exited with code {code} without a final status; see worker.log")
 
 
-def startable() -> bool:
-    """(Under cond.) The queue's head may start: nothing is running, or it and every running job
-    take the GPU lock themselves and a slot is free. First in, first out: the head is never passed."""
-    if not pending:
+def gpu_lock_free() -> bool:
+    """Nothing outside the queue holds GPU_LOCK right now: robot_camera.py renders take it between jobs."""
+    try:
+        import fcntl
+        with open(GPU_LOCK, "a") as handle:
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.flock(handle, fcntl.LOCK_UN)
+        return True
+    except BlockingIOError:
         return False
-    running = [job for job in jobs.values() if job["phase"] == "running"]
-    shares = [KINDS[job["kind"]].get("gpu_lock") for job in running + [jobs[pending[0]]]]
-    return not running or (len(running) < GPU_SLOTS and all(shares))
+    except (ImportError, OSError):  # no flock here (Windows) or no lock file: nothing to wait for
+        return True
 
 
-def runner() -> None:
+def lane_of(job: dict) -> str:
+    """"side" for the quick CPU kinds (KINDS side=True), which run beside the GPU queue; else "gpu"."""
+    return "side" if KINDS[job["kind"]].get("side") else "gpu"
+
+
+def startable(lane: str = "gpu") -> str | None:
+    """(Under cond.) The id of the job this lane may start now, or None. "gpu": the lane's head may start when
+    nothing of the lane runs, or it and every running job take the GPU lock themselves and a slot is free;
+    first in, first out, the head is never passed; a head that does not take the lock also waits while someone
+    else holds it (a robot-camera render). "side": one quick CPU job at a time, whatever the GPU lane runs."""
+    waiting = [job_id for job_id in pending if lane_of(jobs[job_id]) == lane]
+    if not waiting:
+        return None
+    running = [job for job in jobs.values() if job["phase"] == "running" and lane_of(job) == lane]
+    if lane == "side":
+        return None if running else waiting[0]
+    head = jobs[waiting[0]]
+    shares = [KINDS[job["kind"]].get("gpu_lock") for job in running + [head]]
+    if not running and not KINDS[head["kind"]].get("gpu_lock") and not gpu_lock_free():
+        return None
+    return waiting[0] if not running or (len(running) < GPU_SLOTS and all(shares)) else None
+
+
+def runner(lane: str = "gpu") -> None:
     while True:
         with cond:
-            while not startable():
-                cond.wait()
-            job = jobs[pending.popleft()]
+            while (job_id := startable(lane)) is None:
+                cond.wait(30)  # also re-check on a timer: a render's GPU lock lets go without a notify
+            pending.remove(job_id)
+            job = jobs[job_id]
             job["phase"] = "running"
         try:
             run(job)
@@ -545,9 +715,190 @@ def health() -> dict:
         gpus = []
     with cond:
         running = [{"job_id": job["id"], "kind": job["kind"]} for job in jobs.values() if job["phase"] == "running"]
+        running.sort(key=lambda job: KINDS[job["kind"]].get("side", False))  # the GPU lane's job first
         return {"status": "ok", "auth": bool(API_KEY), "gpus": gpus, "queue_length": len(pending), "running": running[0] if running else None,
                 # Imports in progress are work too: anything about to restart the server must wait for them.
                 "preparing": sum(job["phase"] == "preparing" for job in jobs.values())}
+
+
+ROBOTS_DIR = Path(os.environ.get("AUGUR_ROBOTS_DIR") or "/mnt/models/robots")  # robot_sim.py's models; web/ has the GLBs
+ROBOT_ID = re.compile(r"[a-z0-9_]{1,32}")
+ROBOT_SIM_TIMEOUT = float(os.environ.get("AUGUR_ROBOT_SIM_TIMEOUT", 900))
+_robot_sim_lock = threading.Lock()  # ponytail: one robot simulation at a time keeps the CPU free for the GPU jobs' prep
+
+
+def robot_sim(job_id: str, body: dict) -> dict:
+    """POST /jobs/<id>/robot_sim: run spatial/service/robot_sim.py on a finished spatial job's scene, on the
+    CPU (CUDA_VISIBLE_DEVICES empty, nice 10) in the models venv, and return its outcome. Outputs land in
+    spatial-jobs/<id>/robot_sim/<run>/ (rollout.json, outcome.json, scene.xml, scene.hfield)."""
+    view = job_view(job_id, with_artifacts=False)
+    if view["kind"] != "spatial" or view["state"] != "complete":
+        raise ApiError(409, "robot_sim needs a finished spatial job")
+    try:
+        robot = str(body.get("robot", "k1"))
+        spawn = [0.0, 0.0, 0.0] if body.get("follow") is True and "spawn" not in body else [float(v) for v in body["spawn"]]
+        yaw = float(body.get("yaw", 0.0))
+        cmd = body.get("cmd") or {}
+        vx, wz = float(cmd.get("vx", 0.5)), float(cmd.get("wz", 0.0))
+        seconds = float(body.get("seconds", 10.0))
+        goal = None if body.get("goal") is None else [float(v) for v in body["goal"]]
+        follow = body.get("follow") is True  # walk the recording's own route (robot_sim.py --follow)
+    except (KeyError, TypeError, ValueError) as error:
+        raise ApiError(400, f"invalid robot_sim request: {type(error).__name__}: {error}") from None
+    if not ROBOT_ID.fullmatch(robot) or len(spawn) != 3 or not all(map(math.isfinite, [*spawn, yaw, vx, wz, seconds])):
+        raise ApiError(400, "robot must be a robot id from GET /robots; spawn [x, y, z], yaw, cmd.vx, cmd.wz finite numbers")
+    if goal is not None and (len(goal) != 3 or not all(map(math.isfinite, goal))):
+        raise ApiError(400, "goal must be [x, y, z], finite numbers (a point on the floor, the job's world frame)")
+    if not 0 < seconds <= (120 if follow else 60) or abs(vx) > 2 or abs(wz) > 2:
+        raise ApiError(400, "seconds must be in (0, 60] (120 when following a route), |cmd.vx| <= 2 m/s, |cmd.wz| <= 2 rad/s")
+    run = f"{time.strftime('%Y%m%d-%H%M%S')}-{robot}-{uuid.uuid4().hex[:6]}"
+    folder = f"spatial-jobs/{job_id}"
+    out = blob(f"{folder}/robot_sim/{run}").path
+    python = os.environ.get("AUGUR_PYTHON_ROBOT_SIM") or os.environ.get("AUGUR_PYTHON_SPATIAL") or sys.executable
+    argv = [python, str(SPATIAL / "robot_sim.py"), str(blob(folder).path), "--robot", robot,
+            *([] if follow and "spawn" not in body else ["--spawn", *map(str, spawn)]), *(["--follow"] if follow else []), "--yaw", str(yaw), "--vx", str(vx), "--wz", str(wz), "--seconds", str(seconds), "--out", str(out)]
+    if goal is not None:
+        argv += ["--goal", *map(str, goal)]
+    env = {**os.environ, "CUDA_VISIBLE_DEVICES": "", "AUGUR_ROBOTS_DIR": str(ROBOTS_DIR), "PYTHONUNBUFFERED": "1",
+           "OMP_NUM_THREADS": "2", "PYTHONPATH": str(SPATIAL)}
+    env.pop("AUGUR_API_KEY", None)
+    if not _robot_sim_lock.acquire(blocking=False):
+        raise ApiError(409, "a robot simulation is already running; try again when it finishes")
+    try:
+        out.mkdir(parents=True, exist_ok=True)
+        with open(out / "robot_sim.log", "wb") as log:
+            proc = subprocess.run(argv, cwd=SPATIAL, env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
+                                  timeout=ROBOT_SIM_TIMEOUT, start_new_session=True)
+    except subprocess.TimeoutExpired:
+        raise ApiError(504, f"robot_sim timed out after {ROBOT_SIM_TIMEOUT:.0f} s; see robot_sim/{run}/robot_sim.log") from None
+    finally:
+        _robot_sim_lock.release()
+    if proc.returncode != 0 or not (out / "outcome.json").is_file():
+        tail = (out / "robot_sim.log").read_text(errors="replace").strip().splitlines()[-1:] or ["no output"]
+        raise ApiError(500, f"robot_sim failed (exit {proc.returncode}): {tail[0][:300]}")
+    files = {name: "/files/" + quote(f"{folder}/robot_sim/{run}/{name}") for name in ("rollout.json", "outcome.json", "scene.xml", "robot_sim.log")}
+    return {"run": run, "outcome": json.loads((out / "outcome.json").read_text()), "files": files}
+
+
+OBJECT_ID = re.compile(r"[0-9a-f]{32}")
+DATASET_NAME = re.compile(r"[a-z0-9][a-z0-9_-]{0,47}")
+
+
+def assets() -> list[dict]:
+    """GET /assets: generated objects to place in a world (finished object jobs' GLBs in model-delivery/<id>/),
+    newest first. Synthetic: text or image -> FLUX.1-schnell / RMBG-2.0 / TRELLIS.2 (spatial/service/assets.py).
+    assets-catalogue.json (written when the robot session submits them) adds what each one is: kind ("table", or
+    an assets.CATALOGUE kind), real size (longest_m or size_m), mass_kg and whether the gripper can pick it."""
+    catalogue = {}
+    with contextlib.suppress(OSError, ValueError):
+        catalogue = json.loads(blob("assets-catalogue.json").path.read_text())
+    catalogue = catalogue if isinstance(catalogue, dict) else {}
+    found = []
+    for glb in blob("model-delivery/x").path.parent.glob("*/*.glb"):
+        if not OBJECT_ID.fullmatch(glb.parent.name):
+            continue
+        request = {}
+        with contextlib.suppress(OSError, ValueError):
+            request = json.loads(blob(f"model-jobs/{glb.parent.name}/request.json").path.read_text())
+        stat = glb.stat()
+        about = catalogue.get(glb.parent.name) if isinstance(catalogue.get(glb.parent.name), dict) else {}
+        found.append({"id": glb.parent.name, "prompt": request.get("prompt") or "", "mode": request.get("mode"),
+                      "glb": "/files/" + quote(f"model-delivery/{glb.parent.name}/{glb.name}"), "bytes": stat.st_size,
+                      "created_at": stat.st_mtime, "synthetic": True,
+                      **{k: about[k] for k in ("kind", "longest_m", "size_m", "mass_kg", "pick", "lie_flat") if k in about}})
+    return sorted(found, key=lambda item: item["created_at"], reverse=True)
+
+
+def robot_task(job_id: str, body: dict) -> dict:
+    """POST /jobs/<id>/robot_task {plan, prompt?, dataset?}: run spatial/service/robot_task.py (a plan of steps: go,
+    face, pick, place, release, grip, wait, with props, generated assets and objects; see its docstring) in a
+    finished spatial job's scene, on the CPU like robot_sim, and return the outcome and the rollout's URL. The
+    plan's world is always this job, and its assets are object job ids. With "dataset" (a name) and "prompt", the
+    episode is added to robot-datasets/<name> (robot_dataset.py add; the head video renders later, under the GPU
+    lock); otherwise it lands in spatial-jobs/<id>/robot_task/<run>/.
+    ponytail: like robot_sim, the request holds its HTTP thread for the whole run (up to ROBOT_SIM_TIMEOUT) and the
+    shared lock allows one simulation at a time; a job (submit, then poll) when more than one person uses it."""
+    view = job_view(job_id, with_artifacts=False)
+    if view["kind"] != "spatial" or view["state"] != "complete":
+        raise ApiError(409, "robot_task needs a finished spatial job")
+    plan, prompt, dataset = body.get("plan"), body.get("prompt"), body.get("dataset")
+    if not isinstance(plan, dict) or not ROBOT_ID.fullmatch(str(plan.get("robot", ""))):
+        raise ApiError(400, "plan: an object with a robot id from GET /robots (robot_task.py's plan format)")
+    objects, steps = plan.get("objects") or [], plan.get("steps")
+    if not isinstance(objects, list) or not isinstance(steps, list) or len(objects) > 40 or not 0 < len(steps) <= 60:
+        raise ApiError(400, "plan: up to 40 objects and 1 to 60 steps")
+    if not all(isinstance(item, dict) and (item.get("asset") is None or OBJECT_ID.fullmatch(str(item["asset"]))) for item in objects):
+        raise ApiError(400, "plan objects: each an object; an asset is an object job id from GET /assets")
+    if dataset is not None and (not DATASET_NAME.fullmatch(str(dataset)) or not isinstance(prompt, str) or not 0 < len(prompt.strip()) <= 300):
+        raise ApiError(400, "dataset: a name (a-z, 0-9, - and _, up to 48 characters) and a prompt of up to 300 characters")
+    folder = f"spatial-jobs/{job_id}"
+    run = f"{time.strftime('%Y%m%d-%H%M%S')}-{plan['robot']}-{uuid.uuid4().hex[:6]}"
+    out = blob(f"{folder}/robot_task/{run}").path
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "plan.json").write_text(json.dumps({**plan, "job": str(blob(folder).path)}, indent=2))
+    python = os.environ.get("AUGUR_PYTHON_ROBOT_SIM") or os.environ.get("AUGUR_PYTHON_SPATIAL") or sys.executable
+    if dataset is None:
+        argv = [python, str(SPATIAL / "robot_task.py"), str(out / "plan.json"), "--out", str(out)]
+    else:
+        target = blob(f"robot-datasets/{dataset}").path
+        argv = [python, str(SPATIAL / "robot_dataset.py"), "add", str(target), "--prompt", prompt.strip(), "--plan",
+                str(out / "plan.json"), "--labelled-by", "a person, by clicking tasks in the dashboard's robot panel"]
+        before = {p.name for p in (target / "raw").iterdir()} if (target / "raw").is_dir() else set()
+    env = {**os.environ, "CUDA_VISIBLE_DEVICES": "", "AUGUR_ROBOTS_DIR": str(ROBOTS_DIR), "PYTHONUNBUFFERED": "1",
+           "OMP_NUM_THREADS": "2", "PYTHONPATH": str(SPATIAL)}
+    env.pop("AUGUR_API_KEY", None)
+    if not _robot_sim_lock.acquire(blocking=False):
+        raise ApiError(409, "a robot simulation is already running; try again when it finishes")
+    try:
+        with open(out / "robot_task.log", "wb") as log:
+            proc = subprocess.run(argv, cwd=SPATIAL, env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
+                                  timeout=ROBOT_SIM_TIMEOUT, start_new_session=True)
+    except subprocess.TimeoutExpired:
+        raise ApiError(504, f"robot_task timed out after {ROBOT_SIM_TIMEOUT:.0f} s; see robot_task/{run}/robot_task.log") from None
+    finally:
+        _robot_sim_lock.release()
+    where, episode = f"{folder}/robot_task/{run}", None
+    if dataset is not None and proc.returncode == 0:
+        added = sorted({p.name for p in (target / "raw").iterdir()} - before) if (target / "raw").is_dir() else []
+        episode = added[-1] if added else None
+        where = f"robot-datasets/{dataset}/raw/{episode}"
+    if proc.returncode != 0 or not blob(f"{where}/outcome.json").path.is_file():
+        tail = (out / "robot_task.log").read_text(errors="replace").strip().splitlines()[-1:] or ["no output"]
+        raise ApiError(400 if "Error" in tail[0] else 500, f"robot_task failed (exit {proc.returncode}): {tail[0][:300]}")
+    files = {name: "/files/" + quote(f"{where}/{name}") for name in ("rollout.json", "outcome.json")}
+    files["robot_task.log"] = "/files/" + quote(f"{folder}/robot_task/{run}/robot_task.log")
+    return {"run": run, "outcome": json.loads(blob(f"{where}/outcome.json").path.read_text()), "files": files,
+            "dataset": None if dataset is None else {"name": dataset, "episode": episode, "video": "renders when the GPU is free"}}
+
+
+def label_capture(capture_id: str, body: dict) -> dict:
+    """POST /captures/<id>/label {task, tags}: what the recording shows, kept in its capture.json ("label").
+    The label is the task text of the LeRobot episodes exported from it."""
+    task, tags = body.get("task", ""), body.get("tags", [])
+    if not isinstance(task, str) or len(task) > 200 or not isinstance(tags, list) or len(tags) > 20 \
+            or not all(isinstance(tag, str) and 1 <= len(tag) <= 40 for tag in tags):
+        raise ApiError(400, "task: text up to 200 characters; tags: up to 20 short strings")
+    record = capture_import.load(BUCKET, capture_id)
+    record["label"] = {"task": task.strip(), "tags": [tag.strip() for tag in tags], "labelled_at": time.time()}
+    capture_import._save(BUCKET, record)
+    return record
+
+
+def datasets() -> list[dict]:
+    """GET /datasets: every datasets/<name>/dataset.json (written by cpu_worker.py), newest first."""
+    found = []
+    for path in blob("datasets/x").path.parent.glob("*/dataset.json"):
+        with contextlib.suppress(OSError, ValueError):
+            found.append(json.loads(path.read_text()))
+    return sorted(found, key=lambda item: item.get("created_at", 0), reverse=True)
+
+
+def robots_file(name: str) -> Path:
+    """GET /robots (robots.json) and /robots/<id>.glb from ROBOTS_DIR/web, nothing else."""
+    path = ROBOTS_DIR / "web" / name
+    if not (name == "robots.json" or (name.endswith(".glb") and ROBOT_ID.fullmatch(name[:-4]))) or not path.is_file():
+        raise ApiError(404, "no such robot file; build them with spatial/service/robot_sim.py --build-web")
+    return path
 
 
 WORLDMODEL_FILES = (  # read by PhysicalWorldModel.__init__ and FrozenRound676EnsembleAdapter; not in the repo
@@ -565,6 +916,7 @@ def capture_spatial_job(capture_id: str, options: dict) -> dict:
     its photos (and ARKit poses), then queues it for the GPU like any other spatial job."""
     job_id = uuid.uuid4().hex
     capture_import.add_job(BUCKET, capture_id, job_id)  # 404 for an unknown capture, before any job exists
+    options = capture_import.resolve_options(BUCKET, capture_id, options)  # env defaults fixed now, not at a requeue
     job = {"id": job_id, "kind": "spatial", "phase": "preparing", "proc": None, "cancel_at": None,
            "submitted_at": time.time(), "message": "Waiting for another capture import to finish"}
     save_job_record(job_id, "spatial", submitted_at=job["submitted_at"], capture_id=capture_id, options=options)
@@ -604,7 +956,7 @@ def importer() -> None:
             if code is None:
                 job["phase"] = "queued"
                 pending.append(job["id"])
-                cond.notify()
+                cond.notify_all()  # both lanes' runners wait on cond: notify() could wake the wrong one
             else:
                 job["phase"] = "finished"  # first: a finished job without a final status still reads as error
                 with contextlib.suppress(OSError):  # keep this thread alive if storage itself fails
@@ -671,7 +1023,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(200, job_view(match[1]))
             if method == "POST" and (match := re.fullmatch(r"/jobs/([0-9a-f]{32})/cancel", path)):
                 return self.send_json(200, cancel(match[1]))
-            if method == "POST" and (match := re.fullmatch(r"/jobs/([a-z]+)", path)):
+            if method == "POST" and (match := re.fullmatch(r"/jobs/([a-z_]+)", path)):
                 return self.send_json(202, submit(match[1], self.read_json()))
             if method == "PUT" and (match := re.fullmatch(r"/uploads/([0-9a-f]{32})/([^/]+)", path)):
                 return self.send_json(201, self.receive_upload(match[1], unquote(match[2])))
@@ -679,10 +1031,24 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(201, self.receive_capture(unquote(match[1])))
             if method == "GET" and path == "/captures":
                 return self.send_json(200, {"captures": capture_import.list_all(BUCKET)})
+            if method == "POST" and (match := re.fullmatch(r"/captures/([0-9a-f]{32})/label", path)):
+                return self.send_json(200, label_capture(match[1], self.read_json()))
+            if method == "GET" and path == "/datasets":
+                return self.send_json(200, {"datasets": datasets()})
             if method == "GET" and (match := re.fullmatch(r"/captures/([0-9a-f]{32})", path)):
                 return self.send_json(200, capture_import.load(BUCKET, match[1]))
             if method == "POST" and (match := re.fullmatch(r"/captures/([0-9a-f]{32})/jobs/spatial", path)):
                 return self.send_json(202, capture_spatial_job(match[1], self.read_json()))
+            if method == "POST" and (match := re.fullmatch(r"/jobs/([0-9a-f]{32})/robot_sim", path)):
+                return self.send_json(200, robot_sim(match[1], self.read_json()))
+            if method == "POST" and (match := re.fullmatch(r"/jobs/([0-9a-f]{32})/robot_task", path)):
+                return self.send_json(200, robot_task(match[1], self.read_json()))
+            if method == "GET" and path == "/assets":
+                return self.send_json(200, {"assets": assets()})
+            if method == "GET" and path == "/robots":
+                return self.send_bytes(robots_file("robots.json").read_bytes(), "application/json")
+            if method == "GET" and (match := re.fullmatch(r"/robots/([^/]+)", path)):
+                return self.send_bytes(robots_file(unquote(match[1])).read_bytes(), "model/gltf-binary")
             if method == "POST" and path == "/decide":
                 return self.send_json(200, decide(self.read_json()))
             raise ApiError(404, "no such endpoint")
@@ -779,8 +1145,12 @@ class Handler(BaseHTTPRequestHandler):
         for name in ("status.json", "reconstruction.json"):  # reconstruction.json wins where both have a field
             with contextlib.suppress(OSError, ValueError):
                 scene.update(json.loads(blob(f"{folder}/{name}").path.read_text()))
+        walk = None  # walk_path.json (the worker's smoothed walk), else the viewer's walk mode uses the cameras
+        with contextlib.suppress(OSError, ValueError):
+            walk = json.loads(blob(f"{folder}/walk_path.json").path.read_text())
         scene = {"splat": splat.name, "format": "ply" if splat.suffix == ".ply" else "splat", "job_id": job_id,
-                 "viewer_camera": scene.get("viewer_camera"), "up": scene.get("up")}
+                 "viewer_camera": scene.get("viewer_camera"), "up": scene.get("up"),
+                 "extrinsic": scene.get("extrinsic"), "walk_path": walk}  # walk mode's nodes (static/walk.js)
         top = f"augur-{job_id[:8]}"
         self.send_response(200)
         self.send_header("Content-Type", "application/zip")
@@ -826,6 +1196,7 @@ def make_server(host: str, port: int) -> ThreadingHTTPServer:
     print(f"restored {restore_jobs()} jobs from storage (finished, and this server's unfinished ones requeued)", flush=True)
     for n in range(GPU_SLOTS):
         threading.Thread(target=runner, name=f"gpu-runner-{n}", daemon=True).start()
+    threading.Thread(target=runner, args=("side",), name="side-runner", daemon=True).start()  # quick CPU kinds
     # ponytail: daemon threads; a server stop abandons an import mid-decode (its ffmpeg child runs
     # to its end on its own) and forgets preparing jobs, like queued ones.
     for n in range(IMPORT_WORKERS):
