@@ -72,6 +72,32 @@ RESERVE_GB, GAUSSIANS_PER_GB = 2.0, 975_000  # 5.8M on 8 GB ran at 6.2 GB reserv
 FIT_SIDES = ((23.0, 1440), (7.5, 1280), (0.0, 960))  # 1280 on 8 GB: +0.36 dB colour-fit, job 27f6ef91  # VRAM GiB from which a fit side is allowed
 EVAL_MAX_SIDE = 960  # held-out scoring size: fixed, or scores stop being comparable across boxes
 SIM_KEYS = ("sim_vram_gb", "sim_ram_gb")
+# Named profiles: request defaults for a box other than this one, applied only when a job names one
+# (request "profile", or AUGUR_PROFILE for every job); the request's own fields still win. Nothing
+# here changes a job that names no profile.
+# "rental": a rented cloud card (H200 141 GB, 2026-11-20), max quality on the whole card (the first H200 run,
+# 310aea16, capped torch at 60 GiB with sim_vram_gb 60 and peaked near 12 GB with 12M Gaussians: the fit draws one
+# view per step, so more memory buys nothing until the refiner batches views). Its 12M budget is far over a small
+# card's cap, so never name this profile on the laptop. fit_frames_cap lifts the import's RAM-derived frame cap (capture_import).
+# da3_model: the largest any-view (pose-conditioned) Depth Anything 3 that is Apache-2.0 on both its model
+# card and the DA3 GitHub model table, DA3-BASE. DA3-LARGE(-1.1), DA3-GIANT(-1.1) and the default
+# DA3NESTED-GIANT-LARGE are CC BY-NC 4.0 in that table (DA3-LARGE-1.1's card says Apache-2.0: conflicting, so not
+# used). Only the LiDAR path's da3_far takes a non-nested model; the photo path refuses one. Fit side stays the
+# import's 1280 (1920 measured no gain on blur, 2026-11-17).
+PROFILES = {"rental": {"gaussian_budget": 12_000_000, "fit_frames_cap": 4000,
+                       "da3_model": "depth-anything/DA3-BASE", "da3_far_views": 96}}
+DA3_LICENSES = {"depth-anything/DA3-BASE": "Apache-2.0", "depth-anything/DA3-SMALL": "Apache-2.0",
+                "depth-anything/DA3METRIC-LARGE": "Apache-2.0", "depth-anything/DA3MONO-LARGE": "Apache-2.0"}  # else CC BY-NC 4.0
+
+
+def apply_profile(request: dict) -> dict:
+    """The request on top of its named profile's defaults (unchanged when it names none)."""
+    name = request.get("profile") or os.environ.get("AUGUR_PROFILE")
+    if not name:
+        return request
+    if name not in PROFILES:
+        raise ValueError(f"unknown profile {name!r}; known: {sorted(PROFILES)}")
+    return {**PROFILES[name], **request, "profile": name}
 
 
 def _sim(options: dict | None, key: str) -> float:
@@ -204,11 +230,12 @@ def recent_bytes_per_gaussian(storage_root: str | None = None, jobs: int = 10) -
 
 
 # Request fields and env knobs that override a profile default (report() lists the ones a job used).
-OVERRIDES = ("gaussian_budget", "gaussian_render_max_side", "eval_max_side", "max_points", "bytes_per_gaussian",
+OVERRIDES = ("profile", "da3_model", "gaussian_budget", "gaussian_render_max_side", "eval_max_side", "max_points", "bytes_per_gaussian",
              "da3_process_res", "da3_max_views", "detail_voxel_m", "vram_budget_margin_mb", *SIM_KEYS)
 ENV_OVERRIDES = ("SPATIAL_VRAM_GB", "SPATIAL_REFINE_MAX_GAUSSIANS", "SPATIAL_REFINE_MAX_SIDE", "SPATIAL_LIDAR_MAX_POINTS",
                  "SPATIAL_LIDAR_VOXEL_M", "SPATIAL_BYTES_PER_GAUSSIAN", "AUGUR_SIM_VRAM_GB", "AUGUR_SIM_RAM_GB",
-                 "AUGUR_TIME_FIT_CAP", "AUGUR_GPU_SLOTS", "AUGUR_IMPORT_WORKERS", "AUGUR_TIMEOUT_SPATIAL")
+                 "AUGUR_TIME_FIT_CAP", "AUGUR_GPU_SLOTS", "AUGUR_IMPORT_WORKERS", "AUGUR_TIMEOUT_SPATIAL",
+                 "AUGUR_PROFILE", "SPATIAL_DA3_MODEL")
 
 
 def report(p: dict, request: dict, used: dict | None = None) -> dict:
@@ -218,6 +245,7 @@ def report(p: dict, request: dict, used: dict | None = None) -> dict:
     measured = recent_bytes_per_gaussian()
     return {"profile": {k: round(v, 3) if isinstance(v, float) else v for k, v in p.items()}, "limits": lim,
             "used": used or {}, "planned_timeout_s": spatial_timeout_s(request, lim),
+            "profile_defaults": PROFILES.get(request.get("profile") or ""),
             "overrides": {**{k: request[k] for k in OVERRIDES if k in request},
                           **{k: os.environ[k] for k in ENV_OVERRIDES if os.environ.get(k)}},
             "recent_bytes_per_gaussian_observed": measured,

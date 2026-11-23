@@ -694,7 +694,7 @@ assert view["state"] == "complete" and view["status"]["summary"]["frames"] == 7 
 code, listed = json_call("GET", "/datasets")
 assert code == 200 and listed["datasets"][0]["name"] == "demo" and listed["datasets"][0]["kind"] == "real", listed
 assert listed["datasets"][0]["episodes"][0]["capture_id"] == PHONE and listed["datasets"][0]["episodes"][0]["frames"] == 7
-assert "--task carry the box" in (TMP / "storage" / "local" / "datasets" / "demo" / "episodes" / ej["job_id"] / "ok.txt").read_text()
+assert "--task=carry the box" in (TMP / "storage" / "local" / "datasets" / "demo" / "episodes" / ej["job_id"] / "ok.txt").read_text()
 assert json_call("POST", "/jobs/export", {"request": {"capture_id": TESTCAP, "dataset": "demo", "task": "t"}})[0] == 409  # synthetic into real
 assert json_call("POST", "/jobs/align", {"request": {"iphone_capture_id": GLASS, "mentra_capture_id": GLASS}})[0] == 409
 assert json_call("POST", "/jobs/align", {"request": {"iphone_capture_id": PHONE, "mentra_capture_id": PHONE}})[0] == 409

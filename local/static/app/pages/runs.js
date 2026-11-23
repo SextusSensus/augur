@@ -30,7 +30,7 @@ export function runs(root) {
     paint(list, items.map((j) => [JSON.stringify([j.job_id, j.state, live.progressOf(j), live.messageOf(j), live.titleOf(j)]), () =>
       h("a", { class: "item plain", href: `#/runs/${j.job_id}` },
         h("span", { class: "item-main" },
-          h("span", { class: "item-title" }, live.titleOf(j), chip(j.state, tone(j.state))),
+          h("span", { class: "item-title" }, live.titleOf(j), chip(j.state, tone(j.state)), live.rentedTag(j) && chip(live.rentedTag(j), "run")),
           h("span", { class: "item-meta" }, h("span", {}, live.kindName(j.kind)), h("span", { class: "mono" }, short(j.job_id)), h("span", { title: when(j.submitted_at) }, ago(j.submitted_at)),
             live.messageOf(j) && h("span", {}, live.messageOf(j)))),
         h("span", { class: "item-side" }, live.TERMINAL.has(j.state) || j.state === "preparing" ? null
@@ -104,7 +104,7 @@ export function run(root, id) {
       live.TERMINAL.has(job.state) ? null : h("button", { type: "button", class: "danger", onclick: cancel }, "Cancel run")]);
     const cap = live.captureOf(id);
     swap(facts, JSON.stringify([job.state, cap?.name, job.queue_position]), () => [
-      h("dt", {}, "State"), h("dd", {}, chip(job.state, tone(job.state))),
+      h("dt", {}, "State"), h("dd", {}, chip(job.state, tone(job.state)), live.rentedTag(job) && chip(live.rentedTag(job), "run")),
       h("dt", {}, "Kind"), h("dd", {}, live.kindName(job.kind)),
       h("dt", {}, "Started"), h("dd", {}, when(job.submitted_at)),
       cap && h("dt", {}, "Recording"), cap && h("dd", {}, `${cap.name} (${live.deviceOf(cap.summary)})`),

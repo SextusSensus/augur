@@ -114,4 +114,19 @@ import capture_import  # noqa: E402
 
 assert capture_import.MAX_FIT_FRAMES == hw.limits(hw.profile())["fit_frames_cap"] == capture_import.LIMITS["fit_frames_cap"]
 assert capture_import.LIDAR_MAX_POINTS == capture_import.LIMITS["lidar_max_points"]
+# Named profiles apply only when a job names one, and the job's own fields win.
+os.environ.pop("AUGUR_PROFILE", None)
+plain = {"geometry": "lidar", "optimization_steps": 600}
+assert hw.apply_profile(plain) is plain
+rental = hw.apply_profile({**plain, "profile": "rental", "da3_far_views": 48})
+assert rental["gaussian_budget"] == 12_000_000 and rental["da3_model"] == "depth-anything/DA3-BASE", rental
+assert rental["da3_far_views"] == 48 and "sim_vram_gb" not in rental, rental  # the request wins; the whole card is used
+os.environ["AUGUR_PROFILE"] = "rental"
+assert hw.apply_profile(plain)["profile"] == "rental"
+os.environ.pop("AUGUR_PROFILE")
+try:
+    hw.apply_profile({"profile": "nope"})
+    raise AssertionError("unknown profile accepted")
+except ValueError:
+    pass
 print("hardware self-check passed:", {k: today[k] for k in ("gaussian_cap", "fit_max_side", "fit_frames_cap", "lidar_max_points")})

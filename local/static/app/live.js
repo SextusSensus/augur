@@ -110,7 +110,7 @@ export const forgetClean = (jobId) => cleanStates.delete(jobId);
 const requests = new Map();
 const REQUEST_PATHS = { object: "model-jobs/{id}/request.json", panorama: "jobs/{id}/request.json", worldgen: "jobs/{id}/world-request.json",
   framecrafter: "spatial-jobs/{id}/request.json", viewcrafter: "spatial-jobs/{id}/request.json", clean: "clean-jobs/{id}/request.json", export: "export-jobs/{id}/request.json", align: "align-jobs/{id}/request.json",
-  worker_twin: "worker-twins/{id}/request.json" };
+  worker_twin: "worker-twins/{id}/request.json", twin_train: "twin-train/{id}/request.json", twin_objects: "twin-objects/{id}/request.json" };
 export function requestOf(item) {
   const path = REQUEST_PATHS[item.kind];
   if (path && !requests.has(item.job_id)) {
@@ -123,10 +123,13 @@ export function requestOf(item) {
 
 const KIND_NAMES = { spatial: "3D world", framecrafter: "Cinematic world", viewcrafter: "Cinematic world", worldgen: "World from a panorama",
   panorama: "Panorama", object: "3D object", clean: "World clean-up", export: "Dataset episode", align: "Glasses alignment",
-  worker_twin: "Worker twin" };
+  worker_twin: "Worker twin", twin_train: "Robot training", twin_objects: "3D objects" };
 export const kindName = (kind) => KIND_NAMES[kind] || kind;
 
 /** A readable title for any job. */
+// Jobs run on rented hardware (status.compute, written when results are brought back): a tag such as "Rented H200".
+export const rentedTag = (job) => job?.status?.compute?.rented ? `Rented ${job.status.compute.gpu || "GPU"}` : null;
+
 export function titleOf(item) {
   if (!item) return "";
   const request = requestOf(item);
