@@ -6,6 +6,7 @@ import * as live from "../live.js";
 import { ago, chip, empty, failure, h, header, length, paint, skeleton, status, syntheticTag } from "../ui.js";
 
 const SIDES = { left: "#d99668", right: "#7ea5c4" };  // copper, point-cloud blue
+const storeJobs = () => live.store.jobs || [];  // the live store, for twinView (its own `live` is the video clock)
 // worker_twin.json frame.joint_order: wrist, thumb CMC-MP-IP-tip, index MCP-PIP-DIP-tip, middle, ring, little.
 const BONES = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [0, 9], [9, 10], [10, 11], [11, 12],
   [0, 13], [13, 14], [14, 15], [15, 16], [0, 17], [17, 18], [18, 19], [19, 20], [5, 9], [9, 13], [13, 17]];
@@ -141,6 +142,7 @@ export function workerTwin(root, jobId) {
     const text = c ? `Worker twin: ${live.recordingName(c)}` : "Worker twin";
     if (title.textContent !== text) title.textContent = text;
     training.update();
+    viewer?.refresh?.();
   }
   return { update, dispose: () => { gone = true; viewer?.dispose(); } };
 }
@@ -793,7 +795,9 @@ async function twinView(twin, jobId) {
     }
     clock.textContent = `${s.t.toFixed(1)} s / ${end.toFixed(1)} s`;
     cursor.style.left = `${end ? (100 * s.t) / end : 0}%`;
-    now.textContent = [describe("Left", "left", s), describe("Right", "right", s), s.head.kind === "estimated"
+    const task = taskAt(s.t);
+    now.textContent = [...(task ? [`Task: ${task.action}`] : []), ...(policy ? [policyNote(s.t)] : []),
+      describe("Left", "left", s), describe("Right", "right", s), s.head.kind === "estimated"
       ? `Head ${s.head.pitch_deg}° down, ${s.head.roll_deg}° roll (from photo lines)` : "Head assumed level (no photo gave gravity)"].join(" · ");
     drawPhoto(s);
     dirty = true;
@@ -884,6 +888,89 @@ async function twinView(twin, jobId) {
       g.globalAlpha = 1;
     }
   }
+  // Task tags (task_segments.json beside the twin, augur.task-segments.v1): one band per labelled segment under the hand
+  // strip, pick-and-place segments brighter; the segment at the cursor is named in the moment line.
+  let segments = [];
+  const taskAt = (time) => segments.find((x) => time >= x.start_s && time <= x.end_s) || null;
+  const tags = h("canvas", { width: 1000, height: 12, hidden: true, style: "width:100%;height:12px;display:block;margin-top:3px;background:#131517;border-radius:4px",
+    role: "img", "aria-label": "Task tags: one band per labelled task segment" });
+  tags.addEventListener("pointermove", (ev) => {
+    const r = tags.getBoundingClientRect(), x = taskAt(((ev.clientX - r.left) / r.width) * end);
+    tags.title = x ? `${x.start_s.toFixed(1)}–${x.end_s.toFixed(1)} s: ${x.action}` : "";
+  });
+  tags.addEventListener("click", (ev) => { const r = tags.getBoundingClientRect(); seek(((ev.clientX - r.left) / r.width) * end); });
+  // Segment times are video seconds (photo.t_s of the first video, as twin_train.step_at reads them): mapped to twin time
+  // through the samples that have one, linear between them and held past the ends.
+  const vt = samples.filter((x) => (x.photo?.video ?? 0) === 0 && Number.isFinite(x.photo?.t_s)).map((x) => [x.photo.t_s, x.t]).sort((a, b) => a[0] - b[0]);
+  const fromVideo = (v) => {
+    if (!vt.length) return v;
+    if (v <= vt[0][0]) return vt[0][1] - (vt[0][0] - v);
+    if (v >= vt.at(-1)[0]) return vt.at(-1)[1] + (v - vt.at(-1)[0]);
+    let lo = 0, hi = vt.length - 1;
+    while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (vt[mid][0] <= v) lo = mid; else hi = mid; }
+    const [a, b] = [vt[lo], vt[hi]];
+    return b[0] > a[0] ? a[1] + ((v - a[0]) / (b[0] - a[0])) * (b[1] - a[1]) : a[1];
+  };
+  api(`/files/worker-twins/${jobId}/task_segments.json`).then((r) => r.json()).then((doc) => {
+    segments = (doc.segments || []).filter((x) => Number.isFinite(x.start_s) && Number.isFinite(x.end_s) && x.end_s > x.start_s && x.action)
+      .map((x) => ({ ...x, start_s: fromVideo(x.start_s), end_s: fromVideo(x.end_s) }));
+    if (!segments.length || !end) return;
+    const g = tags.getContext("2d");
+    segments.forEach((x, i) => {
+      g.fillStyle = /pick|place|carr|put|set (it|on|down)|move/i.test(x.action) ? "#e0a458" : i % 2 ? "#5d6f86" : "#7b8ea8";
+      g.fillRect(Math.floor((x.start_s / end) * 1000), 1, Math.max(2, Math.round(((x.end_s - x.start_s) / end) * 1000) - 1), 10);
+    });
+    tags.hidden = false;
+    if (samples[showing]) show(showing);
+  }).catch(() => {});
+  // Robot source: the twin's own answers, or a trained policy played over this twin (twin_play.py: the policy acting
+  // closed loop in the training sim, posed on this twin's T2; listed from twin_train jobs whose status.play names this twin).
+  // The policy's track replaces the twin's own only in the robot-hands style at the robot's size (it is the Wuji hand's
+  // links); in any other style, or with the worker-size hand, the twin's own arms are drawn and the moment line says so.
+  let policy = null;
+  const policyShown = () => Boolean(policy) && style === "hand" && !workerHand;
+  const policyNote = (time) => policyShown()
+    ? `Robot: policy ${policy.job.slice(0, 8)} (${policy.doc.controller.toUpperCase()} in simulation, ${policy.sides.join(" and ")} arm${policy.sides.length > 1 ? "s" : ""}${
+      policy.doc.trained_on && policy.doc.trained_on !== jobId ? `, trained on twin build ${policy.doc.trained_on.slice(0, 8)}` : ""}${
+      (policy.doc.held_out_s || []).some(([a, b]) => time >= a && time <= b) ? ", held-out stretch: never trained on" : ""})`
+    : `Robot: the twin's own arms (policy ${policy.job.slice(0, 8)} drives the robot-hands style at robot size only)`;
+  const policies = () => storeJobs().filter((j) => j.kind === "twin_train" && j.state === "complete" && j.status?.play?.[jobId]);
+  const drop = (message) => { policy = null; if (message) now.textContent = message; posedAt = NaN; if (samples[showing]) show(showing); };
+  const sourceSelect = h("select", { "aria-label": "What moves the robot", style: "width:auto", hidden: true, onchange: async () => {
+    const id = sourceSelect.value;
+    if (!pb || !id) return drop();
+    const job = policies().find((j) => j.job_id === id);
+    try {
+      if (!job) throw new Error("no longer listed");
+      const doc = await (await api(`/files/twin-train/${id}/${job.status.play[jobId]}`)).json();
+      if (sourceSelect.value !== id) return;  // another choice was made while this one loaded
+      const same = full(doc.t) && doc.t.every((x, i) => Math.abs(x - samples[i].t) <= 1e-3);
+      const sides = ["left", "right"].filter((s) => full(doc.t2?.[s]?.bodies));
+      if (!same || !sides.length) throw new Error("not this twin's samples");
+      // a side the play lacks keeps the twin's own track (named in the moment line)
+      policy = { job: id, doc, sides, track: Object.fromEntries(["left", "right"].map((s) => [s, sides.includes(s) ? { bodies: doc.t2[s].bodies } : pb.t2?.[s]]).filter(([, v]) => v)) };
+      if (style !== "hand" && twin.robot?.hand) { style = "hand"; styleSelect.value = "hand"; }
+      if (workerHand && sizeButton) sizeButton.click();  // the policy is drawn at the robot's own size
+      posedAt = NaN;
+      if (samples[showing]) show(showing);
+    } catch (error) {
+      if (sourceSelect.value !== id) return;
+      sourceSelect.value = "";
+      drop(`Policy ${id.slice(0, 8)} could not be loaded: ${error.message}`);
+    }
+  } });
+  function sourceOptions() {
+    const list = policies();
+    sourceSelect.hidden = !list.length || !pb;
+    const ids = list.map((j) => j.job_id).join();
+    if (ids === sourceSelect.dataset.ids) return;  // unchanged: an open dropdown is left alone on every store poll
+    sourceSelect.dataset.ids = ids;
+    const keep = sourceSelect.value;
+    sourceSelect.replaceChildren(h("option", { value: "" }, "Twin's own arms"),
+      ...list.map((j) => h("option", { value: j.job_id }, `Policy ${j.job_id.slice(0, 8)}${j.status.compute?.gpu ? ` (${j.status.compute.gpu})` : ""}`)));
+    sourceSelect.value = list.some((j) => j.job_id === keep) ? keep : "";
+    if (policy && sourceSelect.value !== policy.job) drop();  // its job left the list: back to the twin's own arms
+  }
   renderer.setClearColor(0x0c0d0e, 1);
   // First person draws the 3D over the sample's own picture (the backdrop), which must keep the picture's shape.
   const backdrop = h("canvas", { width: W, height: H, hidden: true, style: "position:absolute;inset:0;width:100%;height:100%" });
@@ -943,8 +1030,8 @@ async function twinView(twin, jobId) {
     } }, "Best clip") : null;
   const box = h("div", { class: "twin-box", tabindex: "0", "aria-label": "Worker twin viewer: Space plays or pauses, the arrow keys step one hand sample, F toggles full screen, P the presentation view" },
     stage, now, caption, inset,
-    h("div", { class: "twin-bar" }, h("div", { class: "row" }, play, scrub, clock, pace, ...views, fade, sizeButton, styleSelect, handsButton, photoButton, clipButton, presentButton, fullButton),
-      h("div", { style: "position:relative;margin-top:6px" }, strip, cursor)));
+    h("div", { class: "twin-bar" }, h("div", { class: "row" }, play, scrub, clock, pace, ...views, fade, sizeButton, styleSelect, sourceSelect, handsButton, photoButton, clipButton, presentButton, fullButton),
+      h("div", { style: "position:relative;margin-top:6px" }, strip, tags, cursor)));
   // Third person fills the box; first person keeps the photo's own shape, so the photo behind it lines up.
   function fit() {
     const bw = stage.clientWidth, bh = stage.clientHeight;
@@ -995,6 +1082,7 @@ async function twinView(twin, jobId) {
     if (scaled) for (const s of Object.keys(scaled)) if (!Array.isArray(raw.t2_scaled[s].link_scale)) delete scaled[s];
     return { head, headBodies: head && full(head.bodies) ? head.bodies : null, t2: arms(raw.t2), t2_gripper: arms(raw.t2_gripper), scaled: scaled && Object.keys(scaled).length ? scaled : null };
   })();
+  sourceOptions();  // after pb: the policy select needs the smooth playback it swaps a track of
   const qa = new THREE.Quaternion(), qb = new THREE.Quaternion();
   const mix = (a, b, f) => a + (b - a) * f;
   function blend(nodes, A, B, f, visible) {
@@ -1017,7 +1105,8 @@ async function twinView(twin, jobId) {
     // The arm set and track as answer() picks them: a hand twin's gripper style needs its gripper arms.
     const useGrip = style === "gripper" && Boolean(twin.robot?.hand);
     const set = useGrip ? robot.gripArms : (style === "hand" || style === "gripper") ? robot.arms : null;
-    const track = set ? (useGrip ? pb.t2_gripper : workerHand && pb.scaled ? pb.scaled : pb.t2) : null;
+    // A policy drives the robot hands style only (its track is the Wuji hand's links, at the robot's own size).
+    const track = set ? (policyShown() ? policy.track : useGrip ? pb.t2_gripper : workerHand && pb.scaled ? pb.scaled : pb.t2) : null;
     if (!track) return;  // claw / human styles, or no track for this style: show() keeps the sample's pose
     const head = pb.head;
     if (robot.body && head) {
@@ -1133,6 +1222,7 @@ async function twinView(twin, jobId) {
       `Wearer's height ${twin.body.height_m} m (${twin.body.kind}).`));
   return {
     node,
+    refresh: sourceOptions,  // a policy play finished later: the page's update() lists it
     dispose() {
       cancelAnimationFrame(raf);
       live.v?.pause();
