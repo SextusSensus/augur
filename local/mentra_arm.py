@@ -64,6 +64,7 @@ DEFAULT_HEIGHT_M = 1.70
 ELBOW_MIN_CONF = 0.3
 ARM_MATCH_PX = 80.0  # Vision arm wrist must lie this close (or 0.8 x palm px, if larger) to the hand's wrist
 SWIVEL_STEP_DEG = 0.5
+FOREARM_PRIOR_DEG = 6.0  # solve(forearm_cam): swivel this many degrees from elbow-down costs as much as 1 deg of forearm mismatch
 # Ordinal gravity quality by source (not a metric error): how far the "up" vector can be trusted.
 GRAVITY_CONF = {"arkit_gravity": 0.9, "floor_plane": 0.8, "camera_roll": 0.6, "camera_mean": 0.35, "assumed_level": 0.2}
 
@@ -91,8 +92,10 @@ def scaled_rotation(r: np.ndarray, share: float) -> np.ndarray:
     return cv2.Rodrigues(rvec * share)[0]
 
 
-def solve(wrist_cam, side: str, up_cam, body: dict, k=None, elbow_px=None, neck_share: float = 1.0) -> dict:
-    """One arm: torso axes, every joint in torso and cam frames, elbow source and the human angles."""
+def solve(wrist_cam, side: str, up_cam, body: dict, k=None, elbow_px=None, neck_share: float = 1.0, forearm_cam=None) -> dict:
+    """One arm: torso axes, every joint in torso and cam frames, elbow source and the human angles. forearm_cam: a
+    direction the forearm (elbow -> wrist) should follow, in the cam frame (the hand's own wrist -> middle knuckle
+    direction: a forearm and a hand that is not bent far at the wrist point alike); used where no 2D elbow decides."""
     a = torso_axes(np.asarray(up_cam, float))  # torso -> cam rotation
     head = a.T @ mr.CAM_TO_ROS.T  # head REP-103 axes in torso coordinates (pitch + roll only)
     eye = scaled_rotation(head, neck_share) @ body["eye_upright"]  # camera centre, torso frame
@@ -129,6 +132,15 @@ def solve(wrist_cam, side: str, up_cam, body: dict, k=None, elbow_px=None, neck_
             phi, source, reproj = float(phis[i]), "measured_2d", float(err[i])
         else:
             reproj = float(err.min()) if np.isfinite(err.min()) else None
+    if source == "prior" and forearm_cam is not None and reach == "ok" and radius > 0.01:
+        # The elbow on its circle whose forearm runs closest to the hand's direction; ties kept near elbow-down by
+        # 1 deg of cost per FOREARM_PRIOR_DEG of swivel.
+        f = a.T @ (np.asarray(forearm_cam, float) / np.linalg.norm(forearm_cam))
+        fore_dirs = w - elbows
+        fore_dirs /= np.linalg.norm(fore_dirs, axis=1, keepdims=True)
+        cost = np.degrees(np.arccos(np.clip(fore_dirs @ f, -1, 1))) + np.abs(np.degrees(phis)) / FOREARM_PRIOR_DEG
+        i = int(np.argmin(cost))
+        phi, source = float(phis[i]), "hand_direction"
     e = centre + radius * (math.cos(phi) * u + math.sin(phi) * v)
     upper, fore = e - s, w - e
     elevation = math.acos(float(np.clip(-upper[2] / np.linalg.norm(upper), -1, 1)))

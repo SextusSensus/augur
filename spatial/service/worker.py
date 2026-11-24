@@ -1802,9 +1802,10 @@ def fit_budget(request: dict, low_vram: bool, vram_gb: float) -> tuple[int, int 
     """Fit resolution and Gaussian budget (None = unlimited) for this card: hardware.gaussian_cap, from a
     measured bytes_per_gaussian (request / SPATIAL_BYTES_PER_GAUSSIAN) when one is given."""
     max_side = int(request.get("gaussian_render_max_side", 384))
-    if not low_vram:
-        hardware_used.update(fit_max_side=max_side, gaussian_cap=None)
-        return max_side, None
+    if not low_vram:  # a requested gaussian_budget still caps a big card's fit (unlimited without one)
+        cap = int(request["gaussian_budget"]) if request.get("gaussian_budget") else None
+        hardware_used.update(fit_max_side=max_side, gaussian_cap=cap)
+        return max_side, cap
     # Fit-time calibration knobs: densification stops at the Gaussian budget
     # (~0.7 KB of VRAM each while fitting); the fit resolution can be capped too.
     max_side = min(max_side, int(os.environ.get("SPATIAL_REFINE_MAX_SIDE") or max_side))
@@ -1973,10 +1974,19 @@ def far_region(scaled: np.ndarray, lidar: np.ndarray, person, max_m: float) -> n
     return keep & ~person if person is not None else keep
 
 
-def load_da3(device: str, low_vram: bool):
-    """DA3 (DA3NESTED-GIANT-LARGE) on `device`, slimmed for small cards (see the photo path)."""
-    model = DepthAnything3.from_pretrained("depth-anything/DA3NESTED-GIANT-LARGE")
-    if low_vram:
+DA3_MODEL = "depth-anything/DA3NESTED-GIANT-LARGE"  # CC BY-NC 4.0: non-commercial weights
+
+
+def da3_model(request: dict) -> str:
+    """DA3 checkpoint: request "da3_model", else SPATIAL_DA3_MODEL, else DA3_MODEL. Only the nested
+    Giant+metric model has the da3 / da3_metric branches the small-card slimming edits."""
+    return str(request.get("da3_model") or os.environ.get("SPATIAL_DA3_MODEL") or DA3_MODEL)
+
+
+def load_da3(device: str, low_vram: bool, model_id: str = DA3_MODEL):
+    """DA3 (model_id, default DA3NESTED-GIANT-LARGE) on `device`, slimmed for small cards (see the photo path)."""
+    model = DepthAnything3.from_pretrained(model_id)
+    if low_vram and hasattr(model.model, "da3_metric"):
         half = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
         for branch in (model.model.da3, model.model.da3_metric):
             for module in branch.backbone.modules():
@@ -2014,7 +2024,7 @@ def da3_far_depth(views: list[str], train: list[int], images: list, extrinsics, 
     process_res, chunk = da3_budget(len(chosen), min(height, width) / max(height, width), low_vram, vram_gb,
                                     options["da3_far_res"])
     chunk = max(1, min(8, chunk))
-    model = load_da3(device, low_vram)
+    model = load_da3(device, low_vram, options.get("da3_model") or DA3_MODEL)
     loaded = time.monotonic()
     far, report_views, seeds, colors, peak = [None] * len(train), [], [], [], None
     checks = []  # per accepted view: (view, seed pixel indices, LiDAR-else-far depth map, its K, report row)
@@ -2069,6 +2079,8 @@ def da3_far_depth(views: list[str], train: list[int], images: list, extrinsics, 
     scales = [row["scale"] for row in report_views if row["scale"] is not None]
     return far, points, rgb, {
         "options": {k: v for k, v in options.items() if k.startswith("da3_far")}, "process_res": process_res,
+        "model": options.get("da3_model") or DA3_MODEL,
+        "license": hardware.DA3_LICENSES.get(options.get("da3_model") or DA3_MODEL, "CC BY-NC 4.0"),
         "chunk": chunk, "views": len(chosen), "views_used": sum(map(lambda f: f is not None, far)),
         "scale_q10_50_90": np.percentile(scales, [10, 50, 90]).round(4).tolist() if scales else None,
         "seed_points": int(len(points)), "load_s": round(loaded - started, 1),
@@ -2160,9 +2172,10 @@ def lidar_world(request: dict, root: Path, views: list[str], depths: list, train
             far, far_points, far_colors, far_report = da3_far_depth(
                 views, train, images, extrinsics[train], intrinsics[train], [depths[i] for i in train],
                 [depth_intrinsics[i] for i in train], [people[i] for i in train], device, low_vram, vram_gb,
-                {**capture, "da3_far_seeds": room})
+                {**capture, "da3_far_seeds": room, "da3_model": da3_model(request)})
         except Exception as error:  # the LiDAR-only fit still runs
-            far, far_points, far_colors, far_report = None, None, None, {"error": f"{type(error).__name__}: {error}"}
+            far, far_points, far_colors, far_report = None, None, None, {"error": f"{type(error).__name__}: {error}",
+                                                                         "model": da3_model(request)}
     shutter_rates, rate_source = view_pose_rates(request, train) if capture["rolling_shutter_s"] else (None, None)
     k_gs = intrinsics.copy()  # gsplat's K: pixel centres at +0.5 (k_center_fix); `intrinsics` stays the capture's integer-centre K
     if options["k_center_fix"]:
@@ -2810,7 +2823,7 @@ def publish(request: dict, root: Path, *, model_id: str, input_count: int, point
 
 
 def main() -> None:
-    request = json.loads(bucket.blob(f"{PREFIX}/request.json").download_as_text())
+    request = hardware.apply_profile(json.loads(bucket.blob(f"{PREFIX}/request.json").download_as_text()))  # "profile": its defaults
     job_request.update(request)
     hardware_profile.update(hardware.profile(request))  # nvidia-smi until gpu_slot reads the card itself
     status("running", 5, "downloading input images")
@@ -2876,8 +2889,10 @@ def main() -> None:
 
         device, low_vram, vram_gb = gpu_slot(20)  # downloads, masks and SfM ran on the CPU, outside the GPU slot
         status("running", 20, "loading the Gaussian world model")
-        model_id = "depth-anything/DA3NESTED-GIANT-LARGE"
+        model_id = da3_model(request)
         model = DepthAnything3.from_pretrained(model_id)
+        if not hasattr(model.model, "da3_metric"):  # Gaussian head and metric branch: the photo path needs both
+            raise ValueError(f"da3_model {model_id} has no metric / Gaussian branch; the photo path needs the nested model")
         if low_vram:
             # DA3 runs its ViT backbones under autocast, which already rounds every Linear/Conv
             # weight to this dtype for each matmul (api.py forward). Storing them in it gives the

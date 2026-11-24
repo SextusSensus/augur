@@ -128,9 +128,21 @@ KINDS = {
     "align": dict(argv=[str(HERE / "cpu_worker.py")], cwd=HERE, prefix="align-jobs/{id}",
                   status_key="state", cancel_marker=False, timeout=14400, env={}, extra=[]),
     # A Mentra glasses run on its own path (no room): worker_twin.py, the wearer's head, arms and hands over time.
-    # side: quick and light (about 24 s, ~100 MB), so it runs in its own lane beside whatever holds the GPU.
+    # side: CPU work in its own lane beside whatever holds the GPU (hands tracked on every video picture, the twin with its
+    # robot arms: ~15 min for 3 min of video); NVIDIA EgoHand, when installed, waits for the GPU slot like a fit (~20 min
+    # more for 3 min of video, plus the wait), hence the long limit.
+    # A finished worker twin taught to the robot (spatial/service/twin_train.py: imitation, then RL in simulation), from the
+    # twin viewer's "Train robot" button. Main lane: one job at a time, so it never shares the machine with a fit; its
+    # worker also takes the GPU slot while it trains.
+    "twin_train": dict(argv=[str(HERE / "cpu_worker.py")], cwd=HERE, prefix="twin-train/{id}",
+                       status_key="state", cancel_marker=False, timeout=14400, env={}, extra=[]),
+    # The objects a worker twin's hands handle, rebuilt as holdable simulation assets (local/twin_objects.py: the best
+    # view of each from the video, the object engine (TRELLIS.2) on the GPU, scaled, collision shapes, renders), from the
+    # Workers page's "Build 3D objects". Main lane, and its worker holds the GPU slot: it runs only when the GPU is free.
+    "twin_objects": dict(argv=[str(HERE / "cpu_worker.py")], cwd=HERE, prefix="twin-objects/{id}",
+                         status_key="state", cancel_marker=False, timeout=14400, env={}, extra=[]),
     "worker_twin": dict(argv=[str(HERE / "cpu_worker.py")], cwd=HERE, prefix="worker-twins/{id}",
-                        status_key="state", cancel_marker=False, timeout=1800, env={}, extra=[], side=True),
+                        status_key="state", cancel_marker=False, timeout=14400, env={}, extra=[], side=True),
 }
 
 # ponytail: GPU_SLOTS runner threads, one job on the GPU at a time (startable(), GPU_LOCK), and one side runner for the
@@ -254,6 +266,63 @@ def prepare(kind: str, job_id: str, request: dict, files: dict[str, bytes]):
         payload = {"source_job_id": source, "remove_floor_reflections": bool(request.get("remove_floor_reflections")),
                    "job_id": job_id, "created_at": now}
         return kind, {f"clean-jobs/{job_id}/request.json": payload}
+    if kind in ("twin_train", "twin_objects"):  # local/cpu_worker.py, on a finished worker twin
+        twin = str(request.get("twin_job_id", ""))
+        if not JOB_RE.fullmatch(twin):
+            raise ApiError(400, "twin_job_id must be a worker twin job id")
+        twin_json = blob(f"worker-twins/{twin}/worker_twin.json").path
+        if not twin_json.is_file():
+            raise ApiError(409, "that worker twin has no worker_twin.json yet (not finished, or failed)")
+        twin_request = json.loads(blob(f"worker-twins/{twin}/request.json").path.read_text())
+        segments = capture_import._dir(BUCKET, twin_request["capture_id"]) / "annotations" / "task_segments.json"
+        segments = str(segments) if segments.is_file() else None  # what the worker does when (watched), if annotated
+        if kind == "twin_objects":
+            top = request.get("top", 4)
+            if isinstance(top, bool) or not isinstance(top, int) or not 1 <= top <= 12:
+                raise ApiError(400, "top: how many objects to build, 1 to 12")
+            payload = {"tool": "twin_objects", "twin_job_id": twin, "twin_json": str(twin_json),
+                       "mentra_root": twin_request["mentra_root"], "capture_id": twin_request["capture_id"], "top": top,
+                       "segments": segments, "job_id": job_id, "created_at": now}
+            return kind, {f"twin-objects/{job_id}/request.json": payload}
+        # The newest finished "Build 3D objects" job for this twin, if any (never a path from the request).
+        objects = None
+        with cond:
+            built = [(j.get("submitted_at") or 0, j["id"]) for j in jobs.values()
+                     if j["kind"] == "twin_objects" and j["phase"] == "finished"]
+        for _, other in sorted(built, reverse=True):
+            manifest = blob(f"twin-objects/{other}/manifest.json").path
+            with contextlib.suppress(OSError, ValueError):
+                if manifest.is_file() and json.loads(blob(f"twin-objects/{other}/request.json").path.read_text()).get("twin_job_id") == twin:
+                    objects = str(manifest.parent)
+                    break
+        # Each press improves on the last: resume from this twin's newest finished training run with a checkpoint,
+        # unless the request asks to start fresh.
+        resume = None
+        if not request.get("fresh"):
+            with cond:
+                runs = [(j.get("submitted_at") or 0, j["id"]) for j in jobs.values() if j["kind"] == "twin_train" and j["phase"] == "finished"]
+            for _, other in sorted(runs, reverse=True):
+                checkpoint = blob(f"twin-train/{other}/checkpoint.pt").path
+                with contextlib.suppress(OSError, ValueError):
+                    if checkpoint.is_file() and json.loads(blob(f"twin-train/{other}/request.json").path.read_text()).get("twin_job_id") == twin:
+                        resume = str(checkpoint.parent)
+                        break
+        minutes = request.get("minutes", 20)
+        if isinstance(minutes, bool) or not isinstance(minutes, (int, float)) or not 1 <= minutes <= 180:
+            raise ApiError(400, "minutes: the training time budget, 1 to 180 (the job's 4 h limit also covers up to 30 min waiting for the GPU)")
+        stage = str(request.get("stage", "both"))
+        if stage not in ("bc", "rl", "both"):
+            raise ApiError(400, "stage: bc, rl or both")
+        task = str(request.get("task") or "").strip()  # what the robot learns to do: given, else the recording's label
+        if not task:
+            with contextlib.suppress(OSError, ValueError, ApiError):
+                task = str((capture_import.load(BUCKET, twin_request["capture_id"]).get("label") or {}).get("task") or "").strip()
+        if len(task) > 200:
+            raise ApiError(400, "task: at most 200 characters")
+        payload = {"tool": "twin_train", "twin_job_id": twin, "twin_json": str(twin_json), "minutes": minutes, "stage": stage,
+                   "task": task or "unlabeled", "objects": objects, "segments": segments, "resume": resume,
+                   "job_id": job_id, "created_at": now}
+        return kind, {f"twin-train/{job_id}/request.json": payload}
     if kind in ("export", "align", "worker_twin"):  # local/cpu_worker.py
         def recording(key):
             value = str(request.get(key, ""))
@@ -451,6 +520,12 @@ def guess_kind(prefix: str, request: dict) -> str:
         return "clean"
     if prefix.startswith(("export-jobs", "align-jobs")):
         return prefix.split("-")[0]
+    if prefix.startswith("twin-train"):
+        return "twin_train"
+    if prefix.startswith("twin-objects"):
+        return "twin_objects"
+    if prefix.startswith("worker-twins"):
+        return "worker_twin"
     return "worldgen" if "scene_type" in request else "panorama"
 
 

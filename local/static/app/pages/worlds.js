@@ -37,7 +37,7 @@ export function worlds(root) {
       return [key, () => h("a", { class: "item", href: j.state === "complete" ? `#/worlds/${j.job_id}` : `#/runs/${j.job_id}` },
         line(stages),
         h("span", { class: "item-main" },
-          h("span", { class: "item-title" }, live.titleOf(j), source && chip(live.deviceOf(source.summary), "off"), live.isSyntheticCapture(source) && syntheticTag("Computer-made test scene, not a real capture")),
+          h("span", { class: "item-title" }, live.titleOf(j), source && chip(live.deviceOf(source.summary), "off"), live.rentedTag(j) && chip(live.rentedTag(j), "run"), live.isSyntheticCapture(source) && syntheticTag("Computer-made test scene, not a real capture")),
           h("span", { class: "item-meta" }, h("span", { class: "mono" }, short(j.job_id)), h("span", { title: when(j.submitted_at) }, ago(j.submitted_at)),
             j.state === "complete" ? h("span", {}, stages[1].note) : h("span", {}, live.messageOf(j)),
             cleaning && h("span", {}, `Cleaning: ${live.progressOf(cleaning)}%`))),

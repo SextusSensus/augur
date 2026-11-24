@@ -344,10 +344,11 @@ class Task:
     def site(self, side) -> int:
         return self.grippers.sides[side][2]
 
-    def solve_arm(self, side, target, approach, iters: int = 40, damping: float = 0.05, closing=None):
+    def solve_arm(self, side, target, approach, iters: int = 40, damping: float = 0.05, closing=None, closing_signed: bool = False):
         """Arm joint positions (policy order of the 7 arm joints) that put `side`'s grasp point at MuJoCo
         `target` with its approach axis along `approach` (and, given `closing`, the pads closing along it, either
-        way round), from the current pose; and the residual (m)."""
+        way round, or that way round with closing_signed: a hand's palmar side), from the current pose; and the
+        residual (m)."""
         closing = None if closing is None else np.asarray(closing, float) / np.linalg.norm(closing)
         mj, m, ik = self.mj, self.m, self.ik_data
         idx, names = self.arm[side]
@@ -376,7 +377,9 @@ class Task:
                     across = np.cross(z, [1.0, 0, 0] if abs(z[0]) < 0.9 else [0, 1.0, 0])
                     err_r = err_r + across / np.linalg.norm(across)
                 if closing is not None:  # the pads close along the site's +Y (robot_sim.add_grippers)
-                    err_r = err_r + np.cross(frame[:, 1], closing if frame[:, 1] @ closing >= 0 else -closing)
+                    err_r = err_r + np.cross(frame[:, 1], closing if closing_signed or frame[:, 1] @ closing >= 0 else -closing)
+                    if closing_signed and frame[:, 1] @ closing < 0:  # facing away: turn about the approach axis, the shorter way
+                        err_r = err_r + z * (1.0 if np.cross(frame[:, 1], closing) @ z >= 0 else -1.0)
                 if np.linalg.norm(err_p) < 1e-3 and np.linalg.norm(err_r) < 1e-2:
                     break
                 mj.mj_jacSite(m, ik, jacp, jacr, site)

@@ -789,9 +789,13 @@ def spatial_inputs(bucket_name: str, capture_id: str, options: dict) -> tuple[di
     fit_fps = options.get("fit_fps", FIT_FPS)
     if isinstance(fit_fps, bool) or not isinstance(fit_fps, (int, float)) or not 0.5 <= fit_fps <= 15:
         raise ApiError(400, "fit_fps must be a number from 0.5 to 15")
-    fit_count = options.get("fit_frames", TIME_FIT_CAP if frame_pick == "time" else DEFAULT_FIT_FRAMES)
-    if not isinstance(fit_count, int) or not 3 <= fit_count <= MAX_FIT_FRAMES:
-        raise ApiError(400, f"fit_frames must be an integer from 3 to {MAX_FIT_FRAMES}")
+    # A named profile (hardware.PROFILES, e.g. "rental") is the box the job will run on: its frame cap, not this one's.
+    max_frames = (hardware.apply_profile({"profile": options["profile"]}).get("fit_frames_cap", MAX_FIT_FRAMES)
+                  if options.get("profile") else MAX_FIT_FRAMES)
+    fit_count = options.get("fit_frames", (max_frames if options.get("profile") else TIME_FIT_CAP) if frame_pick == "time"
+                            else DEFAULT_FIT_FRAMES)
+    if not isinstance(fit_count, int) or not 3 <= fit_count <= max_frames:
+        raise ApiError(400, f"fit_frames must be an integer from 3 to {max_frames}")
     seed_all_depth = options.get("seed_all_depth", _seed_all_depth_default())
     side = options.get("gaussian_render_max_side", LIMITS["fit_max_side"])  # 960 below 15 GiB of VRAM
     if not isinstance(side, int) or not 64 <= side <= 4096:
