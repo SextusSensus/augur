@@ -32,6 +32,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[1] / "local")]
 import twin_train as tt  # noqa: E402
 
+RES0 = dict(tt.RES)  # this code's residual scale: a run that recorded none plays with it
 SCHEMA, PIECE, OVER = "augur.twin-play.v1", 375, 50  # 15 s episodes, each started 2 s early and faded in over its last 1 s
 
 
@@ -63,6 +64,34 @@ def play(run: Path, twins=None, controller=None, workers=4, segments=None, log=p
     reference = ((prov.get("reference") or {}).get("variant")) or "raw"
     if ck.get("net"):
         tt.NET.update(ck["net"])
+    # the run's own residual scale (rl.pt records it; widened 2026-11-30), so a run from before plays as trained
+    tt.RES = dict(ck.get("residual_rad") or RES0)
+    # the run's own arm step cap in its shaped reference (a run from before it had none), so it plays as trained
+    gs = prov.get("grasp_shaping") or next((r["provenance"]["grasp_shaping"] for r in prov.get("runs") or []
+                                            if (r.get("provenance") or {}).get("grasp_shaping")), None) or {}
+    tt.ARM_SLEW_RAD = float(gs.get("arm_slew_rad") or 0.0)
+    tt.MIN_CARRY_M = float(gs.get("min_carry_m") or 0.0)  # and its release rule
+    # 2026-12-03: its finger rounding and arm smoothing (keyed; a run from before them had neither)
+    tt.FINGER_SMOOTH_S = float(gs.get("finger_smooth_s") or 0.0)
+    tt.FINGER_LETGO = bool(gs.get("finger_letgo") or False)
+    tt.SHAPED_SMOOTH_S = float(gs.get("shaped_smooth_s") or 0.0)
+    tt.SHAPED_LOCK = bool(gs.get("shaped_lock", True))
+    if gs.get("arm_slew_catchup") is not None:
+        tt.ARM_SLEW_CATCHUP = int(gs["arm_slew_catchup"])
+    # the run's own palm-turn repair in its reference (a run from before it had none), so it plays as trained
+    pt = prov.get("palm_turns") or next((r["provenance"]["palm_turns"] for r in prov.get("runs") or []
+                                         if (r.get("provenance") or {}).get("palm_turns")), None) or {}
+    tt.PALM_TURN_MAX_DEG_S = float(pt.get("max_deg_s") or 0.0)
+    for k_, name in (("step_rad", "PALM_TURN_STEP_RAD"), ("jump_rad", "PALM_TURN_JUMP_RAD"), ("hold_deg", "PALM_TURN_HOLD_DEG"),
+                     ("pad_s", "PALM_TURN_PAD_S"), ("max_win_s", "PALM_TURN_MAX_WIN_S"), ("pull", "PALM_TURN_PULL"),
+                     ("rejoin_s", "PALM_TURN_REJOIN_S"), ("rejoin_rad_s", "PALM_TURN_REJOIN_RAD_S"),
+                     ("meet_rad", "PALM_TURN_MEET_RAD"), ("miss_m", "PALM_TURN_MISS_M"),
+                     ("path_ratio", "PALM_TURN_PATH_RATIO")):
+        if pt.get(k_) is not None:
+            setattr(tt, name, float(pt[k_]))
+    if key.get("palm_turns") != tt.palm_turn_key():  # another round of the repair, or other constants: another reference
+        raise SystemExit(f"twin_play: the run's palm-turn repair {key.get('palm_turns')} is not this code's "
+                         f"{tt.palm_turn_key()}: play it with the code it trained on")
     refs = [tt.load_twin(p, reference) for p in paths]
     sim = tt.build_sim()
     for n, (r, p) in enumerate(zip(refs, paths)):
@@ -89,15 +118,45 @@ def play(run: Path, twins=None, controller=None, workers=4, segments=None, log=p
     split_check = (f"not checked ({', '.join(unknown)} missing from the run's split key: an older checkpoint); held_out_s "
                    "may differ from training's") if unknown else "checked: segments and held-out steps are the run's"
     if key.get("scored_sha") is not None and key["scored_sha"] != got["scored_sha"]:
-        # the scored set only says which steps a metric counts (the self-contact mask, a closed-loop MuJoCo replay whose
-        # contacts can differ on another machine); the policy and what is drawn do not use it
-        split_check += "; the scored set differs from training's (self-contact mask replayed on another machine), unused here"
-    sm = bck.get("smoothing") or {}  # act as the run was trained and measured (a --no-smooth run: no smoothing)
+        # the scored set says which steps a metric counts (the self-contact mask, a closed-loop MuJoCo replay whose
+        # contacts can differ on another machine) and where the controller's gap band holds the forearm and wrist
+        split_check += ("; the scored set differs from training's (self-contact mask replayed on another machine): the "
+                        "gap band follows this machine's")
+    if ref.instances:  # as training: each object's place in the hand and its grip, fitted on the run's own objects
+        rec = key.get("objects")  # recorded paths (None: the run had stand-ins); moved since: the folder beside each twin
+        rec = (rec if isinstance(rec, list) else [rec]) if rec is not None else [None] * len(paths)
+        dirs = [r if r and Path(r).is_dir() else (b if r else None) for r, b in zip(rec, tt.objects_dirs(None, paths))]
+        # the run's own object placement (a run from before it placed every object with a yaw only)
+        orest = prov.get("object_rest") or {}
+        tt.OBJECT_REST = bool(orest.get("on"))
+        if orest.get("tip_max_deg") is not None:  # and its own rule for meshes that fell over in their settle test
+            tt.REST_TIP_MAX_DEG = float(orest["tip_max_deg"])
+        if orest.get("standing_priors") is not None:
+            tt.STANDING_PRIORS = tuple(orest["standing_priors"])
+        sim = tt.build_sim(dirs, ref.instances)
+        rec_rest = (prov.get("object_rest") or {}).get("rest_quat") or {}
+        moved = [k for k, q in rec_rest.items()
+                 if not any(s["name"] == k and np.allclose(q, s["rest"], atol=1e-4) for s in sim.slots)]
+        if moved:  # the objects folder was rebuilt since: other rest poses than the run trained on
+            split_check += f"; objects at other rest poses than training's ({', '.join(moved)})"
+        # the run's own hold squeeze (a run from before it had none), so its grasps play as trained
+        tt.GRASP_HOLD_RAD = float((prov.get("grasp_fit") or {}).get("grasp_hold_rad") or 0.0)
+        tt.FIT_PREFER_TURN = bool((prov.get("grasp_fit") or {}).get("prefer_turn"))  # and its choice of hold
+        tt.fit_holds(ref, sim)
+    # act as the controller was trained and measured: its own checkpoint's smoothing (an RL trained with --stage rl on an
+    # older bc.pt has another controller than that bc.pt), else bc.pt's (a --no-smooth run: no smoothing)
+    sm = ck.get("smoothing") or bck.get("smoothing") or {}
     if sm:
         ref.ensemble_k = sm.get("ensemble_k")
         ref.slew = None if sm.get("slew_rad_per_step") is None else np.array(sm["slew_rad_per_step"], float)
-    if ref.instances:
-        sim = tt.build_sim(None, ref.instances)
+    # the run's own low-pass, finger backlash and gap band: a run from before them had none
+    ref.alpha, ref.backlash, ref.band_on = sm.get("target_alpha"), sm.get("finger_backlash_rad"), bool(sm.get("gap_band"))
+    ref.filter_around = sm.get("filter_around")  # a run from before 2026-11-28 filtered the targets themselves
+    keys = ("pre_steps", "release_steps", "edge_steps")
+    if ref.backlash is not None and [(sm.get("finger_backlash_where") or {}).get(k) for k in keys] != [tt.backlash_where()[k] for k in keys]:
+        # a backlash trained on other windows (before grasp_backlash: on every step) would not play as trained
+        raise ValueError(f"{run.name}: its finger backlash windows ({sm.get('finger_backlash_where')}) are not this code's "
+                         f"({ {k: tt.backlash_where()[k] for k in keys} }); play it with the code it was trained with")
     checked = "twin bytes match the run's (twin_sha)"
     if (tt.ck_split(run / "bc.pt") or {}).get("twin_sha") is None and twins:
         # ponytail: a checkpoint from before twin_sha only knows the paths it trained on; --twins is taken on trust
